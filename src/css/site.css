@@ -1545,3 +1545,48 @@ html[lang="ar"] .s-hero h1 {
 .s-btn.light:hover {
   background: #e3ecf5;
 }
+
+/* logo option 6: MK with a blue-to-teal K, and Automation */
+.mkl .k {
+  fill: url(#mkg);
+}
+.s-logo {
+  gap: 9px;
+}
+.s-word {
+  font: 600 20px/1 var(--f-head);
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+.s-header .s-logo svg {
+  height: 24px;
+}
+.s-footer .s-logo svg {
+  height: 26px;
+}
+.s-footer .s-word {
+  font-size: 22px;
+}
+.s-card .mono.s-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+  height: auto;
+  margin: 0 auto 22px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  direction: ltr;
+}
+.s-card .mono.s-lock svg {
+  width: auto;
+  height: 30px;
+}
+.s-card .mono.s-lock .s-word {
+  font-size: 24px;
+}
+.s-card .mono.s-lock {
+  padding: 18px 22px;
+  max-width: 100%;
+}

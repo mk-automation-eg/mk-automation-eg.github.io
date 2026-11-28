@@ -5,14 +5,13 @@ svg/  Vector files. Text is converted to outlines, so they look the same on any 
 png/  Transparent PNG images for social media, documents and presentations.
 
 Files
-  mk-logo-stacked-*      The main logo: MK, AUTOMATION and the Arabic name below
-  mk-logo-horizontal-*   For wide spaces: website header, email signature, letterhead
-  mk-mark-*              MK alone, for small spaces
-  mk-icon                Profile picture and app icon (dark square)
+  mk6-logo-*   The logo: MK with a blue-to-teal K, and the word Automation
+  mk6-mark-*   MK alone, for small spaces
+  mk6-icon     Profile picture and app icon (dark square)
 
-  *-on-dark   white and light blue, for dark backgrounds
-  *-on-light  navy and blue, for white or light backgrounds
+  *-on-dark   white and blue-to-teal, for dark backgrounds
+  *-on-light  navy and blue-to-teal, for white or light backgrounds
 
 Colours
-  Navy   #0A2540     Blue (light backgrounds) #0A9FD6
-  Dark   #060B14     Blue (dark backgrounds)  #33BDF2
+  Navy  #0A2540    Blue  #33BDF2    Teal  #3AD6B5    Dark  #060B14
+  Font of "Automation": Alexandria SemiBold (free on Google Fonts)
