@@ -77,6 +77,7 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
 <title>${c.title}</title>
 <meta name="description" content="${esc(c.desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="google-site-verification" content="1NU-Pdr-djGMhmamJnBWGnbB_yeWkftKDBWXZCdk6H8">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="en" href="${SITE}websites/">
 <link rel="alternate" hreflang="ar" href="${SITE}ar/websites/">
