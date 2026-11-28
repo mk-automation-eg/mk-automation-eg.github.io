@@ -49,7 +49,7 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
   ].join('; ');
   const fonts = ar
     ? 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap'
-    : 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
+    : 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@600&display=swap';
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -113,7 +113,7 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
 <a class="s-skip" href="#main">${c.skip}</a>
 <header class="s-header">
   <div class="s-wrap">
-    <a class="s-logo" href="../" aria-label="MK Automation">${logo}<small>AUTOMATION</small></a>
+    <a class="s-logo" href="../" aria-label="MK Automation">${logo}<span class="s-lt"><small>AUTOMATION</small><small class="ar" lang="ar" dir="rtl">إم كي أوتوميشن</small></span></a>
     <nav class="s-nav" id="nav" aria-label="${esc(c.navLabel)}">
       ${c.nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
       <a class="s-btn primary" href="${waLink(c.waHello)}" target="_blank" rel="noopener">${c.ctaTalk}</a>
@@ -228,7 +228,7 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
   <div class="s-wrap">
     <div class="s-fcols ws-fcols">
       <div>
-        <a class="s-logo" href="../" aria-label="MK Automation">${plainLogo}<small>AUTOMATION</small></a>
+        <a class="s-logo stack" href="../" aria-label="MK Automation">${plainLogo}<small>AUTOMATION</small><small class="ar" lang="ar" dir="rtl">إم كي أوتوميشن</small></a>
         <p>${c.footDesc}</p>
       </div>
       <div>

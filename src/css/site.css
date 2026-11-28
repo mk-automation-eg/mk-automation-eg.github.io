@@ -1468,3 +1468,63 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 .s-logo {
   direction: ltr;
 }
+
+/* logo: MK with AUTOMATION and the Arabic name */
+.s-lt {
+  display: grid;
+  gap: 4px;
+  line-height: 1;
+}
+.s-logo .s-lt small,
+.s-logo.stack small,
+.s-stack small {
+  display: block;
+  font: 700 10.5px/1 var(--f-logo);
+  letter-spacing: 0.34em;
+  color: var(--c-dim);
+}
+.s-logo small.ar,
+.s-stack small.ar {
+  font: 600 12px/1.1 "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  letter-spacing: 0;
+  color: var(--c-text);
+  opacity: 0.85;
+}
+.s-header .s-logo svg {
+  height: 26px;
+}
+.s-logo.stack,
+.s-stack {
+  display: inline-grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.s-logo.stack svg {
+  height: 34px;
+}
+.s-logo.stack small:not(.ar),
+.s-stack small:not(.ar) {
+  margin-inline-start: 0.34em;
+}
+.s-card .mono.s-stack {
+  width: auto;
+  height: auto;
+  margin: 0 auto 22px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  gap: 10px;
+}
+.s-card .mono.s-stack svg {
+  width: auto;
+  height: 54px;
+}
+.s-card .mono.s-stack small {
+  font-size: 12.5px;
+}
+.s-card .mono.s-stack small.ar {
+  font-size: 14px;
+}
+.s-lt small.ar {
+  text-align: left;
+}
