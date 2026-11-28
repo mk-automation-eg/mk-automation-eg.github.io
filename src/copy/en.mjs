@@ -1,6 +1,6 @@
 export default {
   lang: 'en',
-  title: 'Odoo ERP, HR and WhatsApp AI Agents in Egypt | MK Automation',
+  title: 'MK Automation | Odoo ERP, HR and WhatsApp AI Agents in Egypt',
   desc: 'MK Automation builds Odoo ERP, HR and payroll, office operations and clinic systems in Cairo, with AI agents on WhatsApp. Try 13 live demos.',
   ldDesc: 'Software company in Cairo that builds ERP, HR and payroll systems on Odoo, office operations systems with tasks and approvals, clinic systems, AI agents for WhatsApp and the phone, dashboards, websites and Android and iPhone apps.',
   ldCatalog: 'MK Automation products',

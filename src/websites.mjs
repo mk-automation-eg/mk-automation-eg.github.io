@@ -243,7 +243,7 @@ ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['ale
         </address>
       </div>
     </div>
-    <div class="s-fine"><span>© 2026 MK Automation</span><span>${c.odooNote}</span></div>
+    <div class="s-fine"><span>${ar ? '© 2026 MK Automation · إم كي أوتوميشن' : '© 2026 MK Automation'}</span><span>${c.odooNote}</span></div>
   </div>
 </footer>
 <script src="${up}web.js?v=00000000" defer></script>

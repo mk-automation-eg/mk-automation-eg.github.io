@@ -36,7 +36,7 @@ function jsonLd(c, url) {
         '@type': 'ProfessionalService',
         '@id': SITE + '#business',
         name: 'MK Automation',
-        alternateName: ['MK Automation Egypt', 'إم كي أوتوميشن', 'ام كي اوتوميشن'],
+        alternateName: ['MK', 'MK Automation Egypt', 'MK Automation Cairo', 'إم كي أوتوميشن', 'ام كي اوتوميشن', 'إم كي', 'ام كي'],
         url: SITE,
         logo: { '@type': 'ImageObject', url: SITE + 'brand/png/mk6-icon.png', width: 1024, height: 1024 },
         sameAs: ['https://github.com/mk-automation-eg'],
@@ -361,7 +361,7 @@ ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['ale
         </address>
       </div>
     </div>
-    <div class="s-fine"><span>© 2026 MK Automation</span><span>${c.odooNote}</span></div>
+    <div class="s-fine"><span>${ar ? '© 2026 MK Automation · إم كي أوتوميشن' : '© 2026 MK Automation'}</span><span>${c.odooNote}</span></div>
   </div>
 </footer>
 

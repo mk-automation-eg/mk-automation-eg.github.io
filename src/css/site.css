@@ -1602,3 +1602,23 @@ html[lang="ar"] .s-hero h1 {
 .ops-tt {
   color: var(--ink);
 }
+/* very small phones (320 px): keep logo, language and menu on one line */
+@media (max-width: 360px) {
+  .s-header .s-wrap {
+    gap: 10px;
+  }
+  .s-header .s-logo svg {
+    height: 20px;
+  }
+  .s-header .s-word {
+    font-size: 17px;
+  }
+  .s-lang {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .s-menu {
+    width: 44px;
+    height: 44px;
+  }
+}

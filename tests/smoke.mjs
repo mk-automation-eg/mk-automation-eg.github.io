@@ -28,7 +28,7 @@ const fail = (where, what) => failures.push(`${where}: ${what}`);
 
 const browser = await chromium.launch();
 for (const path of ['/', '/ar/']) {
-  for (const width of [360, 390, 1366]) {
+  for (const width of [320, 390, 1366]) {
     const where = `${path} @${width}`;
     const page = await browser.newPage({ viewport: { width, height: 820 } });
     const errors = [];
@@ -106,7 +106,7 @@ for (const path of ['/', '/ar/']) {
 }
 // websites page: every sample site, both devices, and the sample cart
 for (const path of ['/websites/', '/ar/websites/']) {
-  for (const width of [360, 390, 1366]) {
+  for (const width of [320, 390, 1366]) {
     const where = `${path} @${width}`;
     const page = await browser.newPage({ viewport: { width, height: 820 } });
     const errors = [];
