@@ -162,10 +162,10 @@ export function renderPage(c, { inlineScript, cspHash }) {
     <a class="s-logo" href="#top" aria-label="MK Automation">${logo}<span class="s-lt"><small>AUTOMATION</small><small class="ar" lang="ar" dir="rtl">إم كي أوتوميشن</small></span></a>
     <nav class="s-nav" id="nav" aria-label="${esc(c.navLabel)}">
       ${c.nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
-      <a class="s-btn primary" href="#contact">${c.ctaTalk}</a>
+      <a class="s-btn light" href="#contact">${c.ctaHead}</a>
     </nav>
     <a class="s-lang" id="lang" href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a>
-    <a class="s-btn primary sm" href="#contact">${c.ctaTalk}</a>
+    <a class="s-btn light sm" href="#contact">${c.ctaHead}</a>
     <button type="button" class="s-menu" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="${esc(c.menu)}"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 </header>

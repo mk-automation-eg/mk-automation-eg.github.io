@@ -11,6 +11,7 @@ export default {
   menu: 'Menu',
   nav: [['#services', 'Products'], ['#demos', 'Live demos'], ['websites/', 'Websites'], ['#process', 'How we work'], ['#about', 'About'], ['#faq', 'FAQ']],
   otherLang: 'العربية',
+  ctaHead: 'Contact us',
   ctaTalk: 'Tell us your problem',
   ctaDemos: 'Try the live demos',
   orWa: 'Prefer to chat?',

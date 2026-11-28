@@ -11,6 +11,7 @@ export default {
   menu: 'القائمة',
   nav: [['#services', 'المنتجات'], ['#demos', 'جرّب بنفسك'], ['websites/', 'المواقع'], ['#process', 'طريقة عملنا'], ['#about', 'من نحن'], ['#faq', 'أسئلة شائعة']],
   otherLang: 'English',
+  ctaHead: 'تواصل معنا',
   ctaTalk: 'احكِ لنا مشكلتك',
   ctaDemos: 'جرّب العروض الحيّة',
   orWa: 'تفضّل المحادثة؟',

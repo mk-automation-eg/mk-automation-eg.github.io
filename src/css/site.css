@@ -1536,3 +1536,12 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 html[lang="ar"] .s-hero h1 {
   font-size: clamp(32px, 4.3vw, 52px);
 }
+/* header call to action: white on the dark header */
+.s-btn.light {
+  background: #fff;
+  color: #0a1628;
+  box-shadow: none;
+}
+.s-btn.light:hover {
+  background: #e3ecf5;
+}
