@@ -2586,21 +2586,6 @@ body::before {
 tr.nw {
   display: none;
 }
-h1 {
-  margin: 0;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  font-size: clamp(33px, 4.1vw, 52px);
-  max-width: 18ch;
-}
-html[lang="ar"] h1 {
-  letter-spacing: 0;
-  line-height: 1.38;
-  font-size: clamp(31px, 3.9vw, 48px);
-  max-width: 14em;
-}
 .scene {
   position: relative;
   height: 540px;
@@ -2856,21 +2841,6 @@ html.js .wb:nth-child(4) {
 }
 html[lang="ar"] :is(.wb, .erp) {
   line-height: 1.7;
-}
-h2 {
-  margin: 0;
-  font-weight: 700;
-  font-size: clamp(27px, 3.3vw, 40px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  max-width: 22ch;
-  text-wrap: balance;
-}
-html[lang="ar"] h2 {
-  letter-spacing: 0;
-  line-height: 1.45;
-  max-width: 19em;
-  font-size: clamp(25px, 3vw, 36px);
 }
 .plinks a, .solcta {
   color: var(--cyan-d);
