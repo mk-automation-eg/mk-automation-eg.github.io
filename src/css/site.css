@@ -1464,3 +1464,7 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 .s-prod .nm bdi {
   unicode-bidi: isolate;
 }
+/* the logo always reads MK AUTOMATION, also on Arabic pages */
+.s-logo {
+  direction: ltr;
+}
