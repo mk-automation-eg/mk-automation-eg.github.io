@@ -189,7 +189,7 @@ ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['ale
         <div class="rig" id="rig">
           <div class="erp" aria-hidden="true">
             <div class="erp-bar"><span class="wdots"><i></i><i></i><i></i></span><b>${c.mock.app}</b><span>${c.mock.crumb}</span></div>
-            <div class="erp-kpis"><div><small>${c.mock.k2}</small><b>+6%</b></div><div class="warn"><small>${c.mock.k3}</small><b>${c.mock.v3}</b></div></div>
+            <div class="erp-kpis"><div><small>${c.mock.k2}</small><b><bdi dir="ltr">+6%</bdi></b></div><div class="warn"><small>${c.mock.k3}</small><b>${c.mock.v3}</b></div></div>
             <table class="erp-t">
               <thead><tr><th>${c.mock.to}</th><th>${c.mock.prod}</th><th class="num">${c.mock.qty}</th><th>${c.mock.status}</th></tr></thead>
               <tbody>
