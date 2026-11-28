@@ -1,0 +1,114 @@
+// Smoke test for the published site: serves the folder locally and checks both
+// languages on phone and desktop widths. Run with `npm test` after `npm run build`.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = new URL('..', import.meta.url).pathname;
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+
+const server = createServer(async (req, res) => {
+  let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (p.endsWith('/')) p += 'index.html';
+  try {
+    const body = await readFile(join(root, p));
+    res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404); res.end('not found');
+  }
+}).listen(0);
+const base = `http://127.0.0.1:${server.address().port}`;
+
+const failures = [];
+const fail = (where, what) => failures.push(`${where}: ${what}`);
+
+const browser = await chromium.launch();
+for (const path of ['/', '/ar/']) {
+  for (const width of [360, 390, 1366]) {
+    const where = `${path} @${width}`;
+    const page = await browser.newPage({ viewport: { width, height: 820 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
+    page.on('requestfailed', (r) => { if (r.url().startsWith(base)) errors.push('failed ' + r.url()); });
+    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+    let sent = null;
+    await page.route('https://api.web3forms.com/**', async (r) => {
+      sent = JSON.parse(r.request().postData() || '{}');
+      await r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
+    });
+    await page.goto(base + path, { waitUntil: 'load' });
+
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
+
+    const missing = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
+    if (missing.length) fail(where, 'links to missing ids ' + [...new Set(missing)].join(' '));
+
+    const h1 = await page.locator('h1').count();
+    if (h1 !== 1) fail(where, `${h1} h1 elements`);
+
+    // every demo opens and draws something
+    const tabs = await page.$$eval('#tabs [role=tab]', (t) => t.map((b) => b.dataset.k));
+    if (tabs.length < 13) fail(where, `only ${tabs.length} demos in the picker`);
+    for (const k of tabs) {
+      await page.click(`#tabs [role=tab][data-k="${k}"]`);
+      await page.waitForTimeout(260);
+      const ok = await page.evaluate((k) => {
+        const t = document.querySelector(`#tabs [data-k="${k}"]`);
+        return t.getAttribute('aria-selected') === 'true' && document.querySelector('#dstage').children.length > 0;
+      }, k);
+      if (!ok) fail(where, `demo ${k} did not open`);
+      const dw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (dw > width) fail(where, `demo ${k} makes the page scroll sideways (${dw}px)`);
+    }
+    // clicking every button in the operations demo must not throw
+    await page.click('#tabs [role=tab][data-k="ops"]');
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 12; i++) {
+      const b = await page.$('#dstage button:not([disabled]):not([data-a="reset"]):not(.done)');
+      if (!b) break;
+      await b.click().catch(() => {});
+      await page.waitForTimeout(150);
+    }
+
+    if (width === 390) {
+      // the honeypot stops bots, a person's message is sent with all fields
+      await page.evaluate(() => { document.querySelector('#fHoney').checked = true; });
+      await page.fill('#fName', 'Smoke test');
+      await page.fill('#fPhone', '+201000000000');
+      await page.fill('#fProblem', 'Testing the form');
+      await page.click('#send');
+      await page.waitForTimeout(400);
+      if (sent) fail(where, 'form sent although the bot field was ticked');
+      await page.reload({ waitUntil: 'load' });
+      await page.fill('#fName', 'Smoke test');
+      await page.fill('#fPhone', '+201000000000');
+      await page.fill('#fEmail', 'test@example.com');
+      await page.fill('#fProblem', 'Testing the form');
+      await page.click('#send');
+      await page.waitForTimeout(800);
+      if (!sent) fail(where, 'form did not send');
+      else for (const f of ['access_key', 'name', 'phone', 'email', 'message', 'subject'])
+        if (!sent[f]) fail(where, `form sent without ${f}`);
+      const okShown = await page.evaluate(() => { const s = document.querySelector('#fStatus'); return s && !s.hidden && s.classList.contains('ok'); });
+      if (!okShown) fail(where, 'no success message after sending');
+    }
+
+    if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
+    await page.close();
+  }
+}
+await browser.close();
+server.close();
+
+if (failures.length) {
+  console.error(failures.map((f) => '✗ ' + f).join('\n'));
+  process.exit(1);
+}
+console.log('✓ all checks passed');
