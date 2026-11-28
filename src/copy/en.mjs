@@ -12,7 +12,7 @@ export default {
   nav: [['#services', 'Products'], ['#demos', 'Live demos'], ['websites/', 'Websites'], ['#process', 'How we work'], ['#about', 'About'], ['#faq', 'FAQ']],
   otherLang: 'العربية',
   ctaHead: 'Contact us',
-  ctaTalk: 'Tell us your problem',
+  ctaTalk: 'Start your project',
   ctaDemos: 'Try the live demos',
   orWa: 'Prefer to chat?',
   waBtn: 'Message us on WhatsApp',
