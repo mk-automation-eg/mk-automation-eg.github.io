@@ -1352,7 +1352,7 @@ html[dir="rtl"] .bbar i {
   border-color: #bfe9d6;
   background: #f3fcf8;
 }
-.fx-card h5 {
+.fx-card h4 {
   margin: 0 0 6px;
   font: 600 15px var(--f-head);
   color: var(--navy);

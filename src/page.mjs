@@ -38,7 +38,8 @@ function jsonLd(c, url) {
         name: 'MK Automation',
         alternateName: ['MK Automation Egypt', 'إم كي أوتوميشن', 'ام كي اوتوميشن'],
         url: SITE,
-        logo: { '@type': 'ImageObject', url: SITE + 'apple-touch-icon.png', width: 180, height: 180 },
+        logo: { '@type': 'ImageObject', url: SITE + 'brand/png/mk6-icon.png', width: 1024, height: 1024 },
+        sameAs: ['https://github.com/mk-automation-eg'],
         image: SITE + 'img/og.jpg',
         description: c.ldDesc,
         email: MAIL,
@@ -88,18 +89,15 @@ export function renderPage(c, { inlineScript, cspHash }) {
   const csp = [
     "default-src 'self'",
     `script-src 'self' '${cspHash}'`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data:",
-    "connect-src https://api.web3forms.com",
+    "connect-src 'self' https://api.web3forms.com",
     "form-action https://api.web3forms.com",
     "base-uri 'self'",
     "object-src 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
-  const fonts = ar
-    ? 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap'
-    : 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
 
   const mario = marioTpl
     .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
@@ -149,9 +147,7 @@ export function renderPage(c, { inlineScript, cspHash }) {
 <meta name="twitter:description" content="${esc(c.desc)}">
 <meta name="twitter:image" content="${SITE}${c.og}">
 <script type="application/ld+json">${jsonLd(c, url)}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}">
+${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['alexandria-latin-600-700', 'ibm-plex-sans-latin']).map((f) => `<link rel="preload" href="${up}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${up}style.css?v=00000000">
 <script>${inlineScript}</script>
 </head>

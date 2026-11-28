@@ -269,7 +269,7 @@
 
 /* sample sites */
 .t-rest {
-  --w-p: #d9480f;
+  --w-p: #c2410c;
   --w-soft: #ffe3cf;
   --w-bg: #fff8f1;
   --w-ink: #2b1a10;
@@ -446,7 +446,7 @@
 }
 .w-info small {
   display: block;
-  color: #9ca3af;
+  color: #6b7280;
   font-size: 12px;
 }
 .w-foot {

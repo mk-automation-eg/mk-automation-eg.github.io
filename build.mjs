@@ -17,7 +17,7 @@ import webAr from './src/copy/websites.ar.mjs';
 
 const check = process.argv.includes('--check');
 const pages = ['index.html', 'ar/index.html', 'websites/index.html', 'ar/websites/index.html'];
-const cssParts = ['src/css/base.css', 'src/css/site.css', 'src/css/web.css'];
+const cssParts = ['src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css'];
 
 // pages are rendered from the template; the tiny inline script is allowed by its hash in the CSP
 const inlineScript = "document.documentElement.classList.add('js')";

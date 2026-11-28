@@ -799,7 +799,7 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 .ops .okline.no {
   color: #9a5700;
 }
-.ops .fx-card h5 {
+.ops .fx-card h4 {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -820,14 +820,14 @@ html[dir="rtl"] .tab[aria-selected="true"] {
   padding: 10px;
   min-width: 0;
 }
-.ops-col h6 {
+.ops-col h5 {
   display: flex;
   justify-content: space-between;
   margin: 0 0 8px;
   font: 600 13px var(--f-body);
   color: #33475b;
 }
-.ops-col h6 span {
+.ops-col h5 span {
   min-width: 22px;
   text-align: center;
   border-radius: 999px;
@@ -1589,4 +1589,16 @@ html[lang="ar"] .s-hero h1 {
 .s-card .mono.s-lock {
   padding: 18px 22px;
   max-width: 100%;
+}
+
+/* demo headings keep the dark text of the light demo window */
+.dstage h4,
+.dstage h5 {
+  color: var(--ink);
+}
+.s-contact .form .small a {
+  color: var(--c-brand);
+}
+.ops-tt {
+  color: var(--ink);
 }

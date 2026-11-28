@@ -44,12 +44,9 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
   const other = SITE + (ar ? '' : 'ar/') + 'websites/';
   const home = SITE + (ar ? 'ar/' : '');
   const csp = [
-    "default-src 'self'", `script-src 'self' '${cspHash}'`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com', "img-src 'self' data:", "connect-src 'none'", "form-action 'none'", "base-uri 'self'", "object-src 'none'", 'upgrade-insecure-requests',
+    "default-src 'self'", `script-src 'self' '${cspHash}'`, "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'", "img-src 'self' data:", "connect-src 'self'", "form-action 'none'", "base-uri 'self'", "object-src 'none'", 'upgrade-insecure-requests',
   ].join('; ');
-  const fonts = ar
-    ? 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap'
-    : 'family=Alexandria:wght@600..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap';
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -101,11 +98,11 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
 <meta property="og:image:alt" content="${esc(c.ogAlt)}">
 <meta property="og:locale" content="${ar ? 'ar_EG' : 'en_US'}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(c.title)}">
+<meta name="twitter:description" content="${esc(c.desc)}">
 <meta name="twitter:image" content="${SITE}${c.og}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}">
+${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['alexandria-latin-600-700', 'ibm-plex-sans-latin']).map((f) => `<link rel="preload" href="${up}fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="${up}style.css?v=00000000">
 <script>${inlineScript}</script>
 </head>
