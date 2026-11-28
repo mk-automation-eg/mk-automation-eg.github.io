@@ -9,7 +9,7 @@ export default {
   skip: 'Skip to content',
   navLabel: 'Main menu',
   menu: 'Menu',
-  nav: [['services', 'Products'], ['demos', 'Live demos'], ['process', 'How we work'], ['about', 'About'], ['faq', 'FAQ']],
+  nav: [['#services', 'Products'], ['#demos', 'Live demos'], ['websites/', 'Websites'], ['#process', 'How we work'], ['#about', 'About'], ['#faq', 'FAQ']],
   otherLang: 'العربية',
   ctaTalk: 'Tell us your problem',
   ctaDemos: 'Try the live demos',
@@ -70,7 +70,7 @@ export default {
       points: ['Your numbers every morning on WhatsApp', 'Early warnings on stock and sales', 'Reports and follow-ups that run on their own'],
     },
     {
-      id: 'web', icon: 'web', demo: 'apps', chip: 'Websites and apps', name: 'Websites <span>and apps</span>', foot: 'Websites and apps',
+      id: 'web', icon: 'web', demo: 'apps', href: 'websites/', tryText: 'See website examples', chip: 'Websites and apps', name: 'Websites <span>and apps</span>', foot: 'Websites and apps',
       ld: 'Websites and mobile apps',
       p: 'Arabic and English websites that load fast on any phone, and Android and iPhone apps for your customers.',
       points: ['Built to be found on Google', 'An assistant like Mario on your site', 'Loyalty apps with points and rewards'],

@@ -14,4 +14,18 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://mk-automation-eg.github.io/ar/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mk-automation-eg.github.io/"/>
   </url>
+  <url>
+    <loc>https://mk-automation-eg.github.io/websites/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mk-automation-eg.github.io/websites/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://mk-automation-eg.github.io/ar/websites/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mk-automation-eg.github.io/websites/"/>
+  </url>
+  <url>
+    <loc>https://mk-automation-eg.github.io/ar/websites/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mk-automation-eg.github.io/websites/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://mk-automation-eg.github.io/ar/websites/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mk-automation-eg.github.io/websites/"/>
+  </url>
 </urlset>

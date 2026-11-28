@@ -78,6 +78,8 @@ function jsonLd(c, url) {
   return JSON.stringify(data);
 }
 
+export { SITE, WA, MAIL, logo, esc, waLink, waSvg, strokeSvg, sendSvg };
+
 export function renderPage(c, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const up = ar ? '../' : '';
@@ -109,7 +111,7 @@ export function renderPage(c, { inlineScript, cspHash }) {
             <h3 class="nm">${p.name.startsWith('MK') ? `<bdi dir="ltr">${p.name}</bdi>` : p.name}</h3>
             <p>${p.p}</p>
             <ul>${p.points.map((x) => `<li>${x}</li>`).join('')}</ul>
-            <div class="s-acts"><a class="s-try" href="#demos" data-demo="${p.demo}">${c.tryDemo}</a></div>
+            <div class="s-acts">${p.href ? `<a class="s-try" href="${p.href}">${p.tryText}</a>` : `<a class="s-try" href="#demos" data-demo="${p.demo}">${c.tryDemo}</a>`}</div>
           </li>`).join('');
 
   return `<!doctype html>
@@ -159,7 +161,7 @@ export function renderPage(c, { inlineScript, cspHash }) {
   <div class="s-wrap">
     <a class="s-logo" href="#top" aria-label="MK Automation">${logo}<small>AUTOMATION</small></a>
     <nav class="s-nav" id="nav" aria-label="${esc(c.navLabel)}">
-      ${c.nav.map(([h, t]) => `<a href="#${h}">${t}</a>`).join('')}
+      ${c.nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
       <a class="s-btn primary" href="#contact">${c.ctaTalk}</a>
     </nav>
     <a class="s-lang" id="lang" href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a>
@@ -350,7 +352,7 @@ export function renderPage(c, { inlineScript, cspHash }) {
       </div>
       <div>
         <h2 class="s-fh">${c.footCo}</h2>
-        <ul class="s-flinks">${c.nav.map(([h, t]) => `<li><a href="#${h}">${t}</a></li>`).join('')}<li><a href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a></li></ul>
+        <ul class="s-flinks">${c.nav.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}<li><a href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a></li></ul>
       </div>
       <div>
         <h2 class="s-fh">${c.footCt}</h2>

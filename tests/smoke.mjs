@@ -104,6 +104,42 @@ for (const path of ['/', '/ar/']) {
     await page.close();
   }
 }
+// websites page: every sample site, both devices, and the sample cart
+for (const path of ['/websites/', '/ar/websites/']) {
+  for (const width of [360, 390, 1366]) {
+    const where = `${path} @${width}`;
+    const page = await browser.newPage({ viewport: { width, height: 820 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
+    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+    await page.goto(base + path, { waitUntil: 'load' });
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
+    const missing = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
+      .map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
+    if (missing.length) fail(where, 'links to missing ids ' + [...new Set(missing)].join(' '));
+    for (const dev of ['phone', 'desktop']) {
+      await page.click(`.ws-dev [data-dev="${dev}"]`);
+      for (const biz of await page.$$eval('.ws-tab', (t) => t.map((b) => b.dataset.biz))) {
+        await page.click(`.ws-tab[data-biz="${biz}"]`);
+        const ok = await page.evaluate((biz) => {
+          const shown = [...document.querySelectorAll('#wsPanel .ws-site')].filter((s) => !s.hidden);
+          const screen = document.querySelector('.ws-screen');
+          return shown.length === 1 && shown[0].dataset.biz === biz && shown[0].getBoundingClientRect().width <= screen.clientWidth + 1;
+        }, biz);
+        if (!ok) fail(where, `sample ${biz} on ${dev} not shown or wider than its screen`);
+      }
+    }
+    await page.click('.ws-tab[data-biz="shop"]');
+    await page.click('#wsPanel .ws-site[data-biz="shop"] .w-add');
+    const count = await page.textContent('#wsPanel .ws-site[data-biz="shop"] .w-count');
+    if (count !== '1') fail(where, `cart shows ${count} after adding one item`);
+    if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
+    await page.close();
+  }
+}
+
 await browser.close();
 server.close();
 
