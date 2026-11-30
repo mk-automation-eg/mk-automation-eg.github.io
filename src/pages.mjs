@@ -243,7 +243,7 @@ export function caseStudyPage(s, p, opts) {
     { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@id': SITE + '#founder' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1) }] };
   const others = s.projects.filter((q) => q !== p && q.sol.some((k) => p.sol.includes(k))).slice(0, 3);
   const links = [
-    p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemo}</a>` : '',
+    p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemoSample}</a>` : '',
     p.code ? `<a class="s-btn ghost" href="${p.code}" target="_blank" rel="noopener">${s.pjCode}</a>` : '',
   ].join('');
   const story = [
@@ -252,7 +252,7 @@ export function caseStudyPage(s, p, opts) {
     [s.pjSolution, `<p>${p.solution}</p>`],
     [s.pjApproach, `<p>${p.approach}</p>`],
     [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
-    ...(p.integ && p.integ.length ? [[s.pjInteg, `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>`]] : []),
+    [s.pjInteg, p.integ && p.integ.length ? `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.pjNoInteg}</p>`],
   ];
   const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], `${p.indName} · ${s.pjStatus[p.status]}`, p.name, p.summary, ctas(s, links, '', s.ctaCase))}
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
@@ -266,7 +266,7 @@ export function caseStudyPage(s, p, opts) {
       </div>
       <aside class="cs-side">
         <h3>${s.pjFilterInd}</h3><p>${p.indName}</p>
-        ${p.results.length ? `<h3>${s.pjResult}</h3><ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
+        <h3>${s.pjResult}</h3>${p.results.length ? `<ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p>${s.pjNoResult}</p>`}
         <h3>${s.pjTech}</h3><p class="pj-tech">${p.tech.map((x) => `<bdi>${x}</bdi>`).join('')}</p>
         <h3>${s.pjRelated}</h3><ul class="cs-sols">${p.sol.map((k) => `<li><a href="${solHref(s, k)}">${solBy(s, k).short}</a></li>`).join('')}</ul>
       </aside>

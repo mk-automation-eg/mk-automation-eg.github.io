@@ -1452,4 +1452,7 @@ export default {
   footSolExtra: [['/solutions/ai-agents-for-erp/', 'AI agents for ERP']],
   pjCatProto: 'Prototypes and experimental projects',
   pjCatProtoP: 'Engineering experiments that shaped our production work. They are not client deployments.',
+  pjNoInteg: 'No external systems: everything runs inside the ERP.',
+  pjNoResult: 'No measured outcome has been published for this project yet.',
+  tryDemoSample: 'Open the related demo (sample data)',
 };

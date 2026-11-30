@@ -66,6 +66,11 @@ for (const f of Object.keys(html)) {
     return typeof v === 'string' ? v : v[lang];
   });
 }
+// a missing text or value must never reach a visitor
+for (const [f, t] of Object.entries(html)) {
+  const bad = t.replace(/<script[\s\S]*?<\/script>/g, '').match(/>\s*(undefined|null|NaN)\s*<|\bundefined\b|\bNaN\b/);
+  if (bad) throw new Error(`"${bad[0]}" rendered in ${f}`);
+}
 const pages = Object.keys(html);
 
 // sitemap: every English page with its Arabic twin
