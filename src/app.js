@@ -4886,21 +4886,13 @@
           !0,
         ));
   };
-  // on phones Mario waits to be tapped; on wide screens he says hello once
-  innerWidth >= 700 && setTimeout(pt, 9000);
-  const mt = {},
-    ut = new IntersectionObserver(
-      (e) =>
-        e.forEach((e) => {
-          const t = e.target.id;
-          !e.isIntersecting ||
-            !De ||
-            mt[t] ||
-            ("contact" === t && innerWidth < 700) ||
-            ((mt[t] = 1), nt(Ee[n].tips[t], null, 7e3));
-        }),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
+  // on phones Mario waits to be tapped; on wide screens he says hello once per visit, not on every page
+  let greeted = null;
+  try {
+    greeted = sessionStorage.getItem("mkGreeted");
+    sessionStorage.setItem("mkGreeted", "1");
+  } catch {}
+  innerWidth >= 700 && !greeted && setTimeout(pt, 9000);
   function yt(e) {
     n = e;
     const o = s[e];
@@ -4997,15 +4989,37 @@
       } catch (e) {}
     r = !0;
   }
-  ["demos", "contact"].forEach((e) => ut.observe(t("#" + e))),
-    yt(n),
+  yt(n),
     t("#lang").addEventListener("click", (e) => {
       const a = t("#lang").getAttribute("href");
       (a && "#" !== a) || (e.preventDefault(), yt("en" === n ? "ar" : "en"));
     });
-  // on phones Mario steps aside while the contact form is on screen
-  innerWidth < 700 &&
-    new IntersectionObserver((e) => We.classList.toggle("away", e[0].isIntersecting), { threshold: 0.05 }).observe(t("#askForm"));
+  // on phones Mario steps aside while the contact form is on screen and while the reader scrolls down,
+  // so he never sits on the text being read; he comes back when they scroll up
+  if (innerWidth < 700) {
+    let formOn = false,
+      down = false,
+      lastY = scrollY;
+    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && (formOn || down));
+    new IntersectionObserver(
+      (e) => {
+        formOn = e[0].isIntersecting;
+        setAway();
+      },
+      { threshold: 0.05 },
+    ).observe(t("#askForm"));
+    addEventListener(
+      "scroll",
+      () => {
+        const y = scrollY;
+        if (Math.abs(y - lastY) < 12) return;
+        down = y > lastY;
+        lastY = y;
+        setAway();
+      },
+      { passive: true },
+    );
+  }
   // phone menu
   const menuBtn = t("#menuBtn"),
     navEl = t("#nav"),

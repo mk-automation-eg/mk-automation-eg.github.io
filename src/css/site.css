@@ -302,10 +302,11 @@ html[lang="ar"] .s-hero h1 {
   color: var(--ink);
 }
 .s-hero .snote {
+  /* below the mockup, never under it: the phone grows with its messages */
   position: absolute;
-  bottom: 0;
+  top: 100%;
   inset-inline-start: 0;
-  margin: 0;
+  margin: 14px 0 0;
   font-size: 13px;
   color: var(--c-dim);
 }
@@ -1352,7 +1353,15 @@ html[dir="rtl"] .tab[aria-selected="true"] {
     padding: 40px 0 24px;
   }
   .s-hero .scene {
-    height: 360px;
+    padding-bottom: 0;
+  }
+  .s-hero .snote {
+    position: static;
+    text-align: center;
+  }
+  /* room for Mario's button under the last footer line */
+  .s-footer {
+    padding-bottom: 96px;
   }
   .s-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
