@@ -55,7 +55,7 @@ export function renderWebsites(c, s, { inlineScript, cspHash }) {
         areaServed: { '@type': 'Country', name: 'Egypt' },
         audience: { '@type': 'BusinessAudience', name: 'Small businesses' },
       },
-      { '@type': 'ProfessionalService', '@id': SITE + '#business', name: 'MK Automation', url: SITE, telephone: '+' + WA, email: MAIL, address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' } },
+      { '@type': 'Organization', '@id': SITE + '#business', name: 'MK Automation', url: SITE, telephone: '+' + WA, email: MAIL, address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' } },
       {
         '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: c.home, item: home },

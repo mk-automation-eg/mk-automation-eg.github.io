@@ -117,7 +117,7 @@ ${GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.co
 // the organisation every page's structured data points to
 export function orgLd(s) {
   return {
-    '@type': 'ProfessionalService',
+    '@type': 'Organization',
     '@id': SITE + '#business',
     name: 'MK Automation',
     alternateName: ['MK', 'MK Automation Egypt', 'MK Automation Cairo', 'إم كي أوتوميشن', 'ام كي اوتوميشن', 'إم كي', 'ام كي'],
@@ -129,8 +129,9 @@ export function orgLd(s) {
     email: MAIL,
     telephone: '+' + WA,
     address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
-    areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Place', name: 'Middle East' }],
+    areaServed: { '@type': 'Country', name: 'Egypt' },
     knowsLanguage: ['ar', 'en'],
+    knowsAbout: ['Custom software development', 'ERP implementation', 'Odoo customization', 'AI agents for business', 'WhatsApp AI automation', 'Voice AI integration', 'Business process automation', 'Enterprise system integration', 'Business intelligence', 'Multi-branch business management'],
     founder: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' },
   };
 }
@@ -151,7 +152,7 @@ export function header(s, path) {
 <a class="s-skip" href="#main">${s.skip}</a>
 <header class="s-header">
   <div class="s-wrap">
-    <a class="s-logo" href="${href(s.lang, '/')}" aria-label="MK Automation">${logo}<span class="s-word">Automation</span></a>
+    <a class="s-logo" href="${href(s.lang, '/')}">${plainLogo}<span class="sr">MK </span><span class="s-word">Automation</span></a>
     <nav class="s-nav" id="nav" aria-label="${esc(s.navLabel)}">
       ${s.nav.map(([p, t]) => `<a href="${href(s.lang, p)}"${cur(p)}>${t}</a>`).join('')}
       <a class="s-btn light" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>
@@ -169,7 +170,7 @@ export function footer(s, path) {
   <div class="s-wrap">
     <div class="s-fcols">
       <div>
-        <a class="s-logo" href="${href(s.lang, '/')}" aria-label="MK Automation">${plainLogo}<span class="s-word">Automation</span></a>
+        <a class="s-logo" href="${href(s.lang, '/')}">${plainLogo}<span class="sr">MK </span><span class="s-word">Automation</span></a>
         <p>${s.footDesc}</p>
       </div>
       <div>

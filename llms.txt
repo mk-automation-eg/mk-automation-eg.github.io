@@ -1,0 +1,49 @@
+# MK Automation
+
+> MK Automation is a software engineering company based in Cairo, Egypt, specialising in custom ERP systems, Odoo implementation and customisation, AI-powered business automation, AI agents for WhatsApp and the phone, enterprise software development, system integration and business intelligence.
+
+- Website: https://mk-automation-eg.github.io/ (English), https://mk-automation-eg.github.io/ar/ (Arabic)
+- Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
+- Founder: Marwan Khater (https://mk-automation-eg.github.io/about/). Projects on this site are credited as led by the founder.
+- 25 ERP systems delivered by the founder; more than 6,400 automated tests across the two largest of them.
+- Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
+- Contact: https://mk-automation-eg.github.io/contact/
+
+## Solutions
+- [Custom Software Development](https://mk-automation-eg.github.io/solutions/custom-software/): Applications and internal platforms shaped around a process no package covers.
+- [ERP & Enterprise Solutions](https://mk-automation-eg.github.io/solutions/erp-odoo/): Odoo implementation and custom modules for sales, stock, accounting, HR and payroll.
+- [AI Solutions & Agents](https://mk-automation-eg.github.io/solutions/ai-agents/): WhatsApp and voice agents, support automation and answers from your own documents.
+- [Business Process Automation](https://mk-automation-eg.github.io/solutions/business-automation/): Approvals, alerts and reports that run on their own, with people deciding only where it matters.
+- [Web & Mobile Development](https://mk-automation-eg.github.io/solutions/web-mobile/): Company websites, portals, e-commerce, web apps and Android and iPhone apps.
+- [Business Intelligence & Data Analytics](https://mk-automation-eg.github.io/solutions/business-intelligence/): Dashboards, KPI alerts and reporting built on checked data from your own sources.
+- [System Integration & API Development](https://mk-automation-eg.github.io/solutions/system-integration/): APIs and integrations between ERP, CRM, POS, payments, WhatsApp, devices and databases.
+- [AI agents for ERP](https://mk-automation-eg.github.io/solutions/ai-agents-for-erp/): Give your team and customers a smarter way to work with your operations, through Arabic AI agents connected to your ERP.
+
+## Case studies
+- [Odoo 19 ERP for a supermarket chain](https://mk-automation-eg.github.io/projects/retail-erp/) (In production): HR, attendance, payroll and sales analytics for every branch of a growing chain, with sales reconciled against the point of sale each night.
+- [Odoo 19 ERP for a manufacturer and distributor](https://mk-automation-eg.github.io/projects/mfg-erp/) (In production): Production, quality per batch, live GPS for the fleet, and HR and payroll in one ERP.
+- [WhatsApp agent for management](https://mk-automation-eg.github.io/projects/mgmt-agent/) (In production): Managers ask about sales, stock and branch figures on WhatsApp and get the answer from the ERP, plus a morning summary and alerts.
+- [Ordering, booking and voice agents](https://mk-automation-eg.github.io/projects/order-agents/) (In production): WhatsApp and phone agents that take orders and bookings and write them into the client’s system.
+- [ERP systems for smaller businesses](https://mk-automation-eg.github.io/projects/smb-erp/) (In production): A cinema, a library and retail shops moved from paper and spreadsheets to a system built for each.
+- [Tax accounting, websites and mobile apps](https://mk-automation-eg.github.io/projects/web-apps/) (In production): Egyptian tax accounting on Odoo, bilingual company websites and Android and iPhone apps.
+- [Enterprise RAG engine](https://mk-automation-eg.github.io/projects/rag-engine/) (Open source): Answers from company documents and a sales database together, respecting who is allowed to see what.
+- [OdooBot: an AI assistant inside Odoo](https://mk-automation-eg.github.io/projects/odoobot/) (Open source): Type a request in Odoo chat; it finds the real records, shows the total with tax, and saves only after you confirm.
+- [Restaurant reservation assistant](https://mk-automation-eg.github.io/projects/rasa-bot/) (Prototype): An Arabic and English chat assistant that checks table availability and books it, built to test conversation design before production agents.
+
+## Insights
+- [Odoo Community vs Enterprise: what Egyptian businesses should know](https://mk-automation-eg.github.io/insights/odoo-community-vs-enterprise/): The real differences between Odoo Community and Odoo Enterprise: licence, per-user subscription, which apps are Enterprise-only, and how to decide. With official sources.
+- [When does your company need a custom ERP?](https://mk-automation-eg.github.io/insights/when-you-need-a-custom-erp/): Signs that spreadsheets and separate tools are holding your company back, when a standard ERP is enough, and when customisation is worth it.
+- [How AI agents can work inside Odoo](https://mk-automation-eg.github.io/insights/ai-agents-inside-odoo/): What an AI agent connected to Odoo can safely do, how permissions and confirmation work, and where the limits are.
+- [What to check before replacing Excel with an ERP](https://mk-automation-eg.github.io/insights/replacing-excel-with-erp/): A practical checklist for companies moving from spreadsheets to an ERP: data, ownership, processes, training and go-live.
+- [Odoo multi-branch management: what businesses should know](https://mk-automation-eg.github.io/insights/odoo-multi-branch/): How branches can be modelled in Odoo, what to decide about stock, access and reporting, and common mistakes to avoid.
+- [WhatsApp AI agents vs traditional chatbots](https://mk-automation-eg.github.io/insights/whatsapp-ai-agents-vs-chatbots/): How AI agents connected to your ERP differ from menu-based chatbots, what each is good for, and what we learned building both.
+- [How to estimate the cost of custom software development](https://mk-automation-eg.github.io/insights/estimating-custom-software-cost/): What actually drives the cost of a custom software or ERP project, the costs people forget, and how to get an estimate you can trust.
+
+## Company
+- [About](https://mk-automation-eg.github.io/about/)
+- [ERP in Egypt](https://mk-automation-eg.github.io/egypt/)
+- [Pricing and packages](https://mk-automation-eg.github.io/pricing/)
+- [Industries](https://mk-automation-eg.github.io/industries/)
+- [Privacy](https://mk-automation-eg.github.io/privacy/)
+
+Every English page has an Arabic twin under https://mk-automation-eg.github.io/ar/ with the same path.

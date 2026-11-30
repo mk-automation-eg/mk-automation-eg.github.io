@@ -71,6 +71,22 @@ for (const [f, t] of Object.entries(html)) {
   const bad = t.replace(/<script[\s\S]*?<\/script>/g, '').match(/>\s*(undefined|null|NaN)\s*<|\bundefined\b|\bNaN\b/);
   if (bad) throw new Error(`"${bad[0]}" rendered in ${f}`);
 }
+// structured data must parse and say what the page shows
+for (const [f, t] of Object.entries(html)) {
+  const blocks = [...t.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const nodes = blocks.flatMap((x) => x['@graph'] || [x]);
+  const types = nodes.flatMap((n) => [].concat(n['@type']));
+  const fail = (why) => { throw new Error(`structured data in ${f}: ${why}`); };
+  if (!nodes.some((n) => n['@id'] === SITE + '#business' && n.name === 'MK Automation')) fail('organisation missing');
+  if (f !== 'index.html' && f !== 'ar/index.html' && !types.includes('BreadcrumbList')) fail('breadcrumb missing');
+  for (const n of nodes) {
+    if (['Article', 'BlogPosting'].includes(n['@type']) && !(n.headline && n.datePublished && n.author && n.publisher)) fail('article fields');
+    if (n['@type'] === 'Service' && !(n.name && n.provider)) fail('service fields');
+  }
+  const h1 = (t.match(/<h1>([\s\S]*?)<\/h1>/) || [])[1];
+  const art = nodes.find((n) => ['Article', 'BlogPosting'].includes(n['@type']));
+  if (art && h1 && art.headline !== h1.replace(/<[^>]+>/g, '')) fail(`headline "${art.headline}" differs from the page title`);
+}
 const pages = Object.keys(html);
 
 // sitemap: every English page with its Arabic twin
@@ -106,7 +122,40 @@ const [purged] = await new PurgeCSS().purge({
 const css = (await transform(purged.css, { loader: 'css', minify: true, charset: 'utf8' })).code;
 
 const v = createHash('sha256').update(js).update(webJs).update(css).digest('hex').slice(0, 8);
-const out = { 'app.js': js, 'web.js': webJs, 'style.css': css, 'sitemap.xml': sitemap };
+// llms.txt for tools that read it (Google Search ignores it); built from the same copy so it cannot go stale
+const mv = (k) => { const v = metrics[k].value; return typeof v === 'string' ? v : v.en; };
+const fill = (t) => t.replace(/\{\{m\.(\w+)\}\}/g, (_, k) => mv(k)).replace(/<[^>]+>/g, '');
+const llms = `# MK Automation
+
+> ${fill(siteEn.ldDesc)}
+
+- Website: ${SITE} (English), ${SITE}ar/ (Arabic)
+- Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
+- Founder: Marwan Khater (${SITE}about/). Projects on this site are credited as led by the founder.
+- ${mv('erps')} ERP systems delivered by the founder; more than ${mv('tests')} automated tests across the two largest of them.
+- Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
+- Contact: ${SITE}contact/
+
+## Solutions
+${siteEn.solutions.map((x) => `- [${x.name}](${SITE}solutions/${x.slug}/): ${fill(x.card)}`).join('\n')}
+- [${extraEn.ai.short}](${SITE}solutions/ai-agents-for-erp/): ${fill(extraEn.ai.lead)}
+
+## Case studies
+${siteEn.projects.map((p) => `- [${p.name}](${SITE}projects/${p.id}/) (${siteEn.pjStatus[p.status]}): ${fill(p.summary)}`).join('\n')}
+
+## Insights
+${artsEn.map((x) => `- [${x.h1}](${SITE}insights/${x.slug}/): ${fill(x.desc)}`).join('\n')}
+
+## Company
+- [About](${SITE}about/)
+- [ERP in Egypt](${SITE}egypt/)
+- [Pricing and packages](${SITE}pricing/)
+- [Industries](${SITE}industries/)
+- [Privacy](${SITE}privacy/)
+
+Every English page has an Arabic twin under ${SITE}ar/ with the same path.
+`;
+const out = { 'app.js': js, 'web.js': webJs, 'style.css': css, 'sitemap.xml': sitemap, 'llms.txt': llms };
 for (const p of pages) {
   out[p] = html[p]
     .replace(/((?:app|web)\.js\?v=)[0-9a-f]+/g, `$1${v}`)

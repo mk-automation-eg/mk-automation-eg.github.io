@@ -2303,6 +2303,9 @@ html[dir="rtl"] .arts em svg {
 .art-body h2 {
   font-size: 23px;
 }
+.art-body a {
+  overflow-wrap: anywhere;
+}
 .art-body ul {
   margin: 0 0 14px;
 }
@@ -2907,4 +2910,24 @@ html[dir="rtl"] .rd-q legend {
 }
 .cs-vis .sk-wrap {
   aspect-ratio: auto;
+}
+/* answer-first summary on service pages */
+.glance th {
+  width: 26%;
+  color: var(--c-teal);
+}
+.glance td {
+  color: var(--c-text);
+  line-height: 1.65;
+}
+@media (max-width: 560px) {
+  .glance th,
+  .glance td {
+    display: block;
+    width: auto;
+  }
+  .glance th {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
 }

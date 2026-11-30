@@ -125,7 +125,7 @@ export function solutionPage(s, x, opts, after = '') {
   const url = SITE + href(s.lang, path).slice(1);
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s),
     crumbsLd(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.name, path]]),
-    { '@type': 'Service', '@id': url + '#service', name: x.name, description: x.desc, serviceType: x.name, provider: { '@id': SITE + '#business' }, areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Place', name: 'Middle East' }], inLanguage: s.lang },
+    { '@type': 'Service', '@id': url + '#service', name: x.name, description: x.desc, serviceType: x.name, url, provider: { '@id': SITE + '#business' }, areaServed: { '@type': 'Country', name: 'Egypt' }, availableLanguage: ['ar', 'en'] },
     faqLd(s, url, x.faq)] };
   const projects = (x.projects || []).map((id) => pjBy(s, id)).filter(Boolean);
   const startLinks = [
@@ -134,6 +134,7 @@ export function solutionPage(s, x, opts, after = '') {
   ].join('');
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.short, path]], x.name, x.h1, x.lead,
     ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta), art(x.art))}
+  ${x.glance ? sec('glance-h', '', s.glanceH, `<table class="cost-t glance"><tbody>${x.glance.map((v, i) => `<tr><th scope="row">${s.glanceRows[i]}</th><td>${v}</td></tr>`).join('')}</tbody></table>`) : ''}
   ${sec('prob-h', '', s.solProblems, `<ul class="pg-probs">${x.problems.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="ours-h">
     <div class="s-wrap">
@@ -240,7 +241,7 @@ export function projectsPage(s, opts) {
 export function caseStudyPage(s, p, opts) {
   const path = `/projects/${p.id}/`;
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]]),
-    { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@id': SITE + '#founder' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1) }] };
+    { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1), mainEntityOfPage: SITE + pjHref(s, p.id).slice(1), datePublished: '2026-11-30', dateModified: '2026-11-30', image: SITE + s.og, about: p.sol.map((k) => solBy(s, k).name) }] };
   const others = s.projects.filter((q) => q !== p && q.sol.some((k) => p.sol.includes(k))).slice(0, 3);
   const links = [
     p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemoSample}</a>` : '',
@@ -284,7 +285,7 @@ export function aboutPage(s, opts) {
   const ld = { '@context': 'https://schema.org', '@graph': [{ ...orgLd(s) },
     crumbsLd(s, [[s.home, '/'], [s.abKicker, path]]),
     { '@type': 'AboutPage', url: SITE + href(s.lang, path).slice(1), name: s.abTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang },
-    { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', jobTitle: 'Founder', worksFor: { '@id': SITE + '#business' }, sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater'] }] };
+    { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'], sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater', 'https://marwankhater.github.io/'] }] };
   const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s))}
   <section class="s-sec alt" aria-labelledby="who-h">
     <div class="s-wrap s-about">

@@ -195,7 +195,7 @@ export function articlePage(s, e, a, opts) {
   const n = e.ins;
   const path = n.path + a.slug + '/';
   const trail = [[s.home, '/'], [n.short, n.path], [a.h1, path]];
-  const ld = ldFor(s, trail, [{ '@type': 'Article', headline: a.h1, description: a.desc, inLanguage: s.lang, author: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' }, publisher: { '@id': SITE + '#business' }, url: url(s, path) }]);
+  const ld = ldFor(s, trail, [{ '@type': 'BlogPosting', headline: a.h1, description: a.desc, inLanguage: s.lang, author: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' }, publisher: { '@id': SITE + '#business' }, url: url(s, path), mainEntityOfPage: url(s, path), datePublished: a.published || '2026-11-30', dateModified: a.modified || a.published || '2026-11-30', image: SITE + s.og }]);
   const body = a.body.map(([t, v]) => (t === 'h' ? `<h2>${v}</h2>` : t === 'p' ? `<p>${v}</p>` : `<ul class="pg-dots">${v.map((x) => `<li>${x}</li>`).join('')}</ul>`)).join('\n        ');
   const main = `${pageHero(s, trail, `${n.kicker} · ${a.minutes} ${n.min}`, a.h1, a.lead)}
   <section class="s-sec alt" aria-label="${esc(a.h1)}">

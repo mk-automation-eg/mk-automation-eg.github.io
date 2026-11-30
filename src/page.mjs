@@ -19,7 +19,6 @@ function jsonLd(c, s, url) {
       {
         ...orgLd(s),
         contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: MAIL, telephone: '+' + WA, url: 'https://wa.me/' + WA, availableLanguage: ['Arabic', 'English'] },
-        knowsAbout: ['Custom software development', 'Odoo', 'ERP', 'HR and payroll', 'AI agents', 'WhatsApp Business API', 'Retrieval-augmented generation', 'Business process automation', 'Business intelligence', 'System integration', 'Web applications', 'Mobile apps'],
         hasOfferCatalog: {
           '@type': 'OfferCatalog', name: c.ldCatalog,
           itemListElement: s.solutions.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.name, description: x.card, url: SITE + href(s.lang, '/solutions/' + x.slug + '/').slice(1) } })),
