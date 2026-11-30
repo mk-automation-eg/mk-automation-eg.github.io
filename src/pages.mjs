@@ -218,6 +218,8 @@ export function projectsPage(s, opts) {
       <div id="pjList">
         <div class="pj-cat"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
         <ul class="pj-grid">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
+        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatProto}</h3><p class="pj-catp">${s.pjCatProtoP}</p>
+        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'proto').map((p) => projCard(s, p)).join('')}</ul></div>
         <div class="pj-cat"><h3 class="pj-cath">${s.pjCatOpen}</h3><p class="pj-catp">${s.pjCatOpenP}</p>
         <ul class="pj-grid">${s.projects.filter((p) => p.status === 'open').map((p) => projCard(s, p)).join('')}</ul></div>
       </div>

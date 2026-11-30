@@ -72,7 +72,7 @@ export default {
       [0, 'Water is low in Branch 4. A transfer is ready to approve.'],
     ],
     web: ['Order online', 'Fresh every day, delivered hot', 'Order now'],
-    code: ['faithfulness       0.96', 'answer_relevancy   0.91', 'hit@5 (reranked)   1.00', 'access_leaks       0'],
+    code: ['faithfulness       {{m.faithfulness}}', 'answer_relevancy   {{m.relevancy}}', 'hit@5 (reranked)   1.00', 'access_leaks       0'],
   },
   solHubTitle: 'Software Solutions | Custom Software, ERP and AI | MK Automation',
   solHubDesc: 'Custom software development, Odoo ERP, AI agents, business automation, web and mobile apps, dashboards and system integration by MK Automation in Cairo.',
@@ -177,7 +177,7 @@ export default {
           'Odoo Community is open source, so there is no Odoo Enterprise per-user subscription. Hosting, implementation, customisation and support are separate costs, quoted before you commit.',
         ],
         ['Device and POS integration', 'Fingerprint devices, point of sale databases and GPS trackers feed the ERP.'],
-        ['Tested at scale', 'The two largest ERPs our founder delivered carry more than 6,400 automated tests between them.'],
+        ['Tested at scale', 'The two largest ERPs our founder delivered carry more than {{m.tests}} automated tests between them.'],
       ],
       uses: [
         ['retail', 'Stock per branch, payroll for every store and sales reconciled each night.'],
@@ -238,7 +238,7 @@ export default {
         ['Live data, not guesses', 'The agent reads figures from your system at the moment it answers.'],
         ['Access rules respected', 'Each user only gets answers from data they are allowed to see.'],
         ['Confirm before acting', 'Orders and records are shown as a summary and saved only after yes.'],
-        ['Measured quality', 'Answers are tested on real questions; our open-source RAG engine scores 0.96 Ragas faithfulness.'],
+        ['Measured quality', 'Answers are tested on real questions; our open-source RAG engine scores {{m.faithfulness}} Ragas faithfulness.'],
       ],
       uses: [
         ['hospitality', 'Orders on WhatsApp sent straight to the kitchen screen.'],
@@ -648,7 +648,7 @@ export default {
       auto: ['Company-wide approvals and alerts', 'Reports prepared every morning', 'Data shared between departments'],
       flow: 'Department submits a request → approved on the phone → recorded in the ERP → reflected in the management dashboard',
       projects: ['retail-erp', 'mfg-erp', 'mgmt-agent'],
-      done: 'Two company-wide Odoo 19 ERPs with more than 6,400 automated tests between them.',
+      done: 'Two company-wide Odoo 19 ERPs with more than {{m.tests}} automated tests between them.',
       exp: true,
       why: 'Each department picked its own tool as the company grew. Now the tools do not talk, reports take days, and processes depend on a few people.',
       connect: ['Department tools', 'ERP', 'Email and WhatsApp', 'Reporting'],
@@ -781,6 +781,7 @@ export default {
     live: 'In production',
     open: 'Open source',
     demo: 'Demo',
+    proto: 'Prototype',
   },
   projects: [
     {
@@ -801,7 +802,7 @@ export default {
         'Nightly POS reconciliation',
         'Competitor price collection',
       ],
-      results: ['16 custom modules', 'More than 4,000 automated tests'],
+      results: ['16 custom modules', 'More than {{m.testsRetail}} automated tests'],
       tech: ['Odoo 19', 'Python', 'PostgreSQL', 'SQL Server', 'Docker', 'GitHub Actions'],
       demo: 'retail',
       prev: 'Attendance, payroll and branch sales were handled outside one shared system, and point of sale figures had to be matched with the books separately.',
@@ -821,7 +822,7 @@ export default {
         ],
         [
           'Quality',
-          ['4,000+ automated tests', 'CI on GitHub Actions', 'Docker'],
+          ['{{m.testsRetail}}+ automated tests', 'CI on GitHub Actions', 'Docker'],
         ],
       ],
     },
@@ -839,7 +840,7 @@ export default {
       approach: 'Each department’s process mapped into custom Odoo modules, with automated tests covering production, quality and payroll rules.',
       solution: 'An Odoo 19 ERP covering production and supply chain, quality control per batch, live GPS for delivery vehicles and sales representatives, and HR and payroll.',
       features: ['Production and supply chain', 'Quality control per batch', 'Live GPS for vehicles and sales reps', 'HR and payroll'],
-      results: ['16 custom modules', 'More than 2,400 automated tests'],
+      results: ['16 custom modules', 'More than {{m.testsMfg}} automated tests'],
       tech: ['Odoo 19', 'Python', 'PostgreSQL'],
       demo: 'factory',
       prev: 'Production, supply chain, quality and the delivery fleet were each managed in separate tools.',
@@ -859,7 +860,7 @@ export default {
         ],
         [
           'Quality',
-          ['2,400+ automated tests'],
+          ['{{m.testsMfg}}+ automated tests'],
         ],
       ],
     },
@@ -1025,7 +1026,12 @@ export default {
       approach: 'Retrieval quality and answer quality are measured separately, and an evaluation gate in CI blocks changes that make answers worse.',
       solution: 'Vector and keyword search in PostgreSQL with access control in the query, a cross-encoder reranker, read-only text-to-SQL, and an agent that grades its evidence and verifies its claims before answering.',
       features: ['Hybrid search with access control', 'Cross-encoder reranker', 'Read-only text-to-SQL', 'Answers with citations'],
-      results: ['Ragas faithfulness 0.96', 'Answer relevancy 0.91', 'Right passage in the top five for every answerable test question', 'No access leaks'],
+      results: [
+        'Ragas faithfulness {{m.faithfulness}}',
+        'Answer relevancy {{m.relevancy}}',
+        'Right passage in the top five for every answerable test question',
+        'No access leaks',
+      ],
       tech: ['FastAPI', 'PostgreSQL', 'pgvector', 'Redis', 'LangGraph'],
       code: 'https://github.com/Marwankhater/enterprise-rag-engine',
       prev: 'Answers from documents and from the sales database needed different tools and ignored who was asking.',
@@ -1062,7 +1068,7 @@ export default {
       approach: 'Every action goes through a confirmation step and runs with the user’s own permissions.',
       solution: 'Type a request in Odoo chat. The assistant finds the real customer and product, shows the total with tax, and saves only after you confirm.',
       features: ['Quotations and orders from chat', 'Matches real customers and products', 'Totals with tax computed by Odoo', 'Saves only after confirmation'],
-      results: ['84 automated tests in CI'],
+      results: ['{{m.odoobotTests}} automated tests in CI'],
       tech: ['Odoo 16', 'LLaMA 3.3', 'Groq', 'Python'],
       sk: {
         chat: [
@@ -1094,6 +1100,51 @@ export default {
         ],
       ],
     },
+    {
+      id: 'rasa-bot',
+      status: 'proto',
+      visual: 'chat',
+      industry: 'hospitality',
+      sol: ['ai-agents'],
+      tech: ['Rasa 3.6', 'Python', 'SQLite'],
+      code: 'https://github.com/Marwankhater/restaurant_Chatbot_assistant',
+      name: 'Restaurant reservation assistant',
+      indName: 'Hospitality',
+      summary: 'An Arabic and English chat assistant that checks table availability and books it, built to test conversation design before production agents.',
+      challenge: 'Explore how far a classic intent-based assistant can go for bookings in Arabic and English, and measure it properly.',
+      approach: 'Intent and entity models trained on Arabic and English examples, held-out data kept aside for honest accuracy, and end-to-end conversations tested in CI.',
+      solution: 'A Rasa 3 assistant that checks availability and books a table, with its own small database of slots.',
+      features: ['Arabic and English', 'Availability check', 'Table booking', 'End-to-end conversation tests'],
+      results: ['92 automated tests', 'Held-out intent accuracy 0.918', '5 of 5 end-to-end conversations pass'],
+      prev: 'Not a client project: an engineering experiment that informed our later production agents.',
+      integ: ['SQLite slot database'],
+      arch: [
+        [
+          'Chat',
+          ['Arabic or English message'],
+        ],
+        [
+          'Rasa 3.6',
+          ['Intent and entity models', 'Dialogue policies'],
+        ],
+        [
+          'Actions',
+          ['Availability check', 'Booking'],
+        ],
+        [
+          'Data',
+          ['SQLite'],
+        ],
+      ],
+      sk: {
+        chat: [
+          [1, 'I want a table for four tomorrow at 8'],
+          [0, 'A table for four is free tomorrow at 8 pm. Shall I book it?'],
+          [1, 'Yes'],
+          [0, 'Booked. See you tomorrow at 8.'],
+        ],
+      },
+    },
   ],
   whyKicker: 'Why MK Automation',
   whyH: 'More than developers. Your technology partner.',
@@ -1103,7 +1154,7 @@ export default {
     [
       'test',
       'Engineering excellence',
-      'Automated tests on every change. The two largest ERPs our founder delivered carry more than 6,400 between them.',
+      'Automated tests on every change. The two largest ERPs our founder delivered carry more than {{m.tests}} between them.',
     ],
     ['link', 'Connected ecosystems', 'Devices, point of sale, WhatsApp and partners working as one system.'],
     ['layers', 'Scalable architecture', 'Add branches, users and modules later without rebuilding what works.'],
@@ -1383,12 +1434,12 @@ export default {
     {
       k: 'test',
       h: 'Automated testing',
-      p: 'More than 6,400 automated tests across the two largest ERPs our founder delivered. OdooBot carries 84 tests in CI.',
+      p: 'More than {{m.tests}} automated tests across the two largest ERPs our founder delivered. OdooBot carries {{m.odoobotTests}} tests in CI.',
     },
     {
       k: 'shield',
       h: 'Measured AI quality',
-      p: 'Our open-source RAG engine is evaluated on every change: Ragas faithfulness 0.96, answer relevancy 0.91, no access leaks.',
+      p: 'Our open-source RAG engine is evaluated on every change: Ragas faithfulness {{m.faithfulness}}, answer relevancy {{m.relevancy}}, no access leaks.',
       link: ['https://github.com/Marwankhater/enterprise-rag-engine', 'See the code and results'],
     },
     {
@@ -1399,4 +1450,6 @@ export default {
   ],
   evArch: 'Example: how a multi-branch retail ERP connects',
   footSolExtra: [['/solutions/ai-agents-for-erp/', 'AI agents for ERP']],
+  pjCatProto: 'Prototypes and experimental projects',
+  pjCatProtoP: 'Engineering experiments that shaped our production work. They are not client deployments.',
 };

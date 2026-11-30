@@ -24,7 +24,7 @@ export default {
     dash: 'Today', dashK: [['Sales', '1.24M'], ['Orders', '842'], ['On shift', '46/52']],
     flow: ['POS', 'ERP', 'WhatsApp'],
   },
-  stats: [['25', 'ERP systems delivered by our founder'], ['6,400+', 'automated tests across the two largest ERPs our founder delivered'], ['13', 'live demos to try'], ['16 to 19', 'Odoo versions we work with']],
+  stats: [['{{m.erps}}', 'ERP systems delivered by our founder'], ['{{m.tests}}+', 'automated tests across the two largest ERPs our founder delivered'], ['{{m.demos}}', 'live demos to try'], ['{{m.odooVersions}}', 'Odoo versions we work with']],
 
   finderKicker: 'Start here',
   finderH: 'What are you looking to improve?',

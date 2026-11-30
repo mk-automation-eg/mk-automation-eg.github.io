@@ -32,7 +32,7 @@ export default {
     chans: [
       ['agents', 'WhatsApp assistant', 'Customers order, book and ask about their orders; managers ask about stock and sales. Runs in production for our clients.'],
       ['ai', 'Voice assistant', 'Answers calls, checks the order and records the result in your system. Runs in production for our clients.'],
-      ['erp', 'Internal assistant', 'Inside Odoo chat: type a request, check the summary, confirm. Our open-source OdooBot does this with 84 automated tests.'],
+      ['erp', 'Internal assistant', 'Inside Odoo chat: type a request, check the summary, confirm. Our open-source OdooBot does this with {{m.odoobotTests}} automated tests.'],
     ],
     capH: 'What agents can do',
     capP: 'We separate what already runs from what we build to order. We do not present roadmap ideas as features.',

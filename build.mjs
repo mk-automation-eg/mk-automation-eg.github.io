@@ -14,6 +14,7 @@ import ar from './src/copy/ar.mjs';
 import { renderWebsites } from './src/websites.mjs';
 import { solutionsHub, solutionPage, industriesPage, industryPage, projectsPage, caseStudyPage, aboutPage, contactPage, privacyPage } from './src/pages.mjs';
 import { SITE } from './src/layout.mjs';
+import metrics from './src/copy/metrics.mjs';
 import siteEn from './src/copy/site.en.mjs';
 import siteAr from './src/copy/site.ar.mjs';
 import extraEn from './src/copy/extra.en.mjs';
@@ -55,6 +56,15 @@ for (const [s, e, arts] of [[siteEn, extraEn, artsEn], [siteAr, extraAr, artsAr]
   html[p + 'about/index.html'] = aboutPage(s, opts);
   html[p + 'contact/index.html'] = contactPage(s, opts);
   html[p + 'privacy/index.html'] = privacyPage(s, opts);
+}
+// company figures come from one file, so they cannot drift apart between pages
+for (const f of Object.keys(html)) {
+  const lang = f.startsWith('ar/') ? 'ar' : 'en';
+  html[f] = html[f].replace(/\{\{m\.(\w+)\}\}/g, (_, k) => {
+    if (!metrics[k]) throw new Error(`unknown metric {{m.${k}}} in ${f}`);
+    const v = metrics[k].value;
+    return typeof v === 'string' ? v : v[lang];
+  });
 }
 const pages = Object.keys(html);
 

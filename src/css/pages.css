@@ -2884,3 +2884,7 @@ html[dir="rtl"] .rd-q legend {
     border-radius: 10px;
   }
 }
+.pj-st.proto {
+  background: rgba(242, 177, 52, 0.14);
+  color: #f2b134;
+}

@@ -42,7 +42,7 @@ export default [
       ['ul', ['Stock and sales figures for managers on WhatsApp.', 'Quotations prepared from a short message and confirmed before saving.', 'Customer order status answered without staff time.', 'A morning summary with the numbers that need attention.']],
       ['h', 'Where the limits are'],
       ['p', 'An agent should not answer everything. It answers from the data it is connected to, for what the user may see, and hands over to a person outside that. It should be tested on real questions from your own team before launch, and its answers reviewed regularly after.'],
-      ['p', 'Our open-source OdooBot shows this pattern: it matches the real customer and product, shows the total with tax computed by Odoo, and saves only after the user confirms, with 84 automated tests in CI.'],
+      ['p', 'Our open-source OdooBot shows this pattern: it matches the real customer and product, shows the total with tax computed by Odoo, and saves only after the user confirms, with {{m.odoobotTests}} automated tests in CI.'],
     ],
   },
   {
