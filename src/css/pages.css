@@ -2303,6 +2303,9 @@ html[dir="rtl"] .arts em svg {
 .art-body h2 {
   font-size: 23px;
 }
+.pg-ours-in p a {
+  text-decoration: underline;
+}
 .art-body a {
   overflow-wrap: anywhere;
 }
