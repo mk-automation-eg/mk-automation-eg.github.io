@@ -80,18 +80,20 @@ for (const path of ['/', '/ar/']) {
 
     if (width === 390) {
       // the honeypot stops bots, a person's message is sent with all fields
-      await page.evaluate(() => { document.querySelector('#fHoney').checked = true; });
+      await page.evaluate(() => { document.querySelector('#fHoney').value = 'http://spam.example'; });
       await page.fill('#fName', 'Smoke test');
       await page.fill('#fPhone', '+201000000000');
       await page.fill('#fProblem', 'Testing the form');
       await page.click('#send');
       await page.waitForTimeout(400);
-      if (sent) fail(where, 'form sent although the bot field was ticked');
+      if (sent) fail(where, 'form sent although the hidden bot field was filled');
       await page.reload({ waitUntil: 'load' });
       await page.fill('#fName', 'Smoke test');
       await page.fill('#fPhone', '+201000000000');
       await page.fill('#fEmail', 'test@example.com');
       await page.fill('#fProblem', 'Testing the form');
+      // sends in the first 3 seconds after loading are treated as bots
+      while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
       await page.click('#send');
       await page.waitForTimeout(800);
       if (!sent) fail(where, 'form did not send');
@@ -207,6 +209,7 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
       await page.fill('#cName', 'Smoke test');
       await page.fill('#cEmail', 'test@example.com');
       await page.fill('#cDesc', 'Testing the project form');
+      while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
       await page.click('#pjForm button[type=submit]');
       await page.waitForSelector('#pjStatus.ok', { timeout: 5000 }).catch(() => fail(where, 'no success message'));
       if (!sent || !sent.includes('Smoke test')) fail(where, 'form data not sent');

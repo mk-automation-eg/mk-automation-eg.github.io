@@ -225,7 +225,7 @@ export default [
         'ul',
         [
           'Decide whether branches order from a central warehouse or buy directly.',
-          'Use reordering rules so low stock triggers a suggestion, not a surprise.',
+          'Use reordering rules so low stock creates a purchase suggestion in time.',
           'Agree who approves transfers and how fast they must happen.',
         ],
       ],

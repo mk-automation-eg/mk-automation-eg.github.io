@@ -3820,7 +3820,8 @@
       );
     }
     const l = ve();
-    if (t("#fHoney").checked)
+    // a filled hidden field or a send within 3 seconds of loading is a bot; it gets a normal-looking reply
+    if (t("#fHoney").value || performance.now() < 3e3)
       return void Se("ok", `<b>${r.sentT}</b><span>${r.sentP}</span>`);
     // one message every 30 seconds from the same tab is plenty for a person
     if (Date.now() - (window.__mkSent || 0) < 3e4)

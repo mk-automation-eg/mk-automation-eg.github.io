@@ -277,7 +277,7 @@ export default {
       name: 'AI Solutions & Agents',
       title: 'AI Agent Development, WhatsApp AI and RAG Solutions in Egypt | MK Automation',
       desc: 'AI agents for WhatsApp and phone calls, customer support automation, RAG over company documents and LLM features connected to your ERP. Built by MK Automation.',
-      h1: 'AI assistants that work inside your systems, not beside them',
+      h1: 'AI assistants that work inside your systems',
       lead: 'Agents that answer customers and managers on WhatsApp and the phone from the systems they are connected to, take orders and bookings, and ask for confirmation before they change anything.',
       card: 'WhatsApp and voice agents, support automation and answers from your own documents.',
       outcome: 'Routine questions answered at any hour.',
@@ -296,7 +296,7 @@ export default {
         ['Assistants inside the ERP', 'Requests turned into checked actions, saved only after you confirm.'],
       ],
       caps: [
-        ['Live data, not guesses', 'The agent reads figures from your system at the moment it answers.'],
+        ['Answers from live data', 'The agent reads figures from your system at the moment it answers.'],
         ['Access rules respected', 'Each user only gets answers from data they are allowed to see.'],
         ['Confirm before acting', 'Orders and records are shown as a summary and saved only after yes.'],
         ['Measured quality', 'Answers are tested on real questions; our open-source RAG engine scores {{m.faithfulness}} Ragas faithfulness.'],
@@ -434,7 +434,7 @@ export default {
       name: 'Web & Mobile Development',
       title: 'Web Application and Mobile App Development in Egypt | MK Automation',
       desc: 'Corporate websites, business portals, e-commerce, web applications, admin dashboards and Android and iPhone apps in Arabic and English. Built by MK Automation.',
-      h1: 'Websites and apps that bring in work, not just traffic',
+      h1: 'Websites and apps that turn visits into work',
       lead: 'From a fast company website to a customer portal or a mobile app, built in Arabic and English, connected to your systems and tested on real phones.',
       card: 'Company websites, portals, e-commerce, web apps and Android and iPhone apps.',
       outcome: 'Visitors who become customers.',
@@ -454,7 +454,7 @@ export default {
       ],
       caps: [
         ['Phone first', 'Designed and tested on small screens before large ones.'],
-        ['Arabic done properly', 'Right-to-left layouts and typography, not a mirrored afterthought.'],
+        ['Arabic done properly', 'Right-to-left layouts and typography designed from the start.'],
         ['Connected', 'Leads, orders and bookings land in your ERP or CRM.'],
         ['Fast and findable', 'Light pages, structured data and clean URLs for search engines.'],
       ],
@@ -500,7 +500,7 @@ export default {
       name: 'Business Intelligence & Data Analytics',
       title: 'Business Intelligence, Dashboards and Reporting Systems | MK Automation',
       desc: 'Business dashboards, KPI monitoring, reporting systems and data integration that give managers reliable numbers. Built on your ERP and data by MK Automation.',
-      h1: 'See what is happening in your business today, not at month end',
+      h1: 'See what is happening in your business today',
       lead: 'We bring your data together, check it, and turn it into dashboards and reports for each department, with an alert the moment something moves.',
       card: 'Dashboards, KPI alerts and reporting built on checked data from your own sources.',
       outcome: 'Decisions on today’s numbers.',
@@ -520,7 +520,7 @@ export default {
       caps: [
         ['Reconciled at the source', 'Figures are checked against each other before anyone sees them.'],
         ['Delivered where people look', 'On screen, by email or as a WhatsApp summary each morning.'],
-        ['Explained, not just shown', 'An assistant can explain what changed and why.'],
+        ['Numbers with their explanation', 'An assistant can explain what changed and why.'],
         ['Built on your data', 'No copying into a separate tool your team must learn.'],
       ],
       uses: [
@@ -603,7 +603,7 @@ export default {
         ['Data validation', 'Check and clean the data on both sides before connecting them.'],
         ['Integration', 'Build each link with retries, logging and clear error messages.'],
         ['Reconciliation', 'Automatic checks that both systems still agree.'],
-        ['Monitoring', 'Alerts when a link fails, so it is fixed in minutes, not weeks.'],
+        ['Monitoring', 'Alerts when a link fails, so it is fixed within minutes.'],
       ],
       faq: [
         [
@@ -1311,7 +1311,7 @@ export default {
   whyH: 'More than developers. Your technology partner.',
   why: [
     ['target', 'Business-first thinking', 'We ask what slows you down before we ask what to build.'],
-    ['case', 'Built around your needs', 'Your branches, approvals and reports shape the system, not a template.'],
+    ['case', 'Built around your needs', 'Your branches, approvals and reports shape the system.'],
     [
       'test',
       'Engineering excellence',

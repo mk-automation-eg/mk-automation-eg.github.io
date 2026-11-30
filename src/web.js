@@ -39,7 +39,8 @@
       const bad = checks.filter(([sel, ok]) => !check(sel, ok));
       if (bad.length) { $(bad[0][0]).focus(); return; }
       if (Date.now() - lastSent < 30000) { say('bad', d.wait); return; }
-      if (form.botcheck.checked) return;
+      // a filled hidden field or a send within 3 seconds of loading is a bot; it gets a normal-looking reply
+      if (form.botcheck.value || performance.now() < 3000) { say('ok', d.ok); return; }
       btn.disabled = true;
       const label = btnText.textContent;
       btnText.textContent = d.sending;

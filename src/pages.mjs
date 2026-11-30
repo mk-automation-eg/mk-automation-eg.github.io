@@ -332,7 +332,7 @@ export function contactPage(s, opts) {
         <input type="hidden" name="access_key" value="${FORM_KEY}">
         <input type="hidden" name="subject" value="${esc(f.subject)}">
         <input type="hidden" name="from_name" value="MK Automation website">
-        <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="sr" aria-hidden="true"><label for="pjHoney">Leave this empty</label><input type="text" name="botcheck" id="pjHoney" tabindex="-1" autocomplete="off"></div>
         <div class="fstatus" id="pjStatus" role="status" tabindex="-1" hidden></div>
         <div class="row">
           <div class="field"><label for="cName">${f.name}</label><input id="cName" name="name" autocomplete="name" required maxlength="120" aria-describedby="eCName" data-err="${esc(f.errName)}"><span class="ferr" id="eCName"></span></div>

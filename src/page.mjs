@@ -334,7 +334,7 @@ ${toolsBand(s, e)}
         <input type="hidden" name="access_key" value="${FORM_KEY}">
         <input type="hidden" name="subject" id="fSubj" value="${esc(c.subject)}">
         <input type="hidden" name="from_name" value="MK Automation website">
-        <input type="checkbox" name="botcheck" id="fHoney" class="hidden" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="sr" aria-hidden="true"><label for="fHoney">Leave this empty</label><input type="text" name="botcheck" id="fHoney" tabindex="-1" autocomplete="off"></div>
         <div class="fstatus" id="fStatus" role="status" tabindex="-1" hidden></div>
         <div class="field"><label for="fName">${c.f.name}</label><input id="fName" name="name" autocomplete="name" aria-describedby="eName"><span class="ferr" id="eName"></span></div>
         <div class="row">
