@@ -37,4 +37,7 @@ const sketches = {
   code: (s) => `<div class="sk sk-code"><div class="sk-bar"><i></i><i></i><i></i><b>eval</b></div><pre dir="ltr">${s.code.join('\n')}</pre></div>`,
 };
 // `d` is the language's sample data (site copy `sk`), optionally overridden per project
-export const sketch = (kind, d) => `<div class="sk-wrap" aria-hidden="true">${sketches[kind](d)}</div>`;
+// with a label it is announced as one image (for example "Illustration with sample data: <project>"); without one it is decorative
+export const sketch = (kind, d, label = '') => (label
+  ? `<div class="sk-wrap" role="img" aria-label="${label.replace(/"/g, '&quot;')}"><div class="sk-in" aria-hidden="true">${sketches[kind](d)}</div></div>`
+  : `<div class="sk-wrap" aria-hidden="true"><div class="sk-in">${sketches[kind](d)}</div></div>`);

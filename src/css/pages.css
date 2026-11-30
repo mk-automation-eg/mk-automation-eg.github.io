@@ -2888,3 +2888,23 @@ html[dir="rtl"] .rd-q legend {
   background: rgba(242, 177, 52, 0.14);
   color: #f2b134;
 }
+
+/* project visuals: one frame size everywhere (16:10), content faded at the edge instead of cut */
+.pj .sk-wrap,
+.story-vis .sk-wrap {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.pj .sk-in,
+.story-vis .sk-in {
+  height: 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, #000 78%, transparent);
+}
+.pj .sk,
+.story-vis .sk {
+  min-height: 100%;
+}
+.cs-vis .sk-wrap {
+  aspect-ratio: auto;
+}
