@@ -228,7 +228,7 @@ ${header(s, '/')}
           <div class="field"><label for="fCompany">${c.f.company}</label><input id="fCompany" name="company" autocomplete="organization"></div>
           <fieldset class="field"><legend>${c.f.need}</legend><div class="pills" id="pills"></div></fieldset>
         </details>
-        <p class="fhelp">${s.form.privacy}</p>
+        <p class="fhelp">${s.form.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>
         <div class="sendrow">
           <button class="btn primary" id="send" type="submit">${sendSvg}<span id="sendL">${c.f.send}</span></button>
           <a class="btn wa" id="sendWa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${waSvg}<span>${s.waTalk}</span></a>

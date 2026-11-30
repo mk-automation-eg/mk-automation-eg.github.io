@@ -244,7 +244,7 @@ export function contactPage(s, opts) {
           ${select('cBudget', 'budget', f.budget.replace(/ \(.*\)$/, ''), f.budgets.map((t) => [t, t]), false, f.optional)}
         </div>
         <div class="field"><label for="cDesc">${f.desc}</label><textarea id="cDesc" name="message" required maxlength="3000" aria-describedby="hCDesc eCDesc" data-err="${esc(f.errDesc)}"></textarea><span class="fhelp" id="hCDesc">${f.descHint}</span><span class="ferr" id="eCDesc"></span></div>
-        <p class="fhelp ct-privacy">${f.privacy}</p>
+        <p class="fhelp ct-privacy">${f.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>
         <div class="sendrow">
           <button class="btn primary" type="submit">${sendSvg}<span>${f.send}</span></button>
           <a class="btn wa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}<span>${s.waTalk}</span></a>
@@ -253,4 +253,23 @@ export function contactPage(s, opts) {
     </div>
   </section>`;
   return page(s, path, { title: s.ctTitle, desc: s.ctDesc, ld }, main, opts);
+}
+
+// ------------------------------------------------------------------ privacy
+export function privacyPage(s, opts) {
+  const path = '/privacy/';
+  const v = s.pv;
+  const fill = (t) => t.replace('{MAIL}', `<a href="mailto:${MAIL}"><bdi dir="ltr">${MAIL}</bdi></a>`).replace('{PHONE}', `<bdi dir="ltr">${PHONE}</bdi>`);
+  const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [v.kicker, path]]),
+    { '@type': 'WebPage', url: SITE + href(s.lang, path).slice(1), name: v.title, about: { '@id': SITE + '#business' }, inLanguage: s.lang }] };
+  const main = `${pageHero(s, [[s.home, '/'], [v.kicker, path]], v.kicker, v.h1, v.lead)}
+  <section class="s-sec alt" aria-label="${esc(v.h1)}">
+    <div class="s-wrap">
+      <article class="pv">
+        <p class="pv-date">${v.updated}</p>
+        ${v.sections.map(([h, ps, list]) => `<h2>${h}</h2>${ps.map((p) => `<p>${fill(p)}</p>`).join('')}${list ? `<ul class="pg-dots">${list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('\n        ')}
+      </article>
+    </div>
+  </section>`;
+  return page(s, path, { title: v.title, desc: v.desc, ld }, main, opts);
 }

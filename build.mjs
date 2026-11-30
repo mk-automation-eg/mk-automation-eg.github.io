@@ -12,7 +12,7 @@ import { renderPage } from './src/page.mjs';
 import en from './src/copy/en.mjs';
 import ar from './src/copy/ar.mjs';
 import { renderWebsites } from './src/websites.mjs';
-import { solutionsHub, solutionPage, industriesPage, projectsPage, aboutPage, contactPage } from './src/pages.mjs';
+import { solutionsHub, solutionPage, industriesPage, projectsPage, aboutPage, contactPage, privacyPage } from './src/pages.mjs';
 import { SITE } from './src/layout.mjs';
 import siteEn from './src/copy/site.en.mjs';
 import siteAr from './src/copy/site.ar.mjs';
@@ -40,6 +40,7 @@ for (const s of [siteEn, siteAr]) {
   html[p + 'projects/index.html'] = projectsPage(s, opts);
   html[p + 'about/index.html'] = aboutPage(s, opts);
   html[p + 'contact/index.html'] = contactPage(s, opts);
+  html[p + 'privacy/index.html'] = privacyPage(s, opts);
 }
 const pages = Object.keys(html);
 

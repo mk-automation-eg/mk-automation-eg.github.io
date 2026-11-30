@@ -143,7 +143,7 @@ for (const path of ['/websites/', '/ar/websites/']) {
 
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
 const slugs = ['custom-software', 'erp-odoo', 'ai-agents', 'business-automation', 'web-mobile', 'business-intelligence', 'system-integration'];
-const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', '/projects/', '/about/', '/contact/'];
+const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', '/projects/', '/about/', '/contact/', '/privacy/'];
 for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
   for (const width of [320, 1366]) {
     const where = `${path} @${width}`;

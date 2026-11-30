@@ -708,3 +708,29 @@ html[dir="rtl"] .ind-flow i {
   margin: 0 0 4px;
   font: 700 21px var(--f-head);
 }
+
+/* privacy policy */
+.pv {
+  max-width: 760px;
+}
+.pv-date {
+  margin: 0 0 8px;
+  color: var(--c-dim);
+  font-size: 14.5px;
+}
+.pv h2 {
+  margin: 34px 0 10px;
+  font: 700 21px/1.4 var(--f-head);
+}
+.pv p {
+  margin: 0 0 12px;
+  color: var(--c-dim);
+  line-height: 1.75;
+}
+.pv a,
+.ct-privacy a,
+#askForm .fhelp a {
+  color: var(--c-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
