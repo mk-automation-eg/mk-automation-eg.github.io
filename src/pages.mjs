@@ -1,11 +1,13 @@
-// Inner pages: solutions hub and the seven solution pages, industries, projects, about and contact.
-// Every page is rendered in English and Arabic from src/copy/site.{en,ar}.mjs.
+// Inner pages: solutions (hub and seven services), industries (hub and eight pages), case studies
+// (hub and one page per project), about, contact and privacy. Every page is rendered in English and
+// Arabic from src/copy/site.{en,ar}.mjs.
 import {
   SITE, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
+import { art, sketch } from './art.mjs';
 
-const page = (s, path, meta, main, opts) => `${head(s, { path, ...meta, ...opts })}
+export const page = (s, path, meta, main, opts) => `${head(s, { path, ...meta, ...opts })}
 <body class="pg">
 ${header(s, path)}
 <main id="main" tabindex="-1">
@@ -18,9 +20,14 @@ ${footer(s, path)}
 `;
 
 const solBy = (s, slug) => s.solutions.find((x) => x.slug === slug);
-const demoHref = (s, k) => href(s.lang, '/') + '#demo-' + k;
+const indBy = (s, id) => s.industries.find((d) => d.id === id);
+const pjBy = (s, id) => s.projects.find((p) => p.id === id);
+export const demoHref = (s, k) => href(s.lang, '/') + '#demo-' + k;
+export const solHref = (s, slug) => href(s.lang, `/solutions/${slug}/`);
+const indHref = (s, id) => href(s.lang, `/industries/${id}/`);
+export const pjHref = (s, id) => href(s.lang, `/projects/${id}/`);
 
-const pageHero = (s, trail, kicker, h1, lead, ctas = '') => `<section class="s-hero pg-hero">
+export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<section class="s-hero pg-hero${side ? ' has-side' : ''}">
     <div class="s-wrap">
       <div>
         ${crumbs(s, trail)}
@@ -29,53 +36,78 @@ const pageHero = (s, trail, kicker, h1, lead, ctas = '') => `<section class="s-h
         <p class="s-lead">${lead}</p>
         ${ctas}
       </div>
+      ${side ? `<div class="pg-side">${side}</div>` : ''}
     </div>
   </section>`;
 
-const ctas = (s, extra = '', need = '') => `<div class="s-cta">
-          <a class="s-btn primary" href="${href(s.lang, '/contact/')}${need ? '?need=' + need : ''}">${s.ctaPrimary}</a>
+export const ctas = (s, extra = '', need = '', label = '') => `<div class="s-cta">
+          <a class="s-btn primary" href="${href(s.lang, '/contact/')}${need ? '?need=' + need : ''}">${label || s.ctaPrimary}</a>
           ${extra || `<a class="s-btn ghost" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>`}
         </div>`;
 
-const sec = (id, kicker, h, body, alt = false, p = '') => `<section class="s-sec${alt ? ' alt' : ''}" aria-labelledby="${id}">
+export const sec = (id, kicker, h, body, alt = false, p = '') => `<section class="s-sec${alt ? ' alt' : ''}" aria-labelledby="${id}">
     <div class="s-wrap">
       <div class="s-head">${kicker ? `<p class="s-kicker">${kicker}</p>` : ''}<h2 id="${id}">${h}</h2>${p ? `<p>${p}</p>` : ''}</div>
       ${body}
     </div>
   </section>`;
 
-// a solution summary card, used on the home page and the solutions hub
+export const archDiagram = (layers) => `<ol class="arch">${layers.map(([h, items]) => `<li><b>${h}</b><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol>`;
+export const numbered = (items, cls = 'pg-num') => `<ol class="${cls}">${items.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`;
+export const faqBlock = (items) => `<div class="s-faq">${items.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}</div>`;
+export const faqLd = (s, url, items) => ({ '@type': 'FAQPage', '@id': url + '#faq', inLanguage: s.lang, mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+
+// a capability card for a solution, used on the home page and the solutions hub
 export function solCard(s, x) {
   return `<li class="pg-card">
-          <span class="s-ico">${icon(x.icon)}</span>
-          <h3><a href="${href(s.lang, '/solutions/' + x.slug + '/')}">${x.name}</a></h3>
+          <div class="pg-art">${art(x.art)}</div>
+          <h3><a href="${solHref(s, x.slug)}">${x.name}</a></h3>
           <p>${x.card}</p>
+          <p class="pg-out">${x.outcome}</p>
           <ul class="pg-ticks">${x.points.map((t) => `<li>${t}</li>`).join('')}</ul>
           <span class="pg-more" aria-hidden="true">${s.learnMore}${icon('arrow')}</span>
         </li>`;
 }
 
-// a project card; `full` adds the challenge and solution text
-export function projCard(s, p, full = true) {
+// an industry card with its own accent colour
+export function indCard(s, d) {
+  return `<li class="ind-card" style="--acc:${d.accent}"><a href="${indHref(s, d.id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${d.card}</span><em>${s.indOpen}${icon('arrow')}</em></a></li>`;
+}
+
+// a project card for grids (hub, related work); the whole card opens the case study
+export function projCard(s, p) {
   const inds = p.ind || [p.industry];
   return `<li class="pj" data-ind="${inds.join(' ')}" data-sol="${p.sol.join(' ')}" data-tech="${p.tech.map((t) => esc(t)).join('|')}">
+          ${sketch(p.visual, { ...s.sk, ...(p.sk || {}) })}
           <div class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></div>
-          <h3>${p.name}</h3>
-          ${full ? `<dl>
-            <dt>${s.pjChallenge}</dt><dd>${p.challenge}</dd>
-            <dt>${s.pjSolution}</dt><dd>${p.solution}</dd>
-          </dl>` : `<p>${p.solution}</p>`}
-          ${p.results.length ? `<ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
-          <p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>
-          ${p.demo || p.code ? `<div class="pj-acts">${p.demo ? `<a href="${demoHref(s, p.demo)}">${s.tryDemo}${icon('arrow')}</a>` : ''}${p.code ? `<a href="${p.code}" target="_blank" rel="noopener">${s.pjCode}${icon('arrow')}</a>` : ''}</div>` : ''}
+          <h3><a href="${pjHref(s, p.id)}">${p.name}</a></h3>
+          <p>${p.summary}</p>
+          ${p.results.length ? `<ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.slice(0, 2).map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
+          <span class="pg-more" aria-hidden="true">${s.openCase}${icon('arrow')}</span>
         </li>`;
+}
+
+// a featured project told as a story, used on the home page
+export function projStory(s, p, i) {
+  const steps = [[s.pjChallenge, p.challenge], [s.pjApproach, p.approach], [s.pjSolution, p.solution]];
+  return `<article class="story${i % 2 ? ' flip' : ''}" aria-labelledby="st-${p.id}">
+        <div class="story-vis">${sketch(p.visual, { ...s.sk, ...(p.sk || {}) })}<p class="sk-note">${s.sampleNote}</p></div>
+        <div class="story-txt">
+          <p class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></p>
+          <h3 id="st-${p.id}">${p.name}</h3>
+          <dl>${steps.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>
+          <ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>
+          <p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>
+          <p class="story-acts"><a href="${pjHref(s, p.id)}">${s.openCase}${icon('arrow')}</a>${p.demo ? `<a href="${demoHref(s, p.demo)}" data-demo="${p.demo}">${s.tryDemo}${icon('arrow')}</a>` : ''}</p>
+        </div>
+      </article>`;
 }
 
 // ------------------------------------------------------------------ solutions
 export function solutionsHub(s, opts) {
   const path = '/solutions/';
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.solHubKicker, path]]),
-    { '@type': 'ItemList', itemListElement: s.solutions.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + href(s.lang, '/solutions/' + x.slug + '/').slice(1), name: x.name })) }] };
+    { '@type': 'ItemList', itemListElement: s.solutions.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + solHref(s, x.slug).slice(1), name: x.name })) }] };
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, path]], s.solHubKicker, s.solHubH1, s.solHubLead, ctas(s))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
@@ -88,64 +120,84 @@ export function solutionsHub(s, opts) {
   return page(s, path, { title: s.solHubTitle, desc: s.solHubDesc, ld }, main, opts);
 }
 
-export function solutionPage(s, x, opts) {
+export function solutionPage(s, x, opts, after = '') {
   const path = '/solutions/' + x.slug + '/';
+  const url = SITE + href(s.lang, path).slice(1);
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s),
     crumbsLd(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.name, path]]),
-    { '@type': 'Service', '@id': SITE + href(s.lang, path).slice(1) + '#service', name: x.name, description: x.desc, serviceType: x.name, provider: { '@id': SITE + '#business' }, areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Place', name: 'Middle East' }], inLanguage: s.lang }] };
-  const projects = (x.projects || []).map((id) => s.projects.find((p) => p.id === id)).filter(Boolean);
+    { '@type': 'Service', '@id': url + '#service', name: x.name, description: x.desc, serviceType: x.name, provider: { '@id': SITE + '#business' }, areaServed: [{ '@type': 'Country', name: 'Egypt' }, { '@type': 'Place', name: 'Middle East' }], inLanguage: s.lang },
+    faqLd(s, url, x.faq)] };
+  const projects = (x.projects || []).map((id) => pjBy(s, id)).filter(Boolean);
   const startLinks = [
     x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '',
     x.extra ? `<a class="s-btn ghost" href="${href(s.lang, x.extra[0])}">${x.extra[1]}</a>` : '',
   ].join('');
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.short, path]], x.name, x.h1, x.lead,
-    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug))}
-  ${sec('what-h', '', s.solWhat, `<ul class="pg-feats">${x.what.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
-  ${sec('why-h', '', s.solWhy, `<ul class="pg-why">${x.why.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
-  ${sec('uses-h', '', s.solUses, `<ul class="pg-uses">${x.uses.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
-  ${sec('how-h', '', s.solHow, `<ol class="s-steps pg-steps">${s.process.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`)}
-  <section class="s-sec alt" aria-labelledby="start-h">
-    <div class="s-wrap pg-start">
-      <div><h2 id="start-h">${s.solStart}</h2><p>${x.start}</p>${startLinks ? `<div class="s-cta">${startLinks}</div>` : ''}</div>
-    </div>
-  </section>
-  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p, false)).join('')}</ul>`) : ''}
-  <section class="s-sec alt pg-others" aria-label="${esc(s.solHubKicker)}">
+    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta), art(x.art))}
+  ${sec('prob-h', '', s.solProblems, `<ul class="pg-probs">${x.problems.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
+  <section class="s-sec pg-ours" aria-labelledby="ours-h">
     <div class="s-wrap">
-      <ul class="pg-chips">${s.solutions.filter((y) => y !== x).map((y) => `<li><a href="${href(s.lang, '/solutions/' + y.slug + '/')}">${icon(y.icon)}${y.short}</a></li>`).join('')}</ul>
+      <div class="pg-ours-in"><h2 id="ours-h">${s.solOurs}</h2><p>${x.ours}</p>${startLinks ? `<div class="s-cta">${startLinks}</div>` : ''}</div>
     </div>
   </section>
-  ${endCta(s)}`;
+  ${after}
+  ${sec('what-h', '', s.solWhat, `<ul class="pg-feats">${x.what.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
+  ${sec('caps-h', '', s.solCaps, `<ul class="pg-caps">${x.caps.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
+  ${sec('uses-h', '', s.solUses, `<ul class="pg-uses">${x.uses.map(([id, p]) => { const d = indBy(s, id); return `<li style="--acc:${d.accent}"><a href="${indHref(s, id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${p}</span></a></li>`; }).join('')}</ul>`, true)}
+  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
+  ${sec('how-h', '', s.solHow, numbered(x.approach), true)}
+  <section class="s-sec" id="faq" aria-labelledby="faq-h">
+    <div class="s-wrap">
+      <div class="s-head"><h2 id="faq-h">${s.solFaq}</h2></div>
+      ${faqBlock(x.faq)}
+    </div>
+  </section>
+  ${endCta(s, { btn: x.cta, need: x.slug })}`;
   return page(s, path, { title: x.title, desc: x.desc, ld }, main, opts);
 }
 
 // ------------------------------------------------------------------ industries
 export function industriesPage(s, opts) {
   const path = '/industries/';
-  const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, path]])] };
+  const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, path]]),
+    { '@type': 'ItemList', itemListElement: s.industries.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + indHref(s, d.id).slice(1), name: d.name })) }] };
+  const group = (id, h, p, list, alt) => sec(id, '', h, `<ul class="ind-grid">${list.map((d) => indCard(s, d)).join('')}</ul>`, alt, p);
   const main = `${pageHero(s, [[s.home, '/'], [s.indKicker, path]], s.indKicker, s.indH1, s.indLead, ctas(s))}
-  <section class="s-sec alt" aria-label="${esc(s.indKicker)}">
-    <div class="s-wrap">
-      <ul class="pg-jump">${s.industries.map((d) => `<li><a href="#${d.id}">${icon(d.icon)}${d.name}</a></li>`).join('')}</ul>
-      <div class="ind-list">
-      ${s.industries.map((d) => `<article class="ind" id="${d.id}" aria-labelledby="${d.id}-h">
-        <header><span class="s-ico">${icon(d.icon)}</span><h2 id="${d.id}-h">${d.name}</h2></header>
-        <div class="ind-cols">
-          <div><h3>${s.indChallenges}</h3><ul class="pg-dots">${d.challenges.map((t) => `<li>${t}</li>`).join('')}</ul></div>
-          <div><h3>${s.indAuto}</h3><ul class="pg-ticks">${d.auto.map((t) => `<li>${t}</li>`).join('')}</ul></div>
-          <div><h3>${s.indSolutions}</h3><ul class="ind-sol">${d.solutions.map((k) => { const x = solBy(s, k); return `<li><a href="${href(s.lang, '/solutions/' + k + '/')}">${icon(x.icon)}${x.short}</a></li>`; }).join('')}</ul></div>
-        </div>
-        <p class="ind-flow"><b>${s.indFlow}:</b> ${d.flow.split(' → ').map((t) => `<span>${t}</span>`).join('<i aria-hidden="true">→</i>')}</p>
-        ${d.done ? `<p class="ind-done"><b>${s.indDone}:</b> ${d.done}</p>` : ''}
-      </article>`).join('\n      ')}
-      </div>
-    </div>
-  </section>
+  ${group('exp-h', s.indExp, s.indExpP, s.industries.filter((d) => d.exp), true)}
+  ${group('can-h', s.indCan, s.indCanP, s.industries.filter((d) => !d.exp), false)}
   ${endCta(s)}`;
   return page(s, path, { title: s.indTitle, desc: s.indDesc, ld }, main, opts);
 }
 
-// ------------------------------------------------------------------ projects
+export function industryPage(s, d, opts) {
+  const path = `/industries/${d.id}/`;
+  const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.name, path]])] };
+  const projects = (d.projects || []).map((id) => pjBy(s, id)).filter(Boolean);
+  const main = `<div class="ind-page" style="--acc:${d.accent}">
+  ${pageHero(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.short, path]], d.exp ? `${d.name} · ${s.indExp}` : `${d.name} · ${s.indCan}`, d.h1, d.lead, ctas(s, '', '', d.cta), `<span class="ind-big">${icon(d.icon)}</span>`)}
+  ${sec('ch-h', '', s.indChallenges, `<ul class="pg-probs">${d.challenges.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
+  <section class="s-sec pg-ours" aria-labelledby="why-h">
+    <div class="s-wrap"><div class="pg-ours-in"><h2 id="why-h">${s.indWhy}</h2><p>${d.why}</p></div></div>
+  </section>
+  <section class="s-sec alt" aria-labelledby="auto-h">
+    <div class="s-wrap ind-two">
+      <div><h2 id="auto-h">${s.indAuto}</h2><ul class="pg-ticks">${d.auto.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+      <div><h2>${s.indConnect}</h2><ul class="pg-dots">${d.connect.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    </div>
+  </section>
+  <section class="s-sec pg-ours" aria-labelledby="build-h">
+    <div class="s-wrap"><div class="pg-ours-in"><h2 id="build-h">${s.indBuild}</h2><p>${d.build}</p>${d.done ? `<p class="ind-done"><b>${s.indDone}:</b> ${d.done}</p>` : ''}</div></div>
+  </section>
+  ${sec('flow-h', '', s.indFlow, `<ol class="ind-flow">${d.flow.split(' → ').map((x) => `<li>${x}</li>`).join('')}</ol>`, true)}
+  ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`)}
+  ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])), true)}
+  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
+  ${endCta(s, { btn: d.cta })}
+  </div>`;
+  return page(s, path, { title: d.title, desc: d.desc, ld }, main, opts);
+}
+
+// ------------------------------------------------------------------ case studies
 export function projectsPage(s, opts) {
   const path = '/projects/';
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.pjKicker, path]])] };
@@ -163,13 +215,65 @@ export function projectsPage(s, opts) {
         ${sel('fTech', s.pjFilterTech, techs.map((t) => [t, t]))}
         <p class="pj-count" id="pjCount" role="status" aria-live="polite"></p>
       </div>
-      <ul class="pj-grid" id="pjList">${s.projects.map((p) => projCard(s, p)).join('')}
-      </ul>
+      <div id="pjList">
+        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
+        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
+        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatOpen}</h3><p class="pj-catp">${s.pjCatOpenP}</p>
+        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'open').map((p) => projCard(s, p)).join('')}</ul></div>
+      </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
+      <p class="sk-note">${s.sampleNote}</p>
+    </div>
+  </section>
+  <section class="s-sec" aria-labelledby="demo-h">
+    <div class="s-wrap">
+      <div class="s-head"><h2 id="demo-h">${s.pjCatDemo}</h2><p>${s.pjCatDemoP}</p></div>
+      <ul class="pj-demos">${s.demos.map(([k, h, p]) => `<li><a href="${demoHref(s, k)}"><small>${s.demoLabel}</small><b>${h}</b><span>${p}</span></a></li>`).join('')}</ul>
     </div>
   </section>
   ${endCta(s)}`;
   return page(s, path, { title: s.pjTitle, desc: s.pjDesc, ld }, main, opts);
+}
+
+export function caseStudyPage(s, p, opts) {
+  const path = `/projects/${p.id}/`;
+  const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]]),
+    { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@id': SITE + '#founder' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1) }] };
+  const others = s.projects.filter((q) => q !== p && q.sol.some((k) => p.sol.includes(k))).slice(0, 3);
+  const links = [
+    p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemo}</a>` : '',
+    p.code ? `<a class="s-btn ghost" href="${p.code}" target="_blank" rel="noopener">${s.pjCode}</a>` : '',
+  ].join('');
+  const story = [
+    [s.pjChallenge, `<p>${p.challenge}</p>`],
+    [s.pjPrev, `<p>${p.prev}</p>`],
+    [s.pjSolution, `<p>${p.solution}</p>`],
+    [s.pjApproach, `<p>${p.approach}</p>`],
+    [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
+    ...(p.integ && p.integ.length ? [[s.pjInteg, `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>`]] : []),
+  ];
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], `${p.indName} · ${s.pjStatus[p.status]}`, p.name, p.summary, ctas(s, links, '', s.ctaCase))}
+  <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
+    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.visual, { ...s.sk, ...(p.sk || {}) })}<p class="sk-note">${s.sampleNote}</p></div>
+  </section>
+  <section class="s-sec" aria-labelledby="ov-h">
+    <div class="s-wrap cs-grid">
+      <div class="cs-story">
+        <h2 class="cs-h" id="ov-h">${s.pjOverview}</h2>
+        ${story.map(([h, body], i) => `<div class="cs-step"><span>${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3>${body}</div>`).join('')}
+      </div>
+      <aside class="cs-side">
+        <h3>${s.pjFilterInd}</h3><p>${p.indName}</p>
+        ${p.results.length ? `<h3>${s.pjResult}</h3><ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : ''}
+        <h3>${s.pjTech}</h3><p class="pj-tech">${p.tech.map((x) => `<bdi>${x}</bdi>`).join('')}</p>
+        <h3>${s.pjRelated}</h3><ul class="cs-sols">${p.sol.map((k) => `<li><a href="${solHref(s, k)}">${solBy(s, k).short}</a></li>`).join('')}</ul>
+      </aside>
+    </div>
+  </section>
+  ${p.arch ? sec('arch-h', '', s.pjArch, archDiagram(p.arch), true) : ''}
+  ${others.length ? sec('more-h', '', s.pjMore, `<ul class="pj-grid">${others.map((q) => projCard(s, q)).join('')}</ul>`) : ''}
+  ${endCta(s, { btn: s.ctaCase })}`;
+  return page(s, path, { title: `${p.name} | ${s.pjKicker} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld }, main, opts);
 }
 
 // ------------------------------------------------------------------ about
@@ -242,6 +346,9 @@ export function contactPage(s, opts) {
         <div class="row">
           ${select('cNeed', 'solution', f.solution, [...s.solutions.map((x) => [x.slug, x.short]), ['other', f.solutionOther]], false, f.optional)}
           ${select('cBudget', 'budget', f.budget.replace(/ \(.*\)$/, ''), f.budgets.map((t) => [t, t]), false, f.optional)}
+        </div>
+        <div class="row">
+          ${select('cTime', 'timeline', f.timeline, f.timelines.map((t) => [t, t]), false, f.optional)}
         </div>
         <div class="field"><label for="cDesc">${f.desc}</label><textarea id="cDesc" name="message" required maxlength="3000" aria-describedby="hCDesc eCDesc" data-err="${esc(f.errDesc)}"></textarea><span class="fhelp" id="hCDesc">${f.descHint}</span><span class="ferr" id="eCDesc"></span></div>
         <p class="fhelp ct-privacy">${f.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>

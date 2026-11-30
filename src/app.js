@@ -5040,3 +5040,19 @@
       "Escape" === e.key && navEl.classList.contains("open") && (setMenu(!1), menuBtn.focus());
     }));
 })();
+
+// solution finder on the home page: one option shown at a time, nothing is collected
+(() => {
+  const opts = [...document.querySelectorAll("#finder .fo")];
+  if (!opts.length) return;
+  const pick = (b) => {
+    opts.forEach((o) => {
+      const on = o === b;
+      o.setAttribute("aria-pressed", on);
+      document.getElementById(o.dataset.fp).classList.toggle("on", on);
+    });
+    // on one-column layouts the answer sits below the options, so bring it into view
+    if (innerWidth <= 1080) document.getElementById(b.dataset.fp).scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  opts.forEach((b) => b.addEventListener("click", () => pick(b)));
+})();

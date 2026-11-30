@@ -44,12 +44,14 @@
       const label = btnText.textContent;
       btnText.textContent = d.sending;
       try {
-        const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        // same JSON request as the home page form, which is proven to deliver
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.success === false) throw new Error(j.message || r.status);
         lastSent = Date.now();
         form.reset();
         say('ok', d.ok);
+        track('form-submit');
       } catch {
         say('bad', d.fail);
       } finally {
@@ -72,12 +74,115 @@
         c.hidden = !show;
         n += show;
       });
+      // hide a category heading when none of its projects match
+      $$('.pj-cat', list).forEach((c) => { c.hidden = !$$('.pj', c).some((x) => !x.hidden); });
       count.textContent = fmt(n);
       none.hidden = n > 0;
     };
     box.hidden = false;
     box.addEventListener('change', apply);
     apply();
+  }
+
+  // click tracking: counts only when the site owner has switched GoatCounter on (no script, no counting otherwise)
+  const track = (name) => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true }); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a, button');
+    if (!a) return;
+    if (a.dataset.track) track(a.dataset.track);
+    else if (a.href && a.href.startsWith('https://wa.me/')) track('whatsapp-click');
+  });
+
+  // AI + ERP demo: scripted conversations with sample data, played one step at a time
+  const box = $('.cd-box');
+  if (box) {
+    const tabs = $$('.cd-tab');
+    const setup = (cd) => {
+      const msgs = $$('.cd-m', cd), steps = $$('.cd-steps li', cd), next = $('.cd-next', cd);
+      let i = 0;
+      const show = () => {
+        msgs.forEach((m, j) => m.classList.toggle('in', j < i));
+        const reached = i ? +msgs[i - 1].dataset.step : -1;
+        steps.forEach((s, j) => { s.classList.toggle('done', j <= reached); s.classList.toggle('now', j === reached); });
+        const waiting = i && msgs[i - 1].dataset.act === 'confirm';
+        next.hidden = i >= msgs.length || waiting;
+        next.textContent = i ? box.dataset.next : box.dataset.play;
+        if (i === msgs.length) track('demo-complete-' + cd.dataset.demoId);
+      };
+      next.addEventListener('click', () => { if (!i) track('demo-start-' + cd.dataset.demoId); i++; show(); });
+      $$('.cd-ok', cd).forEach((b) => b.addEventListener('click', () => { b.disabled = true; i++; show(); }));
+      $('.cd-reset', cd).addEventListener('click', () => { i = 0; $$('.cd-ok', cd).forEach((b) => { b.disabled = false; }); show(); next.focus(); });
+      show();
+    };
+    $$('.cd', box).forEach(setup);
+    tabs.forEach((b) => b.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-pressed', x === b));
+      $$('.cd', box).forEach((cd) => cd.classList.toggle('on', cd.id === b.dataset.cd));
+    }));
+  }
+
+  // ERP readiness self-assessment: scored in the browser, nothing is sent
+  const rd = $('#rdForm');
+  if (rd) {
+    const out = $('#rdOut'), d = rd.dataset;
+    const levels = JSON.parse(d.levels), texts = JSON.parse(d.texts), areas = JSON.parse(d.areas), nexts = JSON.parse(d.next);
+    rd.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const score = {};
+      $$('.rd-q', rd).forEach((q, i) => {
+        const v = +((rd.querySelector('input[name="q' + i + '"]:checked') || {}).value || 0);
+        (score[q.dataset.area] = score[q.dataset.area] || []).push(v);
+      });
+      const level = (vals) => { const avg = vals.reduce((a, b) => a + b, 0) / (vals.length * 2); return avg < 0.4 ? 0 : avg < 0.75 ? 1 : 2; };
+      const res = Object.keys(areas).map((k) => [k, level(score[k] || [0])]);
+      $('#rdAreas').innerHTML = '';
+      $('#rdNext').innerHTML = '';
+      res.forEach(([k, l]) => {
+        const li = document.createElement('li');
+        li.className = 'lv' + l;
+        li.innerHTML = '<b></b><span class="lv"></span><p></p>';
+        li.querySelector('b').textContent = areas[k];
+        li.querySelector('.lv').textContent = levels[l];
+        li.querySelector('p').textContent = texts[l];
+        $('#rdAreas').append(li);
+      });
+      const weak = res.filter(([, l]) => l < 2).sort((a, b) => a[1] - b[1]);
+      if (!weak.length) { const p = document.createElement('li'); p.textContent = d.allgood; $('#rdNext').append(p); }
+      weak.forEach(([k]) => {
+        const [link, name, text] = nexts[k];
+        const li = document.createElement('li');
+        li.innerHTML = '<a><span><b></b><small></small></span></a>';
+        li.querySelector('a').href = link;
+        li.querySelector('b').textContent = name;
+        li.querySelector('small').textContent = text;
+        $('#rdNext').append(li);
+      });
+      rd.hidden = true;
+      out.hidden = false;
+      out.focus();
+      track('readiness-complete');
+    });
+    $('#rdAgain').addEventListener('click', () => { out.hidden = true; rd.hidden = false; rd.reset(); $('legend', rd).scrollIntoView({ block: 'start' }); });
+  }
+
+  // automation savings calculator: plain arithmetic on the visitor's own inputs
+  const roi = $('#roiForm');
+  if (roi) {
+    // Western digits in both languages, like the rest of the site
+    const lang = document.documentElement.lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US';
+    const num = (n) => Math.round(n).toLocaleString(lang);
+    const val = (k) => Math.max(0, parseFloat(roi.elements[k].value) || 0);
+    const calc = () => {
+      const monthly = (val('emp') * val('tasks') * val('min') * val('days')) / 60;
+      const annual = monthly * 12, cost = annual * val('cost');
+      $('#roiM').textContent = num(monthly);
+      $('#roiY').textContent = num(annual);
+      $('#roiC').textContent = num(cost);
+      $$('.roi-t tbody tr').forEach((tr) => { const p = +tr.dataset.p / 100; $('.h', tr).textContent = num(annual * p); $('.c', tr).textContent = num(cost * p); });
+    };
+    roi.addEventListener('input', calc);
+    roi.addEventListener('submit', (e) => { e.preventDefault(); calc(); track('roi-calculated'); });
+    calc();
   }
 
   const frame = $('.ws-frame'), screen = $('.ws-screen'), panel = $('#wsPanel'), url = $('.ws-url');

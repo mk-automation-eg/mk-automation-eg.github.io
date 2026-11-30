@@ -143,7 +143,11 @@ for (const path of ['/websites/', '/ar/websites/']) {
 
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
 const slugs = ['custom-software', 'erp-odoo', 'ai-agents', 'business-automation', 'web-mobile', 'business-intelligence', 'system-integration'];
-const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', '/projects/', '/about/', '/contact/', '/privacy/'];
+const industries = ['retail', 'healthcare', 'manufacturing', 'logistics', 'hospitality', 'services', 'education', 'enterprise'];
+const cases = ['retail-erp', 'mfg-erp', 'mgmt-agent', 'order-agents', 'smb-erp', 'web-apps', 'rag-engine', 'odoobot'];
+const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', ...industries.map((d) => `/industries/${d}/`), '/projects/', ...cases.map((c) => `/projects/${c}/`), '/about/', '/contact/', '/privacy/',
+  '/solutions/ai-agents-for-erp/', '/egypt/', '/pricing/', '/tools/erp-readiness/', '/tools/roi-calculator/', '/insights/',
+  ...['when-you-need-a-custom-erp', 'ai-agents-inside-odoo', 'replacing-excel-with-erp', 'odoo-multi-branch'].map((a) => `/insights/${a}/`)];
 for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
   for (const width of [320, 1366]) {
     const where = `${path} @${width}`;
@@ -172,6 +176,30 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
       const shown = await page.$$eval('#pjList .pj', (c) => c.filter((x) => !x.hidden).length);
       if (!shown || shown === (await page.locator('#pjList .pj').count())) fail(where, `solution filter shows ${shown} projects`);
     }
+    if (path.endsWith('/ai-agents-for-erp/') && width === 1366) {
+      // play the quotation demo to the end, including the confirmation
+      await page.click('.cd-tab[data-cd="cd-quote"]');
+      for (let k = 0; k < 10; k++) {
+        const next = page.locator('#cd-quote .cd-next');
+        if (await next.isVisible()) { await next.click(); continue; }
+        const ok = page.locator('#cd-quote .cd-m.in .cd-ok:not([disabled])');
+        if (await ok.count()) { await ok.first().click(); continue; }
+        break;
+      }
+      const shown = await page.locator('#cd-quote .cd-m.in').count(), total = await page.locator('#cd-quote .cd-m').count();
+      if (shown !== total) fail(where, `quotation demo stopped at message ${shown} of ${total}`);
+    }
+    if (path.endsWith('/erp-readiness/') && width === 1366) {
+      const qs = await page.locator('.rd-q').count();
+      for (let i = 0; i < qs; i++) await page.check(`input[name="q${i}"][value="${i % 3}"]`);
+      await page.click('#rdForm button[type=submit]');
+      if (!(await page.isVisible('#rdOut')) || !(await page.locator('#rdAreas li').count())) fail(where, 'readiness results not shown');
+    }
+    if (path.endsWith('/roi-calculator/') && width === 1366) {
+      await page.fill('#roi-emp', '2'); await page.fill('#roi-tasks', '10'); await page.fill('#roi-min', '6'); await page.fill('#roi-days', '20'); await page.fill('#roi-cost', '50');
+      const m = (await page.textContent('#roiM')).replace(/[^0-9]/g, '');
+      if (m !== '40') fail(where, `calculator shows ${m} monthly hours, expected 40`);
+    }
     if (path.endsWith('/contact/') && width === 1366) {
       await page.click('#pjForm button[type=submit]');
       if (!(await page.textContent('#eCName'))) fail(where, 'empty form shows no error');
@@ -182,6 +210,7 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
       await page.click('#pjForm button[type=submit]');
       await page.waitForSelector('#pjStatus.ok', { timeout: 5000 }).catch(() => fail(where, 'no success message'));
       if (!sent || !sent.includes('Smoke test')) fail(where, 'form data not sent');
+      if (sent && !sent.trim().startsWith('{')) fail(where, 'form is not sent as JSON');
     }
     if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
     await page.close();

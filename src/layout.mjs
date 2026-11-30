@@ -8,6 +8,8 @@ export const PHONE = '+20 120 285 3088';
 export const MAIL = 'marwanashraf410@gmail.com';
 // Web3Forms access keys are public by design: the key only lets a form send mail to the owner's inbox.
 export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
+// GoatCounter site code (cookie-free page counts). Empty = no analytics script at all.
+export const GOATCOUNTER = '';
 
 export const logo = readFileSync('src/partials/logo.svg', 'utf8').trim();
 export const plainLogo = logo.replace('role="img" aria-label="MK"', 'aria-hidden="true" focusable="false"');
@@ -50,11 +52,11 @@ export const sendSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 export function csp(cspHash) {
   return [
     "default-src 'self'",
-    `script-src 'self' '${cspHash}'`,
+    `script-src 'self' '${cspHash}'${GOATCOUNTER ? ' https://gc.zgo.at' : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data:",
-    "connect-src 'self' https://api.web3forms.com",
+    `img-src 'self' data:${GOATCOUNTER ? ` https://${GOATCOUNTER}.goatcounter.com` : ''}`,
+    `connect-src 'self' https://api.web3forms.com${GOATCOUNTER ? ` https://${GOATCOUNTER}.goatcounter.com` : ''}`,
     "form-action https://api.web3forms.com",
     "base-uri 'self'",
     "object-src 'none'",
@@ -106,7 +108,8 @@ export function head(s, { path, title, desc, ld, inlineScript, cspHash, og }) {
 ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['alexandria-latin-600-700', 'ibm-plex-sans-latin']).map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n')}
 <link rel="stylesheet" href="/style.css?v=00000000">
 <script>${inlineScript}</script>
-</head>`;
+${GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+` : ''}</head>`;
 }
 
 // the organisation every page's structured data points to
@@ -169,7 +172,7 @@ export function footer(s, path) {
       </div>
       <div>
         <h2 class="s-fh">${s.footSolutions}</h2>
-        <ul class="s-flinks">${s.solutions.map((x) => `<li><a href="${href(s.lang, '/solutions/' + x.slug + '/')}">${x.short}</a></li>`).join('')}</ul>
+        <ul class="s-flinks">${(s.footSolExtra || []).map(([p, t]) => `<li><a href="${href(s.lang, p)}">${t}</a></li>`).join('')}${s.solutions.map((x) => `<li><a href="${href(s.lang, '/solutions/' + x.slug + '/')}">${x.short}</a></li>`).join('')}</ul>
       </div>
       <div>
         <h2 class="s-fh">${s.footCo}</h2>
@@ -190,13 +193,13 @@ export function footer(s, path) {
 }
 
 // closing call to action used at the end of inner pages
-export function endCta(s, { h, p } = {}) {
+export function endCta(s, { h, p, btn, need } = {}) {
   return `<section class="s-sec" aria-labelledby="end-h">
     <div class="s-wrap">
       <div class="ws-end">
         <div><h2 id="end-h">${h || s.endH}</h2><p>${p || s.endP}</p></div>
         <div class="s-cta">
-          <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaStart}</a>
+          <a class="s-btn primary" href="${href(s.lang, '/contact/')}${need ? '?need=' + need : ''}">${btn || s.ctaStart}</a>
           <a class="s-btn ghost" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
       </div>
