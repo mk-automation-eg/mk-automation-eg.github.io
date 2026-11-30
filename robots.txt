@@ -1,4 +1,5 @@
-# MK Automation (https://mk-automation-eg.github.io). Every public page may be crawled.
+# MK Automation (https://mk-automation-eg.github.io). Search engines and AI search may crawl every public page;
+# AI model training crawlers may not (owner's decision, 2026-11-30).
 
 # Search engines and AI search crawlers: allowed, so the site can appear and be cited in search answers.
 User-agent: Googlebot
@@ -8,12 +9,14 @@ User-agent: Claude-SearchBot
 User-agent: PerplexityBot
 Allow: /
 
-# AI model training crawlers: allowed for now. Blocking them does not remove the site from Google, Bing or
-# AI search results (each company documents this). Whether to allow training is the owner's decision.
+# AI model training crawlers: blocked. Each company documents that this does not remove the site from
+# Google, Bing or AI search results.
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: Google-Extended
-Allow: /
+User-agent: Applebot-Extended
+User-agent: CCBot
+Disallow: /
 
 # Everyone else
 User-agent: *
