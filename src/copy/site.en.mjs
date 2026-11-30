@@ -165,6 +165,18 @@ export default {
         'The number of processes and screens, integrations, data migration, user roles and how much is truly custom.',
         'A discovery call, then a short workshop that produces a written scope, timeline and price.',
       ],
+      visual: 'erp',
+      sk: {
+        erp: [
+          'Requests · This week',
+          [
+            ['Purchasing', 'Waiting approval', '9'],
+            ['Maintenance', 'Open jobs', '23'],
+            ['Finance', 'Approved today', '41'],
+            ['Stores', 'Delivered', '17'],
+          ],
+        ],
+      },
     },
     {
       slug: 'erp-odoo',
@@ -255,6 +267,7 @@ export default {
         'Number of modules and branches, how far your process differs from the standard, integrations, data migration and training.',
         'A free 30-minute call, then a fit-gap study that compares standard Odoo with your process.',
       ],
+      visual: 'erp',
     },
     {
       slug: 'ai-agents',
@@ -340,6 +353,7 @@ export default {
         'Number of conversations and actions, data sources, languages and channels, plus AI model and WhatsApp message fees.',
         'Pick the two or three conversations that cost your team most time, then try our demo on a sample of them.',
       ],
+      visual: 'chat',
     },
     {
       slug: 'business-automation',
@@ -403,6 +417,14 @@ export default {
         'How many processes, how many systems they touch, and how exceptions must be handled.',
         'List the five tasks your team repeats most; we estimate which ones to automate first.',
       ],
+      visual: 'chat',
+      sk: {
+        chat: [
+          [0, 'Purchase request 214: 40 cartons of water for Branch 4, total 6,200. Approve?'],
+          [1, 'Approve'],
+          [0, 'Approved. The supplier order is sent and the branch has been told.'],
+        ],
+      },
     },
     {
       slug: 'web-mobile',
@@ -468,6 +490,7 @@ export default {
         'Number of pages or screens, languages, integrations, e-commerce and app platforms.',
         'Share two sites you like and what you want visitors to do; we propose a structure.',
       ],
+      visual: 'web',
     },
     {
       slug: 'business-intelligence',
@@ -531,6 +554,12 @@ export default {
         'Number of sources, how clean they are, how many reports and how fresh the data must be.',
         'List the decisions you make weekly and the numbers behind them.',
       ],
+      visual: 'dash',
+      sk: {
+        dash: [
+          [['Sales today', '1.24M'], ['Gross margin', '31%'], ['Stock alerts', '3']],
+        ],
+      },
     },
     {
       slug: 'system-integration',
@@ -596,6 +625,18 @@ export default {
         'Number of systems and links, data volume, real-time versus scheduled, and how clean the data is.',
         'List your systems and where data is typed twice; we map the links that save most time.',
       ],
+      visual: 'erp',
+      sk: {
+        erp: [
+          'Sync · Last hour',
+          [
+            ['Point of sale', 'Sales imported', '1,326'],
+            ['Fingerprint', 'Punches synced', '418'],
+            ['WhatsApp', 'Messages', '96'],
+            ['Bank', 'Payments matched', '57'],
+          ],
+        ],
+      },
     },
   ],
   indTitle: 'Industries | Retail, Manufacturing, Healthcare, Logistics and More | MK Automation',
@@ -1092,6 +1133,12 @@ export default {
           ['Sales', 'Stock', 'Bookings', 'Accounting'],
         ],
       ],
+      sk: {
+        erp: [
+          'Today',
+          [['Cinema', 'Seats booked', '184'], ['Library', 'Books on loan', '62'], ['Shop', 'Items in stock', '1,240'], ['Shop', 'Running low', '7']],
+        ],
+      },
     },
     {
       id: 'web-apps',

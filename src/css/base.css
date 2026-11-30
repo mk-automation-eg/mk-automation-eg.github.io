@@ -2478,8 +2478,10 @@ html[lang="ar"] {
 [hidden] {
   display: none !important;
 }
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 body, h1, h2, h3 {
   color: var(--ink);
