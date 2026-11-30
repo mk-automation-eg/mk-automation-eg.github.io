@@ -1,4 +1,5 @@
-// Websites page: phone menu, sample-site switcher (business and device) and the sample cart.
+// Script for every page except home: phone menu, the project inquiry form, project filters,
+// and on the websites page the sample-site switcher (business and device) and the sample cart.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,6 +10,75 @@
   menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
+
+  // project inquiry form (contact page): checked here, then sent to Web3Forms
+  const form = $('#pjForm');
+  if (form) {
+    const status = $('#pjStatus'), btn = $('button[type=submit]', form), btnText = $('span', btn), d = form.dataset;
+    const need = new URLSearchParams(location.search).get('need');
+    if (need && $(`#cNeed option[value="${CSS.escape(need)}"]`)) $('#cNeed').value = need;
+    const say = (cls, text) => { status.className = 'fstatus ' + cls; status.textContent = text; status.hidden = false; status.focus(); };
+    const checks = [
+      ['#cName', (v) => v.length >= 2],
+      ['#cEmail', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)],
+      ['#cPhone', (v) => !v || v.replace(/\D/g, '').length >= 8],
+      ['#cDesc', (v) => v.length >= 10],
+    ];
+    const check = (sel, ok) => {
+      const el = $(sel), err = $('#' + el.getAttribute('aria-describedby').split(' ').pop());
+      const good = ok(el.value.trim());
+      el.setAttribute('aria-invalid', !good);
+      err.textContent = good ? '' : el.dataset.err;
+      return good;
+    };
+    // errors appear on submit and clear while typing; checking on blur would move the Send button under the pointer
+    checks.forEach(([sel, ok]) => $(sel).addEventListener('input', () => { if ($(sel).getAttribute('aria-invalid') === 'true') check(sel, ok); }));
+    let lastSent = 0;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bad = checks.filter(([sel, ok]) => !check(sel, ok));
+      if (bad.length) { $(bad[0][0]).focus(); return; }
+      if (Date.now() - lastSent < 30000) { say('bad', d.wait); return; }
+      if (form.botcheck.checked) return;
+      btn.disabled = true;
+      const label = btnText.textContent;
+      btnText.textContent = d.sending;
+      try {
+        const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+        lastSent = Date.now();
+        form.reset();
+        say('ok', d.ok);
+      } catch {
+        say('bad', d.fail);
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = label;
+      }
+    });
+  }
+
+  // project filters (projects page); without JavaScript every project simply stays visible
+  const list = $('#pjList');
+  if (list) {
+    const box = $('#pjFilters'), cards = $$('.pj', list), count = $('#pjCount'), none = $('#pjNone');
+    const fmt = document.documentElement.lang === 'ar' ? (n) => `${n} من ${cards.length}` : (n) => `${n} of ${cards.length}`;
+    const apply = () => {
+      const ind = $('#fInd').value, sol = $('#fSol').value, tech = $('#fTech').value;
+      let n = 0;
+      cards.forEach((c) => {
+        const show = (!ind || c.dataset.ind.split(' ').includes(ind)) && (!sol || c.dataset.sol.split(' ').includes(sol)) && (!tech || c.dataset.tech.split('|').includes(tech));
+        c.hidden = !show;
+        n += show;
+      });
+      count.textContent = fmt(n);
+      none.hidden = n > 0;
+    };
+    box.hidden = false;
+    box.addEventListener('change', apply);
+    apply();
+  }
 
   const frame = $('.ws-frame'), screen = $('.ws-screen'), panel = $('#wsPanel'), url = $('.ws-url');
   if (!frame) return;

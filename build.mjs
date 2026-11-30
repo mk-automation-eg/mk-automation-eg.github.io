@@ -12,22 +12,47 @@ import { renderPage } from './src/page.mjs';
 import en from './src/copy/en.mjs';
 import ar from './src/copy/ar.mjs';
 import { renderWebsites } from './src/websites.mjs';
+import { solutionsHub, solutionPage, industriesPage, projectsPage, aboutPage, contactPage } from './src/pages.mjs';
+import { SITE } from './src/layout.mjs';
+import siteEn from './src/copy/site.en.mjs';
+import siteAr from './src/copy/site.ar.mjs';
 import webEn from './src/copy/websites.en.mjs';
 import webAr from './src/copy/websites.ar.mjs';
 
 const check = process.argv.includes('--check');
-const pages = ['index.html', 'ar/index.html', 'websites/index.html', 'ar/websites/index.html'];
-const cssParts = ['src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css'];
+const cssParts = ['src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css', 'src/css/pages.css'];
 
 // pages are rendered from the template; the tiny inline script is allowed by its hash in the CSP
 const inlineScript = "document.documentElement.classList.add('js')";
 const cspHash = 'sha256-' + createHash('sha256').update(inlineScript).digest('base64');
+const opts = { inlineScript, cspHash };
 const html = {
-  'index.html': renderPage(en, { inlineScript, cspHash }),
-  'ar/index.html': renderPage(ar, { inlineScript, cspHash }),
-  'websites/index.html': renderWebsites(webEn, { inlineScript, cspHash }),
-  'ar/websites/index.html': renderWebsites(webAr, { inlineScript, cspHash }),
+  'index.html': renderPage(en, siteEn, opts),
+  'ar/index.html': renderPage(ar, siteAr, opts),
+  'websites/index.html': renderWebsites(webEn, siteEn, opts),
+  'ar/websites/index.html': renderWebsites(webAr, siteAr, opts),
 };
+for (const s of [siteEn, siteAr]) {
+  const p = s.lang === 'ar' ? 'ar/' : '';
+  html[p + 'solutions/index.html'] = solutionsHub(s, opts);
+  for (const x of s.solutions) html[`${p}solutions/${x.slug}/index.html`] = solutionPage(s, x, opts);
+  html[p + 'industries/index.html'] = industriesPage(s, opts);
+  html[p + 'projects/index.html'] = projectsPage(s, opts);
+  html[p + 'about/index.html'] = aboutPage(s, opts);
+  html[p + 'contact/index.html'] = contactPage(s, opts);
+}
+const pages = Object.keys(html);
+
+// sitemap: every English page with its Arabic twin
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages.map((f) => {
+    const path = f.replace(/index\.html$/, '');
+    const en = path.replace(/^ar\//, '');
+    return `  <url><loc>${SITE}${path}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="ar" href="${SITE}ar/${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/></url>`;
+  }).join('\n')}
+</urlset>
+`;
 
 const js = (await transform(readFileSync('src/app.js', 'utf8'), {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
@@ -51,7 +76,7 @@ const [purged] = await new PurgeCSS().purge({
 const css = (await transform(purged.css, { loader: 'css', minify: true, charset: 'utf8' })).code;
 
 const v = createHash('sha256').update(js).update(webJs).update(css).digest('hex').slice(0, 8);
-const out = { 'app.js': js, 'web.js': webJs, 'style.css': css };
+const out = { 'app.js': js, 'web.js': webJs, 'style.css': css, 'sitemap.xml': sitemap };
 for (const p of pages) {
   out[p] = html[p]
     .replace(/((?:app|web)\.js\?v=)[0-9a-f]+/g, `$1${v}`)

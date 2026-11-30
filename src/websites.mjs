@@ -1,6 +1,6 @@
 // Renders websites/index.html and ar/websites/index.html: the page for small businesses,
 // with live sample sites drawn in HTML so search engines and visitors without JavaScript see them too.
-import { SITE, WA, MAIL, logo, esc, waLink, waSvg } from './page.mjs';
+import { SITE, WA, MAIL, esc, waLink, waSvg, header, footer } from './layout.mjs';
 
 const ic = {
   speed: '<path d="M12 14l4-6"/><path d="M4.5 18a9 9 0 1 1 15 0"/>',
@@ -37,11 +37,10 @@ function sampleSite(c, b, i) {
 </div>`;
 }
 
-export function renderWebsites(c, { inlineScript, cspHash }) {
+export function renderWebsites(c, s, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const up = ar ? '../../' : '../';
   const url = SITE + (ar ? 'ar/' : '') + 'websites/';
-  const other = SITE + (ar ? '' : 'ar/') + 'websites/';
   const home = SITE + (ar ? 'ar/' : '');
   const csp = [
     "default-src 'self'", `script-src 'self' '${cspHash}'`, "style-src 'self' 'unsafe-inline'",
@@ -66,7 +65,6 @@ export function renderWebsites(c, { inlineScript, cspHash }) {
       { '@type': 'FAQPage', '@id': url + '#faq', inLanguage: c.lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.join(' ') } })) },
     ],
   };
-  const plainLogo = logo.replace('role="img" aria-label="MK"', 'aria-hidden="true" focusable="false"');
 
   return `<!doctype html>
 <html lang="${c.lang}" dir="${ar ? 'rtl' : 'ltr'}">
@@ -108,20 +106,7 @@ ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['ale
 <script>${inlineScript}</script>
 </head>
 <body class="ws-page">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="mkg" gradientUnits="userSpaceOnUse" x1="1838" y1="-1490" x2="3470" y2="0"><stop offset="0" stop-color="#33BDF2"/><stop offset="1" stop-color="#3AD6B5"/></linearGradient></defs></svg>
-<a class="s-skip" href="#main">${c.skip}</a>
-<header class="s-header">
-  <div class="s-wrap">
-    <a class="s-logo" href="../" aria-label="MK Automation">${logo}<span class="s-word">Automation</span></a>
-    <nav class="s-nav" id="nav" aria-label="${esc(c.navLabel)}">
-      ${c.nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}
-      <a class="s-btn light" href="${waLink(c.waHello)}" target="_blank" rel="noopener">${c.ctaTalk}</a>
-    </nav>
-    <a class="s-lang" id="lang" href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a>
-    <a class="s-btn light sm" href="${waLink(c.waHello)}" target="_blank" rel="noopener">${c.ctaTalk}</a>
-    <button type="button" class="s-menu" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="${esc(c.menu)}"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  </div>
-</header>
+${header(s, '/websites/')}
 
 <main id="main" tabindex="-1">
   <section class="s-hero ws-hero" id="hero">
@@ -223,29 +208,7 @@ ${(ar ? ['alexandria-arabic-600-700', 'ibm-plex-sans-arabic-arabic-400'] : ['ale
   </section>
 </main>
 
-<footer class="s-footer">
-  <div class="s-wrap">
-    <div class="s-fcols ws-fcols">
-      <div>
-        <a class="s-logo" href="../" aria-label="MK Automation">${plainLogo}<span class="s-word">Automation</span></a>
-        <p>${c.footDesc}</p>
-      </div>
-      <div>
-        <h2 class="s-fh">MK Automation</h2>
-        <ul class="s-flinks">${c.nav.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}<li><a href="${other}" hreflang="${ar ? 'en' : 'ar'}" lang="${ar ? 'en' : 'ar'}">${c.otherLang}</a></li></ul>
-      </div>
-      <div>
-        <h2 class="s-fh">${c.footCt}</h2>
-        <address class="s-flinks">
-          <a href="mailto:${MAIL}"><bdi dir="ltr">${MAIL}</bdi></a>
-          <a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp&nbsp;<bdi dir="ltr">+20 120 285 3088</bdi></a>
-          <span>${c.city}</span>
-        </address>
-      </div>
-    </div>
-    <div class="s-fine"><span>${ar ? '© 2026 MK Automation · إم كي أوتوميشن' : '© 2026 MK Automation'}</span><span>${c.odooNote}</span></div>
-  </div>
-</footer>
+${footer(s, '/websites/')}
 <script src="${up}web.js?v=00000000" defer></script>
 </body>
 </html>

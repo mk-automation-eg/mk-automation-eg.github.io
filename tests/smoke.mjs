@@ -4,15 +4,16 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 const server = createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  if (p.endsWith('/')) p += 'index.html';
+  if (/[\\/]$/.test(p)) p += 'index.html'; // normalize() turns '/' into '\' on Windows
   try {
     const body = await readFile(join(root, p));
     res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' });
@@ -135,6 +136,53 @@ for (const path of ['/websites/', '/ar/websites/']) {
     await page.click('#wsPanel .ws-site[data-biz="shop"] .w-add');
     const count = await page.textContent('#wsPanel .ws-site[data-biz="shop"] .w-count');
     if (count !== '1') fail(where, `cart shows ${count} after adding one item`);
+    if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
+    await page.close();
+  }
+}
+
+// inner pages: no errors, one h1, no sideways scroll, every page in both languages
+const slugs = ['custom-software', 'erp-odoo', 'ai-agents', 'business-automation', 'web-mobile', 'business-intelligence', 'system-integration'];
+const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', '/projects/', '/about/', '/contact/'];
+for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
+  for (const width of [320, 1366]) {
+    const where = `${path} @${width}`;
+    const page = await browser.newPage({ viewport: { width, height: 820 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
+    let sent = null;
+    await page.route('https://api.web3forms.com/**', async (r) => {
+      sent = (r.request().postDataBuffer() || '').toString();
+      // like the real Web3Forms API, allow the cross-origin read
+      await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' });
+    });
+    await page.goto(base + path, { waitUntil: 'load' });
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
+    const h1 = await page.locator('h1').count();
+    if (h1 !== 1) fail(where, `${h1} h1 elements`);
+    if (width === 320) {
+      await page.click('#menuBtn');
+      if (!(await page.isVisible('#nav a'))) fail(where, 'phone menu does not open');
+    }
+    if (path.endsWith('/projects/')) {
+      await page.selectOption('#fSol', 'ai-agents');
+      const shown = await page.$$eval('#pjList .pj', (c) => c.filter((x) => !x.hidden).length);
+      if (!shown || shown === (await page.locator('#pjList .pj').count())) fail(where, `solution filter shows ${shown} projects`);
+    }
+    if (path.endsWith('/contact/') && width === 1366) {
+      await page.click('#pjForm button[type=submit]');
+      if (!(await page.textContent('#eCName'))) fail(where, 'empty form shows no error');
+      if (sent !== null) fail(where, 'empty form was sent');
+      await page.fill('#cName', 'Smoke test');
+      await page.fill('#cEmail', 'test@example.com');
+      await page.fill('#cDesc', 'Testing the project form');
+      await page.click('#pjForm button[type=submit]');
+      await page.waitForSelector('#pjStatus.ok', { timeout: 5000 }).catch(() => fail(where, 'no success message'));
+      if (!sent || !sent.includes('Smoke test')) fail(where, 'form data not sent');
+    }
     if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
     await page.close();
   }

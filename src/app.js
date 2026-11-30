@@ -4980,14 +4980,21 @@
       (Ne.innerHTML = ""),
       (je.innerHTML = ""),
       (He.hidden = !0),
-      Oe.hidden || Qe("start"),
-      (document.title = l[e].t);
-    const d = document.querySelector('meta[name="description"]');
-    if ((d && (d.content = l[e].d), r))
+      Oe.hidden || Qe("start");
+    // the page already carries its own title and description; only an in-page language switch replaces them
+    if (r) {
+      document.title = l[e].t;
+      const d = document.querySelector('meta[name="description"]');
+      d && (d.content = l[e].d);
       try {
         history.replaceState(null, "", "ar" === e ? i + "ar/" : i);
       } catch (e) {}
+    }
     r = !0;
+    // links such as /#demo-retail from the other pages open that demo
+    const dh = /^#demo-([a-z]+)$/.exec(location.hash);
+    if (dh && A.includes(dh[1]) && dh[1] !== $) te(dh[1], !1);
+    dh && setTimeout(() => t("#demos").scrollIntoView({ block: "start" }), 60);
   }
   yt(n),
     t("#lang").addEventListener("click", (e) => {
