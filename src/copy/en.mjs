@@ -41,7 +41,7 @@ export default {
     ['{{m.systems}}', 'systems delivered to clients'],
     ['{{m.demos}}', 'live demos you can try'],
     ['{{m.odooVersions}}', 'Odoo versions we work with'],
-    ['{{m.tests}}+', 'automated tests across our two largest ERP projects'],
+    ['{{m.testsAll}}+', 'automated tests across our projects'],
   ],
   probKicker: 'Where it hurts',
   probH: 'What is slowing your business down?',
