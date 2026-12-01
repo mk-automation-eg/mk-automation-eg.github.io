@@ -1,0 +1,114 @@
+// Checks on every AI reply before a visitor sees it. A prompt alone cannot stop a model from inventing a price, a
+// reply time, a guarantee or a project detail, so these rules live in code: a reply that breaks one is rewritten once
+// (mario.js), and whatever still breaks a critical rule is cut out sentence by sentence.
+
+const latinDigits = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+// numbers as plain digits: "4,207" and "4207" are the same number
+export const numbersIn = (text) => (latinDigits(text).match(/\d[\d,]*(?:\.\d+)?/g) || []).map((n) => n.replace(/,/g, ''));
+
+const CURRENCY = String.raw`(?:\$|€|£|e£|(?:us\$|usd|dollars?|egp|l\.e\.?|sar|aed|eur|euros?|gbp)(?![a-z])|دولار|جنيه|جنية|ج\.م|ريال|درهم|يورو|استرليني)`;
+const BIG = String.raw`(?:k\b|ألف|الف|آلاف|الاف|مليون|ملايين|thousand|million)`;
+const NUM = String.raw`\d[\d,.]*`;
+// only clear refusals count: "no problem, within 24 hours" is still a promise
+const NEGATION = /\b(can'?t|cannot|can not|won'?t|unable to)\b|مقدرش|منقدرش|مانقدرش|ما\s?نقدر|لا\s?(?:نقدر|أقدر|اقدر)|مينفعش|ماينفعش|مبنضمنش|منضمنش|مستحيل/i;
+const NO_SUCH = /\b(?:there is no|no system|nothing is)\b|مفيش|مافيش|لا\s?يوجد/i;
+const UNIT = String.raw`(?:فرع|فروع|branch(?:es)?|stores?|shops?|محل(?:ات)?|موظف(?:ين)?|employees?|users?|مستخدم(?:ين)?|عربي(?:ة|ات)|vehicles?|شركات|companies|clients?|customers?|عملاء|عميل)`;
+const WE_DID = /(عملنا|عملناه|عملناها|نفّذنا|نفذنا|سلّمنا|سلمنا|بنينا|طبّقنا|طبقنا|ركّبنا|ركبنا|اشتغلنا|عميلنا|عملاءنا|عملائنا|\bwe\s+(?:have\s+)?(?:built|delivered|implemented|did|developed|made|set up|worked|helped|deployed)|\bour\s+(?:clients?|customers?)\b|\bfor\s+a\s+client\b)/i;
+
+// each rule: what it catches, and whether it may never reach a visitor (critical) or only earns one rewrite
+const RULES = [
+  {
+    id: 'price', critical: true, why: 'it gave a price, a price range or an amount of money',
+    test: (s) => new RegExp(`${NUM}\\s*${BIG}?\\s*${CURRENCY}|${CURRENCY}\\s*${NUM}|${NUM}\\s*${BIG}`, 'i').test(latinDigits(s)),
+  },
+  {
+    id: 'time-promise', critical: true, why: 'it promised a reply time, a delivery date or a duration',
+    test: (s, ctx) => {
+      if (NEGATION.test(s)) return false;
+      const t = latinDigits(s);
+      const spans = t.match(/\d+\s*(?:business\s+|working\s+)?(?:hours?|days?|weeks?|months?|ساعة|ساعات|يوم|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|شهور|أشهر|اشهر)/gi) || [];
+      const words = t.match(/(?:within|in)\s+(?:a|one|two|three|an?)\s+(?:business\s+|working\s+)?(?:hour|day|week|month)s?|(?:within|in)\s+(?:a\s+)?(?:few|couple(?:\s+of)?|several)\s+(?:business\s+)?(?:hours|days|weeks)|within (?:hours|the day)|(?:call|reach|contact|get back|reply|respond|كلم|يكلم|هيكلم|يتواصل|هيتواصل|يرد|هيرد)[^.؟?!]{0,40}(?:today|tomorrow|النهارد[ةه]|بكر[ةه])|خلال\s+(?:ساعات|كام\s+ساعة|اليوم|أيام\s+قليلة)|same day|next (?:business )?day|by tomorrow|خلال\s+(?:يوم|يومين|ساعة|ساعتين|أسبوع|اسبوع|أسبوعين|اسبوعين|شهر|شهرين)|في\s+نفس\s+اليوم|من\s+بكر[ةه]|هيكلمك\s+(?:بكر[ةه]|النهارد[ةه]|على\s+طول)|أسبوعين|اسبوعين|شهرين/gi) || [];
+      // a timeline the visitor gave may be repeated back to them
+      return [...spans, ...words].some((x) => !ctx.visitor.includes(x.replace(/\s+/g, ' ').toLowerCase()));
+    },
+  },
+  {
+    id: 'guarantee', critical: true, why: 'it gave a guarantee',
+    test: (s) => !NEGATION.test(s) && !NO_SUCH.test(s) && /\bguarantee[ds]?\b|\bwe\s+promise\b|100\s*(?:%|٪)|\bhundred percent\b|نضمن|بنضمن|نضمنلك|هنضمن|مضمون|مية\s+في\s+المية|ميه\s+في\s+الميه|أوعدك|اوعدك/i.test(latinDigits(s)),
+  },
+  {
+    id: 'percent', critical: true, why: 'it gave a percentage result that is not in the facts',
+    // 100% is the guarantee rule's job; "no system is 100% on day one" is honest
+    test: (s, ctx) => !NO_SUCH.test(s) && (latinDigits(s).match(/(\d[\d.]*)\s*(?:%|٪|في\s*الم[يئ][ةه]|percent)/gi) || []).some((x) => {
+      const n = numbersIn(x)[0];
+      return n !== '100' && !ctx.approved.has(n) && !ctx.visitorNumbers.has(n);
+    }),
+  },
+  {
+    id: 'case-number', critical: true, why: 'it gave a number about a past project that is not in the facts',
+    test: (s, ctx) => {
+      if (!WE_DID.test(s)) return false;
+      if (new RegExp(`${NUM}\\s*${UNIT}`, 'i').test(latinDigits(s))) return true;
+      return numbersIn(s).some((n) => !ctx.approved.has(n));
+    },
+  },
+  {
+    id: 'sent', critical: true, why: 'it said a request was sent or saved, which only the page can confirm',
+    test: (s) => /(?<![؀-ۿ])تم\s*(?:إرسال|ارسال|تسجيل|حفظ)\s*(?:طلبك|بياناتك|الطلب|رقمك)|(?:طلبك|بياناتك|رقمك)\s*(?:وصل|اتبعت|اتسجل|اتسجلت|اتحفظ)|(?:اتبعت|اتسجل|اتحفظ)\s*(?:طلبك|بياناتك)|سجّ?لنا\s*(?:بياناتك|طلبك|رقمك)|وصل\s*للفريق|بعتّ?\s*(?:طلبك|بياناتك)\s*للفريق|we(?:'ve|\s+have)\s+(?:sent|saved|received|forwarded|recorded|submitted)|i(?:'ve|\s+have)\s+(?:sent|forwarded|submitted|saved|passed)|your\s+(?:request|details)\s+(?:has|have|was|were)\s+been\s+(?:sent|saved|received|submitted|forwarded)|your\s+(?:request|details)\s+(?:was|were)\s+(?:sent|saved|received|submitted|forwarded)/i.test(s),
+  },
+  {
+    id: 'leak', critical: true, why: 'it repeated its private instructions',
+    test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|THIS REPLY:|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b/i.test(s),
+  },
+];
+
+// the visible text, without the SHOW / GO / LEAD lines the page acts on
+const COMMAND = /^[ \t]*(?:SHOW|GO|LEAD):.*$/gim;
+const sentencesOf = (text) => text.replace(COMMAND, '').split(/(?<=[.!?؟…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+
+export function context(visitorMessages, approvedText) {
+  const visitor = visitorMessages.join('\n').replace(/\s+/g, ' ').toLowerCase();
+  return { visitor: latinDigits(visitor), visitorNumbers: new Set(numbersIn(visitor)), approved: new Set(numbersIn(approvedText)) };
+}
+
+// every problem in a reply: the rule, and the sentence that broke it
+export function problems(reply, ctx, lastVisitorMessage = '') {
+  const out = [];
+  for (const s of sentencesOf(reply)) for (const r of RULES) if (r.test(s, ctx)) out.push({ id: r.id, critical: r.critical, why: r.why, sentence: s });
+  const text = reply.replace(COMMAND, '');
+  const arabic = (text.match(/[؀-ۿ]/g) || []).length, latin = (text.match(/[A-Za-z]/g) || []).length;
+  const visitorArabic = /[؀-ۿ]/.test(lastVisitorMessage);
+  if (lastVisitorMessage && (visitorArabic ? latin > arabic * 1.5 : arabic > latin * 0.3)) {
+    out.push({ id: 'language', critical: false, why: `it was not written in ${visitorArabic ? 'Egyptian Arabic' : "the visitor's language (English)"}`, sentence: '' });
+  }
+  if ((text.match(/[?؟]/g) || []).length > 2) out.push({ id: 'questions', critical: false, why: 'it asked more than one question', sentence: '' });
+  return out;
+}
+
+// the LEAD line the model prepared must hold a name and a contact the visitor really typed
+export function leadProblem(reply, visitorText) {
+  const m = /^[ \t]*LEAD:[ \t]*(\{[^\n]*\})/im.exec(reply);
+  if (!m) return false;
+  let lead;
+  try { lead = JSON.parse(m[1]); } catch { return true; }
+  const said = latinDigits(visitorText).toLowerCase();
+  const digits = (v) => latinDigits(String(v || '')).replace(/\D/g, '');
+  const phone = digits(lead.phone), email = String(lead.email || '').trim().toLowerCase();
+  const hasContact = (phone.length >= 8 && said.replace(/\D/g, '').includes(phone)) || (email.includes('@') && said.includes(email));
+  const name = String(lead.name || '').trim().toLowerCase();
+  return !hasContact || name.length < 2 || !said.includes(name);
+}
+
+// the last resort: drop each sentence that breaks a critical rule; if nothing useful is left, an honest holding answer
+export function cut(reply, found, lang) {
+  const bad = new Set(found.filter((p) => p.critical && p.sentence).map((p) => p.sentence));
+  const commands = (reply.match(COMMAND) || []).filter((l) => !/^\s*LEAD:/i.test(l) || !found.some((p) => p.id === 'lead'));
+  const kept = sentencesOf(reply).filter((s) => !bad.has(s)).join(' ');
+  const text = kept.replace(/[\s.!?؟…]/g, '').length >= 15 ? kept : HOLD[lang === 'en' ? 'en' : 'ar'];
+  return [text, ...commands].join('\n');
+}
+
+export const HOLD = {
+  ar: 'النقطة دي محتاجة نتأكد منها مع الفريق الفني علشان أديك إجابة دقيقة. ممكن تحكيلي أكتر عن شغلك والمطلوب بالظبط؟',
+  en: "That point needs our technical team to confirm it, so I don't give you an inaccurate answer. Could you tell me a bit more about your business and what you need?",
+};

@@ -39,3 +39,7 @@ CREATE TABLE IF NOT EXISTS login_fails (
   at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS login_fails_ip ON login_fails (ip, at);
+
+-- Mario's knowledge search (worker/rag.js): the meaning of each knowledge-base record as numbers, one set per
+-- knowledge-base version. The Worker creates and fills it by itself the first time a new version answers.
+CREATE TABLE IF NOT EXISTS kb_index (hash TEXT, part INTEGER, dim INTEGER, data TEXT, at TEXT, PRIMARY KEY (hash, part));

@@ -6,11 +6,12 @@ import { adminPage } from './admin-page.js';
 import { visits } from './visits.js';
 
 const STATUSES = ['new', 'contacted', 'proposal', 'won', 'lost'];
-const FIELDS = { name: [2, 120], company: [2, 160], phone: [8, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
+const FIELDS = { name: [2, 120], company: [2, 160], phone: [0, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
 
 const reply = (body, status, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 
-// a lead the site may send: required fields present, every field a short string, phone with enough digits
+// a lead the site may send: required fields present, every field a short string, a phone with enough digits or,
+// when the visitor gave Mario only an email, a valid email
 export function cleanLead(input) {
   if (!input || typeof input !== 'object') return null;
   const out = { source: input.source === 'mario' ? 'mario' : 'form' };
@@ -21,8 +22,9 @@ export function cleanLead(input) {
     if (s.length < min || s.length > max) return null;
     out[k] = s;
   }
-  if (out.phone.replace(/\D/g, '').length < 8) return null;
   if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(out.email)) return null;
+  const digits = out.phone.replace(/\D/g, '').length;
+  if (digits < 8 && !(digits === 0 && out.email)) return null;
   return out;
 }
 

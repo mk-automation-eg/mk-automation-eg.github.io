@@ -1,0 +1,414 @@
+[
+  {
+    "id": "hq-hr.overview",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Head-office HR and careers system on Odoo 20",
+    "text": "A group of companies needed HR for its head-office team on the newest Odoo, without per-user Enterprise licences, sized for a small team today and able to grow. MK Automation built it on Odoo 20 Community: seven custom modules for the employee file, fingerprint attendance, time off and permissions, payroll, payroll approval, recruitment with a public careers site, and the group's branding, plus three open-source OCA modules for the payroll engine, phone-friendly menus and dark mode. The HR logic had already been built and tested by the team on Odoo 19 and was ported to Odoo 20 for this project. Each employee logs in and sees only their own requests and payslips, while HR sees everything. The back office is in English by the client's choice, and the careers site is in Arabic and English. The system runs in production on a private cloud server.",
+    "claims": [
+      "Runs on Odoo 20 Community; no Enterprise licence is needed.",
+      "Seven custom modules plus three open-source OCA modules (payroll engine, phone-friendly menus, dark mode), counted from the module manifests.",
+      "The HR modules were first built and tested on Odoo 19 and ported to Odoo 20.",
+      "Employees log in and see only their own requests and confirmed payslips; HR sees the whole system.",
+      "The back office is in English by the client's choice; the careers site is in Arabic and English.",
+      "The repository records production releases of the system."
+    ],
+    "not_claims": [
+      "It runs on Odoo Enterprise or needs Enterprise licences.",
+      "It includes an AI assistant or chatbot.",
+      "This client runs branches, warehouses or several sites on it; the scope is one head office.",
+      "Any number of employees, users or companies.",
+      "Any time or money saved; nothing was measured."
+    ]
+  },
+  {
+    "id": "hq-hr.manager-chain-approvals",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Approvals that follow the manager chain",
+    "text": "Approvals often break when they are tied to named people: someone leaves and requests get stuck. Here approvers are read from data, not from the code. A leave or permission request goes first to the employee's manager, taken from the manager field, and HR takes the final step; an employee can also be set so that their requests go straight to HR. HR decides each short permission and chooses whether it is deducted from pay. A month's payroll total needs two signatures: HR signs, then the signer's own manager, again read from the manager field. Nobody can approve their own request, correct their own attendance or settle their own departure; the code blocks it and tests check it. Each decision stays in the record's history, and when a manager changes, HR edits one field and the routing follows.",
+    "claims": [
+      "Approvers come from each employee's manager field; no approver is named in the code.",
+      "Leave and permission requests go to the employee's manager first and HR last, or straight to HR when the employee is set that way.",
+      "HR chooses, per permission, whether it is deducted from pay.",
+      "A month's payroll total needs HR's signature and then the signer's own manager's approval.",
+      "Nobody can approve their own request, correct their own attendance or settle their own departure; this is enforced in code and covered by tests."
+    ],
+    "not_claims": [
+      "Two-step (two-factor) login is enforced; it is not built.",
+      "A deputy takes over approvals automatically while the HR manager is on leave; this was designed but not built.",
+      "Staff can submit general expense claims for approval; the approval flow covers payroll totals only.",
+      "Approval chains are drawn in a visual workflow designer."
+    ]
+  },
+  {
+    "id": "hq-hr.fingerprint-attendance",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Fingerprint attendance through a small on-site agent",
+    "text": "Some office fingerprint terminals can only be read over the local network; they cannot push data to a cloud system, which is what ready-made connectors expect. The team built a small agent that runs on a PC next to the terminal. On a schedule it reads new punches and sends them to Odoo over HTTPS, so the office needs no fixed IP and no VPN, and the terminal is never exposed to the internet. If the connection drops, or the system is down for maintenance, punches wait on the PC and are sent on the next run, so nothing is lost. The terminal's log is cleared only after the server confirms it holds every record. In Odoo, punches are paired into attendance, each working day is judged for lateness, absence and forgotten punches, and HR closes each month.",
+    "claims": [
+      "The agent reads the terminal on the local network and posts punches to Odoo over HTTPS; no fixed IP or VPN is needed.",
+      "The terminal is never exposed to the internet.",
+      "Punches that cannot be sent are kept and sent on the next run, including during maintenance.",
+      "The terminal's log is cleared only after the server confirms it holds every record.",
+      "The agent's key for Odoo is separate from the terminal's own key, so access to the terminal does not let anyone write attendance.",
+      "Each working day is judged for lateness, absence and forgotten punches, and HR closes each month.",
+      "The agent has its own automated tests (44 test functions, counted)."
+    ],
+    "not_claims": [
+      "The client's terminals are already connected and feeding attendance; the repository does not record that yet.",
+      "Face recognition, mobile check-in or GPS attendance.",
+      "Overtime is calculated for this client; the client chose no overtime.",
+      "It works with every terminal brand; it was written for one common family of network terminals.",
+      "The terminals push data straight to the cloud."
+    ]
+  },
+  {
+    "id": "hq-hr.payroll",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Payroll on the open-source OCA engine",
+    "text": "Payroll should come from the records HR already keeps, not from a spreadsheet. Payslips run on the open-source OCA payroll engine, adapted for Odoo 20, and read attendance, approved leave and permissions. HR opens a monthly payroll run that produces the payslips and names anyone left out. The payslip carries advances repaid in instalments, deductions, penalties for violations, social insurance and salary tax. The legal caps on penalty deductions and loan instalments are settings, with defaults for the client's lawyer to confirm. From confirmed payslips HR exports the salary sheet and the month's social insurance and salary tax files. An end-of-service settlement works out what is still owed both ways when someone leaves, and employees can read their own confirmed payslips. The payroll total then goes through the two-signature approval.",
+    "claims": [
+      "Payslips run on the open-source OCA payroll engine, adapted for Odoo 20.",
+      "Pay reads attendance, approved leave and permissions.",
+      "A monthly payroll run produces the payslips and lists anyone left out.",
+      "Advances repaid in instalments, deductions, penalties, social insurance and salary tax appear on the payslip.",
+      "Legal caps on penalty deductions and loan instalments are settings, with defaults for the client's lawyer to confirm.",
+      "Exports the salary sheet and the month's social insurance and salary tax files from confirmed payslips.",
+      "End-of-service settlement, and employees read their own confirmed payslips."
+    ],
+    "not_claims": [
+      "A bank salary-transfer file; the client chose not to have one.",
+      "Certified compliance with labour or tax law; caps and rates are settings the client's advisers confirm.",
+      "It uses Odoo Enterprise payroll.",
+      "Overtime pay for this client.",
+      "How many payroll months have already run in production."
+    ]
+  },
+  {
+    "id": "hq-hr.careers-site",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Bilingual careers site with CV autofill",
+    "text": "The group needed one place where candidates find jobs across its companies and apply from a phone. The careers site runs inside Odoo, in Arabic and English. Candidates search and filter open jobs, open each hiring company's page, and save or share a job. On the step-by-step application form they can upload a PDF or Word CV, and the form fills the name, email, mobile, national ID, degree and field of study it finds, marked for the candidate to check. Nothing is stored until the application is sent. Candidates check where their application stands with their national ID, and people with no matching job can join a talent community with their consent and leave it through a private link. Job pages carry search-engine structured data, a sitemap and link previews for sharing.",
+    "claims": [
+      "Careers pages in Arabic and English, built on Odoo's website and recruitment apps.",
+      "Jobs can be searched, filtered, saved and shared; each hiring company has its own page.",
+      "CV autofill reads PDF and Word CVs and fills the empty fields, marked for the candidate to check.",
+      "Nothing from the CV is stored until the candidate sends the application.",
+      "Candidates check their application status with their national ID.",
+      "A talent community keeps interested people's details with their consent, with a private link to leave.",
+      "Job pages publish job-posting structured data and a sitemap; the salary shows only when HR chooses to publish it."
+    ],
+    "not_claims": [
+      "AI reads or ranks CVs; the autofill uses fixed text rules.",
+      "Photos or scans of CVs are read; there is no text recognition (OCR).",
+      "Jobs are posted automatically to LinkedIn or other job boards.",
+      "Any number of applicants, hires or visitors."
+    ]
+  },
+  {
+    "id": "hq-hr.hiring-pipeline",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Hiring pipeline and interview invitations",
+    "text": "Behind the careers site, HR runs every application through one pipeline: new, screening, shortlisted, interview, final interview, offer, accepted and hired, with waiting list, withdrawn and refused as reasons to close. An application moves forward by itself when HR sets an interview time or hires the candidate. For each interview HR sets the date, the place or a video link, and a panel of employees, and the system drafts the invitation in English or Arabic for HR to edit. Sent by email, it carries an Add to Google Calendar button and a calendar file, and the candidate answers from the email: attend, another time or cannot attend. The same text can go through Gmail or WhatsApp. HR also has evaluation templates, probation reviews and a printable application form.",
+    "claims": [
+      "An eight-stage hiring pipeline, with waiting list, withdrawn and refused as closing reasons.",
+      "Applications move forward automatically when HR sets an interview time or hires the candidate.",
+      "Interview invitations in English or Arabic with date, place or video link and an interview panel; HR can edit the text.",
+      "Invitation emails include an Add to Google Calendar button and a calendar (.ics) file.",
+      "Candidates answer from the email and HR sees the answer on the application.",
+      "Candidate evaluation templates, probation reviews and a printable application form."
+    ],
+    "not_claims": [
+      "The live system already emails invitations; its outgoing mail server was not yet set up when last recorded.",
+      "Video calls are hosted inside the system; HR adds a link to an outside meeting.",
+      "Candidates book their own interview slot.",
+      "Automatic candidate scoring or ranking."
+    ]
+  },
+  {
+    "id": "hq-hr.engineering",
+    "case": "hq-hr",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "How the HR system is tested, released and run",
+    "text": "The HR system is covered by 2,218 automated test functions written for it: 2,169 in the seven custom modules, 44 in the fingerprint agent and 5 in the tooling, counted in the source on 1 December 2026. Every change runs through CI on GitHub Actions: static checks that catch known pitfalls, a security scan for unsafe code, vulnerable libraries and leaked secrets, then a fresh install of every module into an empty database and the full Odoo test suite, browser tests included. A run passes only if the log reports zero failures. The last green run on the main branch passed 2,188 tests. Production runs in Docker, Odoo 20 with PostgreSQL 16, on a private cloud server behind HTTPS. Every update takes a backup first and shows a maintenance page while it runs.",
+    "claims": [
+      "2,218 test functions written for this system (2,169 in the custom modules, 44 in the fingerprint agent, 5 in the tooling), counted on 1 December 2026.",
+      "CI on every change: static checks, a security scan (Semgrep, pip-audit, gitleaks), a fresh install and the full Odoo test suite with browser tests.",
+      "The last green CI run on the main branch (1 December 2026) passed 2,188 tests with 0 failures.",
+      "Runs in Docker (Odoo 20 and PostgreSQL 16) behind HTTPS.",
+      "Every update takes a backup first and shows a maintenance page.",
+      "The repository records production releases from 29 November 2026."
+    ],
+    "not_claims": [
+      "Every recent CI run is green; the latest one stopped in setup, before any test ran, when the build machine could not download a CI component.",
+      "Nightly off-site backups are confirmed running; the repository documents how to schedule them but does not record that they run.",
+      "High availability or automatic scaling.",
+      "A test coverage percentage; none was measured."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-overview",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Egyptian accounting and tax reporting on Odoo 20 Community",
+    "text": "A group of companies needed full accounting on Odoo Community: its own chart of accounts, Egyptian VAT and withholding returns, bank reconciliation, fixed assets and proper financial statements. Community lacks most of these, and the community add-ons used on Odoo 19 were not yet available for Odoo 20. MK Automation built them as eleven modules on Odoo 20 Community, one of which only holds tests, after an earlier seven-module version on Odoo 19. Accountants get roles, report screens with drill-down and Excel or PDF export, the tax forms, bank statement import with automatic matching, fixed assets, budgets, deferrals and payment reminders. Screens are in English, each user can switch to Arabic, and documents sent out follow each customer's language. The repository holds the scripts used on the client's production server.",
+    "claims": [
+      "Eleven custom modules on Odoo 20 Community, one of them only for tests, counted from the manifests on the active branch.",
+      "An earlier Odoo 19 version had seven modules.",
+      "No Enterprise licence and no third-party add-ons on Odoo 20.",
+      "Screens in English, Arabic per user, and customer documents in the customer's language.",
+      "The repository holds the scripts used on the client's production server."
+    ],
+    "not_claims": [
+      "Electronic invoicing with the tax authority; it is not part of the project.",
+      "Closing balances carry forward to the next year automatically; this is not built yet.",
+      "It runs on Odoo Enterprise.",
+      "Manufacturing orders or production costing.",
+      "Any time or money saved; nothing was measured."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-chart-of-accounts",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Chart of accounts on the Egyptian localisation",
+    "text": "A new Odoo database starts with a generic chart, and setting accounts, taxes and journals by hand is slow and easy to get wrong. The chart module installs the client's own chart of accounts, in Arabic and English, on top of Odoo's Egyptian localisation, and configures the company in one step. It sets the taxes, including withholding, table and stamp taxes, the tax groups, journals, default accounts and payment terms. Stock is set to a periodic inventory at average cost, with an Inventory Closing entry that books the counted stock so the cost of sales comes out at each closing. Once entries are posted the setup refuses to run again, so it can never overwrite a ledger in use.",
+    "claims": [
+      "Installs the client's chart of accounts in Arabic and English on Odoo's Egyptian localisation.",
+      "Configures taxes (including withholding, table and stamp taxes), tax groups, journals, default accounts and payment terms on install.",
+      "Periodic inventory at average cost, with an Inventory Closing entry for the cost of sales.",
+      "The setup refuses to run once entries are posted."
+    ],
+    "not_claims": [
+      "The chart is certified or approved by the tax authority.",
+      "It works for other countries out of the box; it is built on the Egyptian localisation.",
+      "Perpetual inventory or manufacturing costing."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-financial-reports",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Financial statements, cash flow, ledgers and aged balances",
+    "text": "Odoo Community ships without the standard financial reports. The reports module adds the balance sheet and profit and loss in the Egyptian Accounting Standards layout, a direct-method cash flow statement, profit and loss by cost center, the general ledger, partner ledger, trial balance, and aged receivables and payables. Each report works for any period, compares periods, filters by account, partner or journal, and drills down from a total to the entries behind it. Reports export to Excel, and to PDF on the company letterhead with the filters used and signature lines. The general ledger can break an account down by entry, month or partner, for example to send to a bank. Customer and vendor statements open from a button on the partner, and a report shows the skeleton of its layout while it is computed.",
+    "claims": [
+      "Balance sheet and profit and loss in the Egyptian Accounting Standards layout, direct-method cash flow, profit and loss by cost center, general ledger, partner ledger, trial balance, and aged receivables and payables.",
+      "Any period, period comparison, account, partner and journal filters, search and drill-down to the entries.",
+      "Excel export, and PDF on the company letterhead with the filters used and signature lines.",
+      "Customer and vendor statements from a button on the partner.",
+      "Reports show a skeleton of their layout while they are computed."
+    ],
+    "not_claims": [
+      "Consolidation of several legal companies into group statements.",
+      "Forecasting or AI analysis of the figures.",
+      "Live management dashboards with charts."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-tax-forms",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "VAT return (Form 10) and withholding statement (Form 41)",
+    "text": "Preparing tax returns by retyping invoices into spreadsheets invites errors. The tax forms module builds the Egyptian VAT return, Form 10, from posted entries: output and input VAT by category, including local sales, imports, exports, exempt and table tax, the credit carried forward, and the sales and purchases statements. The withholding statement, Form 41, lists the tax withheld per vendor and the amounts customers withheld. Both show on screen with drill-down to each document and export to Excel with a summary sheet and one row per document and tax. They tie to the tax accounts, and a button posts the VAT closing entry and locks the tax period. If the authority changes its upload template, only the column order needs adapting.",
+    "claims": [
+      "Form 10 VAT return built from posted entries, by category, with the credit carried forward and the sales and purchases statements.",
+      "Form 41 withholding statement per vendor, plus the amounts customers withheld.",
+      "On-screen drill-down, and Excel files with a summary sheet and one row per document and tax.",
+      "A VAT closing entry button that also locks the tax period."
+    ],
+    "not_claims": [
+      "It submits returns to the tax authority's portal by itself.",
+      "Electronic invoice or receipt integration with the tax authority.",
+      "Tax advice; rates and transaction types are confirmed with the client's tax advisor."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-bank-matching",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Bank statement import and automatic matching",
+    "text": "Odoo Community has no bank statement import or reconciliation screen, so bank work was manual. The bank module imports the bank's statement file in Excel, CSV or OFX format; importing the same or an overlapping file again skips what is already there. Matching rules then run at once: a transaction that names an invoice, bill or payment, or matches a partner's open item of the same amount within a tolerance, is matched automatically, and reconciliation models book items such as bank fees. The rest is matched by hand against invoices, bills, payments or an account, with partial amounts kept on a suspense account, and any match can be undone. Bank reports show each bank's statement with a running balance, items not yet in the bank, and balances and facilities at a date.",
+    "claims": [
+      "Imports bank statements from Excel, CSV and OFX files; a repeated or overlapping file does not create duplicates.",
+      "Matching rules run automatically after import; reconciliation models book items such as bank fees.",
+      "What is left is matched by hand, partial amounts are supported, and any match can be undone.",
+      "Bank statement report per bank with a running balance and items not yet in the bank, plus balances and facilities at a date."
+    ],
+    "not_claims": [
+      "Live bank feeds or a direct connection to the banks' systems.",
+      "Every transaction is matched automatically."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-assets-budgets-deferrals",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Fixed assets, budgets and deferred revenue and expenses",
+    "text": "Three month-end jobs that accountants often keep in side spreadsheets live inside accounting here. Fixed assets: an asset is created in draft from a vendor bill line, confirmed by the accountant, then depreciated every month, straight line or declining. Assets owned before the system start with their past depreciation, and a sale or scrapping posts the gain or loss. A fixed assets schedule and a tax depreciation report sit alongside. Budgets: set per account and cost center, spread by month, and compared with actual figures in a budget against actual report showing variance and achievement. Deferrals: an invoice or bill line with a start and end date is spread over its months through deferred revenue or deferred expense accounts.",
+    "claims": [
+      "Fixed assets are created from vendor bills and depreciated monthly, straight line or declining; a sale or scrapping posts the gain or loss.",
+      "Assets owned before the system can be entered with their past depreciation.",
+      "Fixed assets schedule and tax depreciation report.",
+      "Budgets per account and cost center, spread by month, with a budget against actual report.",
+      "Invoice and bill lines with a start and end date are spread over their months automatically."
+    ],
+    "not_claims": [
+      "The tax depreciation treatment is approved; it is to be confirmed with the client's tax advisor.",
+      "A budget approval workflow or forecasting.",
+      "Asset tracking by barcode or location."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-payment-reminders",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Customer payment reminders",
+    "text": "Late payments slip when nobody follows up on time. The follow-up module groups overdue customers into reminder levels by how many days their invoices are past due. For each level it lists the customers that need a reminder, sends an email with a letter of their open invoices attached, prints the same letter, and creates an activity for the person in charge. The levels and their texts are editable, and a level can be set to run automatically every day. Letters carry the company letterhead and follow the customer's language, so customers receive a clear statement of what is open instead of an improvised message.",
+    "claims": [
+      "Reminder levels by days overdue, editable together with their texts.",
+      "Email with a letter of open invoices attached, a printable letter and an activity for the person in charge.",
+      "Levels can run automatically every day.",
+      "Letters follow the customer's language."
+    ],
+    "not_claims": [
+      "SMS or WhatsApp reminders.",
+      "Online payment links in the reminder.",
+      "Automatic interest or late fees."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-year-access",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Each accountant limited to their own financial year",
+    "text": "The client wanted each accountant to work only in their own financial year, while the finance manager sees every year. The system holds one database with a company per year, each with the full setup and its own books dates, so nothing dated outside the year can be posted in it. An accountant is given only their year's company, and Odoo's company rules keep every other year out of reach: entries, accounts, assets, budgets and reports. The finance manager and the administrator switch between years and can add other years to the main statements to compare or combine them. Access levels are Auditor (read-only), Bookkeeper and Administrator, and lock dates close sales, purchases or a tax period once it is final.",
+    "claims": [
+      "One company per financial year in one database; nothing dated outside a year's books can be posted in it.",
+      "An accountant can be limited to their own year's company; the finance manager and administrator see all years.",
+      "Other years can be added to the balance sheet, profit and loss, cash flow and trial balance to compare or combine.",
+      "Access levels: Auditor (read-only), Bookkeeper and Administrator.",
+      "Lock dates for sales, purchases, tax periods and a hard lock.",
+      "A separate module restricts accountants by fiscal year for a company that keeps several years together."
+    ],
+    "not_claims": [
+      "Consolidation of separate legal companies.",
+      "An approval step before entries post; what an accountant confirms is posted.",
+      "Closing balances roll into the next year automatically."
+    ]
+  },
+  {
+    "id": "web-apps.accounting-engineering",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "How the accounting system is tested and run",
+    "text": "The accounting modules are covered by 128 automated test functions in 16 test files on the active Odoo 20 branch, counted on 1 December 2026. One test module walks through a whole accounting year: opening capital, a sale with VAT and withholding, a vehicle bought as a fixed asset and depreciated, prepaid rent spread by month, aged receivables, a customer reminder, a bank statement imported and matched, the VAT closing tied to Form 10, budget against actual, and statements that must tie to each other. Tests run locally in Docker with one command; there is no CI pipeline. The Odoo source is pinned to an exact commit, so every machine builds the same system. The scripts that change data on the server check first and keep a backup to return to.",
+    "claims": [
+      "128 test functions in 16 test files on the active Odoo 20 branch, counted on 1 December 2026.",
+      "A test module runs a whole accounting year end to end, and the statements must tie to each other.",
+      "Tests run locally in Docker with one command; there is no CI.",
+      "The Odoo source is pinned to an exact commit.",
+      "Scripts that change data on the server check first and keep a backup to return to."
+    ],
+    "not_claims": [
+      "Automated CI runs the tests on every change.",
+      "A test coverage percentage; none was measured.",
+      "A go-live date or how long it has been in use."
+    ]
+  },
+  {
+    "id": "web-apps.food-site-overview",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Bilingual corporate website for a food trading company",
+    "text": "A food and beverage trading company needed a modern website in Arabic and English to present the company, its divisions and the brands it carries. MK Automation built a static site with Next.js 16, React 19, TypeScript and Tailwind CSS, with GSAP scroll animations, smooth scrolling and three.js for 3D. Arabic is the default and English is one click away; each language has its own address, and the page switches between right-to-left and left-to-right layouts. All the text for both languages sits in one dictionary file with the same structure, so wording is edited in one place. Animations respect the visitor's reduced-motion setting. The repository states that the site is live.",
+    "claims": [
+      "Static Next.js 16, React 19, TypeScript and Tailwind CSS site, with GSAP animations and three.js for 3D.",
+      "Arabic by default and English, each with its own address and a right-to-left or left-to-right layout.",
+      "All copy for both languages is kept in one dictionary file.",
+      "Animations respect reduced-motion settings.",
+      "The repository states that the site is live."
+    ],
+    "not_claims": [
+      "The client edits content through an admin panel or CMS; edits are made in the code and the site is rebuilt.",
+      "Online ordering, e-commerce or customer accounts.",
+      "Performance or audit scores; the README quotes some, but they were not re-measured."
+    ]
+  },
+  {
+    "id": "web-apps.food-site-3d-showroom",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "3D product showroom",
+    "text": "Product photos on a flat grid do not show packaging well, so the brands section has an interactive 3D showroom built with three.js. Each pack is built in 3D from its product photo: the outline comes from the photo's transparency, and the surface is inflated like a real sealed bag with a glossy finish. Packs fly in and out when the visitor changes category, the selected pack comes forward, and the visitor can drag to turn it or swipe to browse. Adding a pack needs only its photo and a short entry in a content file. To keep the page fast, the 3D code loads only when the section comes near the screen, and phones get smaller images.",
+    "claims": [
+      "Interactive 3D showroom built with three.js and React Three Fiber in the brands section.",
+      "Each 3D pack is generated from its product photo, so a new pack needs only a photo and a content entry.",
+      "Visitors drag to turn a pack and swipe to browse; packs animate when the category changes.",
+      "The 3D code loads only when the section is near the screen, and phones get smaller images."
+    ],
+    "not_claims": [
+      "Augmented or virtual reality.",
+      "3D scans or CAD models of the products.",
+      "Ordering from the showroom."
+    ]
+  },
+  {
+    "id": "web-apps.food-site-seo",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Search-engine setup for both languages",
+    "text": "A bilingual site needs search engines to know which page serves which language. Each language version declares its alternates with hreflang tags, a canonical address and a default language, and the sitemap lists both versions with their alternates. Titles, descriptions and keywords are written for each language. Structured data describes the company as an organisation and a wholesale store, with its contact points, brands and product catalogue, plus the website and the page, and location details support local search in the company's market. Open Graph and Twitter cards give a proper preview when the site is shared, and the robots settings allow full indexing with large image previews.",
+    "claims": [
+      "hreflang alternates, canonical addresses and a default language for each version.",
+      "A sitemap with language alternates, and robots settings that allow indexing.",
+      "JSON-LD structured data: Organization and WholesaleStore, WebSite and WebPage.",
+      "Titles, descriptions and keywords written for each language.",
+      "Open Graph and Twitter preview cards."
+    ],
+    "not_claims": [
+      "Guaranteed rankings or any traffic figures.",
+      "Search Console or a business listing was set up; the README leaves them as steps after launch.",
+      "Analytics or paid advertising."
+    ]
+  },
+  {
+    "id": "web-apps.food-site-hosting",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Static hosting with a small, protected contact form",
+    "text": "The client wanted a website that is cheap and simple to host. The build produces plain static files plus one PHP file for the contact form, so it runs on ordinary shared web hosting with no Node.js server and no database; a setup for a private server with nginx is included too. The form sends each type of request to the right mailbox, replies to the visitor in their language, and keeps a backup copy of each request outside the public web folder. It checks where the request comes from, uses a hidden spam trap, limits how often one address can send and caps input sizes. Security headers, including a content security policy and HTTPS only, are set in the server configuration, and the site loads no third-party scripts, trackers or external fonts.",
+    "claims": [
+      "Static export plus one PHP contact form; no Node.js server and no database in production.",
+      "Runs on standard shared hosting; an nginx and PHP-FPM setup for a private server is included.",
+      "The contact form routes each request type to the right mailbox, auto-replies in the visitor's language and keeps a backup copy outside the web root.",
+      "Spam and abuse protection: same-origin check, hidden spam trap, rate limit and input limits.",
+      "Security headers (content security policy, HSTS and others); no third-party scripts, trackers or external fonts."
+    ],
+    "not_claims": [
+      "A CRM or database that stores leads; requests go to email plus a backup file.",
+      "Uptime guarantees or a managed hosting contract."
+    ]
+  },
+  {
+    "id": "web-apps.food-site-engineering",
+    "case": "web-apps",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "How the website is checked and released",
+    "text": "The website has no automated tests and no CI pipeline. Its quality gate is a TypeScript type check and ESLint with the Next.js core web vitals rules, run together by one command that must pass with zero errors before a build. A release is a production build copied to the host; the repository includes a step-by-step guide for the hosting control panel and a script for a private server. Dependency versions are locked. The repository states that the site is live on the client's domain. The project is small: one page per language, made of sections such as the hero, about, divisions, brands, categories and contact.",
+    "claims": [
+      "No automated tests and no CI; type checking and linting run with one command before each build.",
+      "A release is a static build uploaded to the host, with a written step-by-step guide.",
+      "Dependency versions are locked.",
+      "The repository states that the site is live."
+    ],
+    "not_claims": [
+      "Automated tests or a CI pipeline.",
+      "Performance, accessibility or dependency-audit figures; the README states some, but they were not re-checked."
+    ]
+  }
+]

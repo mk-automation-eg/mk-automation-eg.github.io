@@ -4608,7 +4608,7 @@
   async function mAsk(api, q, voice) {
     if (mBusy) return void mLocal(q);
     (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
-    for (; mHist.length > 12; ) mHist.shift();
+    for (; mHist.length > 20; ) mHist.shift();
     const dots = document.createElement("div");
     (dots.className = "mm typing"),
       (dots.innerHTML = "<i></i><i></i><i></i>"),
@@ -4644,9 +4644,9 @@
     en: {
       go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
       check: "Here is your request. Shall I send it to the team?",
-      name: "Name", company: "Company", phone: "Phone", need: "Needs",
+      name: "Name", company: "Company", phone: "Phone", email: "Email", need: "Needs",
       send: "Yes, send it", edit: "Edit something",
-      sent: (l) => `Done, your request is with the team. One of our consultants will call you on ${l.phone}.`,
+      sent: (l) => `Done, your request is with the team. One of our consultants will contact you on ${l.phone || l.email}.`,
       failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
       editMsg: "Sure, tell me what to change.",
       subject: "New request from Mario on the website",
@@ -4654,9 +4654,9 @@
     ar: {
       go: "جرّب السيستم هنا 👇 ولما تخلص دوس عليّا نكمّل كلامنا.",
       check: "ده طلبك، أبعته للفريق؟",
-      name: "الاسم", company: "الشركة", phone: "الموبايل", need: "محتاج",
+      name: "الاسم", company: "الشركة", phone: "الموبايل", email: "الإيميل", need: "محتاج",
       send: "أيوه ابعته", edit: "عايز أعدّل",
-      sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيكلمك على ${l.phone}.`,
+      sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيتواصل معاك على ${l.phone || l.email}.`,
       failed: "مقدرتش أبعته دلوقتي. دوس واتساب والفريق هيوصله كلامك على طول.",
       editMsg: "تحت أمرك، قولّي أعدّل إيه.",
       subject: "طلب جديد من ماريو على الموقع",
@@ -4684,7 +4684,7 @@
     const T = mAct[n], box = document.createElement("div"), list = document.createElement("dl");
     box.className = "mm mlead";
     box.append(Object.assign(document.createElement("p"), { textContent: T.check }));
-    for (const [k, v] of [[T.name, l.name], [T.company, l.company], [T.phone, l.phone], [T.need, l.summary]])
+    for (const [k, v] of [[T.name, l.name], [T.company, l.company], [T.phone, l.phone], [T.email, l.email], [T.need, l.summary]])
       v && list.append(Object.assign(document.createElement("dt"), { textContent: k }), Object.assign(document.createElement("dd"), { textContent: v }));
     const row = document.createElement("div"), yes = document.createElement("button"), edit = document.createElement("button");
     row.className = "mrow";
@@ -4701,14 +4701,15 @@
   async function mSendLead(l) {
     const root = document.getElementById("mario"), T = mAct[n];
     const said = mHist.filter((m) => "user" === m.role).map((m) => "- " + m.content).join("\n");
-    const message = (l.summary + "\n\n" + said).slice(0, 2900);
+    // the handoff summary Mario prepared for the team, then the visitor's own words
+    const message = (l.summary + (l.brief ? "\n\n" + l.brief : "") + "\n\n" + said).slice(0, 2900);
     const wait = () => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(2e4) : void 0);
     let ok = !1;
     try {
       const r = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, solution: l.need, message }),
+        body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, email: l.email, solution: l.need, message }),
         signal: wait(),
       });
       const j = await r.json().catch(() => ({}));
@@ -4718,7 +4719,7 @@
       const r = await fetch(new URL("lead", root.dataset.api), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
+        body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, email: l.email, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
         signal: wait(),
       });
       ok = ok || r.ok;
@@ -4757,15 +4758,21 @@
     }
     return { text, chips: chips.slice(0, 3), go, lead };
   }
-  // a request the AI prepared: only a name and a phone number with enough digits make it a request
+  // a request the AI prepared: only a name and a phone number with enough digits, or a valid email, make it a request
   function mLead(json) {
     let o;
     try { o = JSON.parse(json); } catch (e) { return null; }
     const str = (v, max) => ("string" == typeof v ? v.trim().slice(0, max) : "");
-    const phone = str(o.phone, 30).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    const l = { name: str(o.name, 120), company: str(o.company, 160), phone, need: mNeeds.includes(o.need) ? o.need : "not-sure", summary: str(o.summary, 300) };
-    if (l.name.length < 2 || phone.replace(/\D/g, "").length < 8) return null;
+    let phone = str(o.phone, 30).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    let email = str(o.email, 160);
+    phone.replace(/\D/g, "").length < 8 && (phone = "");
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || (email = "");
+    const l = { name: str(o.name, 120), company: str(o.company, 160), phone, email, need: mNeeds.includes(o.need) ? o.need : "not-sure", summary: str(o.summary, 300) };
+    if (l.name.length < 2 || !(phone || email)) return null;
     l.company.length < 2 && (l.company = "ar" === n ? "مش مذكورة" : "Not given");
+    // what Mario learned in the chat, for the team: only what the visitor said, empty fields left out
+    l.brief = [["Industry", o.industry], ["Challenge", o.challenge], ["Current systems", o.systems], ["Timeline", o.timeline], ["Role", o.role]]
+      .map(([k, v]) => [k, str(v, 200)]).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
     return l;
   }
   // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text

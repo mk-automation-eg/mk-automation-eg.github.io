@@ -1,0 +1,453 @@
+[
+  {
+    "id": "retail-erp.overview",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Supermarket chain HR, payroll and sales analytics on Odoo 19",
+    "text": "A supermarket chain with several branches and a head office needed attendance, leave, payroll and HR approvals in one system, plus a clear view of its sales. The MK Automation team built it on Odoo 19 Community: 16 custom Odoo modules and three small companion programs. One program reads the fingerprint terminals in each branch, one copies sales and stock data from the backups of the chain's existing point-of-sale system, and one collects competitors' shelf prices. Fingerprint punches become judged attendance days, each month is closed under clear sign-offs, and payroll is calculated from the closed figures, with every number traceable to the records behind it. Everything is built as add-on modules without changing Odoo's own code, and the interface works in Arabic and English.",
+    "claims": [
+      "Built on Odoo 19 Community with the community (OCA) payroll module; no Odoo Enterprise licence is needed.",
+      "16 custom Odoo modules plus three companion programs: a fingerprint terminal reader, a point-of-sale sales sync and a competitor price collector.",
+      "Covers attendance, weekly rosters, overtime, leave, payroll, advances and deductions, travel allowances, recruitment, approvals, dashboards, printable reports and sales analytics.",
+      "No Odoo core code and no third-party module was modified; every change is an add-on module.",
+      "Each branch is its own company inside Odoo, so access can be limited branch by branch.",
+      "Dashboard and analytics figures open the exact records they were counted from.",
+      "The interface is bilingual, Arabic and English."
+    ],
+    "not_claims": [
+      "It is not a full retail ERP: the project built no inventory, purchasing, accounting or point-of-sale features.",
+      "It does not replace the chain's point-of-sale system; it only reads restored copies of its backups.",
+      "The project records no measured savings in money or time; do not quote any.",
+      "No AI or machine learning is used anywhere; briefs, alerts, advice and forecasts are fixed, checkable rules.",
+      "Do not quote the number of employees, branches, terminals or users, the project's duration or its cost."
+    ]
+  },
+  {
+    "id": "retail-erp.fingerprint-attendance-agent",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Fingerprint terminals connected without a VPN",
+    "text": "The branches' fingerprint terminals cannot send data to a server; they only answer when asked over the local network. So a small program runs on a PC inside each branch. Every 15 minutes it reads the terminal and sends the new punches to Odoo over HTTPS, using a key issued for that terminal. No fixed IP address, VPN or open port is needed, and the terminal is never exposed to the internet. If the internet line drops, punches wait on the PC and are sent later. On the server, punches are turned into attendance records every 15 minutes, so a scan normally appears within about half an hour. The program also reports the terminal's health, checks its serial number before sending, and updates itself only from signed releases.",
+    "claims": [
+      "Works with fingerprint terminals that cannot push data: a PC in the branch reads them every 15 minutes and sends the punches over HTTPS.",
+      "No fixed IP, VPN or open port is needed at the branch, and the terminal stays off the internet.",
+      "Punches that cannot be delivered are queued on the branch PC and sent when the line is back.",
+      "Each terminal has its own key for sending data to Odoo, separate from the terminal's own access code.",
+      "The program refuses to send if the terminal's serial number does not match its configuration, so two branches cannot file each other's attendance.",
+      "Local terminal time is converted correctly across daylight-saving changes before sending.",
+      "The terminal's log is cleared only after the server confirms, by count and checksum, that it holds every punch.",
+      "Server checks: fingerprint numbers with no employee are reported every 15 minutes, terminal clocks are checked hourly, and a terminal cut off for half an hour during working hours is reported to HR and the branch, and again when it is back.",
+      "The branch program installs only updates whose signature verifies, and the previous version is put back if a new one fails to start.",
+      "Adding a branch is a configuration entry on the branch PC, not a code change."
+    ],
+    "not_claims": [
+      "Attendance is not real-time: a scan can take up to about half an hour to appear.",
+      "There is no mobile, GPS or self check-in; attendance comes from the terminals, and a hand-confirmed attendance is a marked HR exception.",
+      "The program does not enrol fingerprints or manage users on the terminal.",
+      "Do not say every branch PC updated itself from the start; installs older than the self-update release needed one manual update."
+    ]
+  },
+  {
+    "id": "retail-erp.attendance-day-rules",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Each attendance day judged by the company's rules",
+    "text": "Raw punches are not attendance. The system pairs each person's scans into a check-in and a check-out on the shift day, so a night shift that ends after midnight counts for the day it began. Each day is then judged against the expected shift and the company's work regulation: within the rules, covered by a permission from the monthly allowance, a warning, a quarter-day or half-day deduction, an absence, a forgotten punch, an official errand, approved leave, or needs review. A day with no roster is never deducted automatically; it goes to HR. Every verdict comes with a written explanation HR can repeat to the employee. Days are re-judged every hour, and the current and previous month are re-checked once a day, so late corrections flow through.",
+    "claims": [
+      "Scans are paired by shift day, so shifts that cross midnight count for the day they started.",
+      "Each day gets a verdict: within the rules, permission, warning, deduction, absence, forgotten punch, errand, leave or needs review.",
+      "Repeated lateness moves from a warning to a quarter-day and then a half-day deduction, as the company's regulation sets.",
+      "A day with no roster is sent to review and never deducted automatically.",
+      "Each verdict carries a plain-language explanation of why it was reached.",
+      "Days are re-judged every hour, and the current and previous month are re-checked once a day.",
+      "Raw scans are never edited; an attendance confirmed by hand is marked as a person's decision, apart from what the terminals recorded."
+    ],
+    "not_claims": [
+      "The rules implement this client's own work regulation; do not present them as ready-made compliance with any country's labour law.",
+      "Do not claim the system removes manual review; unclear days are deliberately left to HR.",
+      "There is no self check-in kiosk or check-in button; both were switched off on purpose."
+    ]
+  },
+  {
+    "id": "retail-erp.shifts-rosters-overtime",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Weekly rosters and two-step overtime approval",
+    "text": "Branch hours change from week to week, so the expected shift comes from a weekly roster, one line per employee per day with rest days entered explicitly, or from a branch's fixed shift. A week's roster is due 24 hours before the week starts. The branch manager is reminded a day before that deadline; if the roster is still missing, it locks for the branch and the manager's own manager and HR are told. Branches whose weeks repeat get the previous week copied forward automatically. Overtime is worked out every hour from the scans against the roster. A branch manager can confirm the hours were really worked, and the final approval belongs to a senior manager. Nobody approves hours they put forward or their own overtime, and only approved overtime is paid.",
+    "claims": [
+      "Expected shifts come from a weekly roster per employee per day, or from the branch's fixed shift.",
+      "A rest day is entered explicitly; a day nobody planned goes to review instead of being judged against a guess.",
+      "Rosters are due 24 hours before the week starts: a reminder comes a day before the deadline, then the roster locks and the escalation goes up the chain and to HR (checked every hour).",
+      "Weeks that repeat are copied forward automatically.",
+      "Overtime is recalculated every hour from the scans and the roster.",
+      "Overtime has two steps: the branch confirms the hours were worked, and a senior manager gives the final approval.",
+      "Nobody can approve overtime they put forward or their own hours, and only approved overtime reaches the payslip.",
+      "Branch managers get overtime only through an approved exception.",
+      "Once a month is closed, its overtime can no longer change."
+    ],
+    "not_claims": [
+      "There is no automatic shift planning or roster optimisation; people enter rosters or let a repeating week copy forward.",
+      "Do not quote an overtime rate or multiplier; it is a company setting.",
+      "Do not name a fixed job title as the overtime approver; it is a configured senior role and it changed during the project."
+    ]
+  },
+  {
+    "id": "retail-erp.monthly-close",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Monthly attendance close with sign-off",
+    "text": "Payroll needs figures that stop moving. Once a month's last day has passed, HR asks to close it; the system recalculates every day of the period one last time from the current data, and the general manager approves or refuses the close, with a note. A closed month is frozen: its attendance verdicts and overtime no longer change, and changes that would alter it are refused or handled through a dedicated correction screen. Only the general manager can reopen a closed month, and the reopening is recorded. Each branch closes on its own and the all-branches close comes last. A daily reminder lists absences still waiting for a decision before the close, and when the whole month is closed, a monthly report goes to senior management automatically.",
+    "claims": [
+      "A month cannot be closed before its last day has passed.",
+      "Closing recalculates the whole period one last time, then freezes it for payroll.",
+      "HR requests the close; the general manager approves or refuses it with a note.",
+      "Only the general manager can reopen a closed month, and the reopening is recorded in its history.",
+      "Branch closes come first; the all-branches close comes last.",
+      "The close screen warns about overtime still waiting for a decision; whatever is still unapproved when the month closes is refused, with that reason recorded.",
+      "A daily reminder lists absences still waiting for a decision before the close.",
+      "A monthly report is sent to senior management automatically once the whole month, or its payroll batch, is closed.",
+      "Every figure on the close screen opens the records it counts."
+    ],
+    "not_claims": [
+      "Lateness deductions are not approved one by one; they apply the agreed policy, and the close is the sign-off.",
+      "The close is not automatic; it is a deliberate act by HR and the general manager."
+    ]
+  },
+  {
+    "id": "retail-erp.payroll-oca",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Payroll on OCA with traceable payslips",
+    "text": "Payroll runs on the community OCA payroll module, extended for the company's rules and its own pay cycle, which does not follow the calendar month. One payroll run produces every payslip for a period, branch by branch, never duplicates a payslip, and lists anyone who cannot be paid yet with the reason, such as a missing wage or contract date. Payslip lines cover basic pay, transport and travel, overtime, bonuses, leave paid in cash, absence, lateness, forgotten punches, penalties, advance instalments, social insurance and income tax, and each deduction line opens the days or entries behind it, with the rule that applies. Before confirming, a check recalculates attendance and tests every payslip against the regulation. HR confirms the payslips, and the general manager's final approval marks the month as paid.",
+    "claims": [
+      "Built on the community OCA payroll module for Odoo, not on Odoo Enterprise payroll.",
+      "A payroll run generates a whole period's payslips branch by branch, skips anyone who already has one, and names anyone left out with the reason.",
+      "Each deduction line on a payslip opens the attendance days or recorded entries behind it, with the rule that applies.",
+      "Nobody can adjust, waive or exclude lines on their own payslip, whatever role they hold.",
+      "A monthly cap on disciplinary deductions is applied automatically on the payslip.",
+      "A pre-confirmation check recalculates attendance and tests each payslip against the regulation's rules.",
+      "A readiness screen lists employees who cannot be paid correctly yet, and why.",
+      "A payslip's payment can be held with a written reason while its figures still close with the month.",
+      "Hand changes, such as a deduction removed or overtime lowered, are shown again at payroll close with who, when and why.",
+      "Exports: the payroll sheet in HR's own Excel layout, monthly social-insurance and salary-tax workbooks from confirmed payslips, and a printed bank letter for the salary transfer.",
+      "HR confirms payslips; the general manager's final approval marks the month as paid.",
+      "An end-of-service settlement covers the advance still owed, unused leave and the last month's days."
+    ],
+    "not_claims": [
+      "There is no bank payment file or bank integration; only a printed letter to the bank.",
+      "Payroll posts no accounting journal entries.",
+      "The tax and insurance files are workbooks for HR to file; nothing is submitted to any authority electronically.",
+      "The end-of-service gratuity is entered by hand; it is not calculated automatically.",
+      "Do not call it an official or certified payroll localisation."
+    ]
+  },
+  {
+    "id": "retail-erp.advances-deductions-violations",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Advances, deductions, violations and directives",
+    "text": "Money taken from pay follows a clear chain. A branch, through its shared account or its accountant, records an advance, a deduction or a violation for its own people and submits it; HR decides, and nothing reaches a payslip until HR agrees. Advances above a set limit also need the general manager. Advances can be repaid in instalments, with the last one taking the remainder. Violations of the work regulation get their penalty from the regulation itself, harsher on repetition, so two branches cannot punish the same thing differently. Management can send a branch a directive with a deadline; if it is not done in time, it becomes a violation for whoever was running the branch then. HR can open a WhatsApp chat with the employee's notice already written.",
+    "claims": [
+      "Branches record, HR decides: nothing a branch enters affects pay until HR approves it.",
+      "Advances above a set limit need the general manager's approval as well as HR's.",
+      "Advances can be split into instalments, with a warning when an instalment is large.",
+      "Penalties come from the work regulation and escalate on repetition; they are not typed by hand.",
+      "A penalty can be recorded in days and priced at the employee's daily wage.",
+      "Directives to branches carry a deadline; one missed (checked every 15 minutes) becomes a violation for whoever ran the branch and goes to HR.",
+      "HR can open a WhatsApp chat with the notice pre-written; the person presses send, the system sends nothing itself."
+    ],
+    "not_claims": [
+      "There is no automatic WhatsApp messaging.",
+      "The system warns about large instalments; it does not enforce a legal instalment limit."
+    ]
+  },
+  {
+    "id": "retail-erp.leave-management",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Leave checked against the work regulation",
+    "text": "Time off is built on Odoo's leave app, with the leave types the company's work regulation defines, including annual, sick, maternity, marriage, bereavement, paternity and unpaid leave. Every request is checked when it is made against the regulation's conditions, such as minimum service, maximum days, required documents or how often it may be taken, and a refusal names the clause it breaks. Annual leave accrues from each employee's own hire date, and at the end of each leave year HR decides, person by person, whether unused days carry over or are paid in cash. Requests go to whoever decides for that employee. Sick leave at reduced pay and unpaid leave flow into the payslip, and absences without an explanation go through a review before the month closes.",
+    "claims": [
+      "Leave types and their conditions follow the company's work regulation and are checked at the moment of the request.",
+      "A refused request names the clause of the regulation it breaks.",
+      "Annual leave accrues from each employee's own hire date, proportionally in the first year.",
+      "At each leave-year end HR decides, per person, to carry unused days over or pay them in cash.",
+      "Requests are routed to the person who decides for that employee.",
+      "Sick leave at reduced pay and unpaid leave appear on the payslip automatically.",
+      "Public holidays are kept in the system, and an official-holiday balance can be paid through the payslip after approval.",
+      "Absences without an explanation go to a review before the month closes, with a daily reminder of what is still waiting."
+    ],
+    "not_claims": [
+      "Leave rules are coded from the regulation, not settings HR edits on screen; changing them needs development.",
+      "There is no separate employee self-service mobile app for leave.",
+      "Do not quote leave entitlements in days; they are this client's rules."
+    ]
+  },
+  {
+    "id": "retail-erp.travel-allowance",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Travel and transfer allowances",
+    "text": "Business trips are paid separately from salary because they are occasional and tied to an event. A trip is requested and approved before it happens, then marked paid, and the allowance flows into the payslip's transport and travel line. Two kinds of trip are covered: moving between branches, with a transfer and meal allowance, and longer trips between regions, with a daily allowance from a regional rate table, estimated transport, meals, an overnight allowance when it applies, and actual extra fares. Every amount is checked against the approved policy rate: lower is refused, equal is normal, and higher is allowed only with a written reason. A region with no approved rate is refused by name instead of paying zero, and a request's status changes only through its own buttons.",
+    "claims": [
+      "Trips are approved before they happen and kept apart from the fixed salary.",
+      "Approved, paid trips flow into the payslip's transport and travel line.",
+      "Two trip types: between branches, and longer trips between regions with daily, meal, overnight and fare components.",
+      "Each amount is checked against the policy rate: lower is refused, higher needs a written reason.",
+      "A region with no approved rate is refused with a message naming it, instead of paying zero.",
+      "Status changes go through guarded buttons, so a branch cannot approve its own request by editing data."
+    ],
+    "not_claims": [
+      "There is no ticket booking, mileage or GPS tracking.",
+      "Do not claim every regional rate is filled in; the rate table is maintained by HR."
+    ]
+  },
+  {
+    "id": "retail-erp.expense-approval",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Finance approval of payroll spending",
+    "text": "Finance approves payroll spending without being given a door into payroll. Each month, payroll raises a request into a separate approval app: a period, a total and a few headline rows. The accounts manager and the general manager both approve it, and either can refuse. A role that only approves can be given exactly that, and the full detail is something an authorised person opens on purpose, not the starting point. The approval app does not depend on payroll; payroll depends on it, so access to approvals never becomes a path into salaries. Today it handles payroll only, but other kinds of spending can be added later as new request types without building a new workflow.",
+    "claims": [
+      "Payroll spending goes to a separate approval app as a period, a total and headline rows.",
+      "Two approvals are needed, the accounts manager's and the general manager's, and either can refuse.",
+      "An approver-only role can approve totals without being given access to payroll.",
+      "The approval app has no dependency on payroll, so approving spending is never a route into salary data.",
+      "New kinds of spending can be added as new request types on the same workflow."
+    ],
+    "not_claims": [
+      "It is not a purchasing or expense-claims system today; only payroll totals go through it.",
+      "Approving does not post accounting entries or make payments."
+    ]
+  },
+  {
+    "id": "retail-erp.recruitment",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Recruitment from branch request to hire",
+    "text": "Hiring starts with a branch: a branch manager asks for staff, giving the job, the number of places, the reason and the date needed, and HR approves or refuses. An approved request publishes the job on the public jobs website, which shows only open jobs, and HR previews the wording before it goes live. Candidates fill the company's full employment application online. HR approves an application for interview, which books the next free interview slot automatically and prepares an invitation to send by WhatsApp. After the HR interview, the decision goes to the right person for the job's level, often after a practical trial scored by the branch manager. Hiring copies the application into the employee file, and a probation review is requested before probation ends.",
+    "claims": [
+      "Branches raise staffing requests; HR approves them, and a request closes itself once its places are filled.",
+      "The public website shows only the jobs that are open, and refuses applications to jobs that are not.",
+      "HR previews a job advert as candidates will see it before it is published.",
+      "Candidates complete the company's full employment application online, with photo and signature upload limits and rate limiting.",
+      "Approving an application books the next free interview slot automatically; HR is reminded of interviews within the hour (checked every 15 minutes).",
+      "Repeat applicants and former employees are flagged to HR on the application.",
+      "Two interview stages: HR first, then the decider set by the job's level, often after a scored practical trial in the branch.",
+      "Hiring carries the candidate's application data into the new employee's file.",
+      "Before probation ends, the branch manager is asked for a review, and HR approves the outcome."
+    ],
+    "not_claims": [
+      "No AI screening, CV parsing or automatic candidate ranking.",
+      "No posting to external job boards.",
+      "WhatsApp invitations and refusals are prepared for HR to send; nothing is sent automatically, and there is no SMS."
+    ]
+  },
+  {
+    "id": "retail-erp.employee-records-lifecycle",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Employee records, transfers and leaving",
+    "text": "The employee file holds the company's own data: grades kept by HR, an employee code issued per branch, identity and contact details, and immigration documents for foreign workers with expiry reminders. Missing phone or ID numbers raise daily reminders instead of blocking work. A transfer to another branch is recorded with the day it takes effect: everything before stays with the old branch and its manager, and an employee can also cover another branch for a while without moving. Several people can leave at once, each with their own reason. A resignation carries an exit checklist built from live records, such as shifts rostered after the last day, an advance not yet recovered and the leave balance. The end-of-service settlement then pays or recovers what is still owed.",
+    "claims": [
+      "Each branch issues its own employee codes, counting from one.",
+      "Grades are a list HR maintains, independent of job titles and the reporting chain.",
+      "Foreign workers' immigration documents are tracked with daily expiry reminders.",
+      "Missing phone or ID numbers create daily reminders rather than blocking HR's work.",
+      "Branch transfers take effect on a date; history stays with the branch where it happened, and temporary cover of another branch does not move the employee.",
+      "A probation contract turns annual automatically when probation ends.",
+      "Several departures can be recorded at once, each with its own reason.",
+      "A resignation shows an exit checklist read from live records before the person leaves.",
+      "The end-of-service settlement brings together the advance still owed, unused leave and the last month's pay."
+    ],
+    "not_claims": [
+      "The end-of-service gratuity is not calculated automatically; it is entered by hand.",
+      "No performance appraisal or KPI module was built."
+    ]
+  },
+  {
+    "id": "retail-erp.branch-companies-permissions",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "One company per branch, and who sees what",
+    "text": "Each branch is set up as its own company under a parent company, so a user can be given one branch, several, or all, and sees exactly those branches' data. On top of that, record rules limit managers to the branches and departments they manage and team leaders to their direct reports. Roles are separate: HR, branch manager, team leader, branch accountant, operations, general manager, finance approver and read-only senior management, each with its own access. A branch manager sees the names, jobs and day-to-day attendance of their staff, not their pay. Reports printed by a branch user are limited the same way, and pay columns are removed on the server, not just hidden. Roles are assigned from a simple screen instead of technical settings.",
+    "claims": [
+      "Every branch is its own company in Odoo, so users can be allowed one branch, several or all.",
+      "Record rules limit managers to their own branches and departments, and team leaders to their direct reports.",
+      "Branch managers see their staff's names, jobs and attendance, not their pay.",
+      "Printed reports follow the same limits, and restricted columns are removed on the server.",
+      "Roles are assigned from a dedicated screen rather than Odoo's technical group settings.",
+      "Automated tests check that one branch manager cannot see another branch's staff."
+    ],
+    "not_claims": [
+      "The branch companies exist for access control; do not describe them as separate legal entities or separate accounting books.",
+      "No single sign-on with outside identity providers was built."
+    ]
+  },
+  {
+    "id": "retail-erp.pos-sales-sync",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Sales data copied from the point-of-sale system, with checks",
+    "text": "The chain keeps its existing point-of-sale system, and this project never writes to it. The system's database backups arrive on a machine at the chain's main site. A watcher there checks every 30 minutes; when a new backup has finished copying, it restores it into a read-only copy and runs the sync, so the analytics are only as current as the newest backup. Before anything is written, controls run on the source: closed shifts must equal the system's own shift totals, invoice lines must equal their invoices, and payments must equal the net. One failure stops the run, and the screens stay on the last verified data. Each day of each store is replaced in one transaction and kept only if a checksum of what was written matches what was read.",
+    "claims": [
+      "The existing point-of-sale system stays in place; the sync only reads a restored copy of its backup.",
+      "The sync runs when a new backup arrives; the watcher checks every 30 minutes and warns when backups stop arriving.",
+      "Controls on the source must pass first: shift totals, invoice lines and payments must reconcile, or nothing is written.",
+      "Each day of each store is written in one transaction and kept only if its checksum matches the source.",
+      "Only days that changed are fetched again; a large removal of days waits for a person to confirm it.",
+      "Sales, goods receipts, purchase returns, transfers, stock adjustments, stock balances and prices are copied.",
+      "The sales copy is a separate database, and Odoo reads it through a read-only account.",
+      "The machine reaches the server through an encrypted tunnel; the sales database is never exposed to the internet.",
+      "A built-in timing check makes sure each sales screen's query shape runs in under a second."
+    ],
+    "not_claims": [
+      "It is not real-time; figures are as recent as the latest backup the point-of-sale system produces.",
+      "Nothing is written back to the point-of-sale system: no prices, items or stock are changed there.",
+      "No new till or cashier software was built.",
+      "Do not claim a live connection or API to the point-of-sale system."
+    ]
+  },
+  {
+    "id": "retail-erp.smart-sales-screens",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Smart Sales analytics pages",
+    "text": "On top of the copied sales data, an Odoo app gives owners and senior management analysis pages: branch performance against monthly targets, best sellers, departments, sales by hour, items bought together, discounts and whether each offer sold more, returns, items sold below cost or at an old price, stock balances, slow and stagnant items, negative stock, reorder suggestions, supplier costs, margins, a month-end forecast and a receipt lookup. Every figure opens the rows behind it, down to the invoice line. Advisor notes, written as fixed rules, point at what needs attention, and alerts become cards on a review board that someone marks reviewed and then closed. A marketing role sees only three parts, with cost, margin and stock removed on the server. Yesterday's report reaches administrators from noon.",
+    "claims": [
+      "Every figure on the sales pages opens the rows it was counted from, down to the invoice line.",
+      "Advisor notes are fixed rules over the page's own figures, so a note never disagrees with the screen.",
+      "Each page says whether today's and yesterday's figures are complete or still partial.",
+      "Owners and senior management see all pages; a marketing role sees only own-brand products, offers and top movers, with cost, margin and stock removed on the server.",
+      "Monthly sales targets per branch and the fees of each payment method (card and wallets) are set by the administrator and shown against sales.",
+      "Every 30 minutes the last complete day is checked for a branch's sales drop, a cashier's discount spike, returns above normal and items to reorder; each alert becomes a card on a review board and is told to the administrators once.",
+      "The review board's full set of control alerts is refreshed once a day, and each card moves from needs review to reviewed to closed, with who did it and a note.",
+      "The month-end forecast uses each branch's same-weekday average over the last four weeks, with an early warning when a week or the month is running behind.",
+      "Yesterday's sales report goes as a PDF to the administrators' in-system chat once a day from noon, when yesterday is complete; a weekly report follows for the last full week.",
+      "Pages can be printed to PDF or exported to Excel."
+    ],
+    "not_claims": [
+      "Not live sales: figures are as current as the latest synced backup.",
+      "No customer profiles or loyalty programme: the point-of-sale data holds no customers, and the loyalty page only finds a receipt.",
+      "No AI or machine learning; forecasts and notes are simple rules anyone can check.",
+      "No prices are changed and no purchase orders are created from the suggestions."
+    ]
+  },
+  {
+    "id": "retail-erp.competitor-price-collector",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Competitor shelf-price collector",
+    "text": "A separate program, on the same machine as the sales sync, collects competitors' prices once a night into its own database, and the sales app compares them with the chain's own prices. It reads only sites whose terms allow automated reading or whose owner gave permission, with that confirmation recorded; every site starts switched off. It names itself on every request, follows robots.txt, waits between pages, caps how many pages it reads per site each night, and stops a site for the day at the first block or challenge page instead of working around it. Products are matched by barcode automatically, or by name and size once an administrator approves. Where a site cannot be read, staff can upload a price sheet from shop visits. Stale prices are marked and left out of comparisons.",
+    "claims": [
+      "Collects competitor prices once a night into a separate database, keeping one price per product per day as history.",
+      "A site is read only after its terms are confirmed to allow it or its owner's permission is recorded; every site ships disabled.",
+      "It identifies itself, respects robots.txt, waits between pages, caps pages per night, and uses no proxies or captcha solving.",
+      "A block or challenge page stops that site for the rest of the day, and the reason is shown on the comparison page.",
+      "Before a site is enabled, a test read that writes nothing shows what its pages give.",
+      "Staff price sheets in CSV or Excel are accepted; one bad row rejects the whole file with a list of the errors.",
+      "Items are linked to competitor products by barcode automatically, or by name and size after an administrator approves.",
+      "Every price records its source (the competitor's site, a delivery app, a staff shelf check or a file) and the branch or area it was read for.",
+      "A report shows what the collector pulled each night: pages read, prices found and what failed.",
+      "The competitor price history is included in the nightly backups."
+    ],
+    "not_claims": [
+      "Not real-time price monitoring; it runs once a night.",
+      "It never works around anti-bot protection, logins or private APIs.",
+      "No automatic repricing; the comparison informs people and changes no prices.",
+      "Do not name the competitors or say how many sites are enabled."
+    ]
+  },
+  {
+    "id": "retail-erp.brief-alerts-reminders",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Daily brief, alerts and reminders inside the system",
+    "text": "Reminders, alerts and briefs go to each person's chat inside the system rather than by e-mail, and can also arrive as a phone notification once the system is installed as a web app. Every 15 minutes, branch managers are alerted about anyone who has not scanned 30 minutes after their shift began, and about terminals silent for two hours. A task reminder runs every ten minutes during the working day: a morning greeting with what is waiting, then each new task once. Senior management receives a daily brief from noon with yesterday's attendance against the same day a week before, the best and worst branch and anything unusual. Forecast screens estimate who shows signs of leaving, next month's hiring needs and month-end overtime. All of it is written by fixed rules on the server; no outside service is used.",
+    "claims": [
+      "Reminders, alerts and briefs go to the user's in-system chat rather than e-mail, and can show as phone notifications through the installable web app.",
+      "Every 15 minutes branch managers hear about anyone not scanned 30 minutes after their shift began, and about terminals silent for two hours, once per person or terminal per day.",
+      "A reminder runs every ten minutes in the working day: a morning greeting with waiting tasks, then each new task once.",
+      "The installed web app's icon shows the number of waiting tasks.",
+      "Senior management gets a daily brief, sent once from noon, comparing yesterday with the same day a week before and listing unusual patterns.",
+      "Unusual patterns are plain arithmetic against a branch's or person's own recent past, such as a branch's punches falling or a terminal going quiet.",
+      "Forecasts of leaving risk, hiring needs and month-end overtime use point rules a person can check by hand, and each one says why.",
+      "Managers can hand tasks and directives to branches, which reach the person's chat and stay on their task list until done."
+    ],
+    "not_claims": [
+      "No AI writes the brief or the forecasts; they are fixed sentences filled from computed figures.",
+      "No SMS or WhatsApp alerts are sent automatically.",
+      "There is no native iOS or Android app; it is the web system installed to the home screen."
+    ]
+  },
+  {
+    "id": "retail-erp.dashboards-reports-handbook",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Dashboards, printable reports and the HR handbook",
+    "text": "A dashboard shows today's attendance (present, absent, not yet due, on leave, unknown), lateness, deductions and pending transfers, with a card per branch whose colour shows how recently its terminal delivered punches. An analytics app adds pages for punches, attendance and deductions, overtime, shifts, leave, staff turnover and a commitment ranking of branches and people. Every figure opens the exact records it was counted from, and the figures are computed in the database so screens stay quick as data grows. A reports app prints every report on one shared letterhead as PDF, Excel or Word, including HR letters with reference numbers. The HR team's handbook lives inside the system behind sign-in, and the owner has a private log of who used the system and what they changed.",
+    "claims": [
+      "The dashboard shows today's attendance (present, absent, not yet due, on leave, unknown) and a status card per branch coloured by how recently its terminal delivered punches.",
+      "The analytics app covers punches, attendance and deductions, overtime, shifts, leave, turnover and a commitment ranking.",
+      "Every figure opens the exact records it was counted from.",
+      "Counts are computed in the database, not by downloading rows, so screens stay quick as data grows.",
+      "The reports app prints every report on one letterhead, as PDF, Excel or Word.",
+      "HR letters such as salary and experience certificates carry a reference number and are kept for tracing.",
+      "Branch users' printed reports are limited to their own branches.",
+      "The HR handbook is a page inside the system, behind sign-in and limited to HR and management.",
+      "An owner-only usage log records sign-ins, time spent, records opened and changes made.",
+      "Screens show a skeleton of their layout while data loads, and every user can switch between light and dark mode."
+    ],
+    "not_claims": [
+      "Do not claim a separate business-intelligence tool; the dashboards are built inside Odoo.",
+      "The usage log is for the owner only; do not present it as staff-facing monitoring or productivity scoring."
+    ]
+  },
+  {
+    "id": "retail-erp.engineering-quality",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Tests, CI and safe deployments",
+    "text": "The project has 4,027 automated tests across its 16 Odoo modules and 180 more in its three companion programs, 4,207 test functions in all. Every pull request installs all modules into an empty database and runs the full Odoo suite in six parallel shards; the build fails if the suite did not really finish or if browser tests were skipped. Every run also does static checks for known silent Odoo failures, translation checks, and security scans of the code, its libraries and new commits for leaked secrets. Production only takes a clean commit that passed CI and was first tested on staging against a copy of production data. During a production update the site is frozen for writes, backed up first, and restored automatically if anything fails. Nightly backups are read back before being trusted, and an encrypted copy leaves the server.",
+    "claims": [
+      "4,027 automated tests in the 16 Odoo modules and 180 in the three companion programs: 4,207 test functions in total.",
+      "Every pull request runs the full Odoo suite on a fresh install, split into six parallel shards.",
+      "CI fails if the suite did not finish or if browser tests were skipped, not only when a test fails.",
+      "Static checks catch known silent Odoo failures, and each check is itself tested by planting the fault it should catch.",
+      "Every CI run scans the code, the companion programs' libraries and new commits for vulnerabilities and leaked secrets.",
+      "A production release is a clean commit that passed CI and was tested on staging with a copy of production data.",
+      "Each release's files are compared with the commit, file by file, after copying.",
+      "Users are warned a few minutes before an update; writes are frozen during it, a backup is taken first, and a failure restores database, files and code automatically.",
+      "Nightly backups are verified readable, and an encrypted copy is kept off the server.",
+      "A health check runs every five minutes and restarts a hung server at most once an hour.",
+      "Repeated failed sign-ins are rate-limited and counted per account, and a daily report lists them."
+    ],
+    "not_claims": [
+      "Do not claim 100% test coverage; the count is of test functions, not coverage.",
+      "Do not claim any third-party certification or formal security audit.",
+      "Do not claim zero downtime; updates freeze writes for a few minutes."
+    ]
+  },
+  {
+    "id": "retail-erp.not-included",
+    "case": "retail-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "What this project did not include",
+    "text": "This was an HR, attendance, payroll and sales-analytics project, not a full retail ERP. It built no inventory, purchasing, accounting or point-of-sale features in Odoo: stock, goods receipts, transfers and sales stay in the chain's existing point-of-sale system, and Odoo only reads a copy for analysis. Nothing is written back to that system, no purchase orders or journal entries are created, and there is no bank payment file, only a printed bank letter. Sales and stock figures are as fresh as the latest backup, so there are no real-time stock alerts. WhatsApp is used only through ready-written chat links that a person sends; there is no WhatsApp or SMS integration. There is no native mobile app, no AI, no performance appraisal module and no automatic end-of-service gratuity.",
+    "claims": [
+      "Inventory, purchasing and sales stayed in the chain's existing point-of-sale system; the project reads copies of its data for analysis only.",
+      "None of the 16 custom modules depends on Odoo's inventory, purchasing, accounting, sales or point-of-sale apps.",
+      "Stock-related pages (balances, negative stock, reorder suggestions) are analysis of the copied data, refreshed when a new backup is synced.",
+      "WhatsApp appears only as one-press chat links with a prepared message.",
+      "The public website is limited to the jobs pages; there is no online shop."
+    ],
+    "not_claims": [
+      "Do not say the project includes inventory or stock management, purchasing, accounting, e-commerce or a new point-of-sale.",
+      "Do not promise real-time stock or sales alerts.",
+      "Do not claim WhatsApp Business, SMS or automated e-mail campaigns.",
+      "Do not claim AI, machine learning or a chatbot inside the client's system.",
+      "Do not claim a customer database or loyalty programme; the point-of-sale data holds no customers.",
+      "Do not claim performance appraisals, automatic gratuity calculation or a native mobile app."
+    ]
+  }
+]
