@@ -5,13 +5,15 @@
 const HOURS = 12, TRIES = 5, LOCK_MS = 15 * 60000;
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-const usable = (env) => typeof env.ADMIN_PASSWORD === 'string' && env.ADMIN_PASSWORD.length >= 16;
+// spaces or a line break at either end (easy to paste by accident into the terminal or the form) do not count
+const secret = (env) => (typeof env.ADMIN_PASSWORD === 'string' ? env.ADMIN_PASSWORD.trim() : '');
+const usable = (env) => secret(env).length >= 16;
 const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 // compares two strings of the same length without stopping at the first difference
 const same = (a, b) => { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
 async function sign(env, text) {
-  const key = await crypto.subtle.importKey('raw', enc.encode('mk-admin-session:' + env.ADMIN_PASSWORD), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', enc.encode('mk-admin-session:' + secret(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
 }
 
@@ -72,8 +74,8 @@ export async function login(request, env, url, now = Date.now()) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if ((await fails(env, ip, now)) >= TRIES) return page('محاولات غلط كتير. جرّب تاني بعد ربع ساعة.', 429);
   let password = '';
-  try { password = String((await request.formData()).get('password') || ''); } catch { /* empty form */ }
-  if (!same(await sha(password), await sha(env.ADMIN_PASSWORD))) {
+  try { password = String((await request.formData()).get('password') || '').trim(); } catch { /* empty form */ }
+  if (!same(await sha(password), await sha(secret(env)))) {
     if (env.DB) {
       await env.DB.batch([
         env.DB.prepare('INSERT INTO login_fails (ip, at) VALUES (?, ?)').bind(ip, now),

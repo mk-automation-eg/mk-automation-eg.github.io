@@ -258,6 +258,8 @@ check((await withCookie('/admin/api/leads', `mk_admin=${exp}.${'0'.repeat(64)}`)
 check((await withCookie('/admin/api/leads', `mk_admin=${Number(exp) + 1}.${sig}`)).status === 403, 'a session with a changed expiry is refused');
 check((await withCookie('/admin/api/leads', cookie, env({ DB: fakeDB, ADMIN_PASSWORD: PW + ' changed' }))).status === 403, 'changing the password signs everyone out');
 check((await withCookie('/admin/api/leads', cookie, env({ DB: fakeDB, ADMIN_PASSWORD: 'short' }))).status === 403 && (await worker.fetch(new Request(W + '/admin/login', { method: 'POST', headers: { origin: W }, body: new URLSearchParams({ password: 'short' }) }), env({ DB: fakeDB, ADMIN_PASSWORD: 'short' }))).status === 403, 'a password shorter than 16 characters lets nobody in');
+const pasted = await worker.fetch(new Request(W + '/admin/login', { method: 'POST', headers: { origin: W, 'cf-connecting-ip': '10.9.9.6' }, body: new URLSearchParams({ password: ' ' + PW + ' ' }) }), env({ DB: fakeDB, ADMIN_PASSWORD: PW + '\r\n' }));
+check(pasted.status === 303, 'spaces or a line break pasted around the password, in the secret or the form, do not count');
 const { passwordUser } = await import('../worker/password.js');
 check((await passwordUser(new Request(W, { headers: { cookie } }), pwEnv, Number(exp) + 1)) === '', 'an expired session is refused');
 check((await worker.fetch(new Request(W + '/admin/logout', { method: 'POST' }), pwEnv)).headers.get('set-cookie').includes('Max-Age=0'), 'sign-out clears the session');
