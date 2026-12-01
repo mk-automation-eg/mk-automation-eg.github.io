@@ -31,6 +31,15 @@ check(r.status === 200 && (await r.json()).reply === 'أكيد نقدر نساع
 check(calls[0] === 'llama-3.3-70b-versatile', 'Groq 70B should be tried first');
 check(r.headers.get('access-control-allow-origin') === SITE, 'reply must allow only the site origin');
 
+// 1b. with a Gemini key, Gemini answers first with thinking kept minimal; when it is out of quota, Groq answers
+let geminiBody = null;
+calls = []; globalThis.fetch = fakeFetch((model) => { if (model.startsWith('gemini')) { return new Response('{}', { status: 429, headers: { 'retry-after': '60' } }); } return answer('from groq'); });
+const origFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => { if (String(url).includes('generativelanguage.googleapis.com')) geminiBody = JSON.parse(init.body); return origFetch(url, init); };
+r = await worker.fetch(post(ask), env({ GEMINI_API_KEY: 'test-gemini' }));
+check(calls[0] === 'gemini-3.5-flash-lite' && geminiBody && geminiBody.reasoning_effort === 'minimal', 'Gemini should be tried first, with minimal thinking');
+check((await r.json()).reply === 'from groq' && calls[1] === 'llama-3.3-70b-versatile', 'Gemini out of quota: Groq 70B answers');
+
 // 2. Groq 70B is out of quota: the 8B model answers, and 70B is skipped on the next request
 calls = []; globalThis.fetch = fakeFetch((model) => (model === 'llama-3.3-70b-versatile' ? new Response('{}', { status: 429, headers: { 'retry-after': '120' } }) : answer('from 8b')));
 r = await worker.fetch(post(ask), env());
@@ -111,10 +120,18 @@ const fakeDB = {
       if (sql.startsWith('DELETE')) { const i = rows.findIndex((x) => x.id === st.args[0]); if (i >= 0) rows.splice(i, 1); }
       return {};
     };
-    st.all = async () => ({ results: sql.includes('WHERE status') ? rows.filter((x) => x.status === st.args[0]) : [...rows] });
+    st.all = async () => ({ results: sql.includes('chat_turns') ? [...chatRows].reverse() : sql.includes('WHERE status') ? rows.filter((x) => x.status === st.args[0]) : [...rows] });
+    st.chat = () => {
+      if (sql.startsWith('INSERT INTO chat_turns')) { const [conv, at, lang, page, voice, question, answer] = st.args; chatRows.push({ id: chatRows.length + 1, conv, at, lang, page, voice, question, answer }); }
+      if (sql.startsWith('DELETE FROM chat_turns WHERE at')) chatRows.splice(0, chatRows.length, ...chatRows.filter((x) => x.at >= st.args[0]));
+      if (sql.startsWith('DELETE FROM chat_turns WHERE conv')) chatRows.splice(0, chatRows.length, ...chatRows.filter((x) => x.conv !== st.args[0]));
+    };
+    if (sql.includes('chat_turns')) st.run = async () => (st.chat(), {});
     return st;
   },
+  async batch(list) { for (const st of list) await st.run(); return []; },
 };
+const chatRows = [];
 const TEAM = 'mkteam', AUD = 'aud-123', ADMIN = 'owner@example.com';
 const keyPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
 const otherPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -158,6 +175,25 @@ check((await change('/admin/api/leads/1', { status: 'won' }, { origin: 'https://
 check((await change('/admin/api/leads/1', { status: 'hacked' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 400, 'unknown statuses are refused');
 check((await change('/admin/api/leads/1', { status: 'contacted', note: 'called' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows[0].status === 'contacted' && rows[0].note === 'called', 'the owner can update a lead');
 check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows.length === 0, 'the owner can delete a lead');
+
+// 7b. Mario's conversations: each answered question is saved for the owner, old ones are deleted, strangers see nothing
+const conv = 'a1b2c3d4-e5f6-4a1b-8c9d-0123456789ab';
+const providers = globalThis.fetch;
+globalThis.fetch = async (url, init) => (String(url).includes('api.groq.com') ? new Response(JSON.stringify({ choices: [{ message: { content: 'أكيد، عملنا نظام قريب.\nSHOW: /projects/retail-erp/' } }] })) : providers(url, init));
+const { saveTurn, cooldown } = await import('../worker/mario.js');
+cooldown.clear(); // the failure tests above left every provider resting
+await saveTurn(adminEnv, { conv }, 'old question', 'old answer', Date.now() - 100 * 864e5);
+const chatRes = await worker.fetch(post({ ...ask, conv, page: '/ar/', voice: true }), adminEnv);
+check(chatRes.status === 200 && chatRows.length === 1 && chatRows[0].question === ask.messages[0].content && chatRows[0].voice === 1 && chatRows[0].page === '/ar/', 'an answered question is saved with its page and voice flag, and turns older than 90 days are deleted');
+await worker.fetch(post({ ...ask, conv: '<script>' }), adminEnv);
+await worker.fetch(post(ask), adminEnv);
+check(chatRows.length === 1, 'a request without a valid conversation id saves nothing');
+check((await get('/admin/api/chats')).status === 403 && (await get('/admin/api/chats', await token({ email: 'stranger@example.com' }))).status === 403, 'no sign-in or a stranger: no conversations');
+const chatsRes = await get('/admin/api/chats', await token());
+check(chatsRes.status === 200 && (await chatsRes.json()).turns.length === 1, 'the owner reads the conversations');
+check((await change(`/admin/api/chats/${conv}/delete`, {}, { origin: 'https://evil.example', 'x-mk-admin': '1' })).status === 403 && chatRows.length === 1, 'deleting a conversation from another site is refused');
+check((await change(`/admin/api/chats/${conv}/delete`, {}, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && chatRows.length === 0, 'the owner can delete a conversation');
+globalThis.fetch = providers;
 
 // 8. visits report: read from GoatCounter with the secret key on the server, only for the signed-in owner
 const certs = globalThis.fetch, gcCalls = [];

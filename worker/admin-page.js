@@ -66,6 +66,12 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   .empty, .err { color: var(--dim); padding: 28px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 16px; }
   .err { color: var(--bad); }
   .note { color: var(--dim); font-size: 13px; }
+  .chat summary { cursor: pointer; list-style: none; }
+  .chat summary::-webkit-details-marker { display: none; }
+  .chat[open] summary { margin-bottom: 12px; }
+  .thread { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .bub { white-space: pre-wrap; max-width: 85%; align-self: flex-end; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; border-end-end-radius: 4px; padding: 9px 12px; }
+  .bub.me { align-self: flex-start; background: rgba(51, 189, 242, .14); border-color: rgba(51, 189, 242, .35); border-radius: 14px; border-end-start-radius: 4px; }
   .sk { background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 16px; border: 1px solid var(--line); }
   @keyframes sk { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
@@ -82,6 +88,7 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
 <div class="wrap">
   <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
     <button type="button" role="tab" id="t-leads" aria-controls="p-leads" aria-selected="true">طلبات العملاء</button>
+    <button type="button" role="tab" id="t-chats" aria-controls="p-chats" aria-selected="false" tabindex="-1">محادثات ماريو</button>
     <button type="button" role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false" tabindex="-1">الزيارات</button>
   </div>
   <main>
@@ -89,6 +96,11 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
       <div class="kpis" id="lk"></div>
       <div class="bar" id="filters" role="group" aria-label="تصفية حسب الحالة"></div>
       <div id="list" aria-live="polite"></div>
+    </section>
+    <section id="p-chats" role="tabpanel" aria-labelledby="t-chats" hidden>
+      <div class="kpis" id="ck"></div>
+      <p class="note">كل سؤال ورد بيتحفظ 90 يوم وبعدين بيتمسح لوحده.</p>
+      <div id="chats" aria-live="polite"></div>
     </section>
     <section id="p-visits" role="tabpanel" aria-labelledby="t-visits" hidden>
       <div class="bar"><div class="seg" role="group" aria-label="الفترة"><button type="button" data-d="7" aria-pressed="true">آخر 7 أيام</button><button type="button" data-d="30" aria-pressed="false">آخر 30 يوم</button></div>
@@ -114,11 +126,72 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   function show(tab) {
     for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; }
     if (tab.id === 't-visits' && !vLoaded) loadVisits(7);
+    if (tab.id === 't-chats' && !cLoaded) loadChats();
   }
   tabs.forEach((t, i) => {
     t.onclick = () => show(t);
-    t.onkeydown = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[(i + 1) % tabs.length]; n.focus(); show(n); } };
+    // in a right-to-left page the left arrow moves to the next tab
+    t.onkeydown = (e) => { const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); } };
   });
+
+  // ---- Mario's conversations
+  let cLoaded = false;
+  async function loadChats() {
+    cLoaded = true;
+    $('#ck').replaceChildren(...skeleton([92]));
+    $('#chats').replaceChildren(...skeleton([120, 120, 120]));
+    try {
+      const r = await fetch('/admin/api/chats', { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error(r.status);
+      const turns = (await r.json()).turns || [];
+      const convs = new Map();
+      for (const t of turns.slice().reverse()) { if (!convs.has(t.conv)) convs.set(t.conv, []); convs.get(t.conv).push(t); }
+      const list = [...convs.values()].sort((a, b) => (b[b.length - 1].at > a[a.length - 1].at ? 1 : -1));
+      const week = Date.now() - 7 * 864e5;
+      $('#ck').replaceChildren(...[
+        ['محادثة', num(list.length), '#33bdf2'],
+        ['سؤال', num(turns.length), '#2f7cf6'],
+        ['محادثات آخر 7 أيام', num(list.filter((c) => Date.parse(c[c.length - 1].at) > week).length), '#34d3a9'],
+        ['أسئلة بالصوت', num(turns.filter((t) => t.voice).length), '#f2b134'],
+      ].map(kpi));
+      const draw = () => $('#chats').replaceChildren(...(list.length ? list.map(chatCard) : [el('p', 'empty', 'لسه محدش كلّم ماريو.')]));
+      function chatCard(c) {
+        const first = c[0], last = c[c.length - 1];
+        const card = el('details', 'lead chat');
+        const sum = el('summary');
+        sum.append(el('h3', '', first.question.length > 90 ? first.question.slice(0, 90) + '…' : first.question));
+        const meta = el('div', 'meta');
+        meta.append(el('span', 'pill', c.length + ' سؤال'), el('span', 'pill', first.lang === 'en' ? 'إنجليزي' : 'عربي'), el('span', '', when(last.at)));
+        if (c.some((t) => t.voice)) meta.append(el('span', 'pill mario', 'فيها صوت'));
+        if (first.page) meta.append(el('span', '', first.page));
+        sum.append(meta);
+        card.append(sum);
+        const body = el('div', 'thread');
+        for (const t of c) {
+          body.append(el('div', 'bub me', (t.voice ? '🎤 ' : '') + t.question));
+          body.append(el('div', 'bub', t.answer.replace(/^[ \\t]*SHOW:.*$/gim, '').trim()));
+          const shows = (t.answer.match(/^[ \\t]*SHOW:(.*)$/im) || [])[1];
+          if (shows) body.append(el('p', 'note', 'عرض عليه: ' + shows.trim()));
+        }
+        const del = el('button', 'del', 'مسح المحادثة'); del.type = 'button';
+        del.onclick = async () => {
+          if (!confirm('تمسح المحادثة دي نهائيًا؟')) return;
+          try {
+            const r = await fetch('/admin/api/chats/' + first.conv + '/delete', { method: 'POST', headers: { 'content-type': 'application/json', 'x-mk-admin': '1' }, body: '{}' });
+            if (!r.ok) throw new Error(r.status);
+            list.splice(list.indexOf(c), 1); draw();
+          } catch { del.textContent = 'محصلش مسح'; }
+        };
+        const row = el('div', 'row'); row.append(del);
+        card.append(body, row);
+        return card;
+      }
+      draw();
+    } catch (e) {
+      $('#ck').replaceChildren();
+      $('#chats').replaceChildren(el('p', 'err', 'مقدرتش أحمّل المحادثات. جرّب تحدّث الصفحة.'));
+    }
+  }
 
   // ---- requests
   let all = [], filter = '';

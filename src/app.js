@@ -4608,8 +4608,10 @@
   // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs); when it cannot answer,
   // the built-in replies take over, so the visitor never sees an error
   const mHist = [];
+  // a random id per page visit groups one conversation on the admin page; it says nothing about the visitor
+  const mConv = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
   let mBusy = !1;
-  async function mAsk(api, q) {
+  async function mAsk(api, q, voice) {
     if (mBusy) return void mLocal(q);
     (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
     for (; mHist.length > 12; ) mHist.shift();
@@ -4626,7 +4628,7 @@
         r = await fetch(api, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: mHist, lang: n }),
+          body: JSON.stringify({ messages: mHist, lang: n, conv: mConv, page: location.pathname, voice: !!voice }),
           signal: c.signal,
         });
       clearTimeout(k);
@@ -4758,7 +4760,7 @@
         const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
         const text = await mHear(api, blob);
-        text ? (Xe(text, !0), mAsk(api, text)) : Xe(mVoice[n].unclear);
+        text ? (Xe(text, !0), mAsk(api, text, !0)) : Xe(mVoice[n].unclear);
       }),
       rec.start(),
       mMicUi(!0),

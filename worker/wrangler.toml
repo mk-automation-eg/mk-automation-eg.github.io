@@ -19,7 +19,7 @@ GOATCOUNTER_SITE = "mkautomation"
 [[d1_databases]]
 binding = "DB"
 database_name = "mk-leads"
-database_id = "PASTE_THE_ID_FROM_wrangler_d1_create"
+database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 
 # The admin page (/admin) needs three secrets, set with `npx wrangler secret put <NAME>`:
 #   ACCESS_TEAM   your Cloudflare Access team name (the part before .cloudflareaccess.com)

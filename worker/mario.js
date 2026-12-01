@@ -6,6 +6,8 @@ import { addLead, admin } from './leads.js';
 
 const OPENAI_STYLE = (url, model, keyName) => ({ kind: 'openai', url, model, keyName });
 export const PROVIDERS = [
+  // Gemini's OpenAI-style endpoint; "minimal" keeps its thinking near off so replies stay fast
+  { name: 'gemini', ...OPENAI_STYLE('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-3.5-flash-lite', 'GEMINI_API_KEY'), extra: { reasoning_effort: 'minimal' } },
   { name: 'groq-70b', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'llama-3.3-70b-versatile', 'GROQ_API_KEY') },
   { name: 'groq-8b', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'llama-3.1-8b-instant', 'GROQ_API_KEY') },
   { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-3.1-8b-instruct' },
@@ -13,7 +15,7 @@ export const PROVIDERS = [
 ];
 
 const LIMITS = { messages: 12, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, replyChars: 1500, maxTokens: 450 };
-const cooldown = new Map(); // provider name -> time it may be tried again (per Worker instance)
+export const cooldown = new Map(); // provider name -> time it may be tried again (per Worker instance; tests clear it)
 const visits = new Map(); // visitor IP -> recent request times (per Worker instance, a light abuse brake)
 
 const json = (body, status, origin) => new Response(JSON.stringify(body), {
@@ -59,7 +61,7 @@ async function ask(p, env, messages) {
     const r = await fetch(p.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: p.model, messages: all, max_tokens: LIMITS.maxTokens, temperature: 0.5 }),
+      body: JSON.stringify({ model: p.model, messages: all, max_tokens: LIMITS.maxTokens, temperature: 0.5, ...p.extra }),
       signal: ctrl.signal,
     });
     if (!r.ok) throw Object.assign(new Error('status ' + r.status), { status: r.status, retryAfter: Number(r.headers.get('retry-after')) || 0 });
@@ -154,8 +156,22 @@ export async function transcribe(env, audio, ext, lang, now = Date.now()) {
   return null;
 }
 
+// the owner reads Mario's conversations on the admin page; each question and answer is one row, kept 90 days
+export async function saveTurn(env, body, question, answer, now = Date.now()) {
+  if (!env.DB || typeof body.conv !== 'string' || !/^[a-f0-9-]{16,40}$/.test(body.conv)) return;
+  try {
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO chat_turns (conv, at, lang, page, voice, question, answer) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(body.conv, new Date(now).toISOString(), body.lang === 'en' ? 'en' : 'ar', typeof body.page === 'string' ? body.page.slice(0, 200) : null, body.voice ? 1 : 0, question, answer),
+      env.DB.prepare('DELETE FROM chat_turns WHERE at < ?').bind(new Date(now - 90 * 864e5).toISOString()),
+    ]);
+  } catch {
+    console.log('mario: conversation not saved');
+  }
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // the owner's admin page lives on the same Worker, behind Cloudflare Access (see access.js)
     const path = new URL(request.url).pathname;
     if (path === '/admin' || path.startsWith('/admin/')) return admin(request, env, new URL(request.url));
@@ -189,6 +205,8 @@ export default {
     const r = await reply(env, messages);
     if (!r) return json({ error: 'unavailable' }, 503, ok);
     console.log(`mario: answered by ${r.provider}`);
+    const saving = saveTurn(env, body, messages[messages.length - 1].content, r.text);
+    if (ctx && ctx.waitUntil) ctx.waitUntil(saving); else await saving;
     return json({ reply: r.text }, 200, ok);
   },
 };

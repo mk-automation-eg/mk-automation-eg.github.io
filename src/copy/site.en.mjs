@@ -1588,7 +1588,7 @@ export default {
   pvAi: [
     'Questions you type or say to Mario',
     [
-      'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We do not store these messages or recordings ourselves. Please do not share passwords, payment details or other sensitive information in the chat.',
+      'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We keep the text of the conversation (never the recordings) for up to 90 days so we can improve Mario’s answers and follow up on what you asked; only MK Automation can read it, and it is not linked to your name unless you send the contact form. To have a conversation deleted, write to {MAIL}. Please do not share passwords, payment details or other sensitive information in the chat.',
     ],
   ],
   pvLeads: [

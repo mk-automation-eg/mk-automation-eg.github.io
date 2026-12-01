@@ -82,9 +82,14 @@ Events never contain names, phone numbers, emails, company names or anything typ
 
 Off by default: `MARIO_API` in `src/layout.mjs` is empty, so Mario uses only his built-in replies. When it is set,
 questions typed to Mario go to a small Cloudflare Worker (`worker/`) that holds the API keys as secrets and asks the
-AI providers in order: Groq Llama 3.3 70B, Groq Llama 3.1 8B, Cloudflare Workers AI, OpenRouter (free model). A
-provider that is out of quota, down or slow is skipped until it can be tried again; if none answers, Mario falls
-back to his built-in replies. No key is ever in this repository or in the website.
+AI providers in order: Google Gemini 3.5 Flash-Lite, Groq Llama 3.3 70B, Groq Llama 3.1 8B, Cloudflare Workers AI,
+OpenRouter (free model). A provider without its key is skipped, and one that is out of quota, down or slow is skipped
+until it can be tried again; if none answers, Mario falls back to his built-in replies. No key is ever in this
+repository or in the website.
+
+- Conversations: each answered question and Mario's answer are saved in the D1 database (`chat_turns`) under a random
+  id per page visit, with the page and whether it was asked by voice (never the recording). The owner reads them on the
+  admin page ("محادثات ماريو"); rows older than 90 days are deleted on every save. The privacy page says so.
 
 - Voice: the microphone button (shown only when `MARIO_API` is set) records up to 30 seconds; the Worker sends it to
   Whisper (Groq large-v3, then Groq turbo, then Cloudflare) with the page language and a list of business words, and
@@ -97,10 +102,10 @@ back to his built-in replies. No key is ever in this repository or in the websit
 - Tests: `tests/mario-worker.mjs` (providers mocked) and the Mario checks in `tests/smoke.mjs` (Worker mocked).
 
 **To switch it on** (free accounts, about 15 minutes):
-1. Create accounts on Cloudflare, Groq and, optionally, OpenRouter, and create a Groq API key (and an OpenRouter key).
+1. Create accounts on Cloudflare, Groq, Google AI Studio (Gemini) and, optionally, OpenRouter, and create their API keys.
 2. In a terminal, from the `worker` folder: `npx wrangler login`, then `npx wrangler deploy`.
 3. Add the keys as secrets, pasting each one only into the terminal prompt:
-   `npx wrangler secret put GROQ_API_KEY` and, if you have it, `npx wrangler secret put OPENROUTER_API_KEY`.
+   `npx wrangler secret put GEMINI_API_KEY`, `npx wrangler secret put GROQ_API_KEY` and, if you have it, `npx wrangler secret put OPENROUTER_API_KEY`.
 4. Put the Worker address (shown by `wrangler deploy`, ending in `.workers.dev`) in `MARIO_API`, run
    `npm run build`, `npm run check` and `npm test`, then publish. The privacy page gains its Mario section
    automatically.

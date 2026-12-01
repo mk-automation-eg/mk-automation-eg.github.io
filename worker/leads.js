@@ -59,6 +59,17 @@ export async function admin(request, env, url) {
     try { return reply(await visits(env, days), 200); } catch (e) { return reply({ error: 'goatcounter', status: e.status || 0 }, 502); }
   }
   if (!env.DB) return reply({ error: 'no database' }, 503);
+  const fromAdminPage = request.headers.get('x-mk-admin') === '1' && request.headers.get('origin') === url.origin;
+  if (url.pathname === '/admin/api/chats' && request.method === 'GET') {
+    const { results } = await env.DB.prepare('SELECT id, conv, at, lang, page, voice, question, answer FROM chat_turns ORDER BY at DESC LIMIT 1000').all();
+    return reply({ turns: results || [] }, 200);
+  }
+  const chat = url.pathname.match(/^\/admin\/api\/chats\/([a-f0-9-]{16,40})\/delete$/);
+  if (chat && request.method === 'POST') {
+    if (!fromAdminPage) return reply({ error: 'forbidden' }, 403);
+    await env.DB.prepare('DELETE FROM chat_turns WHERE conv = ?').bind(chat[1]).run();
+    return reply({ ok: true }, 200);
+  }
   if (url.pathname === '/admin/api/leads' && request.method === 'GET') {
     const status = url.searchParams.get('status');
     const q = STATUSES.includes(status)
@@ -69,7 +80,7 @@ export async function admin(request, env, url) {
   }
   const m = url.pathname.match(/^\/admin\/api\/leads\/(\d+)(\/delete)?$/);
   if (m && request.method === 'POST') {
-    if (request.headers.get('x-mk-admin') !== '1' || request.headers.get('origin') !== url.origin) return reply({ error: 'forbidden' }, 403);
+    if (!fromAdminPage) return reply({ error: 'forbidden' }, 403);
     const id = Number(m[1]);
     if (m[2]) {
       await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();

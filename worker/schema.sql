@@ -18,3 +18,17 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 CREATE INDEX IF NOT EXISTS leads_created ON leads (created_at);
 CREATE INDEX IF NOT EXISTS leads_status ON leads (status);
+
+-- Mario's conversations: one row per question and answer, deleted after 90 days (see the privacy page)
+CREATE TABLE IF NOT EXISTS chat_turns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  conv TEXT NOT NULL,
+  at TEXT NOT NULL,
+  lang TEXT,
+  page TEXT,
+  voice INTEGER NOT NULL DEFAULT 0,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chat_turns_conv ON chat_turns (conv, at);
+CREATE INDEX IF NOT EXISTS chat_turns_at ON chat_turns (at);
