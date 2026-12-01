@@ -12,6 +12,7 @@ const NUM = String.raw`\d[\d,.]*`;
 // only clear refusals count: "no problem, within 24 hours" is still a promise
 const NEGATION = /\b(can'?t|cannot|can not|won'?t|unable to)\b|مقدرش|منقدرش|مانقدرش|ما\s?نقدر|لا\s?(?:نقدر|أقدر|اقدر)|مينفعش|ماينفعش|مبنضمنش|منضمنش|مستحيل/i;
 const NO_SUCH = /\b(?:there is no|no system|nothing is)\b|مفيش|مافيش|لا\s?يوجد/i;
+const PROMISE = /خلال|within|\bby\b|بعد|هنسلّ?م|هنخلص|هيخلص|نسلّ?م|تسليم|deliver|ready|go[- ]?live|launch|يكلمك|هيكلمك|نكلمك|نتواصل|هيتواصل|\bcall|reply|respond|get back|يجهز|هيجهز|يخلص|ياخد|بياخد|هياخد|\btakes?\b|مدة|duration|timeline|هنبدأ|نبدأ/i;
 const UNIT = String.raw`(?:فرع|فروع|branch(?:es)?|stores?|shops?|محل(?:ات)?|موظف(?:ين)?|employees?|users?|مستخدم(?:ين)?|عربي(?:ة|ات)|vehicles?|شركات|companies|clients?|customers?|عملاء|عميل)`;
 const WE_DID = /(عملنا|عملناه|عملناها|نفّذنا|نفذنا|سلّمنا|سلمنا|بنينا|طبّقنا|طبقنا|ركّبنا|ركبنا|اشتغلنا|عميلنا|عملاءنا|عملائنا|\bwe\s+(?:have\s+)?(?:built|delivered|implemented|did|developed|made|set up|worked|helped|deployed)|\bour\s+(?:clients?|customers?)\b|\bfor\s+a\s+client\b)/i;
 
@@ -26,7 +27,9 @@ const RULES = [
     test: (s, ctx) => {
       if (NEGATION.test(s)) return false;
       const t = latinDigits(s);
-      const spans = t.match(/\d+\s*(?:business\s+|working\s+)?(?:hours?|days?|weeks?|months?|ساعة|ساعات|يوم|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|شهور|أشهر|اشهر)/gi) || [];
+      // a number of hours or days is a promise only when it times our delivery, a call or a reply; "5 people x 2 hours
+      // = 10 hours a day" is the visitor's own workload and may be worked out for them
+      const spans = PROMISE.test(t) ? t.match(/\d+\s*(?:business\s+|working\s+)?(?:hours?|days?|weeks?|months?|ساعة|ساعات|يوم|أيام|ايام|أسبوع|اسبوع|أسابيع|اسابيع|شهر|شهور|أشهر|اشهر)/gi) || [] : [];
       const words = t.match(/(?:within|in)\s+(?:a|one|two|three|an?)\s+(?:business\s+|working\s+)?(?:hour|day|week|month)s?|(?:within|in)\s+(?:a\s+)?(?:few|couple(?:\s+of)?|several)\s+(?:business\s+)?(?:hours|days|weeks)|within (?:hours|the day)|(?:call|reach|contact|get back|reply|respond|كلم|يكلم|هيكلم|يتواصل|هيتواصل|يرد|هيرد)[^.؟?!]{0,40}(?:today|tomorrow|النهارد[ةه]|بكر[ةه])|خلال\s+(?:ساعات|كام\s+ساعة|اليوم|أيام\s+قليلة)|same day|next (?:business )?day|by tomorrow|خلال\s+(?:يوم|يومين|ساعة|ساعتين|أسبوع|اسبوع|أسبوعين|اسبوعين|شهر|شهرين)|في\s+نفس\s+اليوم|من\s+بكر[ةه]|هيكلمك\s+(?:بكر[ةه]|النهارد[ةه]|على\s+طول)|أسبوعين|اسبوعين|شهرين/gi) || [];
       // a timeline the visitor gave may be repeated back to them
       return [...spans, ...words].some((x) => !ctx.visitor.includes(x.replace(/\s+/g, ' ').toLowerCase()));
@@ -57,22 +60,43 @@ const RULES = [
     test: (s) => /(?<![؀-ۿ])تم\s*(?:إرسال|ارسال|تسجيل|حفظ)\s*(?:طلبك|بياناتك|الطلب|رقمك)|(?:طلبك|بياناتك|رقمك)\s*(?:وصل|اتبعت|اتسجل|اتسجلت|اتحفظ)|(?:اتبعت|اتسجل|اتحفظ)\s*(?:طلبك|بياناتك)|سجّ?لنا\s*(?:بياناتك|طلبك|رقمك)|وصل\s*للفريق|بعتّ?\s*(?:طلبك|بياناتك)\s*للفريق|we(?:'ve|\s+have)\s+(?:sent|saved|received|forwarded|recorded|submitted)|i(?:'ve|\s+have)\s+(?:sent|forwarded|submitted|saved|passed)|your\s+(?:request|details)\s+(?:has|have|was|were)\s+been\s+(?:sent|saved|received|submitted|forwarded)|your\s+(?:request|details)\s+(?:was|were)\s+(?:sent|saved|received|submitted|forwarded)/i.test(s),
   },
   {
+    // AI answers go to a model provider unless a local model is used, so "your data never leaves" is not true by default
+    id: 'privacy', critical: true, why: 'it promised that data never leaves the company\'s systems',
+    test: (s) => !/local model|on[- ]prem\w* model|موديل محلي|نموذج محلي/i.test(s) && /data (?:never|doesn'?t|does not|won'?t|will not) leave|(?:stays?|remains?) (?:entirely |completely |only )?(?:in|on|inside|within) your (?:own )?(?:systems?|servers?|premises|company)|never (?:sent|shared|goes) (?:to|with|outside)|(?:بياناتك|البيانات|الداتا)\s*(?:مش|ما|مابت|مبت)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع|خرج|طلع)|(?:بتفضل|هتفضل)\s*(?:جوه|في|عندك في)\s*(?:أنظمتك|انظمتك|سيرفراتك|شركتك|السيرفر بتاعك|أنظمتكم)/i.test(s),
+  },
+  {
+    // words the owner rejected; a rewrite fixes them naturally, which a find-and-replace would not
+    id: 'voice', critical: false, why: 'it used words the owner rejected ("يا هلا", "يا بشمهندس", "يا باشا", "حبايبي", "يا سيدي"); greet and address people plainly',
+    test: (s) => /يا ?هلا|يا ?بشمهندس|يا ?باشمهندس|يا ?باشا\b|حبايبي|يا ?سيدي/.test(s),
+  },
+  {
     id: 'leak', critical: true, why: 'it repeated its private instructions',
     test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|THIS REPLY:|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b/i.test(s),
   },
 ];
 
-// parts of a delivered project that were built and tested but never went live (from the project records): when Mario
-// says we built one, he must say in the same reply that it is not running, or the visitor takes it as proven in use
+// parts of a delivered project that reached production and were later taken out of the current deployment (from the
+// project records and the owner): when Mario says we built one, he says in the same reply that it ran in production
+// and is not running today, so the visitor neither takes it as running now nor as never delivered
 const NOT_LIVE = [
-  { topic: /field[- ]?sales|sales reps?|reps'? visits|مناديب|المندوب|زيارات العملاء|عمولات المناديب/i, ar: 'ملحوظة: نظام المناديب ده اتبنى واتجرب، لكنه مش شغال حاليًا في تشغيل العميل الفعلي.', en: "Note: the field-sales part was built and tested, but it is not running in the client's production yet." },
-  { topic: /\bGPS\b|جي ?بي ?اس|vehicle tracking|fleet tracking|تتبع (?:العربيات|السيارات|الأسطول)/i, ar: 'ملحوظة: تتبع العربيات ده اتبنى واتجرب، لكنه مش شغال حاليًا في تشغيل العميل الفعلي.', en: "Note: the vehicle tracking was built and tested, but it is not running in the client's production yet." },
+  { topic: /field[- ]?sales|sales reps?|reps'? visits|مناديب|المندوب|زيارات العملاء|عمولات المناديب/i, ar: 'ملحوظة: نظام المناديب ده اشتغل في الإنتاج في مرحلة سابقة، وبعدين اتشال من التشغيل الحالي، فهو مش شغال النهارده.', en: 'Note: the field-sales part ran in production in an earlier phase and was later taken out of the current setup, so it is not running today.' },
+  { topic: /\bGPS\b|جي ?بي ?اس|vehicle tracking|fleet tracking|تتبع (?:العربيات|السيارات|الأسطول)/i, ar: 'ملحوظة: تتبع العربيات ده اشتغل في الإنتاج في مرحلة سابقة، وبعدين اتشال من التشغيل الحالي، فهو مش شغال النهارده.', en: 'Note: the vehicle tracking ran in production in an earlier phase and was later taken out of the current setup, so it is not running today.' },
 ];
-const DISCLOSED = /not (?:yet )?(?:live|running|in (?:production|use))|isn'?t (?:live|running|in use)|aren'?t (?:live|running)|never went live|مش شغال|لسه مش|مش (?:في|على|ضمن) (?:الإنتاج|التشغيل)|متشغلش|ما اتشغلش/i;
+const DISCLOSED = /not (?:yet |currently )?(?:live|running|in (?:production|use))|isn'?t (?:live|running|in use)|aren'?t (?:live|running)|no longer (?:running|live|in use)|taken out|removed from|اتشال|اتشالت|مش شغال|لسه مش|مش (?:في|على|ضمن) (?:الإنتاج|التشغيل)|خرج من التشغيل|متشغلش|ما اتشغلش/i;
 export function notLiveGaps(reply) {
   const text = reply.replace(/^[ \t]*(?:SHOW|GO|LEAD):.*$/gim, '');
   if (!WE_DID.test(text) || DISCLOSED.test(text)) return [];
   return NOT_LIVE.filter((x) => x.topic.test(text));
+}
+
+// the opposite mistake: a delivered project or part called a prototype, an idea or never deployed. The owner confirmed
+// they all reached production; only the restaurant booking assistant is a prototype by its own repository.
+const DELIVERED = /\bGPS\b|جي ?بي ?اس|vehicle tracking|field[- ]?sales|مناديب|management agent|agent for manag|وكيل (?:الإدارة|المديرين|الطلبات|الحجز)|ordering agent|booking agent|voice agent|وكيل صوتي|cinema|library|سينما|مكتبة|OdooBot|أودو ?بوت|supermarket|سوبر ?ماركت|manufactur|مصنع/i;
+const DOWNGRADE = /\bprototype\b|proof of concept|demo only|just a demo|only (?:a )?demo|(?:just|only) an idea|never (?:went live|reached production|been deployed|deployed)|(?:was|were)(?:n'?t| not) deployed|only built and tested|built and tested but (?:never|not)|نموذج تجريبي|بروتوتايب|مجرد (?:ديمو|فكرة|تجربة|نموذج)|لسه فكرة|ما ?اتنشرش|متنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج|ما ?اتنفذش|متنفذش/i;
+const RASA = /reservation assistant|restaurant booking|table booking|\brasa\b|حجز (?:المطاعم|الترابيزات|الطاولات)/i;
+export function downgraded(reply) {
+  const text = reply.replace(/^[ \t]*(?:SHOW|GO|LEAD):.*$/gim, '');
+  return sentencesOf(text).some((s) => DELIVERED.test(s) && DOWNGRADE.test(s) && !RASA.test(s));
 }
 
 // the visible text, without the SHOW / GO / LEAD lines the page acts on
@@ -95,7 +119,8 @@ export function problems(reply, ctx, lastVisitorMessage = '') {
     out.push({ id: 'language', critical: false, why: `it was not written in ${visitorArabic ? 'Egyptian Arabic' : "the visitor's language (English)"}`, sentence: '' });
   }
   if ((text.match(/[?؟]/g) || []).length > 2) out.push({ id: 'questions', critical: false, why: 'it asked more than one question', sentence: '' });
-  if (notLiveGaps(reply).length) out.push({ id: 'not-live', critical: false, why: 'it described field sales or vehicle tracking as built for a client without saying they were built and tested but are not running in the client\'s production', sentence: '' });
+  if (notLiveGaps(reply).length) out.push({ id: 'not-live', critical: false, why: 'it described field sales or vehicle tracking without saying they ran in production in an earlier phase and were later taken out, so they are not running today', sentence: '' });
+  if (downgraded(reply)) out.push({ id: 'downgrade', critical: false, why: 'it called a delivered project or part a prototype, a demo only, an idea or never deployed; every delivered project reached production at least once (only say a part is not running today when the records say so)', sentence: '' });
   // "I've prepared your request" with no request behind it would leave the visitor waiting for a card that never comes
   if (/جهّ?زت(?:لك|لَك)?\s*(?:ال)?طلب|i(?:'ve| have) prepared your request/i.test(text) && !/^[ \t]*LEAD:/im.test(reply)) {
     out.push({ id: 'prepared', critical: false, why: 'it said the request is prepared, but no request line was added; say you will prepare it and ask for what is missing', sentence: '' });

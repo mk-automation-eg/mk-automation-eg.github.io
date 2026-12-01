@@ -174,7 +174,9 @@ ${siteEn.demos.filter(([k]) => k !== 'ops').map(([k, h, p]) => `- ${k}: ${h}. ${
 `;
 // Mario's knowledge base (worker/kb.js), which the Worker searches for every question: each English page split into
 // its sections, plus the reviewed project and know-how records in worker/kb/*.json (written without client names)
-const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'AVAILABLE_CAPABILITY', 'GENERAL_KNOWLEDGE'];
+// a project record says what is known about it: read in its repository (VERIFIED_IMPLEMENTATION) or delivered and
+// confirmed by the owner while its source sits in a client's or partner's repository (DELIVERED_OWNER_CONFIRMED)
+const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'DELIVERED_OWNER_CONFIRMED', 'AVAILABLE_CAPABILITY', 'GENERAL_KNOWLEDGE'];
 const plain = (h) => h.replace(/<(script|style|svg|nav|form|button|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:#39|rsquo|lsquo);/g, "'").replace(/&(?:quot|ldquo|rdquo);/g, '"')
   .replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();

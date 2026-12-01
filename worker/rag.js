@@ -150,6 +150,7 @@ export async function retrieve(env, ctx, query, page = '') {
 const LABEL = {
   PUBLISHED: 'published on our website',
   VERIFIED_IMPLEMENTATION: 'verified from a delivered project',
+  DELIVERED_OWNER_CONFIRMED: 'a delivered project that reached production, confirmed by the owner; describe only what this record says',
   AVAILABLE_CAPABILITY: 'a service we offer, not a delivered project',
   GENERAL_KNOWLEDGE: 'general know-how, not our own experience',
 };

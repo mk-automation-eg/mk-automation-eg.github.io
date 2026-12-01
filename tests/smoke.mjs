@@ -499,12 +499,12 @@ for (const path of ['/', '/ar/']) {
   if ((await page.locator('.mlead').count()) !== cards) fail('/ar/ mario lead', 'a request without a usable name and phone was offered');
   // an email instead of a mobile works too, and the team gets what Mario learned about the project
   sentForm = sentLead = null;
-  await ask('ممكن على الإيميل', 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"سارة","phone":"","email":"sara@example.com","need":"erp-odoo","summary":"نظام ERP لسلسلة فروع","industry":"retail","challenge":"stock between branches","systems":"Excel"}');
+  await ask('ممكن على الإيميل', 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"سارة","phone":"","email":"sara@example.com","need":"erp-odoo","summary":"نظام ERP لسلسلة فروع","industry":"retail","challenge":"stock between branches","systems":"Excel","impact":"5 people x 2 hours a day","case":"retail-erp","stage":"qualified"}');
   await page.locator('.mlead').nth(cards).waitFor({ timeout: 8000 }).catch(() => fail('/ar/ mario lead', 'no card for an email-only request'));
   if (!(await page.locator('.mlead').nth(cards).textContent()).includes('sara@example.com')) fail('/ar/ mario lead', 'the email was not shown to confirm');
   await page.click(`.mlead >> nth=${cards} >> .mchip >> nth=0`);
   await page.waitForTimeout(3500);
-  if (!sentForm || sentForm.email !== 'sara@example.com' || !/Challenge: stock between branches/.test(sentForm.message)) fail('/ar/ mario lead', 'the email request or its project summary did not reach the team');
+  if (!sentForm || sentForm.email !== 'sara@example.com' || !/Stage: qualified[\s\S]*Challenge: stock between branches[\s\S]*Business impact: 5 people x 2 hours a day[\s\S]*Related case study: retail-erp/.test(sentForm.message)) fail('/ar/ mario lead', 'the email request or its project brief did not reach the team');
   if (!sentLead || sentLead.email !== 'sara@example.com' || sentLead.phone !== '') fail('/ar/ mario lead', 'the email request was not saved in the lead list');
   await ctx.close();
 }

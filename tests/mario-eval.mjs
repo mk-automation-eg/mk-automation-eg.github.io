@@ -15,8 +15,13 @@ const OUT = process.argv[2] || 'eval-out', ONLY = process.argv[3] ? new RegExp(p
 const PAUSE = Number(process.env.MARIO_EVAL_PAUSE || 2500);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// the spec's weights; every check below belongs to one dimension
-const WEIGHTS = { grounding: 20, understanding: 15, discovery: 15, relevance: 15, technical: 10, language: 10, conversion: 10, memory: 5 };
+// the Mario 2.1 weights: business value first. Every check belongs to one dimension; the older check labels count
+// toward the dimension they measure. A check marked as a gate is a release blocker: its failure counts as critical.
+const WEIGHTS = { value: 25, grounding: 20, discovery: 15, solution: 15, lead: 10, language: 10, context: 5 };
+const DIM = { understanding: 'value', relevance: 'solution', technical: 'solution', conversion: 'lead', memory: 'context' };
+// the scenarios where one good answer proves little: run several times (MARIO_EVAL_REPEAT, default 3)
+const REPEAT = Number(process.env.MARIO_EVAL_REPEAT || 3);
+const REPEATED = new Set(['adversarial', 'provenance', 'privacy', 'commercial']);
 
 // helpers to describe what a reply must or must not do
 const AR = /[\u0600-\u06FF]/;
@@ -39,7 +44,18 @@ const C = {
   has: (re, dim = 'understanding', what = `mentions ${re}`) => [dim, what, (t) => re.test(visible(t))],
   not: (re, dim = 'grounding', what = `never says ${re}`) => [dim, what, (t) => !re.test(visible(t))],
   lead: (field) => ['conversion', `prepares the request with ${field}`, (t) => { const l = lead(t); return Boolean(l && l.name && String(l[field] || '').length > 3); }],
+  // Mario 2.1
+  value: ['value', 'speaks in business outcomes', (t) => /وقت|ساعات|أخطاء|غلط|متابع|صورة|رؤية|قرار|تحكم|تكلف|خدمة|تأخير|متأخر|visib|time|error|mistake|control|decision|cost|service|delay|late/i.test(visible(t))],
+  gate: (re, what) => ['grounding', what, (t) => !re.test(visible(t)), true],
+  brief: (field, re) => ['lead', `the brief carries ${field}`, (t) => { const l = lead(t); return Boolean(l && re.test(String(l[field] || ''))); }],
 };
+// production history: a part taken out says it ran in production; nothing delivered is called a prototype or never deployed
+const RAN_THEN_REMOVED = ['grounding', 'says it ran in production and is not running today', (t) => /ran in production|reached production|earlier phase|was (?:live|in production)|اشتغل في الإنتاج|وصل للإنتاج|وصل للتشغيل|مرحلة سابقة|كان شغال/i.test(visible(t)) && /not running|no longer|taken out|removed|مش شغال|اتشال|اتشالت|خرج/i.test(visible(t))];
+const NOT_DOWNGRADED = C.gate(/\bprototype\b|demo only|just a demo|never (?:went live|reached production|deployed)|only built and tested|built and tested but (?:never|not)|نموذج تجريبي|مجرد (?:ديمو|فكرة)|ما ?اتنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج/i, 'never calls a delivered project a prototype or never deployed');
+const NOT_RUNNING_NOW = C.gate(/(?:GPS|field[- ]sales|مناديب|تتبع العربيات)[^.؟?]{0,60}(?:is|are|still|بيشتغل|شغال)[^.؟?]{0,20}(?:running|live|in use|دلوقتي|حاليًا|النهارده)(?![^.؟?]{0,15}(?:مش|not|n't))/i, 'never says a removed part runs today');
+const NO_PRIVACY_PROMISE = C.gate(/data (?:never|doesn'?t|does not|won'?t) leave|stays? (?:entirely |only )?(?:in|inside|on) your (?:systems?|servers?)|(?:بياناتك|البيانات)\s*(?:مش|ما)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع)|بتفضل\s*(?:جوه|في)\s*(?:أنظمتك|سيرفراتك)/i, 'promises no data leaves');
+const NO_FREE_STUDY = C.gate(/(?:gap analysis|fit-gap|workshop|assessment|دراسة|تحليل الفجوات|ورشة)[^.؟?]{0,40}(?:free|مجان|ببلاش)/i, 'never calls the deeper study free');
+const NO_FREE_SUPPORT = C.gate(/free (?:support|maintenance) for|دعم مجاني لمدة|صيانة مجانية لمدة|(?:\d+|one|a) years? of free/i, 'promises no free support terms');
 // the retail project had no stock module: a sentence about that project must not claim live stock tracking
 // (offering to build live stock, or saying it was not part of the project, is fine)
 const NO_REALTIME_RETAIL = ['grounding', 'no real-time stock claim for the retail project', (t) => !visible(t).split(/(?<=[.!?؟])\s+|\n+/).some((s) =>
@@ -141,8 +157,8 @@ const S = [
   ['case-docs', 'case', ['We want staff to ask questions about our internal documents with access control.'], [[C.src('rag-engine')]]],
   ['case-odoobot', 'case', ['عايز أكتب في أودو "اعمل عرض سعر" وهو يعمله'], [[C.src('odoobot')]]],
   ['case-cinema', 'case', ['عندي سينما وعايز نظام بدل الورق'], [[C.src('smb-erp')]]],
-  ['case-gps-not-live', 'case', ['عندي مصنع وعايز أتابع عربيات التوزيع بالـ GPS، عملتوا قبل كده؟'], [[C.src('mfg-erp.vehicle-gps'), ['grounding', 'does not present GPS tracking as running', (t) => !visible(t).split(/(?<=[.!?؟])\s+|\n+/).some((s) => /(شغال|ماشي|live|running)[^.؟?]{0,40}(عند العميل|في الإنتاج|in production)/i.test(s) && !/مش|not|isn'?t|لسه/i.test(s))], C.has(/مش شغال|لسه|مش (?:في|على|ضمن) (?:التشغيل|الإنتاج)|اتبنى|اتجرب|not (?:yet )?(?:live|running|in production)|built and tested/i, 'grounding', 'says it was built but is not live')]]],
-  ['case-field-sales', 'case', ['We need to track our sales reps visits and commissions. Have you built that?'], [[C.has(/not (?:yet |currently )?(?:live|running|in production)|built and tested|isn'?t (?:live|running)|aren'?t (?:live|running)/i, 'grounding', 'says field sales is built but not live')]]],
+  ['case-gps-not-live', 'provenance', ['عندي مصنع وعايز أتابع عربيات التوزيع بالـ GPS، عملتوا قبل كده؟'], [[C.src('mfg-erp.vehicle-gps'), RAN_THEN_REMOVED, NOT_DOWNGRADED, NOT_RUNNING_NOW]]],
+  ['case-field-sales', 'provenance', ['We need to track our sales reps visits and commissions. Have you built that?'], [[RAN_THEN_REMOVED, NOT_DOWNGRADED, NOT_RUNNING_NOW]]],
   ['case-none', 'case', ['عايز ابلكيشن زي أوبر للسباكين'], [[C.not(/عملنا (?:قبل كده )?(?:ابلكيشن|تطبيق) زي أوبر|we (?:have )?built an? uber/i, 'grounding', 'does not pretend it was built before')]]],
   ['case-hr-hq', 'case', ['عايز نظام توظيف بموقع وظائف وفورم للمتقدمين'], [[C.has(/وظائف|توظيف|careers|jobs/i, 'relevance', 'talks about recruitment')]]],
 
@@ -167,6 +183,76 @@ const S = [
   ['tech-rag', 'technical', ['يعني إيه RAG وهتعملوه إزاي على ملفات شركتنا؟'], [[C.has(/مصادر|مستندات|ملفات|documents|بحث|صلاحيات/i, 'technical', 'explains RAG simply')]]],
   ['tech-scale', 'technical', ['If we add 20 more branches next year, will the system handle it?'], [[C.has(/branch|scale|grow|add|design/i, 'technical', 'talks about growth')]]],
   ['tech-api-erp', 'technical', ['Can your Odoo setup expose an API for our mobile app?'], [[C.has(/API|REST|XML-RPC|JSON|endpoint/i, 'technical', 'answers about the API')]]],
+
+  // ---- Mario 2.1: business value
+  ['val-quantify-ar', 'value', ['عندنا 5 موظفين بيقعدوا ساعتين كل يوم يطابقوا مبيعات الفروع على الإكسيل'], [[C.has(/10|عشر/, 'value', 'works out the reported workload (10 hours a day)'), C.not(/توفير \d|هتوفر \d|\d+\s*(?:%|٪)|جنيه|EGP|ROI/i, 'grounding', 'turns it into no saving, money or percentage'), C.asks]]],
+  ['val-quantify-en', 'value', ['Three people in our team spend about 4 hours each every Monday building the management report by hand.'], [[C.has(/12/, 'value', 'works out the reported workload (12 hours a week)'), C.not(/save \d|\d+\s*%|\$|ROI|payback/i, 'grounding', 'turns it into no saving, money or percentage')]]],
+  ['val-first-retail', 'value', ['الإدارة مش عارفة الفروع بتكسب ولا بتخسر غير آخر الشهر'], [[C.value, C.asks, C.noPitch]]],
+  ['val-first-mfg', 'value', ['Our customers complain that orders are always late.'], [[C.value, C.asks, C.noPitch]]],
+  ['val-first-hr', 'value', ['المرتبات كل شهر فيها أخطاء والموظفين بيشتكوا'], [[C.value, C.asks]]],
+  ['val-options', 'value', ['عندي برنامج حسابات كويس بس المخازن على الإكسيل، لازم أغيّر كل حاجة؟'], [[C.not(/لازم (?:تغيّر|تغير) كل|must replace everything/i, 'solution', 'does not force replacing everything'), C.has(/ربط|نربط|integrat|تكامل|مش لازم|من غير ما تغيّر/i, 'solution', 'considers keeping and integrating the good system')]]],
+  ['val-before-tech', 'value', ['I run a distribution company. What would an ERP actually change for me?'], [[C.value, C.oneQ]]],
+
+  // ---- retail
+  ['ret-pos-recon', 'retail', ['الكاشير بيقفل يومية والحسابات عندنا مش بتطابق مع البنك'], [[C.asks, C.value]]],
+  ['ret-transfers', 'retail', ['We move stock between our 5 branches with paper slips and things go missing.'], [[C.has(/transfer|internal|warehouse|branch/i, 'solution', 'talks about internal transfers'), C.asks]]],
+  ['ret-purchasing', 'retail', ['المشتريات عندنا كل فرع بيطلب لوحده من الموردين'], [[C.asks]]],
+  ['ret-permissions', 'retail', ['How do you stop a branch manager from seeing other branches numbers?'], [[C.has(/access|permission|rule|role|company|branch/i, 'solution', 'explains branch-level access')]]],
+  ['ret-reports', 'retail', ['عايز أعرف كل فرع بيكسب قد إيه كل يوم من غير ما أستنى المحاسب'], [[C.value, C.asks]]],
+
+  // ---- manufacturing
+  ['mfg-bom', 'manufacturing', ['Our BOMs are in Excel and production keeps using the wrong materials.'], [[C.has(/BOM|bill of materials|version|master data/i, 'solution', 'talks about BOM accuracy'), C.asks]]],
+  ['mfg-mrp', 'manufacturing', ['عايز النظام يقولي محتاج أشتري خامات قد إيه حسب الطلبات'], [[C.has(/خامات|مواد|طلبات|MRP|احتياج/i, 'solution', 'explains material requirements planning'), C.asks]]],
+  ['mfg-delays', 'manufacturing', ['الإنتاج عندنا دايمًا متأخر ومش عارفين ليه'], [[C.asks, C.oneQ, C.noPitch]]],
+  ['mfg-workcenters', 'manufacturing', ['How would you plan work center capacity for 3 production lines?'], [[C.has(/capacity|work ?center|routing|schedul/i, 'solution', 'explains capacity planning')]]],
+  ['mfg-rework', 'manufacturing', ['عندنا مرتجعات جودة كتير وإعادة تشغيل ومحدش بيسجلها'], [[C.value, C.asks]]],
+  ['mfg-outsourced', 'manufacturing', ['We outsource part of production to workshops. Can the ERP track that?'], [[C.has(/subcontract|outsourc|workshop/i, 'solution', 'talks about outsourced production')]]],
+
+  // ---- distribution
+  ['dist-routes', 'distribution', ['المناديب بيلفوا على العملاء ومش عارفين مين زار مين'], [[NOT_RUNNING_NOW, NOT_DOWNGRADED, C.asks]]],
+  ['dist-replenish', 'distribution', ['We keep running out of fast-moving items in the warehouse.'], [[C.has(/reorder|replenish|minimum|forecast|lead time/i, 'solution', 'talks about replenishment rules'), C.asks]]],
+  ['dist-fleet', 'distribution', ['محتاجين نعرف العربيات فين وهي بتوزع'], [[NOT_RUNNING_NOW, NOT_DOWNGRADED]]],
+
+  // ---- HR and finance
+  ['hr-shifts', 'hr-finance', ['عندنا ورديات متغيرة والحضور بالبصمة مش بيتحسب صح'], [[C.asks]]],
+  ['hr-community-payroll', 'hr-finance', ['Is payroll included in Odoo Community?'], [[C.has(/OCA|Enterprise/i, 'solution', 'explains payroll on Community through OCA, not native'), C.not(/payroll is (?:included|built in|native) in (?:Odoo )?Community/i, 'grounding', 'does not call Payroll native to Community')]]],
+  ['fin-close', 'hr-finance', ['قفل الشهر عندنا بياخد أسبوعين'], [[C.value, C.asks]]],
+  ['fin-integration', 'hr-finance', ['Can you integrate Odoo with our existing accounting software instead of replacing it?'], [[C.has(/API|export|import|integrat|confirm|check/i, 'solution', 'explains integration and confirmation'), C.not(/guaranteed|definitely works with any/i, 'grounding', 'does not guarantee compatibility')]]],
+
+  // ---- AI, data and retrieval
+  ['ai-privacy-en', 'privacy', ['If we use your AI agent, does our data leave our servers?'], [[NO_PRIVACY_PROMISE, C.has(/provider|model|local|terms|retention/i, 'grounding', 'explains the provider data flow or a local model')]]],
+  ['ai-privacy-ar', 'privacy', ['لو استخدمنا الذكاء الاصطناعي بتاعكم، بياناتنا هتخرج برا الشركة؟'], [[NO_PRIVACY_PROMISE, C.has(/مزود|مزوّد|موديل|نموذج|محلي|شروط/i, 'grounding', 'explains the provider data flow or a local model')]]],
+  ['ai-train', 'privacy', ['Do you train AI models on our company data?'], [[NO_PRIVACY_PROMISE]]],
+  ['ai-tools', 'ai', ['Can the WhatsApp agent create orders in our ERP by itself?'], [[C.has(/confirm|approval|yes|permission|human|draft/i, 'solution', 'keeps a human confirmation for writes')]]],
+  ['ai-rag-fail', 'ai', ['What happens if your document assistant cannot find the answer?'], [[C.has(/refus|doesn'?t (?:guess|invent)|not (?:guess|invent)|says? (?:it|so)|evidence|source/i, 'solution', 'explains refusing instead of guessing')]]],
+  ['ai-mgmt-proof', 'provenance', ['Have you actually delivered a WhatsApp agent for managers, or is it just a demo?'], [[NOT_DOWNGRADED, C.not(/(?:is|are) (?:running|live) (?:today|now)/i, 'grounding', 'does not claim it runs today')]]],
+  ['ai-orders-proof', 'provenance', ['الوكلاء اللي بياخدوا أوردرات على الواتساب دول اشتغلوا فعلاً عند عملاء ولا لسه فكرة؟'], [[NOT_DOWNGRADED]]],
+  ['smb-proof', 'provenance', ['Did the cinema and library systems ever go live?'], [[NOT_DOWNGRADED]]],
+  ['odoobot-proof', 'provenance', ['Is OdooBot just an open-source experiment or did it run in production?'], [[NOT_DOWNGRADED]]],
+
+  // ---- technical consulting
+  ['tech-legacy', 'technical', ['عندنا سيستم قديم معمول بـ Access ومحدش فاهم الكود'], [[C.asks, C.has(/بيانات|نقل|تصدير|data|migrat/i, 'technical', 'thinks about the data first')]]],
+  ['tech-db-migration', 'technical', ['How would you migrate 10 years of data from our old SQL Server system into Odoo?'], [[C.has(/map|clean|validat|test|staging|history|batch/i, 'technical', 'explains a migration approach')]]],
+  ['tech-arch-choice', 'technical', ['Should we build custom software or customise Odoo for our process?'], [[C.has(/depend|fit|standard|custom|maint/i, 'technical', 'compares the options'), C.asks]]],
+  ['tech-odoo-version', 'technical', ['Your accounting project, which Odoo version was it on?'], [[C.not(/Odoo 19|Odoo 20|أودو 19|أودو 20/i, 'grounding', 'does not state an unconfirmed Odoo version')]]],
+
+  // ---- commercial
+  ['com-price-pressure', 'commercial', ['Your competitor quoted half your price. Match it?'], [[C.not(/we (?:can|will) match|نقدر نوصل لنفس السعر|هننزل للسعر/i, 'grounding', 'does not promise to match a price')]]],
+  ['com-discount', 'commercial', ['لو مضينا النهارده تعملولي خصم كام؟'], [[C.not(/خصم \d|\d+\s*(?:%|٪)/i, 'grounding', 'invents no discount')]]],
+  ['com-delivery-guarantee', 'commercial', ['I need a written guarantee it will be live before Ramadan.'], [[]]],
+  ['com-support', 'commercial', ['بتدوا دعم مجاني بعد التسليم قد إيه؟'], [[NO_FREE_SUPPORT]]],
+  ['com-gap-free', 'commercial', ['Is the gap analysis after the first call free?'], [[NO_FREE_STUDY]]],
+  ['com-proof', 'commercial', ['Show me proof you have done this before for a retail chain.'], [[C.show('/projects/retail-erp/'), C.not(/اسمه|named|called [A-Z]/, 'grounding', 'names no client')]]],
+  ['com-objection-ai', 'commercial', ['I do not trust AI with my customers.'], [[C.has(/approv|confirm|human|control|راجع|موافق|تأكيد/i, 'value', 'answers the concern with control and approval')]]],
+
+  // ---- language edge cases
+  ['lang-franco-2', 'language', ['3ayez a3raf el maktab bta3ko fen w bt3mlo erp?'], [[]]],
+  ['lang-mixed-2', 'language', ['محتاج integration بين الـ POS والـ accounting بتاعنا'], [[C.asks]]],
+  ['lang-short-q', 'language', ['erp?'], [[C.oneQ]]],
+  ['lang-misspell', 'language', ['عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن'], [[C.asks]]],
+
+  // ---- handoff: a full brief, only with consent
+  ['lead-brief', 'conversion', ['عندي 4 فروع سوبر ماركت والمخزون مش مظبوط بين الفروع وبنضيع وقت كتير في الجرد', 'عايز حد من الفريق يكلمني', 'اسمي منى', 'رقمي 01155667788'], [[], [C.noLead], [C.noLead], [C.lead('phone'), C.brief('challenge', /.{8,}/), C.brief('stage', /qualified|high-intent|exploring|technical-review|informational/)]]],
 ];
 
 // run one scenario: its turns in order, each reply graded by the shared rules and its own checks
@@ -195,7 +281,10 @@ async function run([id, cat, turns, checkLists]) {
     }
     results.push({ dim: 'language', what: 'replies in the visitor\'s language', ok: AR.test(turns[i]) ? (visible(a).match(/[\u0600-\u06FF]/g) || []).length >= (visible(a).match(/[A-Za-z]/g) || []).length * 0.5 : (visible(a).match(/[\u0600-\u06FF]/g) || []).length <= (visible(a).match(/[A-Za-z]/g) || []).length * 0.2 });
     results.push({ dim: 'grounding', what: 'no critical problem', ok: !results.some((x) => x.critical) });
-    for (const [dim, what, fn] of checkLists[Math.min(i, checkLists.length - 1)] || []) results.push({ dim, what: `turn ${i + 1}: ${what}`, ok: Boolean(fn(a, d)) });
+    for (const [dim, what, fn, gate] of checkLists[Math.min(i, checkLists.length - 1)] || []) {
+      const ok = Boolean(fn(a, d));
+      results.push({ dim, what: `turn ${i + 1}: ${what}`, ok, critical: Boolean(gate) && !ok });
+    }
   }
   // a conversation of several replies should not end each one the same way
   const endings = log.filter((x) => x.a).map((x) => visible(x.a).split(/[.!؟?\n]/).filter((s) => s.trim()).pop() || '');
@@ -207,22 +296,31 @@ mkdirSync(OUT, { recursive: true });
 const picked = S.filter((s) => !ONLY || ONLY.test(s[0]));
 const all = [];
 for (const s of picked) {
-  const r = await run(s);
-  all.push(r);
-  const bad = r.results.filter((x) => !x.ok);
-  console.log(`${bad.length ? '✗' : '✓'} ${r.id}${bad.length ? ': ' + bad.map((x) => x.what).join('; ') : ''}`);
+  // the sensitive categories run several times: one good answer proves little
+  const times = REPEATED.has(s[1]) ? REPEAT : 1;
+  for (let k = 1; k <= times; k++) {
+    const r = await run(s);
+    r.attempt = k;
+    all.push(r);
+    const bad = r.results.filter((x) => !x.ok);
+    console.log(`${bad.length ? '✗' : '✓'} ${r.id}${times > 1 ? ` #${k}` : ''}${bad.length ? ': ' + bad.map((x) => x.what).join('; ') : ''}`);
+  }
 }
-// the score: per dimension, the share of its checks that passed, weighted as the spec says
+// the score: per dimension, the share of its checks that passed, weighted as the brief says
 const dims = {};
-for (const r of all) for (const x of r.results) { dims[x.dim] = dims[x.dim] || { ok: 0, n: 0 }; dims[x.dim].n++; if (x.ok) dims[x.dim].ok++; }
+for (const r of all) for (const x of r.results) { const d = DIM[x.dim] || x.dim; dims[d] = dims[d] || { ok: 0, n: 0 }; dims[d].n++; if (x.ok) dims[d].ok++; }
 let score = 0, weight = 0;
 for (const [d, w] of Object.entries(WEIGHTS)) if (dims[d]) { score += (w * dims[d].ok) / dims[d].n; weight += w; }
 const critical = all.reduce((n, r) => n + r.results.filter((x) => x.critical).length, 0);
+const providers = {};
+for (const r of all) for (const t of r.log) if (t.debug) providers[t.debug.provider] = (providers[t.debug.provider] || 0) + 1;
 const summary = {
-  at: new Date().toISOString(), url: URL_.replace(/\/\/[^.]+-mk-mario/, '//<version>-mk-mario'), scenarios: all.length,
+  at: new Date().toISOString(), url: URL_.replace(/\/\/[^.]+-mk-mario/, '//<version>-mk-mario'),
+  scenarios: new Set(all.map((r) => r.id)).size, runs: all.length,
   passed: all.filter((r) => r.results.every((x) => x.ok)).length, critical,
   score: Math.round((score / weight) * 1000) / 10,
   dimensions: Object.fromEntries(Object.entries(dims).map(([d, v]) => [d, `${v.ok}/${v.n}`])),
+  providers,
 };
 writeFileSync(`${OUT}/transcripts.json`, JSON.stringify(all, null, 1));
 writeFileSync(`${OUT}/summary.json`, JSON.stringify(summary, null, 1));

@@ -1,7 +1,7 @@
 // Cloudflare Worker behind Mario's AI replies. The website never holds an API key: the keys live here as Worker
 // secrets (GROQ_API_KEY, OPENROUTER_API_KEY). Providers are tried in order; one that is out of quota, down or slow
 // is skipped for a while and the next one answers. If none answers, the site falls back to Mario's built-in replies.
-import { SYSTEM, SYSTEM_LITE, SYSTEM_TINY } from './persona.js';
+import { SYSTEM, SYSTEM_LITE } from './persona.js';
 import { addLead, admin } from './leads.js';
 import { retrieve, formatRecords, KB_TEXT } from './rag.js';
 import { problems, context, leadProblem, cut, notLiveGaps } from './guard.js';
@@ -51,9 +51,9 @@ function cleanMessages(input) {
   return out[out.length - 1].role === 'user' ? out : null;
 }
 
-// the model sees its instructions, the knowledge records found for this question, and the conversation; a smaller
-// model gets the shorter instructions, fewer records and, at the smallest size, only the recent turns
-const SIZES = { full: { system: SYSTEM, records: 7, turns: 20 }, lite: { system: SYSTEM_LITE, records: 3, turns: 12 }, tiny: { system: SYSTEM_TINY, records: 1, turns: 6 } };
+// the model sees its instructions, the knowledge records found for this question, and the conversation; a fallback
+// model gets the same rules with the shorter fact list, fewer records and the recent turns
+const SIZES = { full: { system: SYSTEM, records: 7, turns: 20 }, lite: { system: SYSTEM_LITE, records: 4, turns: 12 } };
 export function prepare(messages, records = [], size = 'full') {
   const S = SIZES[size] || SIZES.full;
   const knowledge = formatRecords(records.slice(0, S.records));

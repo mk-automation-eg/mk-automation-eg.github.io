@@ -250,7 +250,7 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   cd.clear();
   globalThis.fetch = fakeFetch(() => answer('عملنا تتبع العربيات بالـ GPS لمصنع وموزع.\nSHOW: /projects/mfg-erp/'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات؟' }], lang: 'ar', v: 2 }), env())).json();
-  check(body.reply.includes('مش شغال حاليًا') && /\nSHOW: \/projects\/mfg-erp\/$/.test(body.reply), 'the note is added when the model insists, and the page lines stay last');
+  check(body.reply.includes('مش شغال النهارده') && /\nSHOW: \/projects\/mfg-erp\/$/.test(body.reply), 'the note is added when the model insists, and the page lines stay last');
   // the knowledge records found for the question reach the model; the eval key opens the debug view only when it matches
   cd.clear();
   let sys = '';

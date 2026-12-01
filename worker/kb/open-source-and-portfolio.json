@@ -12,7 +12,8 @@
       "It keeps the last 14 messages as context, so follow-up messages work without repeating the name.",
       "Adding a new action means adding it to the prompt plus a small handler; no model training is needed.",
       "If the model service rate-limits a request, common flows such as building a quotation are handled locally.",
-      "The code is open source under the LGPL-3 license."
+      "The code is open source under the LGPL-3 license.",
+      "It reached production at least once (confirmed by the owner); the public open-source code and its tests are the verifiable part."
     ],
     "not_claims": [
       "Do not say it supports Odoo 17, 18 or 19; the public module targets Odoo 16.",
@@ -21,7 +22,7 @@
       "Do not say the conversation stays on the company's server; chat messages are sent to a hosted model API to be understood.",
       "Do not say it confirms or sends quotations or purchase orders; it creates them as new draft records.",
       "Do not present the author and book actions as standard Odoo features; they need a separate library module.",
-      "Do not claim it runs in production at a client; what is verified is the public code and its tests."
+      "Do not name where it ran or say it is running today; its current status is not documented."
     ]
   },
   {
@@ -301,10 +302,11 @@
   {
     "id": "mgmt-agent.whatsapp-management-agent",
     "case": "mgmt-agent",
-    "status": "AVAILABLE_CAPABILITY",
+    "status": "DELIVERED_OWNER_CONFIRMED",
     "title": "WhatsApp agent for management",
-    "text": "A WhatsApp assistant for owners and managers that answers questions about the business from live ERP data. A manager asks about something like a branch's sales, attendance, stock or returns; the agent decides what to look up, reads the figures from the ERP at that moment and words the answer, and the model never invents a number. Only registered phone numbers get an answer. A morning summary goes out on a schedule, and an alert is sent as soon as a figure looks off. Anything that changes data, such as a purchase order for low stock, is shown first and created only after a yes, as a draft for approval. A public browser demo shows the flow with sample data and simple scripted rules, not the production model. A business gets its key numbers on the phone it already uses.",
+    "text": "A WhatsApp assistant for owners and managers that answers questions about the business from live ERP data. A manager asks about something like a branch's sales, attendance, stock or returns; the agent decides what to look up, reads the figures from the ERP at that moment and words the answer, and the model never invents a number. Only registered phone numbers get an answer. A morning summary goes out on a schedule, and an alert is sent as soon as a figure looks off. Anything that changes data, such as a purchase order for low stock, is shown first and created only after a yes, as a draft for approval. A public browser demo shows the flow with sample data and simple scripted rules, not the production model. A business gets its key numbers on the phone it already uses. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered inside a company project the team worked on, not as a direct MK Automation engagement. Its current operating status is not documented.",
     "claims": [
+      "This was delivered and reached production at least once; it was delivered inside a company project the team worked on, not as a direct MK Automation engagement.",
       "We can build a WhatsApp agent that answers managers' questions with figures read live from the ERP.",
       "In this design the figures come from the ERP and the model only words the answer, so it does not invent numbers.",
       "It can send a scheduled morning summary and alert managers when a figure looks off.",
@@ -315,19 +317,22 @@
     "not_claims": [
       "Do not name the client or the company it was built for, or share any of their figures.",
       "Do not present the demo's numbers as real results; they are sample data.",
-      "Do not say the demo uses the production AI model; it runs simple scripted rules in the browser.",
       "Do not quote response times, uptime, user counts or savings; none are published.",
       "Do not cite code or test results for this agent; none are public.",
-      "Do not say it works with any ERP out of the box; each connection is built for the client's system."
+      "Do not say it works with any ERP out of the box; each connection is built for the client's system.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
     ]
   },
   {
     "id": "order-agents.whatsapp-ordering",
     "case": "order-agents",
-    "status": "AVAILABLE_CAPABILITY",
+    "status": "DELIVERED_OWNER_CONFIRMED",
     "title": "WhatsApp ordering agent for restaurants",
-    "text": "A WhatsApp agent that takes customer orders in plain Arabic and passes them to the kitchen. The customer's message reaches the agent through a webhook; the model reads it with the conversation so far and works out what is needed: the menu, a price, a new order or an order's status. Prices and totals come from the menu data in code, never from the model's own arithmetic. The agent confirms the items, the total and the address, and nothing reaches the kitchen until the customer approves that summary; then the order is created and appears on the kitchen screen, with its status moving from new to cooking, out for delivery and delivered. A public browser demo shows the flow with a sample menu and scripted rules. A restaurant gets orders from chat to the kitchen without anyone retyping them.",
+    "text": "A WhatsApp agent that takes customer orders in plain Arabic and passes them to the kitchen. The customer's message reaches the agent through a webhook; the model reads it with the conversation so far and works out what is needed: the menu, a price, a new order or an order's status. Prices and totals come from the menu data in code, never from the model's own arithmetic. The agent confirms the items, the total and the address, and nothing reaches the kitchen until the customer approves that summary; then the order is created and appears on the kitchen screen, with its status moving from new to cooking, out for delivery and delivered. A public browser demo shows the flow with a sample menu and scripted rules. A restaurant gets orders from chat to the kitchen without anyone retyping them. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
     "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
       "We can build a WhatsApp agent that takes orders in Arabic and sends confirmed orders to a kitchen screen.",
       "Prices and totals come from the menu data, not from the model's arithmetic.",
       "Nothing reaches the kitchen until the customer confirms the order summary, including the address.",
@@ -337,18 +342,21 @@
     "not_claims": [
       "Do not name restaurants or clients, or quote order volumes or sales results.",
       "Do not say it takes online payments; payment handling is not described.",
-      "Do not say the demo uses the production AI model; it is scripted with sample data.",
       "Do not cite code or test results for this agent; none are public.",
-      "Do not confuse it with the open-source reservation assistant, which books tables and does not take food orders."
+      "Do not confuse it with the open-source reservation assistant, which books tables and does not take food orders.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
     ]
   },
   {
     "id": "order-agents.booking-agent",
     "case": "order-agents",
-    "status": "AVAILABLE_CAPABILITY",
+    "status": "DELIVERED_OWNER_CONFIRMED",
     "title": "WhatsApp booking agent connected to the ERP",
-    "text": "A WhatsApp agent that books slots for customers and writes the bookings straight into the business's ERP. The customer's message reaches the agent through a webhook; the model works out the day and time the customer means and asks when something is missing. Free slots are read from the ERP schedule at that moment, so the agent never offers a slot that is already taken. The booking is created in the ERP only after the customer confirms, and reminders are sent from the same record. Changes and cancellations update the same booking, and a cancelled slot becomes free again. A public browser demo shows this with a sample weekly schedule and scripted rules. A business gets bookings made in chat, without anyone typing them into the system.",
+    "text": "A WhatsApp agent that books slots for customers and writes the bookings straight into the business's ERP. The customer's message reaches the agent through a webhook; the model works out the day and time the customer means and asks when something is missing. Free slots are read from the ERP schedule at that moment, so the agent never offers a slot that is already taken. The booking is created in the ERP only after the customer confirms, and reminders are sent from the same record. Changes and cancellations update the same booking, and a cancelled slot becomes free again. A public browser demo shows this with a sample weekly schedule and scripted rules. A business gets bookings made in chat, without anyone typing them into the system. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
     "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
       "We can build a WhatsApp booking agent that offers free slots read live from the ERP schedule.",
       "Bookings are created in the ERP only after the customer confirms.",
       "Changes and cancellations update the same ERP record, and cancelled slots become free again.",
@@ -359,16 +367,20 @@
       "Do not name clients or quote booking numbers; the demo's figures are sample data.",
       "Do not say it works with any calendar or ERP without integration work.",
       "Do not say it takes deposits or payments.",
-      "Do not cite code or test results for this agent; none are public."
+      "Do not cite code or test results for this agent; none are public.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
     ]
   },
   {
     "id": "order-agents.voice-agent",
     "case": "order-agents",
-    "status": "AVAILABLE_CAPABILITY",
+    "status": "DELIVERED_OWNER_CONFIRMED",
     "title": "Voice agent for customer calls",
-    "text": "A phone agent that answers customer calls and handles common requests while the caller is on the line. Speech is turned into text as the caller talks; the model works out what the caller needs and asks for anything missing, such as an order number. It looks the order up in the business's own system during the call and reads the answer back in spoken Arabic in the Egyptian dialect. Every call is logged with its topic and result, and anything the agent cannot handle is passed to a person. A public demo replays one sample call as a transcript, with the lookup the agent makes and the call log row it writes; it has no audio. A business gets routine calls, such as order status, answered without tying up staff, while a person stays available.",
+    "text": "A phone agent that answers customer calls and handles common requests while the caller is on the line. Speech is turned into text as the caller talks; the model works out what the caller needs and asks for anything missing, such as an order number. It looks the order up in the business's own system during the call and reads the answer back in spoken Arabic in the Egyptian dialect. Every call is logged with its topic and result, and anything the agent cannot handle is passed to a person. A public demo replays one sample call as a transcript, with the lookup the agent makes and the call log row it writes; it has no audio. A business gets routine calls, such as order status, answered without tying up staff, while a person stays available. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
     "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
       "We can build a voice agent that answers calls, understands the request and looks up orders in the business's system during the call.",
       "It asks for missing details such as an order number.",
       "Every call is logged with its topic and result.",
@@ -376,19 +388,22 @@
       "A demo replays a sample call as a transcript."
     ],
     "not_claims": [
-      "Do not say the demo has audio or uses the production model; it replays a transcript with sample data.",
       "Do not quote call volumes, resolution rates or savings; none are published.",
       "Do not name a telephony provider or speech engine; none is documented.",
-      "Do not cite code or test results for this agent; none are public."
+      "Do not cite code or test results for this agent; none are public.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
     ]
   },
   {
     "id": "smb-erp.small-business-erp",
     "case": "smb-erp",
-    "status": "AVAILABLE_CAPABILITY",
+    "status": "DELIVERED_OWNER_CONFIRMED",
     "title": "Odoo ERP for smaller businesses",
-    "text": "ERP systems for smaller businesses, built on Odoo with Python and PostgreSQL. The examples described in the portfolio are a cinema, a library and retail shops, each running its daily work on a system built for it, covering sales, stock, bookings and accounting. The work runs from the first requirements meeting to go-live: understanding how the business works, writing down what it needs, setting up and extending Odoo to match, and seeing it into daily use. It suits a business whose sales, stock and books live in separate places and do not agree. A business gets one system for its daily operations, shaped around how it already works. No code, screenshots, demo or measured results of these systems are public, so details beyond this summary are not available.",
+    "text": "ERP systems for smaller businesses, built on Odoo with Python and PostgreSQL. The examples described in the portfolio are a cinema, a library and retail shops, each running its daily work on a system built for it, covering sales, stock, bookings and accounting. The work runs from the first requirements meeting to go-live: understanding how the business works, writing down what it needs, setting up and extending Odoo to match, and seeing it into daily use. It suits a business whose sales, stock and books live in separate places and do not agree. A business gets one system for its daily operations, shaped around how it already works. No code, screenshots, demo or measured results of these systems are public, so details beyond this summary are not available. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. They were delivered for freelance clients, not as direct MK Automation engagements. Its current operating status is not documented.",
     "claims": [
+      "This was delivered and reached production at least once; they were delivered for freelance clients, not as direct MK Automation engagements.",
       "We implement Odoo ERP for smaller businesses, covering sales, stock, bookings and accounting.",
       "The work runs from the first requirements meeting to go-live.",
       "Examples described in the portfolio are a cinema, a library and retail shops; client names stay private."
@@ -398,7 +413,10 @@
       "Do not quote how many ERP systems were delivered, or module or test counts for these projects; none are publicly documented.",
       "Do not offer a live demo of these systems; none exists.",
       "Do not promise prices or timelines; none are published.",
-      "Do not claim AI features inside these systems; none are described."
+      "Do not claim AI features inside these systems; none are described.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
     ]
   },
   {

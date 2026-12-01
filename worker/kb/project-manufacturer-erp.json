@@ -9,7 +9,7 @@
       "Built on Odoo 19 Community plus the OCA payroll engine, as 16 custom modules, one of them retired and kept empty so existing databases upgrade cleanly.",
       "No Odoo core or third-party file was modified; every change lives in the project's own modules.",
       "The production deployment covers HR, attendance, leave, travel allowances, payroll, recruitment, dashboards and reports, with purchasing, outsourced production and quality added in a later phase.",
-      "Vehicle GPS tracking and field sales were built and tested as modules but are not part of the production deployment.",
+      "Vehicle GPS tracking and field sales reached production in an earlier phase and were taken out of the production deployment on 12 November 2026, so they are not running today.",
       "The HR side started from the team's existing Odoo HR modules and was re-fitted to this company's roles, working hours and pay rules.",
       "Screens are in English with Arabic translations, and printed HR papers come out in Arabic.",
       "Users can add the system to a phone's home screen from the browser and open it like an app, with a badge showing waiting tasks."
@@ -20,7 +20,7 @@
       "Do not call it a native mobile app; it is the web system, installable from the browser.",
       "Do not quote time or money savings; the project records none.",
       "Do not say Odoo Enterprise was used.",
-      "Do not say accounting, the sales app, field sales or vehicle tracking are live."
+      "Do not say accounting, the sales app, field sales or vehicle tracking are running today, and do not say field sales or vehicle tracking never reached production."
     ]
   },
   {
@@ -340,8 +340,8 @@
     "id": "mfg-erp.vehicle-gps-tracking",
     "case": "mfg-erp",
     "status": "VERIFIED_IMPLEMENTATION",
-    "title": "Vehicle GPS tracking and alerts (built, not live)",
-    "text": "A vehicle-tracking module links each distribution vehicle to its GPS tracker through an open-source tracking server. A scheduled job reads new positions every minute, so the live map is near real time rather than streaming. For each vehicle it builds the day, with start and finish, distance, driving time, top speed and stops, and names the driver from the vehicle's driver history. It raises three alerts, speeding, moving outside working hours and a silent tracker, once per episode, in the Odoo inbox of the tracking team, and each night it re-reads the previous day for late positions. The module has automated tests in CI, but it was dropped from the production deployment when production was limited to HR and has not been put back.",
+    "title": "Vehicle GPS tracking and alerts (reached production, later removed)",
+    "text": "A vehicle-tracking module links each distribution vehicle to its GPS tracker through an open-source tracking server. A scheduled job reads new positions every minute, so the live map is near real time rather than streaming. For each vehicle it builds the day, with start and finish, distance, driving time, top speed and stops, and names the driver from the vehicle's driver history. It raises three alerts, speeding, moving outside working hours and a silent tracker, once per episode, in the Odoo inbox of the tracking team, and each night it re-reads the previous day for late positions. The module has automated tests in CI. It reached production in an earlier phase and was taken out of the production deployment on 12 November 2026, when production was limited to HR; it has not been put back, so it is not running today.",
     "claims": [
       "Each vehicle is linked to its GPS tracker through an open-source tracking server.",
       "A scheduled job reads new positions every minute; the map is near real time, not streaming.",
@@ -353,7 +353,7 @@
       "Only the tracking group can see vehicle locations."
     ],
     "not_claims": [
-      "Not in the client's production deployment; do not present it as live.",
+      "It reached production in an earlier phase; do not say it never went live, and do not say it is running today: it was taken out of the production deployment on 12 November 2026.",
       "No SMS or WhatsApp alerts; alerts stay inside Odoo.",
       "No route optimisation, delivery planning or fuel monitoring.",
       "No customer-facing delivery tracking."
@@ -363,8 +363,8 @@
     "id": "mfg-erp.field-sales",
     "case": "mfg-erp",
     "status": "VERIFIED_IMPLEMENTATION",
-    "title": "Field sales visits, targets and commissions (built, not live)",
-    "text": "A field-sales module was built for the sales team. Each rep follows a weekly route of customers; a visit is checked in and out with the phone's location and counts as at the customer only when both points fall inside a set radius of the customer's map pin, while visits elsewhere are kept and flagged for the supervisor. Each visit records a result, stock notes and any orders. Credit orders cannot push a customer past their credit limit. Monthly targets for value, cartons and new customers are measured from posted invoices, and commission sheets are approved by sales, then finance. The module has its own tests, but it is outside CI, is not installed in production, and its commission rules rest on provisional assumptions.",
+    "title": "Field sales visits, targets and commissions (reached production, later removed)",
+    "text": "A field-sales module was built for the sales team. Each rep follows a weekly route of customers; a visit is checked in and out with the phone's location and counts as at the customer only when both points fall inside a set radius of the customer's map pin, while visits elsewhere are kept and flagged for the supervisor. Each visit records a result, stock notes and any orders. Credit orders cannot push a customer past their credit limit. Monthly targets for value, cartons and new customers are measured from posted invoices, and commission sheets are approved by sales, then finance. The module has its own tests, run outside CI, and its commission rules rest on provisional assumptions. It reached production in an earlier phase and was taken out of the production deployment on 12 November 2026, when production was limited to HR; it has not been put back, so it is not running today.",
     "claims": [
       "Reps follow a weekly customer route, and visits are checked in and out with the phone's location against a radius around the customer.",
       "A visit away from the customer is kept and flagged with its distance for the supervisor, not refused.",
@@ -376,7 +376,7 @@
       "Returns carry a reason."
     ],
     "not_claims": [
-      "Not installed in the client's production system; do not present it as in use.",
+      "It reached production in an earlier phase; do not say it never went live, and do not say it is in use today: it was taken out of the production deployment on 12 November 2026.",
       "Its tests are not part of the CI runs.",
       "The commission rules rest on provisional assumptions awaiting the client's confirmation.",
       "Van stock and loading or unloading vouchers were open, unmerged work, not delivered.",
@@ -439,7 +439,7 @@
     "claims": [
       "No in-house production planning or scheduling; outsourced production is recorded as factory runs.",
       "Accounting and invoicing were not part of the project and are kept off the menu.",
-      "The sales app, field sales and vehicle tracking are not live in production.",
+      "The sales app, field sales and vehicle tracking are not in the current production deployment; field sales and vehicle tracking ran in production in an earlier phase.",
       "No customer portal, online ordering, or real-time order or delivery tracking; the public website is the jobs site only.",
       "WhatsApp is used only as click-to-chat links that HR presses, and SMS sending was removed.",
       "No AI features; the on-screen guide is scripted.",

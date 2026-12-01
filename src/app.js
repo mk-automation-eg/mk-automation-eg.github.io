@@ -4771,8 +4771,9 @@
     if (l.name.length < 2 || !(phone || email)) return null;
     l.company.length < 2 && (l.company = "ar" === n ? "مش مذكورة" : "Not given");
     // what Mario learned in the chat, for the team: only what the visitor said, empty fields left out
-    l.brief = [["Industry", o.industry], ["Challenge", o.challenge], ["Current systems", o.systems], ["Timeline", o.timeline], ["Role", o.role]]
-      .map(([k, v]) => [k, str(v, 200)]).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
+    l.brief = [["Stage", o.stage], ["Industry", o.industry], ["Challenge", o.challenge], ["Business impact", o.impact], ["Current systems", o.systems],
+      ["First direction", o.solution], ["Related case study", o.case], ["Integrations", o.integrations], ["Open questions", o.pending], ["Timeline", o.timeline], ["Role", o.role]]
+      .map(([k, v]) => [k, str(v, 240)]).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
     return l;
   }
   // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text
