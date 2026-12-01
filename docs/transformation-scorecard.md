@@ -11,7 +11,7 @@ inflated: each one names the evidence and what still holds it back.
 | Accessibility, axe WCAG 2.1 AA and best practice, 90 pages, desktop light and phone dark | 0 issues |
 | Sideways scroll at 360 px and 390 px, 90 pages | None |
 | Internal links | 4,741 checked, none broken |
-| Owner rules scan (dashes, "not X but Y", hype, client names, "9 branches", tax card, keys) | All clear |
+| Owner rules scan (dashes, "not X but Y", hype, client names and other confidential details, keys) | All clear |
 | Lighthouse mobile, performance / accessibility / best practices / SEO | Home EN 98/100/100/100, home AR 90/100/100/100, About 98, About AR 97, Contact 96, ERP page 100 |
 
 ## Scores

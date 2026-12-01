@@ -3491,6 +3491,7 @@
     if (!o || !A.includes(o.dataset.demo)) return;
     a.preventDefault();
     const r = o.dataset.demo;
+    mkTrack("demo-open:" + r);
     r !== $ && te(r, !1);
     t("#demos").scrollIntoView({
       behavior: e ? "auto" : "smooth",
@@ -3644,6 +3645,7 @@
     if (a) return (O = !O), a.setAttribute("aria-pressed", O), void (O && j());
     const o = t.target.closest(".tab");
     if (!o || o.dataset.k === $) return;
+    mkTrack("demo-open:" + o.dataset.k);
     te(o.dataset.k, !0),
       innerWidth <= 720 &&
         ee.scrollIntoView({ behavior: e ? "auto" : "smooth", block: "start" });
@@ -3880,11 +3882,12 @@
             localStorage.removeItem($e);
           } catch (e) {}
         })(),
-        at("sent"))
-      : Se(
+        at("sent"),
+        mkTrack("form-submit", !0))
+      : (mkTrack("form-error", !0), Se(
           "bad",
           `<b>${h.failT}</b><span>${h.failP}</span><div class="alts"><button type="submit" class="btn primary sm">${h.retry}</button><a class="btn ghost sm" href="${((e) => `mailto:${o}?subject=${encodeURIComponent(s[n].subject)}&body=${encodeURIComponent(s[n].msg(e).replace(/\r?\n/g, "\r\n"))}`)(l)}">${h.failMail}</a><a class="btn ghost sm" href="${fe(l)}" target="_blank" rel="noopener">${h.failWa}</a></div>`,
-        ),
+        )),
       le.focus({ preventScroll: !0 }),
       le.scrollIntoView({ behavior: e ? "auto" : "smooth", block: "nearest" });
   }),
@@ -4805,6 +4808,7 @@
               Oe.hidden && ot(!1),
               t && Xe(t, !0),
               rt("#demos"),
+              mkTrack("demo-open:" + a),
               a !== $ && te(a, !0),
               void Je(Ee[n].opened, [[Ee[n].menu, "n:start"]])
             );
@@ -4995,6 +4999,7 @@
     r = !0;
     // links such as /#demo-retail from the other pages open that demo
     const dh = /^#demo-([a-z]+)$/.exec(location.hash);
+    if (dh && A.includes(dh[1])) mkTrack("demo-open:" + dh[1]);
     if (dh && A.includes(dh[1]) && dh[1] !== $) te(dh[1], !1);
     dh && setTimeout(() => t("#demos").scrollIntoView({ block: "start" }), 60);
   }

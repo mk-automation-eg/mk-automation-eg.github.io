@@ -47,10 +47,37 @@ GitHub Actions runs `npm run check` (published files match `src/`) and the tests
 
 ## Analytics
 
-Off by default. To switch on cookie-free counts, create a free GoatCounter account, put its site code in
-`GOATCOUNTER` in `src/layout.mjs`, update the privacy policy text, and rebuild. Clicks marked with
-`data-track`, WhatsApp clicks, demo starts and completions, the readiness tool, the calculator and form sends
-are then counted as events.
+Off by default: `GOATCOUNTER` in `src/layout.mjs` is empty, so no counting script is loaded and nothing is
+sent anywhere. GoatCounter is free and sets no cookies.
+
+**To switch it on**
+1. Create a free account at goatcounter.com and choose a site code (for example `mkautomation`).
+2. Put the code in `GOATCOUNTER` in `src/layout.mjs`. The build then adds the counting script and allows its
+   two hosts in the Content Security Policy.
+3. Add one line to the privacy policy (`pv` in `src/copy/site.*.mjs`) saying that anonymous page and click
+   counts are kept with GoatCounter, without cookies.
+4. Run `npm run build`, `npm run check` and `npm test`, then publish.
+
+**Events** (all in `src/track.js` unless noted; the name comes first, then `:` and the page path where useful)
+
+| Event | When it is counted |
+|---|---|
+| `cta-primary:<page>` | A button leading to the contact page is clicked |
+| `whatsapp-click:<page>` | Any WhatsApp link or Mario's WhatsApp button is clicked |
+| `email-click:<page>` | Any email link or Mario's email button is clicked |
+| `form-start:<page>` | First interaction with the contact form or the home form, once per page visit |
+| `form-submit:<page>` | Only after Web3Forms confirms the message was received (`src/web.js`, `src/app.js`) |
+| `form-error:<page>` | The send failed (`src/web.js`, `src/app.js`) |
+| `service-view:<page>` | A solution page has loaded |
+| `case-study-open:<page>` | A case study page has loaded |
+| `demo-open:<demo>` | A demo is opened on the home page or started on the AI agents page |
+| `demo-complete:<demo>`, `readiness-complete:<page>`, `roi-calculated:<page>`, `call-click:<page>` | Existing tool and demo events |
+
+Events never contain names, phone numbers, emails, company names or anything typed into a form.
+
+**To verify after switching on:** open the site, click a WhatsApp button and a contact button, then in the
+GoatCounter dashboard check that `whatsapp-click:/...` and `cta-primary:/...` appear under events (counts can
+take a minute). Locally, `npm test` checks every event with a mocked counter and never sends anything.
 
 ## Content rules
 

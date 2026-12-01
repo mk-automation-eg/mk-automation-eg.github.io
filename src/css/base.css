@@ -3424,3 +3424,18 @@ footer.site {
   display: flex;
   align-items: flex-end;
 }
+.fstatus .fs-wa {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #157a3f;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fstatus {
+  scroll-margin-top: 96px;
+}

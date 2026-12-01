@@ -18,11 +18,14 @@
     const need = new URLSearchParams(location.search).get('need');
     if (need && $(`#cNeed option[value="${CSS.escape(need)}"]`)) $('#cNeed').value = need;
     const say = (cls, text) => { status.className = 'fstatus ' + cls; status.textContent = text; status.hidden = false; status.focus(); };
+    // the five required fields, then the optional email (checked only when filled in)
     const checks = [
       ['#cName', (v) => v.length >= 2],
-      ['#cEmail', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)],
-      ['#cPhone', (v) => !v || v.replace(/\D/g, '').length >= 8],
+      ['#cCompany', (v) => v.length >= 2],
+      ['#cPhone', (v) => v.replace(/\D/g, '').length >= 8],
+      ['#cNeed', (v) => v !== ''],
       ['#cDesc', (v) => v.length >= 10],
+      ['#cEmail', (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)],
     ];
     const check = (sel, ok) => {
       const el = $(sel), err = $('#' + el.getAttribute('aria-describedby').split(' ').pop());
@@ -32,30 +35,50 @@
       return good;
     };
     // errors appear on submit and clear while typing; checking on blur would move the Send button under the pointer
-    checks.forEach(([sel, ok]) => $(sel).addEventListener('input', () => { if ($(sel).getAttribute('aria-invalid') === 'true') check(sel, ok); }));
+    checks.forEach(([sel, ok]) => ['input', 'change'].forEach((ev) => $(sel).addEventListener(ev, () => { if ($(sel).getAttribute('aria-invalid') === 'true') check(sel, ok); })));
+    // when sending fails, the visitor can pass the same details on WhatsApp in one tap
+    const waText = () => {
+      const v = (id) => $(id).value.trim(), needOpt = $('#cNeed').selectedOptions[0];
+      return [d.waIntro, [v('#cName'), v('#cCompany')].filter(Boolean).join(' · '), v('#cNeed') && needOpt ? needOpt.textContent : '', v('#cDesc')].filter(Boolean).join('\n');
+    };
+    const sayFail = () => {
+      say('bad', d.fail);
+      const a = document.createElement('a');
+      a.className = 'fs-wa';
+      a.href = `${d.wa}?text=${encodeURIComponent(waText())}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = d.waLabel;
+      status.append(' ', a);
+      mkTrack('form-error', true);
+    };
     let lastSent = 0;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const bad = checks.filter(([sel, ok]) => !check(sel, ok));
-      if (bad.length) { $(bad[0][0]).focus(); return; }
+      if (bad.length) { const first = $(bad[0][0]), more = first.closest('details'); if (more) more.open = true; first.focus(); return; }
       if (Date.now() - lastSent < 30000) { say('bad', d.wait); return; }
       // a filled hidden field or a send within 3 seconds of loading is a bot; it gets a normal-looking reply
       if (form.botcheck.value || performance.now() < 3000) { say('ok', d.ok); return; }
       btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
       const label = btnText.textContent;
       btnText.textContent = d.sending;
       try {
-        // same JSON request as the home page form, which is proven to deliver
-        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+        // same JSON request as the home page form, which is proven to deliver; empty optional fields are left out
+        const data = Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== ''));
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === false) throw new Error(j.message || r.status);
+        // only a confirmed success from Web3Forms counts as sent
+        if (!r.ok || !(j.success === true || j.success === 'true')) throw new Error(j.message || r.status);
         lastSent = Date.now();
         form.reset();
         say('ok', d.ok);
-        track('form-submit');
+        mkTrack('form-submit', true);
       } catch {
-        say('bad', d.fail);
+        sayFail();
       } finally {
+        btn.removeAttribute('aria-busy');
         btn.disabled = false;
         btnText.textContent = label;
       }
@@ -85,15 +108,6 @@
     apply();
   }
 
-  // click tracking: counts only when the site owner has switched GoatCounter on (no script, no counting otherwise)
-  const track = (name) => { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true }); };
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest('a, button');
-    if (!a) return;
-    if (a.dataset.track) track(a.dataset.track);
-    else if (a.href && a.href.startsWith('https://wa.me/')) track('whatsapp-click');
-  });
-
   // AI + ERP demo: scripted conversations with sample data, played one step at a time
   const box = $('.cd-box');
   if (box) {
@@ -108,9 +122,9 @@
         const waiting = i && msgs[i - 1].dataset.act === 'confirm';
         next.hidden = i >= msgs.length || waiting;
         next.textContent = i ? box.dataset.next : box.dataset.play;
-        if (i === msgs.length) track('demo-complete-' + cd.dataset.demoId);
+        if (i === msgs.length) mkTrack('demo-complete:' + cd.dataset.demoId);
       };
-      next.addEventListener('click', () => { if (!i) track('demo-start-' + cd.dataset.demoId); i++; show(); });
+      next.addEventListener('click', () => { if (!i) mkTrack('demo-open:' + cd.dataset.demoId); i++; show(); });
       $$('.cd-ok', cd).forEach((b) => b.addEventListener('click', () => { b.disabled = true; i++; show(); }));
       $('.cd-reset', cd).addEventListener('click', () => { i = 0; $$('.cd-ok', cd).forEach((b) => { b.disabled = false; }); show(); next.focus(); });
       show();
@@ -161,7 +175,7 @@
       rd.hidden = true;
       out.hidden = false;
       out.focus();
-      track('readiness-complete');
+      mkTrack('readiness-complete', true);
     });
     $('#rdAgain').addEventListener('click', () => { out.hidden = true; rd.hidden = false; rd.reset(); $('legend', rd).scrollIntoView({ block: 'start' }); });
   }
@@ -182,7 +196,7 @@
       $$('.roi-t tbody tr').forEach((tr) => { const p = +tr.dataset.p / 100; $('.h', tr).textContent = num(annual * p); $('.c', tr).textContent = num(cost * p); });
     };
     roi.addEventListener('input', calc);
-    roi.addEventListener('submit', (e) => { e.preventDefault(); calc(); track('roi-calculated'); });
+    roi.addEventListener('submit', (e) => { e.preventDefault(); calc(); mkTrack('roi-calculated', true); });
     calc();
   }
 

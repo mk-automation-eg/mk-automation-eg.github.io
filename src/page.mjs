@@ -5,7 +5,7 @@
 // tabs, dpanel, dinfo, dstage, contact, askForm and its fields, mario, nav, menuBtn, lang).
 import { readFileSync } from 'node:fs';
 import { SITE, WA, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, head, header, footer, orgLd } from './layout.mjs';
-import { indCard, projStory } from './pages.mjs';
+import { indCard, projStory, faqBlock } from './pages.mjs';
 
 const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
 const robot = (cls = '') => `<svg viewBox="0 0 64 64"${cls} aria-hidden="true"><line x1="32" y1="4" x2="32" y2="13" stroke="#0A2540" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="4.5" fill="#4CC7EE"/><rect x="4" y="27" width="6" height="12" rx="3" fill="#0A9FD6"/><rect x="54" y="27" width="6" height="12" rx="3" fill="#0A9FD6"/><rect x="9" y="13" width="46" height="40" rx="15" fill="#0A2540"/><rect x="14" y="19" width="36" height="27" rx="11" fill="#103A5C"/><rect x="20.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5"/><rect x="36.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5"/><path d="M27 40.5q5 3 10 0" stroke="#5FD4F5" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
@@ -187,11 +187,11 @@ ${header(s, '/')}
       <div class="s-head">
         <p class="s-kicker">${c.workKicker}</p>
         <h2 id="work-h">${c.workH}</h2>
-        <p>${c.workP}</p>
+        <p>${c.workP.replace('{n}', c.featured.length)}</p>
       </div>
       <div class="stories">${c.featured.map((id, i) => projStory(s, s.projects.find((p) => p.id === id), i)).join('')}
       </div>
-      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/projects/')}">${c.workAll}</a></p>
+      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/projects/')}#live">${c.workAll}</a></p>
     </div>
   </section>
 
@@ -216,6 +216,26 @@ ${header(s, '/')}
       </div>
       <ul class="why-grid six">${s.why.map(([k, h, p]) => `<li><span class="s-ico">${icon(k)}</span><h3>${h}</h3><p>${p}</p></li>`).join('')}
       </ul>
+    </div>
+  </section>
+
+  <section class="s-sec tight" id="how" aria-labelledby="how-h">
+    <div class="s-wrap">
+      <div class="s-head">
+        <p class="s-kicker">${c.howKicker}</p>
+        <h2 id="how-h">${c.howH}</h2>
+      </div>
+      <ol class="hp-how">${c.how.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>
+    </div>
+  </section>
+
+  <section class="s-sec alt tight" id="faq" aria-labelledby="faq-h">
+    <div class="s-wrap hp-faq">
+      <div class="s-head">
+        <p class="s-kicker">${c.faqKicker}</p>
+        <h2 id="faq-h">${c.faqH}</h2>
+      </div>
+      ${faqBlock(c.faq, false)}
     </div>
   </section>
 

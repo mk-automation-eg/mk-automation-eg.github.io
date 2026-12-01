@@ -104,11 +104,13 @@ ${pages.map((f) => {
 </urlset>
 `;
 
-const js = (await transform(readFileSync('src/app.js', 'utf8'), {
+// src/track.js (visitor action counting) goes in front of both page scripts
+const trackJs = readFileSync('src/track.js', 'utf8');
+const js = (await transform(trackJs + readFileSync('src/app.js', 'utf8'), {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
 })).code;
 
-const webJs = (await transform(readFileSync('src/web.js', 'utf8'), {
+const webJs = (await transform(trackJs + readFileSync('src/web.js', 'utf8'), {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
 })).code;
 

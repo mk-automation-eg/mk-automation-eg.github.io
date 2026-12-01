@@ -2,7 +2,7 @@
 // (hub and one page per project), about, contact and privacy. Every page is rendered in English and
 // Arabic from src/copy/site.{en,ar}.mjs.
 import {
-  SITE, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
+  SITE, WA, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
 import { art, sketch } from './art.mjs';
@@ -13,7 +13,7 @@ ${header(s, path)}
 <main id="main" tabindex="-1">
 ${main}
 </main>
-${footer(s, path)}
+${footer(s, path, meta.wa)}
 <script src="/web.js?v=00000000" defer></script>
 </body>
 </html>
@@ -40,9 +40,9 @@ export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<
     </div>
   </section>`;
 
-export const ctas = (s, extra = '', need = '', label = '') => `<div class="s-cta">
+export const ctas = (s, extra = '', need = '', label = '', wa = '') => `<div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}${need ? '?need=' + need : ''}">${label || s.ctaPrimary}</a>
-          ${extra || `<a class="s-btn ghost" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>`}
+          ${extra || `<a class="s-btn ghost" href="${waLink(wa || s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>`}
         </div>`;
 
 export const sec = (id, kicker, h, body, alt = false, p = '') => `<section class="s-sec${alt ? ' alt' : ''}" aria-labelledby="${id}">
@@ -54,7 +54,8 @@ export const sec = (id, kicker, h, body, alt = false, p = '') => `<section class
 
 export const archDiagram = (layers) => `<ol class="arch">${layers.map(([h, items]) => `<li><b>${h}</b><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol>`;
 export const numbered = (items, cls = 'pg-num') => `<ol class="${cls}">${items.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ol>`;
-export const faqBlock = (items) => `<div class="s-faq">${items.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}</div>`;
+// openFirst: service pages open the first answer; the home page keeps every answer closed
+export const faqBlock = (items, openFirst = true) => `<div class="s-faq">${items.map(([q, a], i) => `<details${openFirst && i === 0 ? ' open' : ''}><summary>${q}</summary><div><p>${a}</p></div></details>`).join('')}</div>`;
 export const faqLd = (s, url, items) => ({ '@type': 'FAQPage', '@id': url + '#faq', inLanguage: s.lang, mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 // a capability card for a solution, used on the home page and the solutions hub
@@ -133,7 +134,7 @@ export function solutionPage(s, x, opts, after = '') {
     x.extra ? `<a class="s-btn ghost" href="${href(s.lang, x.extra[0])}">${x.extra[1]}</a>` : '',
   ].join('');
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.short, path]], x.name, x.h1, x.lead,
-    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta), `${sketch(x.visual, { ...s.sk, ...(x.sk || {}) }, `${s.sampleNote}: ${x.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p>`)}
+    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta, x.wa), `${sketch(x.visual, { ...s.sk, ...(x.sk || {}) }, `${s.sampleNote}: ${x.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p>`)}
   ${x.glance ? sec('glance-h', '', s.glanceH, `<table class="cost-t glance"><tbody>${x.glance.map((v, i) => `<tr><th scope="row">${s.glanceRows[i]}</th><td>${v}</td></tr>`).join('')}</tbody></table>`) : ''}
   ${sec('prob-h', '', s.solProblems, `<ul class="pg-probs">${x.problems.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="ours-h">
@@ -153,8 +154,8 @@ export function solutionPage(s, x, opts, after = '') {
       ${faqBlock(x.faq)}
     </div>
   </section>
-  ${endCta(s, { btn: x.cta, need: x.slug })}`;
-  return page(s, path, { title: x.title, desc: x.desc, ld }, main, opts);
+  ${endCta(s, { btn: x.cta, need: x.slug, wa: x.wa })}`;
+  return page(s, path, { title: x.title, desc: x.desc, ld, wa: x.wa }, main, opts);
 }
 
 // ------------------------------------------------------------------ industries
@@ -175,7 +176,7 @@ export function industryPage(s, d, opts) {
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.name, path]])] };
   const projects = (d.projects || []).map((id) => pjBy(s, id)).filter(Boolean);
   const main = `<div class="ind-page" style="--acc:${d.accent}">
-  ${pageHero(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.short, path]], d.exp ? `${d.name} · ${s.indExp}` : `${d.name} · ${s.indCan}`, d.h1, d.lead, ctas(s, '', '', d.cta), `<span class="ind-big">${icon(d.icon)}</span>`)}
+  ${pageHero(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.short, path]], d.exp ? `${d.name} · ${s.indExp}` : `${d.name} · ${s.indCan}`, d.h1, d.lead, ctas(s, '', '', d.cta, d.wa), `<span class="ind-big">${icon(d.icon)}</span>`)}
   ${sec('ch-h', '', s.indChallenges, `<ul class="pg-probs">${d.challenges.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="why-h">
     <div class="s-wrap"><div class="pg-ours-in"><h2 id="why-h">${s.indWhy}</h2><p>${d.why}</p></div></div>
@@ -193,9 +194,9 @@ export function industryPage(s, d, opts) {
   ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`)}
   ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])), true)}
   ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
-  ${endCta(s, { btn: d.cta })}
+  ${endCta(s, { btn: d.cta, wa: d.wa })}
   </div>`;
-  return page(s, path, { title: d.title, desc: d.desc, ld }, main, opts);
+  return page(s, path, { title: d.title, desc: d.desc, ld, wa: d.wa }, main, opts);
 }
 
 // ------------------------------------------------------------------ case studies
@@ -217,7 +218,7 @@ export function projectsPage(s, opts) {
         <p class="pj-count" id="pjCount" role="status" aria-live="polite"></p>
       </div>
       <div id="pjList">
-        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
+        <div class="pj-cat" id="live"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
         <ul class="pj-grid">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
         <div class="pj-cat"><h3 class="pj-cath">${s.pjCatProto}</h3><p class="pj-catp">${s.pjCatProtoP}</p>
         <ul class="pj-grid">${s.projects.filter((p) => p.status === 'proto').map((p) => projCard(s, p)).join('')}</ul></div>
@@ -328,7 +329,11 @@ export function contactPage(s, opts) {
   const f = s.form;
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.ctKicker, path]]),
     { '@type': 'ContactPage', url: SITE + href(s.lang, path).slice(1), name: s.ctTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang }] };
-  const select = (id, name, label, items, req, note = '') => `<div class="field"><label for="${id}">${label}${note ? ` <span class="opt">(${note})</span>` : ''}</label><select id="${id}" name="${name}"${req ? ' required' : ''}><option value="">${f.choose}</option>${items.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select></div>`;
+  // a required field names its own error element (eCName for cName), which web.js fills next to the field
+  const eid = (id) => 'e' + id[0].toUpperCase() + id.slice(1);
+  const req = (id, err) => ` required aria-describedby="${eid(id)}" data-err="${esc(err)}"`;
+  const input = (id, name, label, attrs, err) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${name}" ${attrs}${req(id, err)}><span class="ferr" id="${eid(id)}"></span></div>`;
+  const select = (id, name, label, items, err = '', note = '') => `<div class="field"><label for="${id}">${label}${note ? ` <span class="opt">(${note})</span>` : ''}</label><select id="${id}" name="${name}"${err ? req(id, err) : ''}><option value="">${f.choose}</option>${items.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select>${err ? `<span class="ferr" id="${eid(id)}"></span>` : ''}</div>`;
   const main = `${pageHero(s, [[s.home, '/'], [s.ctKicker, path]], s.ctKicker, s.ctH1, s.ctLead)}
   <section class="s-sec alt" aria-label="${esc(s.ctKicker)}">
     <div class="s-wrap s-contact">
@@ -341,32 +346,32 @@ export function contactPage(s, opts) {
         <h2 class="ct-h">${s.ctNext}</h2>
         <ol class="ct-next">${s.ctSteps.map((t) => `<li>${t}</li>`).join('')}</ol>
       </div>
-      <form class="form" id="pjForm" action="https://api.web3forms.com/submit" method="POST" novalidate data-ok="${esc(f.ok)}" data-fail="${esc(f.fail)}" data-wait="${esc(f.wait)}" data-sending="${esc(f.sending)}">
+      <form class="form" id="pjForm" action="https://api.web3forms.com/submit" method="POST" novalidate data-ok="${esc(f.ok)}" data-fail="${esc(f.fail)}" data-wait="${esc(f.wait)}" data-sending="${esc(f.sending)}" data-wa="https://wa.me/${WA}" data-wa-label="${esc(f.failWa)}" data-wa-intro="${esc(f.waIntro)}">
         <input type="hidden" name="access_key" value="${FORM_KEY}">
         <input type="hidden" name="subject" value="${esc(f.subject)}">
         <input type="hidden" name="from_name" value="MK Automation website">
         <div class="sr" aria-hidden="true"><label for="pjHoney">Leave this empty</label><input type="text" name="botcheck" id="pjHoney" tabindex="-1" autocomplete="off"></div>
         <div class="fstatus" id="pjStatus" role="status" tabindex="-1" hidden></div>
         <div class="row">
-          <div class="field"><label for="cName">${f.name}</label><input id="cName" name="name" autocomplete="name" required maxlength="120" aria-describedby="eCName" data-err="${esc(f.errName)}"><span class="ferr" id="eCName"></span></div>
-          <div class="field"><label for="cEmail">${f.email}</label><input id="cEmail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required maxlength="160" aria-describedby="eCEmail" data-err="${esc(f.errEmail)}"><span class="ferr" id="eCEmail"></span></div>
+          ${input('cName', 'name', f.name, 'autocomplete="name" maxlength="120"', f.errName)}
+          ${input('cCompany', 'company', f.company, 'autocomplete="organization" maxlength="160"', f.errCompany)}
         </div>
         <div class="row">
-          <div class="field"><label for="cCompany">${f.company} <span class="opt">(${f.optional})</span></label><input id="cCompany" name="company" autocomplete="organization" maxlength="160"></div>
-          <div class="field"><label for="cPhone">${f.phone} <span class="opt">(${f.optional})</span></label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30" aria-describedby="eCPhone" data-err="${esc(f.errPhone)}"><span class="ferr" id="eCPhone"></span></div>
+          ${input('cPhone', 'phone', f.phone, 'type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30" placeholder="+20 10 0000 0000"', f.errPhone)}
+          ${select('cNeed', 'solution', f.solution, [...s.solutions.map((x) => [x.slug, x.short]), ['not-sure', f.solutionOther]], f.errNeed)}
         </div>
-        ${select('cNeed', 'solution', f.solution, [...s.solutions.map((x) => [x.slug, x.short]), ['other', f.solutionOther]], false, f.optional)}
         <div class="field"><label for="cDesc">${f.desc}</label><textarea id="cDesc" name="message" required maxlength="3000" aria-describedby="hCDesc eCDesc" data-err="${esc(f.errDesc)}"></textarea><span class="fhelp" id="hCDesc">${f.descHint}</span><span class="ferr" id="eCDesc"></span></div>
         <details class="more">
           <summary>${f.more}</summary>
           <div class="row">
-            ${select('cCountry', 'country', f.country, f.countries.map((t) => [t, t]), false, f.optional)}
-            ${select('cIndustry', 'industry', f.industry, f.industries.map((t) => [t, t]), false, f.optional)}
+            <div class="field"><label for="cEmail">${f.email} <span class="opt">(${f.optional})</span></label><input id="cEmail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="160" aria-describedby="eCEmail" data-err="${esc(f.errEmail)}"><span class="ferr" id="eCEmail"></span></div>
+            ${select('cIndustry', 'industry', f.industry, f.industries.map((t) => [t, t]), '', f.optional)}
           </div>
           <div class="row">
-            ${select('cBudget', 'budget', f.budget.replace(/ \(.*\)$/, ''), f.budgets.map((t) => [t, t]), false, f.optional)}
-            ${select('cTime', 'timeline', f.timeline, f.timelines.map((t) => [t, t]), false, f.optional)}
+            ${select('cBranches', 'branches', f.branches, f.branchOpts.map((t) => [t, t]), '', f.optional)}
+            ${select('cSystem', 'current_system', f.system, f.systems.map((t) => [t, t]), '', f.optional)}
           </div>
+          ${select('cTime', 'timeline', f.timeline, f.timelines.map((t) => [t, t]), '', f.optional)}
         </details>
         <p class="fhelp ct-privacy">${f.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>
         <div class="sendrow">

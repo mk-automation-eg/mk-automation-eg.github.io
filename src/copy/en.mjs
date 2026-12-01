@@ -126,8 +126,8 @@ export default {
   indP: 'Our main focus is businesses with real operational complexity.',
   workKicker: 'Our work',
   workH: 'Examples of the systems we build',
-  workP: 'Three client systems running in production. Client names stay private and every number is measured.',
-  workAll: 'See all case studies',
+  workP: 'Showing {n} of our {{m.liveCases}} client case studies running in production. Client names stay private and every number is measured.',
+  workAll: 'See all {{m.liveCases}} client case studies',
   featured: ['retail-erp', 'mfg-erp', 'mgmt-agent'],
   demoKicker: 'Live demos',
   demoH: 'Don\'t just read about it. Experience it.',
@@ -178,4 +178,37 @@ export default {
   indFocus: ['retail', 'manufacturing', 'logistics', 'enterprise'],
   indAll: 'See all industries',
   cBtn: 'Start here',
+  howKicker: 'How we work',
+  howH: 'How working with us goes',
+  how: [
+    ['Discovery', 'We learn how your company works and where it slows down.'],
+    ['Analysis', 'We study the requirements and choose the right solution.'],
+    ['Proposal', 'You receive the scope, deliverables, timeline and price in writing before you commit.'],
+    ['Delivery', 'We build, connect and test in small releases you can try.'],
+    ['Launch and handover', 'We go live with your team, train them and hand the system over.'],
+  ],
+  faqKicker: 'Before you contact us',
+  faqH: 'Questions buyers ask us first',
+  faq: [
+    [
+      'Is MK Automation suitable for my company’s size?',
+      'Our main focus is growing companies with branches, stock and staff to manage. We have also built systems for smaller businesses, such as a cinema, a library and retail shops. Tell us about your company, and if the project fits, we set up a short call.',
+    ],
+    [
+      'Can the system support multiple branches?',
+      'Yes. Branches can be set up as warehouses within one company or as separate companies, with stock, transfers, sales and staff per branch and a consolidated view for management.',
+    ],
+    [
+      'Can your solutions work with our existing systems?',
+      'Usually yes. We connect your ERP, CRM, point of sale, devices and partners so data is entered once and stays consistent. If you already have a system, we review it first and tell you honestly whether to extend it or replace it.',
+    ],
+    [
+      'Who owns the data?',
+      'Your business data is always yours. The system can run on your own server or on hosting you choose. Ownership and licensing of any custom code are defined in the project agreement before we start.',
+    ],
+    [
+      'What does the project cost include?',
+      'Implementation (analysis, set-up, data migration, training and go-live) and any custom development, priced in writing from the agreed scope. Hosting, AI model usage, WhatsApp message fees and any third-party licences you choose are paid to their providers. <a href="/pricing/">The pricing page</a> lists every item.',
+    ],
+  ],
 };

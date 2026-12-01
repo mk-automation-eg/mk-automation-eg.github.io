@@ -164,7 +164,8 @@ export function header(s, path) {
 </header>`;
 }
 
-export function footer(s, path) {
+// wa: the WhatsApp opening message for this page (solution and industry pages pass their own)
+export function footer(s, path, wa = '') {
   const ar = s.lang === 'ar';
   return `<footer class="s-footer">
   <div class="s-wrap">
@@ -185,7 +186,7 @@ export function footer(s, path) {
         <h2 class="s-fh">${s.footCt}</h2>
         <address class="s-flinks">
           <a href="mailto:${MAIL}"><bdi dir="ltr">${MAIL}</bdi></a>
-          <a href="https://wa.me/${WA}" target="_blank" rel="noopener">${s.waShort}&nbsp;<bdi dir="ltr">${PHONE}</bdi></a>
+          <a href="${wa ? waLink(wa) : `https://wa.me/${WA}`}" target="_blank" rel="noopener">${s.waShort}&nbsp;<bdi dir="ltr">${PHONE}</bdi></a>
           <span>${s.city}</span>
         </address>
       </div>
@@ -196,14 +197,14 @@ export function footer(s, path) {
 }
 
 // closing call to action used at the end of inner pages
-export function endCta(s, { h, p, btn, need } = {}) {
+export function endCta(s, { h, p, btn, need, wa } = {}) {
   return `<section class="s-sec" aria-labelledby="end-h">
     <div class="s-wrap">
       <div class="ws-end">
         <div><h2 id="end-h">${h || s.endH}</h2><p>${p || s.endP}</p></div>
         <div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}${need ? '?need=' + need : ''}">${btn || s.ctaStart}</a>
-          <a class="s-btn ghost" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
+          <a class="s-btn ghost" href="${waLink(wa || s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
       </div>
     </div>

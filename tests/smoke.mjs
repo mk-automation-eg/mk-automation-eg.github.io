@@ -156,13 +156,14 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
     const page = await browser.newPage({ viewport: { width, height: 820 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    // the mocked Web3Forms failure is deliberate; the browser logs it as a console error
+    page.on('console', (m) => { if (m.type() === 'error' && !(m.location().url || '').startsWith('https://api.web3forms.com')) errors.push(m.text()); });
     page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-    let sent = null;
+    let sent = null, failMode = false;
     await page.route('https://api.web3forms.com/**', async (r) => {
       sent = (r.request().postDataBuffer() || '').toString();
-      // like the real Web3Forms API, allow the cross-origin read
-      await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' });
+      // like the real Web3Forms API, allow the cross-origin read; tests never reach the real endpoint
+      await r.fulfill({ status: failMode ? 500 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: failMode ? '{"success":false}' : '{"success":true}' });
     });
     await page.goto(base + path, { waitUntil: 'load' });
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -203,20 +204,146 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
       if (m !== '40') fail(where, `calculator shows ${m} monthly hours, expected 40`);
     }
     if (path.endsWith('/contact/') && width === 1366) {
+      const ar = path.startsWith('/ar/');
+      // an empty form shows an error next to each of the five required fields, none for the optional email, and sends nothing
       await page.click('#pjForm button[type=submit]');
-      if (!(await page.textContent('#eCName'))) fail(where, 'empty form shows no error');
+      for (const id of ['eCName', 'eCCompany', 'eCPhone', 'eCNeed', 'eCDesc']) if (!(await page.textContent('#' + id))) fail(where, `no error next to ${id.slice(2)}`);
+      if (await page.textContent('#eCEmail')) fail(where, 'optional email shows an error when empty');
       if (sent !== null) fail(where, 'empty form was sent');
+      // optional fields: the exact branch ranges and the "not sure" service option exist
+      const opts = await page.evaluate(() => [...document.querySelectorAll('#cBranches option')].map((o) => o.value).filter(Boolean));
+      const wantBranches = ar ? ['1', '2-5', '6-19', '20 أو أكتر'] : ['1', '2-5', '6-19', '20+'];
+      if (JSON.stringify(opts) !== JSON.stringify(wantBranches)) fail(where, 'branch ranges are ' + JSON.stringify(opts));
+      if (!(await page.locator('#cNeed option[value="not-sure"]').count())) fail(where, 'no "not sure yet" service option');
+      // a failed send keeps what was typed and offers WhatsApp with the same details
       await page.fill('#cName', 'Smoke test');
-      await page.fill('#cEmail', 'test@example.com');
+      await page.fill('#cCompany', 'Test Co');
+      await page.fill('#cPhone', '+20 100 000 0000');
+      await page.selectOption('#cNeed', 'not-sure');
       await page.fill('#cDesc', 'Testing the project form');
       while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
+      failMode = true;
+      await page.click('#pjForm button[type=submit]');
+      await page.waitForSelector('#pjStatus.bad', { timeout: 5000 }).catch(() => fail(where, 'no error message on a failed send'));
+      if ((await page.inputValue('#cName')) !== 'Smoke test' || (await page.inputValue('#cDesc')) !== 'Testing the project form') fail(where, 'typed details were lost after a failed send');
+      const wa = await page.getAttribute('#pjStatus a.fs-wa', 'href').catch(() => null);
+      if (!wa || !wa.startsWith('https://wa.me/') || !decodeURIComponent(wa).includes('Testing the project form')) fail(where, 'no WhatsApp fallback with the details: ' + wa);
+      // a confirmed send with only the five required fields succeeds; empty optional fields are not sent
+      failMode = false; sent = null;
+      await page.evaluate(() => { document.querySelector('#pjStatus').hidden = true; });
       await page.click('#pjForm button[type=submit]');
       await page.waitForSelector('#pjStatus.ok', { timeout: 5000 }).catch(() => fail(where, 'no success message'));
-      if (!sent || !sent.includes('Smoke test')) fail(where, 'form data not sent');
-      if (sent && !sent.trim().startsWith('{')) fail(where, 'form is not sent as JSON');
+      let body = null; try { body = JSON.parse(sent); } catch { fail(where, 'form is not sent as JSON'); }
+      if (body) {
+        for (const k of ['access_key', 'name', 'company', 'phone', 'solution', 'message']) if (!body[k]) fail(where, `sent without ${k}`);
+        if (body.solution !== 'not-sure') fail(where, 'service choice not sent');
+        for (const k of ['email', 'branches', 'current_system', 'timeline', 'industry']) if (k in body) fail(where, `empty optional ${k} was sent`);
+      }
+      if ((await page.inputValue('#cName')) !== '') fail(where, 'form not cleared after a confirmed send');
     }
     if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
     await page.close();
+  }
+}
+
+// analytics: a mocked GoatCounter records every event; each action must count exactly once and carry no personal data
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 820 } });
+  await ctx.addInitScript(() => {
+    const read = () => JSON.parse(sessionStorage.getItem('__gc') || '[]');
+    window.goatcounter = { count: (o) => { const a = read(); a.push(o.path); sessionStorage.setItem('__gc', JSON.stringify(a)); } };
+    // keep WhatsApp and email links from leaving the page during the test
+    addEventListener('click', (e) => { if (e.target.closest('a[href^="mailto:"], a[href^="https://wa.me/"]')) e.preventDefault(); }, true);
+  });
+  let failMode = false;
+  await ctx.route('https://api.web3forms.com/**', (r) => r.fulfill({ status: failMode ? 500 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: failMode ? '{"success":false}' : '{"success":true}' }));
+  const page = await ctx.newPage();
+  const events = async () => page.evaluate(() => JSON.parse(sessionStorage.getItem('__gc') || '[]'));
+  const count = (list, name) => list.filter((x) => x === name).length;
+  const expectOnce = async (name, where) => { const n = count(await events(), name); if (n !== 1) fail('analytics ' + where, `${name} counted ${n} times`); };
+  const settle = () => page.waitForTimeout(300);
+
+  await page.goto(base + '/', { waitUntil: 'load' });
+  await page.click('#demos .hp-demos a[data-demo="retail"]'); await settle();
+  await expectOnce('demo-open:retail', 'home demo card');
+  await page.click('#tabs .tab[data-k="hr"]'); await settle();
+  await expectOnce('demo-open:hr', 'home demo tab');
+  await page.focus('#fName'); await page.focus('#fProblem'); await settle();
+  await expectOnce('form-start:/', 'home form');
+  await page.click('#heroWa'); await settle();
+  await expectOnce('whatsapp-click:/', 'home WhatsApp');
+  await page.click('#hero .s-btn.primary'); await page.waitForURL('**/contact/'); await page.waitForLoadState('load');
+  await expectOnce('cta-primary:/', 'home main button');
+
+  await page.focus('#cName'); await page.focus('#cCompany'); await settle();
+  await expectOnce('form-start:/contact/', 'contact form');
+  await page.fill('#cName', 'Analytics Person'); await page.fill('#cCompany', 'Secret Co'); await page.fill('#cPhone', '+20 111 222 3333');
+  await page.selectOption('#cNeed', 'erp-odoo'); await page.fill('#cDesc', 'Private challenge text');
+  while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
+  failMode = true; await page.click('#pjForm button[type=submit]'); await page.waitForSelector('#pjStatus.bad'); await settle();
+  await expectOnce('form-error:/contact/', 'contact form failure');
+  if (count(await events(), 'form-submit:/contact/')) fail('analytics contact form', 'form-submit counted on a failed send');
+  failMode = false; await page.click('#pjForm button[type=submit]'); await page.waitForSelector('#pjStatus.ok'); await settle();
+  await expectOnce('form-submit:/contact/', 'contact form success');
+  await page.click('.s-reach a[href^="mailto:"]'); await settle();
+  await expectOnce('email-click:/contact/', 'contact email');
+
+  await page.goto(base + '/ar/solutions/erp-odoo/', { waitUntil: 'load' }); await settle();
+  await expectOnce('service-view:/ar/solutions/erp-odoo/', 'service page');
+  await page.goto(base + '/projects/retail-erp/', { waitUntil: 'load' }); await settle();
+  await expectOnce('case-study-open:/projects/retail-erp/', 'case study');
+  await page.goto(base + '/solutions/ai-agents-for-erp/', { waitUntil: 'load' });
+  await page.click('.cd-next >> visible=true'); await settle();
+  const ai = (await events()).filter((x) => x.startsWith('demo-open:') && !['demo-open:retail', 'demo-open:hr'].includes(x));
+  if (ai.length !== 1) fail('analytics AI page demo', `demo-open counted ${ai.length} times`);
+
+  const all = await events();
+  const leaks = all.filter((x) => /Analytics Person|Secret Co|111 222|Private challenge|@/.test(x));
+  if (leaks.length) fail('analytics', 'personal data in events: ' + leaks.join(', '));
+  if (!all.every((x) => /^[a-z-]+(:[\w/-]+)?$/.test(x))) fail('analytics', 'unexpected event names: ' + all.join(', '));
+  await ctx.close();
+  // live counting stays off while the owner has not set a GoatCounter code
+  for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (/goatcounter\.com|gc\.zgo\.at/.test(await readFile(join(root, p), 'utf8'))) fail(p, 'GoatCounter is switched on without an owner code');
+}
+
+// home: five steps, five questions closed by default, each opening and closing from the keyboard
+for (const path of ['/', '/ar/']) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + path, { waitUntil: 'load' });
+  if ((await page.locator('#how .hp-how li').count()) !== 5) fail(path, 'how-we-work strip does not have 5 steps');
+  const faq = page.locator('#faq .s-faq details');
+  if ((await faq.count()) !== 5) fail(path, `${await faq.count()} home questions, expected 5`);
+  if (await page.locator('#faq .s-faq details[open]').count()) fail(path, 'a home question is open by default');
+  await page.focus('#faq summary');
+  await page.keyboard.press('Enter');
+  if (!(await faq.first().evaluate((d) => d.open))) fail(path, 'Enter does not open a question');
+  await page.keyboard.press('Space');
+  if (await faq.first().evaluate((d) => d.open)) fail(path, 'Space does not close a question');
+  // "3 of 6": the stories shown, and a link to the section that really holds all the client case studies
+  const shown = await page.locator('#work .story').count();
+  const all = page.locator('#work .pg-all a');
+  const total = (await all.textContent()).match(/\d+/)[0];
+  if (!(await page.textContent('#work .s-head p:not(.s-kicker)')).includes(`${shown}`) || !(await all.getAttribute('href')).endsWith('/projects/#live')) fail(path, 'work section does not say how many of the case studies it shows');
+  await all.click(); await page.waitForURL('**/projects/#live');
+  const live = await page.locator('#live .pj').count();
+  if (String(live) !== total) fail(path, `projects page holds ${live} client case studies, the home page says ${total}`);
+  await page.close();
+}
+
+// every WhatsApp link on a solution or industry page opens with that page's own message; home and contact keep the general one
+const waTexts = (html) => [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map((m) => { const u = new URL(m[1].replace(/&amp;/g, '&')); return [u.pathname, u.searchParams.get('text')]; });
+for (const [lang, pre] of [['en', ''], ['ar', '/ar']]) {
+  const s = (await import(new URL(`../src/copy/site.${lang}.mjs`, import.meta.url))).default;
+  const pages = [...s.solutions.map((x) => [`${pre}/solutions/${x.slug}/`, x.wa]), ...s.industries.map((d) => [`${pre}/industries/${d.id}/`, d.wa]), [pre + '/', null], [pre + '/contact/', s.waHello]];
+  const seen = new Set();
+  for (const [p, want] of pages) {
+    const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
+    if (!links.length) fail(p, 'no WhatsApp link');
+    if (new Set(links.map(([n]) => n)).size !== 1) fail(p, 'WhatsApp links go to different numbers');
+    if (want === null) { if (!links.some(([, x]) => x === s.waHello)) fail(p, 'home lost the general WhatsApp message'); continue; }
+    const texts = links.map(([, x]) => x).filter(Boolean);
+    if (!texts.length || texts.some((x) => x !== want)) fail(p, 'WhatsApp message is not the page’s own: ' + JSON.stringify([...new Set(texts)]));
+    if (!p.endsWith('/contact/')) { if (seen.has(want)) fail(p, 'WhatsApp message reused from another page'); seen.add(want); }
   }
 }
 
