@@ -1,6 +1,7 @@
 // Leads: the contact form saves each confirmed inquiry here (D1 database, binding DB), and the owner works them on
 // the admin page. Only the site may add a lead; only a signed-in admin (access.js) may read, update or delete one.
 import { adminEmail } from './access.js';
+import { passwordUser, login, loginPage, logout } from './password.js';
 import { adminPage } from './admin-page.js';
 import { visits } from './visits.js';
 
@@ -37,18 +38,25 @@ export async function addLead(request, env, cors) {
   return reply({ ok: true }, 200, cors);
 }
 
-// /admin and /admin/api/...: every request must carry a valid Access sign-in; changes must also come from the
-// admin page itself (same origin plus a custom header no other site can send)
+// /admin and /admin/api/...: every request must carry a valid sign-in, either Cloudflare Access (access.js) or the
+// password session (password.js); changes must also come from the admin page itself (same origin plus a custom
+// header no other site can send)
 export async function admin(request, env, url) {
-  const email = await adminEmail(request, env);
-  if (!email) return new Response('Not allowed', { status: 403, headers: { 'cache-control': 'no-store' } });
+  if (url.pathname === '/admin/login') return request.method === 'POST' ? login(request, env, url) : loginPage(env);
+  if (url.pathname === '/admin/logout' && request.method === 'POST') return logout();
+  const email = (await adminEmail(request, env)) || (await passwordUser(request, env));
+  if (!email) {
+    const isPage = url.pathname === '/admin' || url.pathname === '/admin/';
+    if (isPage && env.ADMIN_PASSWORD) return new Response(null, { status: 303, headers: { location: '/admin/login', 'cache-control': 'no-store' } });
+    return new Response('Not allowed', { status: 403, headers: { 'cache-control': 'no-store' } });
+  }
   if (url.pathname === '/admin' || url.pathname === '/admin/') {
     const nonce = crypto.randomUUID().replace(/-/g, '');
-    return new Response(adminPage(nonce, env.GOATCOUNTER_SITE ? `https://${env.GOATCOUNTER_SITE}.goatcounter.com` : ''), {
+    return new Response(adminPage(nonce, env.GOATCOUNTER_SITE ? `https://${env.GOATCOUNTER_SITE}.goatcounter.com` : '', email === 'owner'), {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
-        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
         'x-frame-options': 'DENY',
         'referrer-policy': 'no-referrer',
       },

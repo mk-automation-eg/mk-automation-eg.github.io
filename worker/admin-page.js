@@ -1,7 +1,7 @@
 // The owner's admin page (Arabic): customer requests and the visits report. Lead data comes from visitors, so it is
 // always written with textContent, never as HTML. The inline script runs only with the per-response nonce set in the
 // page's security policy.
-export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
+export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -19,6 +19,7 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   .brand b { display: block; font-size: 16px; }
   .brand span, .who { color: var(--dim); font-size: 12.5px; }
   .who { margin-inline-start: auto; }
+  .out { font: inherit; font-size: 13px; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
   .tabs { display: flex; gap: 6px; padding: 14px 0 4px; }
   .tabs button { font: inherit; font-weight: 600; color: var(--dim); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
   .tabs button[aria-selected="true"] { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--brand); }
@@ -84,6 +85,7 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   <div class="logo" aria-hidden="true">MK</div>
   <div class="brand"><b>لوحة إم كي أوتوميشن</b><span>الطلبات والزيارات</span></div>
   <span class="who" id="who"></span>
+  ${withLogout ? '<form method="post" action="/admin/logout"><button type="submit" class="out">خروج</button></form>' : ''}
 </div></div>
 <div class="wrap">
   <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
@@ -203,7 +205,7 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       all = j.leads || [];
-      $('#who').textContent = j.email;
+      $('#who').textContent = j.email === 'owner' ? 'داخل بالباسورد' : j.email;
       render();
     } catch (e) {
       $('#lk').replaceChildren();

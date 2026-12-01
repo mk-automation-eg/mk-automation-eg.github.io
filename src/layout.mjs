@@ -12,7 +12,7 @@ export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
 export const GOATCOUNTER = 'mkautomation';
 // Mario's AI replies: the address of the Cloudflare Worker in worker/ (for example https://mk-mario.example.workers.dev/chat).
 // Empty means Mario uses only his built-in replies and the page never contacts it.
-export const MARIO_API = '';
+export const MARIO_API = 'https://mk-mario.mk-automation.workers.dev/chat';
 
 export const logo = readFileSync('src/partials/logo.svg', 'utf8').trim();
 export const plainLogo = logo.replace('role="img" aria-label="MK"', 'aria-hidden="true" focusable="false"');

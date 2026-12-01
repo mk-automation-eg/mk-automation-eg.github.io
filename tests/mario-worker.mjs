@@ -127,11 +127,20 @@ const fakeDB = {
       if (sql.startsWith('DELETE FROM chat_turns WHERE conv')) chatRows.splice(0, chatRows.length, ...chatRows.filter((x) => x.conv !== st.args[0]));
     };
     if (sql.includes('chat_turns')) st.run = async () => (st.chat(), {});
+    if (sql.includes('login_fails')) {
+      st.run = async () => {
+        if (sql.startsWith('INSERT')) failRows.push({ ip: st.args[0], at: st.args[1] });
+        if (sql.startsWith('DELETE FROM login_fails WHERE ip')) failRows.splice(0, failRows.length, ...failRows.filter((x) => x.ip !== st.args[0]));
+        if (sql.startsWith('DELETE FROM login_fails WHERE at')) failRows.splice(0, failRows.length, ...failRows.filter((x) => x.at >= st.args[0]));
+        return {};
+      };
+      st.first = async () => ({ n: failRows.filter((x) => x.ip === st.args[0] && x.at > st.args[1]).length });
+    }
     return st;
   },
   async batch(list) { for (const st of list) await st.run(); return []; },
 };
-const chatRows = [];
+const chatRows = [], failRows = [];
 const TEAM = 'mkteam', AUD = 'aud-123', ADMIN = 'owner@example.com';
 const keyPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
 const otherPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
@@ -220,6 +229,38 @@ check(gcCalls.length === 4 && gcCalls.every((c) => c.auth === 'Bearer gc-secret'
 await getV(await token());
 check(gcCalls.length === 4, 'a second look within 5 minutes uses the saved report');
 check((await (await getV(await token(), env({ ...adminEnv, GOATCOUNTER_SITE: 'mkautomation' }))).json()).off === true, 'without the key the report says it is off');
+
+// 9. password sign-in (no Cloudflare Access): wrong passwords are counted and locked out, only a correct one opens the
+// admin data, and the session cookie cannot be forged or reused after it expires
+const PW = 'correct horse battery staple 42';
+const pwEnv = env({ DB: fakeDB, ADMIN_PASSWORD: PW });
+const W = 'https://mario.test';
+const signIn = (password, ip = '10.9.9.9', origin = W) => worker.fetch(new Request(W + '/admin/login', { method: 'POST', headers: { origin, 'cf-connecting-ip': ip, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ password }) }), pwEnv);
+const withCookie = (path, cookie, e = pwEnv) => worker.fetch(new Request(W + path, { headers: cookie ? { cookie } : {} }), e);
+const loginGet = await worker.fetch(new Request(W + '/admin/login'), pwEnv);
+check(loginGet.status === 200 && (await loginGet.text()).includes('type="password"'), 'the sign-in page is shown');
+const toLogin = await withCookie('/admin', '');
+check(toLogin.status === 303 && toLogin.headers.get('location') === '/admin/login', 'the admin page sends a stranger to sign in');
+check((await withCookie('/admin/api/leads', '')).status === 403, 'no session: no leads');
+check((await signIn(PW, '10.9.9.8', 'https://evil.example')).status === 403, 'a sign-in posted from another site is refused');
+for (let i = 0; i < 5; i++) check((await signIn('wrong password ' + i)).status === 401, 'a wrong password is refused');
+check((await signIn(PW)).status === 429, 'after 5 wrong passwords that address is locked, even with the right one');
+const good = await signIn(PW, '10.9.9.7');
+const setCookie = good.headers.get('set-cookie') || '';
+check(good.status === 303 && /HttpOnly/.test(setCookie) && /Secure/.test(setCookie) && /SameSite=Strict/.test(setCookie) && /Path=\/admin/.test(setCookie), 'the right password gives a locked-down session cookie');
+const cookie = setCookie.split(';')[0];
+const okLeads = await withCookie('/admin/api/leads', cookie);
+check(okLeads.status === 200 && (await okLeads.json()).email === 'owner', 'with the session the owner sees the leads');
+const adminHtml = await (await withCookie('/admin', cookie)).text();
+check(adminHtml.includes('action="/admin/logout"'), 'the admin page offers sign-out');
+const [exp, sig] = cookie.split('=')[1].split('.');
+check((await withCookie('/admin/api/leads', `mk_admin=${exp}.${'0'.repeat(64)}`)).status === 403, 'a forged session is refused');
+check((await withCookie('/admin/api/leads', `mk_admin=${Number(exp) + 1}.${sig}`)).status === 403, 'a session with a changed expiry is refused');
+check((await withCookie('/admin/api/leads', cookie, env({ DB: fakeDB, ADMIN_PASSWORD: PW + ' changed' }))).status === 403, 'changing the password signs everyone out');
+check((await withCookie('/admin/api/leads', cookie, env({ DB: fakeDB, ADMIN_PASSWORD: 'short' }))).status === 403 && (await worker.fetch(new Request(W + '/admin/login', { method: 'POST', headers: { origin: W }, body: new URLSearchParams({ password: 'short' }) }), env({ DB: fakeDB, ADMIN_PASSWORD: 'short' }))).status === 403, 'a password shorter than 16 characters lets nobody in');
+const { passwordUser } = await import('../worker/password.js');
+check((await passwordUser(new Request(W, { headers: { cookie } }), pwEnv, Number(exp) + 1)) === '', 'an expired session is refused');
+check((await worker.fetch(new Request(W + '/admin/logout', { method: 'POST' }), pwEnv)).headers.get('set-cookie').includes('Max-Age=0'), 'sign-out clears the session');
 
 if (failures.length) { console.error(failures.map((f) => '✗ mario worker: ' + f).join('\n')); process.exit(1); }
 console.log('✓ mario worker checks passed');

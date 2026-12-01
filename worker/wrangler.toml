@@ -21,7 +21,8 @@ binding = "DB"
 database_name = "mk-leads"
 database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 
-# The admin page (/admin) needs three secrets, set with `npx wrangler secret put <NAME>`:
+# The admin page (/admin) signs in with a password: the secret ADMIN_PASSWORD, at least 16 characters
+# (`npx wrangler secret put ADMIN_PASSWORD`). Or, with Cloudflare Access instead, three secrets:
 #   ACCESS_TEAM   your Cloudflare Access team name (the part before .cloudflareaccess.com)
 #   ACCESS_AUD    the Application Audience (AUD) tag of the Access application that protects /admin
 #   ADMIN_EMAILS  the email(s) allowed in, comma separated

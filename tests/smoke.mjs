@@ -29,8 +29,13 @@ const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
 
 const browser = await chromium.launch();
-// tests never reach the real GoatCounter: its script is answered with an empty file (the analytics test mocks it)
-const noCounter = (c) => c.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+// tests never reach the real GoatCounter or Mario's real Worker: the counting script is an empty file (the analytics
+// test mocks it) and the Worker answers with no reply, so Mario uses his built-in replies and nothing is sent
+const MARIO_HOST = 'https://mk-mario.mk-automation.workers.dev';
+const noCounter = async (c) => {
+  await c.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+  await c.route(MARIO_HOST + '/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+};
 const openContext = browser.newContext.bind(browser);
 browser.newContext = async (o) => { const c = await openContext(o); await noCounter(c); return c; };
 browser.newPage = async (o) => { const c = await browser.newContext(o); const p = await c.newPage(); p.on('close', () => c.close()); return p; };
@@ -389,7 +394,7 @@ for (const path of ['/', '/ar/']) {
 }
 
 // Mario: with the AI Worker switched on he answers from it and keeps the conversation; when it fails he falls back
-// to his built-in replies. The Worker is mocked; MARIO_API stays empty in the published site until the owner sets it.
+// to his built-in replies. The Worker is mocked; the published site points at the real one.
 for (const path of ['/', '/ar/']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
   let mode = 'ok', got = null;
@@ -401,7 +406,7 @@ for (const path of ['/', '/ar/']) {
   });
   const page = await ctx.newPage();
   await page.goto(base + path, { waitUntil: 'load' });
-  if (await page.getAttribute('#mario', 'data-api')) fail(path, 'Mario AI is switched on in the published build');
+  if ((await page.getAttribute('#mario', 'data-api')) !== MARIO_HOST + '/chat') fail(path, 'Mario AI is not switched on in the published build');
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   await page.click('#mbtn');
   await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
@@ -430,11 +435,11 @@ for (const path of ['/', '/ar/']) {
 }
 
 // Mario hears: a fake microphone records, the mocked Worker writes it down, and the words go to Mario as a question.
-// Without MARIO_API (the published default) the microphone button stays hidden.
+// With MARIO_API set, the published site shows the microphone button.
 {
   const page0 = await browser.newPage();
   await page0.goto(base + '/', { waitUntil: 'load' });
-  if (!(await page0.locator('#mmic').isHidden())) fail('/', 'microphone shown while Mario AI is off');
+  if (await page0.$eval('#mmic', (b) => b.hidden)) fail('/', 'microphone hidden while Mario AI is on');
   await page0.close();
   const micBrowser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await micBrowser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true, permissions: ['microphone'] });

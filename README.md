@@ -117,7 +117,9 @@ When `MARIO_API` is set, every contact form inquiry that Web3Forms confirms is a
 Cloudflare D1 database (`worker/schema.sql`), marked "from Mario" when Mario passed the visitor to the form. The owner
 works the list at `https://<your worker>/admin`: new, contacted, proposal, won, lost, with notes and delete.
 
-Security: `/admin` is protected by Cloudflare Access (sign-in with a one-time code to the owner's email), and the
+Sign-in: by default `/admin` asks for a password, the Worker secret `ADMIN_PASSWORD` (16 characters or more;
+`worker/password.js`): a signed, HttpOnly session cookie for 12 hours, five wrong tries lock that address for 15
+minutes, and changing the password signs everyone out. Alternatively `/admin` can be protected by Cloudflare Access (sign-in with a one-time code to the owner's email), and the
 Worker checks the signed Access token on every request (signature, audience, team, expiry, email allow-list;
 `worker/access.js`). Without the three secrets below nobody gets in. Changes must come from the admin page itself.
 Visitor text is only ever shown as text. `tests/mario-worker.mjs` proves that no sign-in, a stranger, an expired or

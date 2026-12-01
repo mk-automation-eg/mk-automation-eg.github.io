@@ -32,3 +32,10 @@ CREATE TABLE IF NOT EXISTS chat_turns (
 );
 CREATE INDEX IF NOT EXISTS chat_turns_conv ON chat_turns (conv, at);
 CREATE INDEX IF NOT EXISTS chat_turns_at ON chat_turns (at);
+
+-- wrong admin passwords per address, to lock out guessing (rows older than 15 minutes are deleted)
+CREATE TABLE IF NOT EXISTS login_fails (
+  ip TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_fails_ip ON login_fails (ip, at);
