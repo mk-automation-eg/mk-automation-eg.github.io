@@ -18,7 +18,7 @@
     const need = new URLSearchParams(location.search).get('need');
     if (need && $(`#cNeed option[value="${CSS.escape(need)}"]`)) $('#cNeed').value = need;
     // what the visitor told Mario on the home page (sessionStorage, this visit only) starts the description
-    try { const m = sessionStorage.getItem('mk-desc'); if (m && !$('#cDesc').value) $('#cDesc').value = m; sessionStorage.removeItem('mk-desc'); } catch {}
+    try { const m = sessionStorage.getItem('mk-desc'); if (m && !$('#cDesc').value) { $('#cDesc').value = m; form.dataset.fromMario = '1'; } sessionStorage.removeItem('mk-desc'); } catch {}
     const say = (cls, text) => { status.className = 'fstatus ' + cls; status.textContent = text; status.hidden = false; status.focus(); };
     // the five required fields, then the optional email (checked only when filled in)
     const checks = [
@@ -54,6 +54,14 @@
       status.append(' ', a);
       mkTrack('form-error', true);
     };
+    // a copy of each confirmed inquiry goes to the owner's lead list (worker/leads.js) when the Worker is set up;
+    // the visitor's reply never waits for it
+    const saveLead = (data) => {
+      if (!d.lead) return;
+      const lead = { source: d.fromMario ? 'mario' : 'form', name: data.name, company: data.company, phone: data.phone, email: data.email, need: data.solution, message: data.message,
+        details: [data.industry, data.branches, data.current_system, data.timeline].filter(Boolean).join(' · '), page: location.pathname, lang: document.documentElement.lang };
+      fetch(d.lead, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead), keepalive: true }).catch(() => {});
+    };
     let lastSent = 0;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -76,6 +84,7 @@
         // only a confirmed success from Web3Forms counts as sent
         if (!r.ok || !(j.success === true || j.success === 'true')) throw new Error(j.message || r.status);
         lastSent = Date.now();
+        saveLead(data);
         form.reset();
         say('ok', d.ok);
         mkTrack('form-submit', true);

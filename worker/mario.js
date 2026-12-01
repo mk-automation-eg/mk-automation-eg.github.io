@@ -2,6 +2,7 @@
 // secrets (GROQ_API_KEY, OPENROUTER_API_KEY). Providers are tried in order; one that is out of quota, down or slow
 // is skipped for a while and the next one answers. If none answers, the site falls back to Mario's built-in replies.
 import { SYSTEM } from './persona.js';
+import { addLead, admin } from './leads.js';
 
 const OPENAI_STYLE = (url, model, keyName) => ({ kind: 'openai', url, model, keyName });
 export const PROVIDERS = [
@@ -155,6 +156,9 @@ export async function transcribe(env, audio, ext, lang, now = Date.now()) {
 
 export default {
   async fetch(request, env) {
+    // the owner's admin page lives on the same Worker, behind Cloudflare Access (see access.js)
+    const path = new URL(request.url).pathname;
+    if (path === '/admin' || path.startsWith('/admin/')) return admin(request, env, new URL(request.url));
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
     const origin = request.headers.get('origin') || '';
     const ok = allowed.includes(origin) ? origin : '';
@@ -166,6 +170,7 @@ export default {
     if (request.method !== 'POST') return json({ error: 'method' }, 405, ok);
     if (tooMany(request.headers.get('cf-connecting-ip') || 'unknown', Date.now())) return json({ error: 'busy' }, 429, ok);
     const url = new URL(request.url);
+    if (url.pathname.endsWith('/lead')) return addLead(request, env, { 'access-control-allow-origin': ok, vary: 'Origin' });
     if (url.pathname.endsWith('/transcribe')) {
       const type = (request.headers.get('content-type') || '').split(';')[0].trim();
       const ext = type.startsWith('audio/') ? AUDIO.types[type.slice(6)] : '';

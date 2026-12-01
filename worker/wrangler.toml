@@ -11,3 +11,16 @@ binding = "AI"
 [vars]
 # only these pages may use the Worker (comma separated)
 ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"
+
+# The lead list (D1 database). Create it once with `npx wrangler d1 create mk-leads`, paste the database_id it
+# prints below, then create the table: `npx wrangler d1 execute mk-leads --remote --file=schema.sql`
+[[d1_databases]]
+binding = "DB"
+database_name = "mk-leads"
+database_id = "PASTE_THE_ID_FROM_wrangler_d1_create"
+
+# The admin page (/admin) needs three secrets, set with `npx wrangler secret put <NAME>`:
+#   ACCESS_TEAM   your Cloudflare Access team name (the part before .cloudflareaccess.com)
+#   ACCESS_AUD    the Application Audience (AUD) tag of the Access application that protects /admin
+#   ADMIN_EMAILS  the email(s) allowed in, comma separated
+# Optional: GOATCOUNTER_URL (your GoatCounter dashboard link) to show it on the admin page.

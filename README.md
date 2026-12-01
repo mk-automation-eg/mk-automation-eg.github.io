@@ -106,6 +106,29 @@ back to his built-in replies. No key is ever in this repository or in the websit
    automatically.
 5. To see which provider answers: `npx wrangler tail` (logs show the provider name, never the conversation).
 
+## Lead list and admin page
+
+When `MARIO_API` is set, every contact form inquiry that Web3Forms confirms is also saved by the same Worker in a
+Cloudflare D1 database (`worker/schema.sql`), marked "from Mario" when Mario passed the visitor to the form. The owner
+works the list at `https://<your worker>/admin`: new, contacted, proposal, won, lost, with notes and delete.
+
+Security: `/admin` is protected by Cloudflare Access (sign-in with a one-time code to the owner's email), and the
+Worker checks the signed Access token on every request (signature, audience, team, expiry, email allow-list;
+`worker/access.js`). Without the three secrets below nobody gets in. Changes must come from the admin page itself.
+Visitor text is only ever shown as text. `tests/mario-worker.mjs` proves that no sign-in, a stranger, an expired or
+forged token, or another site cannot read or change leads.
+
+**To switch it on** (after the Worker above is deployed):
+1. `npx wrangler d1 create mk-leads`, paste the printed `database_id` into `worker/wrangler.toml`, then
+   `npx wrangler d1 execute mk-leads --remote --file=schema.sql`.
+2. In the Cloudflare dashboard open Zero Trust (the free plan covers up to 50 users; Cloudflare may ask you to choose
+   the plan when you first open it), then Access, Applications, Add a self-hosted application for your Worker's
+   address with the path `admin`, and a policy that allows only your email. Copy its Application Audience (AUD) tag
+   and your team name.
+3. `npx wrangler secret put ACCESS_TEAM`, `npx wrangler secret put ACCESS_AUD`, `npx wrangler secret put ADMIN_EMAILS`.
+4. `npx wrangler deploy`, then open `https://<your worker>/admin`. Visits stay in GoatCounter; set the optional
+   `GOATCOUNTER_URL` secret to show its link on the admin page.
+
 **To verify after switching on:** open the site, click a WhatsApp button and a contact button, then in the
 GoatCounter dashboard check that `whatsapp-click:/...` and `cta-primary:/...` appear under events (counts can
 take a minute). Locally, `npm test` checks every event with a mocked counter and never sends anything.

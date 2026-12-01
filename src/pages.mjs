@@ -347,7 +347,7 @@ export function contactPage(s, opts) {
         <h2 class="ct-h">${s.ctNext}</h2>
         <ol class="ct-next">${s.ctSteps.map((t) => `<li>${t}</li>`).join('')}</ol>
       </div>
-      <form class="form" id="pjForm" action="https://api.web3forms.com/submit" method="POST" novalidate data-ok="${esc(f.ok)}" data-fail="${esc(f.fail)}" data-wait="${esc(f.wait)}" data-sending="${esc(f.sending)}" data-wa="https://wa.me/${WA}" data-wa-label="${esc(f.failWa)}" data-wa-intro="${esc(f.waIntro)}">
+      <form class="form" id="pjForm" action="https://api.web3forms.com/submit" method="POST" novalidate data-ok="${esc(f.ok)}" data-fail="${esc(f.fail)}" data-wait="${esc(f.wait)}" data-sending="${esc(f.sending)}" data-wa="https://wa.me/${WA}"${MARIO_API ? ` data-lead="${esc(new URL('lead', MARIO_API).href)}"` : ''} data-wa-label="${esc(f.failWa)}" data-wa-intro="${esc(f.waIntro)}">
         <input type="hidden" name="access_key" value="${FORM_KEY}">
         <input type="hidden" name="subject" value="${esc(f.subject)}">
         <input type="hidden" name="from_name" value="MK Automation website">
@@ -397,7 +397,7 @@ export function privacyPage(s, opts) {
     <div class="s-wrap">
       <article class="pv">
         <p class="pv-date">${v.updated}</p>
-        ${(MARIO_API ? [...v.sections, s.pvAi] : v.sections).map(([h, ps, list]) => `<h2>${h}</h2>${ps.map((p) => `<p>${fill(p)}</p>`).join('')}${list ? `<ul class="pg-dots">${list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('\n        ')}
+        ${(MARIO_API ? [...v.sections, s.pvAi, s.pvLeads] : v.sections).map(([h, ps, list]) => `<h2>${h}</h2>${ps.map((p) => `<p>${fill(p)}</p>`).join('')}${list ? `<ul class="pg-dots">${list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('\n        ')}
       </article>
     </div>
   </section>`;

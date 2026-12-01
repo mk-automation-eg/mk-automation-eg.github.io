@@ -683,12 +683,7 @@ export default {
       connect: ['Point of sale databases', 'Fingerprint attendance devices', 'Online store or delivery apps', 'WhatsApp for approvals'],
       build: 'A multi-branch Odoo ERP with stock, HR and payroll per branch, a nightly POS reconciliation, and alerts that reach managers on WhatsApp.',
       cta: 'Discuss your retail project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we run a retail business with several branches. I’d like to know how you could connect our stock, sales and branches.',
     },
     {
@@ -717,12 +712,7 @@ export default {
       connect: ['Sales and purchasing', 'Warehouse stock', 'Quality checks per batch', 'GPS trackers on delivery vehicles'],
       build: 'An ERP that links orders, production, quality per batch, stock and deliveries, with HR and payroll for the people behind them.',
       cta: 'Discuss your manufacturing project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we are a manufacturer. I’d like to talk about one system for production, quality and stock.',
     },
     {
@@ -751,12 +741,7 @@ export default {
       connect: ['GPS trackers', 'Warehouse stock moves', 'Sales orders', 'WhatsApp for customer updates'],
       build: 'Live vehicle and sales-rep positions inside the ERP, stock moves recorded at each step, and order status that customers can ask for on WhatsApp.',
       cta: 'Discuss your distribution project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we work in distribution. I’d like to talk about managing our warehouses, vehicles and deliveries in one system.',
     },
     {
@@ -785,12 +770,7 @@ export default {
       connect: ['WhatsApp Business', 'Phone line', 'Kitchen screen or POS', 'Booking calendar'],
       build: 'An ordering and booking agent on WhatsApp and the phone that writes straight into your system, with a person taking over when needed.',
       cta: 'Discuss your hospitality project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we work in hospitality. I’d like to know how you could help with orders and bookings on WhatsApp.',
     },
     {
@@ -819,12 +799,7 @@ export default {
       connect: ['Department tools', 'ERP', 'Email and WhatsApp', 'Reporting'],
       build: 'A company-wide ERP or a set of connected systems, with approvals on the phone and a management view every morning.',
       cta: 'Discuss your growing companies project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, our company is growing and our systems are not keeping up. I’d like to talk about connecting our departments and branches.',
     },
     {
@@ -853,12 +828,7 @@ export default {
       connect: ['Online registration', 'Payments', 'Resource and loan records', 'WhatsApp for questions'],
       build: 'One system for registration, payments, resources and loans, with an assistant for the questions families ask most.',
       cta: 'Discuss your education project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we run an education business. I’d like to talk about a system for registrations and follow-up.',
     },
     {
@@ -886,12 +856,7 @@ export default {
       connect: ['WhatsApp booking', 'Doctors’ schedules', 'Patient records', 'Staff shifts'],
       build: 'Online and WhatsApp booking with reminders, patient files and staff schedules in one system. We have a live clinic demo; we have not yet delivered a clinic project.',
       cta: 'Discuss your healthcare project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we run a clinic. I’d like to know how you could help with bookings, patient records and reminders.',
     },
     {
@@ -919,12 +884,7 @@ export default {
       connect: ['Task boards', 'Approvals', 'Time and expenses', 'Email and WhatsApp'],
       build: 'Task assignment by workload, one-tap approvals and a morning summary for managers, based on our office operations demo.',
       cta: 'Discuss your services project',
-      impl: [
-        'Workshop on your current process',
-        'Written scope, timeline and price',
-        'Build in releases, tested on your data',
-        'Training and go-live',
-      ],
+      impl: ['Workshop on your current process', 'Written scope, timeline and price', 'Build in releases, tested on your data', 'Training and go-live'],
       wa: 'Hello, we are a services company. I’d like to talk about organising our requests, approvals and tasks in one place.',
     },
   ],
@@ -1492,9 +1452,7 @@ export default {
       ],
       [
         'Data inside systems we build',
-        [
-          'When we work on a system for a client, we access the data in it only for the project and as the client instructs.',
-        ],
+        ['When we work on a system for a client, we access the data in it only for the project and as the client instructs.'],
       ],
       [
         'Your rights',
@@ -1631,6 +1589,12 @@ export default {
     'Questions you type or say to Mario',
     [
       'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We do not store these messages or recordings ourselves. Please do not share passwords, payment details or other sensitive information in the chat.',
+    ],
+  ],
+  pvLeads: [
+    'Our list of inquiries',
+    [
+      'When you send the contact form, a copy of your details is also kept in our private list of inquiries so we can follow up with you. Only MK Automation can open it. To have your details deleted, write to {MAIL}.',
     ],
   ],
 };

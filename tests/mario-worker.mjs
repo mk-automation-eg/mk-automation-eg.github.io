@@ -100,5 +100,64 @@ check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status =
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());
 check(r.status === 403, 'voice from other sites must be refused');
 
+// 7. leads and the admin page: only the site adds leads; only a signed-in, allowed admin reads or changes them
+const rows = [];
+const fakeDB = {
+  prepare(sql) {
+    const st = { args: [], bind(...a) { st.args = a; return st; } };
+    st.run = async () => {
+      if (sql.startsWith('INSERT')) { const [created_at, source, name, company, phone, email, need, message, details, page, lang] = st.args; rows.push({ id: rows.length + 1, created_at, source, name, company, phone, email, need, message, details, page, lang, status: 'new', note: null }); }
+      if (sql.startsWith('UPDATE')) { const r = rows.find((x) => x.id === st.args[2]); if (r) { r.status = st.args[0]; r.note = st.args[1]; } }
+      if (sql.startsWith('DELETE')) { const i = rows.findIndex((x) => x.id === st.args[0]); if (i >= 0) rows.splice(i, 1); }
+      return {};
+    };
+    st.all = async () => ({ results: sql.includes('WHERE status') ? rows.filter((x) => x.status === st.args[0]) : [...rows] });
+    return st;
+  },
+};
+const TEAM = 'mkteam', AUD = 'aud-123', ADMIN = 'owner@example.com';
+const keyPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const otherPair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const jwk = { ...(await crypto.subtle.exportKey('jwk', keyPair.publicKey)), kid: 'k1', alg: 'RS256' };
+const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+const token = async (claims = {}, key = keyPair.privateKey) => {
+  const head = enc({ alg: 'RS256', kid: 'k1' });
+  const body = enc({ aud: [AUD], iss: `https://${TEAM}.cloudflareaccess.com`, email: ADMIN, exp: Math.floor(Date.now() / 1000) + 600, ...claims });
+  return `${head}.${body}.${b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${body}`)))}`;
+};
+globalThis.fetch = async (url) => (String(url) === `https://${TEAM}.cloudflareaccess.com/cdn-cgi/access/certs` ? new Response(JSON.stringify({ keys: [jwk] })) : new Response('{}', { status: 404 }));
+const adminEnv = env({ DB: fakeDB, ACCESS_TEAM: TEAM, ACCESS_AUD: AUD, ADMIN_EMAILS: ADMIN });
+const lead = { source: 'mario', name: 'Test Owner', company: 'Test Co', phone: '+20 100 000 0000', email: 'buyer@example.com', need: 'erp-odoo', message: '<img src=x onerror=alert(1)> five branches', page: '/ar/contact/', lang: 'ar' };
+const postLead = (body, origin = SITE) => new Request('https://mario.test/lead', { method: 'POST', headers: { origin, 'content-type': 'application/json', 'cf-connecting-ip': `10.2.0.${++ip}` }, body: JSON.stringify(body) });
+check((await worker.fetch(postLead(lead), adminEnv)).status === 200 && rows.length === 1 && rows[0].source === 'mario', 'the site should add a lead');
+check((await worker.fetch(postLead(lead, 'https://evil.example'), adminEnv)).status === 403, 'other sites cannot add leads');
+check((await worker.fetch(postLead({ ...lead, phone: '123' }), adminEnv)).status === 400, 'a lead without a usable phone is refused');
+check((await worker.fetch(postLead({ ...lead, name: { $gt: '' } }), adminEnv)).status === 400, 'non-text fields are refused');
+const get = async (path, tok, headers = {}) => worker.fetch(new Request('https://mario.test' + path, { headers: { ...(tok ? { 'cf-access-jwt-assertion': tok } : {}), ...headers } }), adminEnv);
+check((await get('/admin/api/leads')).status === 403, 'no sign-in: no leads');
+check((await get('/admin/api/leads', 'not.a.token')).status === 403, 'a broken token: no leads');
+check((await get('/admin/api/leads', await token({ aud: ['other-app'] }))).status === 403, 'a token for another app: no leads');
+check((await get('/admin/api/leads', await token({ email: 'stranger@example.com' }))).status === 403, 'a signed-in stranger: no leads');
+check((await get('/admin/api/leads', await token({ exp: Math.floor(Date.now() / 1000) - 60 }))).status === 403, 'an expired sign-in: no leads');
+check((await get('/admin/api/leads', await token({}, otherPair.privateKey))).status === 403, 'a token signed by someone else: no leads');
+check((await get('/admin/api/leads', await token({ iss: 'https://evil.cloudflareaccess.com' }))).status === 403, 'a token from another Access team: no leads');
+const lockedEnv = env({ DB: fakeDB, ADMIN_EMAILS: ADMIN });
+check((await worker.fetch(new Request('https://mario.test/admin/api/leads', { headers: { 'cf-access-jwt-assertion': await token() } }), lockedEnv)).status === 403, 'without Access set up, nobody gets in');
+const ok = await get('/admin/api/leads', await token());
+const okBody = await ok.json();
+check(ok.status === 200 && okBody.leads.length === 1 && okBody.email === ADMIN, 'the signed-in owner sees the leads');
+const pageRes = await get('/admin', await token());
+const html = await pageRes.text();
+const nonceMatch = (pageRes.headers.get('content-security-policy') || '').match(/'nonce-([a-f0-9]+)'/);
+check(pageRes.status === 200 && nonceMatch && html.includes(`nonce="${nonceMatch[1]}"`) && pageRes.headers.get('x-frame-options') === 'DENY', 'the admin page is served with a locked-down security policy');
+check(!html.includes('onerror'), 'lead text is never written into the admin page HTML');
+const change = async (path, body, headers) => worker.fetch(new Request('https://mario.test' + path, { method: 'POST', headers: { 'cf-access-jwt-assertion': await token(), 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }), adminEnv);
+check((await change('/admin/api/leads/1', { status: 'won' }, { origin: 'https://evil.example', 'x-mk-admin': '1' })).status === 403, 'changes from another site are refused');
+check((await change('/admin/api/leads/1', { status: 'won' }, { origin: 'https://mario.test' })).status === 403, 'changes without the admin header are refused');
+check((await change('/admin/api/leads/1', { status: 'hacked' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 400, 'unknown statuses are refused');
+check((await change('/admin/api/leads/1', { status: 'contacted', note: 'called' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows[0].status === 'contacted' && rows[0].note === 'called', 'the owner can update a lead');
+check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows.length === 0, 'the owner can delete a lead');
+
 if (failures.length) { console.error(failures.map((f) => '✗ mario worker: ' + f).join('\n')); process.exit(1); }
 console.log('✓ mario worker checks passed');
