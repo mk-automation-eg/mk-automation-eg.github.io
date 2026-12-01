@@ -185,6 +185,19 @@ check((await change('/admin/api/leads/1', { status: 'hacked' }, { origin: 'https
 check((await change('/admin/api/leads/1', { status: 'contacted', note: 'called' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows[0].status === 'contacted' && rows[0].note === 'called', 'the owner can update a lead');
 check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows.length === 0, 'the owner can delete a lead');
 
+// 7a. pages from before Mario could act never see his GO and LEAD lines; current pages (v: 2) get them
+{
+  const { cooldown: cd } = await import('../worker/mario.js');
+  cd.clear();
+  const prev = globalThis.fetch;
+  globalThis.fetch = fakeFetch(() => answer('تعالى أوريك.\nGO: /#demo-factory\nLEAD: {"name":"a","phone":"0100000000"}\nSHOW: /projects/mfg-erp/'));
+  const oldPage = await (await worker.fetch(post(ask), env())).json();
+  const newPage = await (await worker.fetch(post({ ...ask, v: 2 }), env())).json();
+  check(!/GO:|LEAD:/.test(oldPage.reply) && oldPage.reply.includes('SHOW:'), 'an old page gets the reply without GO and LEAD lines');
+  check(/GO:/.test(newPage.reply) && /LEAD:/.test(newPage.reply), 'a current page gets the GO and LEAD lines');
+  globalThis.fetch = prev;
+}
+
 // 7b. Mario's conversations: each answered question is saved for the owner, old ones are deleted, strangers see nothing
 const conv = 'a1b2c3d4-e5f6-4a1b-8c9d-0123456789ab';
 const providers = globalThis.fetch;

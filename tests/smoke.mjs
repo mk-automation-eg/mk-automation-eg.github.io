@@ -434,6 +434,45 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// Mario acts: "GO:" opens the matching demo and points at it; "LEAD:" shows the request to confirm, nothing is sent
+// before the visitor agrees, and "sent" is said only after a real success (Web3Forms and the Worker are mocked)
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
+  let reply = '', sentForm = null, sentLead = null, formOk = true;
+  await ctx.route('https://mario.test/**', (r) => {
+    if (r.request().url().endsWith('/lead')) { sentLead = JSON.parse(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }); }
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply }) });
+  });
+  await ctx.route('https://api.web3forms.com/**', (r) => { sentForm = JSON.parse(r.request().postData()); return r.fulfill({ status: formOk ? 200 : 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: formOk }) }); });
+  const page = await ctx.newPage();
+  await page.goto(base + '/ar/', { waitUntil: 'load' });
+  await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
+  const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
+  await page.click('#mbtn');
+  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+  await ask('وريني نظام المصانع', 'تعالى أوريك، هفتحلك العرض دلوقتي.\nGO: /#demo-factory');
+  await page.waitForTimeout(4500);
+  if ((await page.locator('#tabs .tab[aria-selected="true"]').getAttribute('data-k')) !== 'factory') fail('/ar/ mario go', 'Mario did not open the factory demo');
+  if (!(await page.isHidden('#mpanel'))) fail('/ar/ mario go', 'the chat did not step aside');
+  if (!(await page.locator('#mbub').textContent()).includes('جرّب السيستم هنا') || await page.isHidden('#mbub')) fail('/ar/ mario go', 'Mario did not point at the demo');
+  if (await page.locator('#mmsgs').getByText('GO:').count()) fail('/ar/ mario go', 'the GO line was shown');
+  await page.click('#mbtn');
+  await ask('ابعتلهم', 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"أحمد","company":"سباكة برو","phone":"٠١٠١٢٣٤٥٦٧٨","need":"web-mobile","summary":"تطبيق لطلب السباكين"}');
+  await page.locator('.mlead').waitFor({ timeout: 8000 }).catch(() => fail('/ar/ mario lead', 'no request card to confirm'));
+  if (sentForm || sentLead) fail('/ar/ mario lead', 'the request was sent before the visitor confirmed it');
+  if (!(await page.locator('.mlead').textContent()).includes('01012345678')) fail('/ar/ mario lead', 'the phone number was not shown in Latin digits');
+  await page.click('.mlead .mchip >> nth=0');
+  await page.waitForTimeout(3500);
+  if (!sentForm || sentForm.phone !== '01012345678' || !sentForm.access_key) fail('/ar/ mario lead', 'the request did not reach Web3Forms with the details');
+  if (!sentLead || sentLead.source !== 'mario' || !/^Mario chat /.test(sentLead.details)) fail('/ar/ mario lead', 'the request was not saved in the lead list as from Mario');
+  if (!(await page.locator('#mmsgs').textContent()).includes('طلبك وصل للفريق')) fail('/ar/ mario lead', 'Mario did not confirm the real success');
+  const cards = await page.locator('.mlead').count();
+  await ask('ابعت تاني', 'تمام.\nLEAD: {"name":"x","phone":"123"}');
+  await page.waitForTimeout(3500);
+  if ((await page.locator('.mlead').count()) !== cards) fail('/ar/ mario lead', 'a request without a usable name and phone was offered');
+  await ctx.close();
+}
+
 // Mario hears: a fake microphone records, the mocked Worker writes it down, and the words go to Mario as a question.
 // With MARIO_API set, the published site shows the microphone button.
 {

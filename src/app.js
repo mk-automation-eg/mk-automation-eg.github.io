@@ -4628,7 +4628,7 @@
         r = await fetch(api, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: mHist, lang: n, conv: mConv, page: location.pathname, voice: !!voice }),
+          body: JSON.stringify({ v: 2, messages: mHist, lang: n, conv: mConv, page: location.pathname, voice: !!voice }),
           signal: c.signal,
         });
       clearTimeout(k);
@@ -4645,20 +4645,105 @@
         [s[n].talk, "contact:-1"],
         [Ee[n].menu, "n:start"],
       ]);
+    // after the reply has typed out, Mario takes the visitor to the demo, or shows the request to confirm
+    if (shown.go) setTimeout(() => mGo(shown.go), 2600);
+    else if (shown.lead) setTimeout(() => mLeadCard(shown.lead), 2200);
+  }
+  const mAct = {
+    en: {
+      go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
+      check: "Here is your request. Shall I send it to the team?",
+      name: "Name", company: "Company", phone: "Phone", need: "Needs",
+      send: "Yes, send it", edit: "Edit something",
+      sent: (l) => `Done, your request is with the team. Marwan or someone from the team will call you on ${l.phone}.`,
+      failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
+      editMsg: "Sure, tell me what to change.",
+      subject: "New request from Mario on the website",
+    },
+    ar: {
+      go: "جرّب السيستم هنا 👇 ولما تخلص دوس عليّا نكمّل كلامنا.",
+      check: "ده طلبك، أبعته للفريق؟",
+      name: "الاسم", company: "الشركة", phone: "الموبايل", need: "محتاج",
+      send: "أيوه ابعته", edit: "عايز أعدّل",
+      sent: (l) => `تمام، طلبك وصل للفريق. مروان أو حد من الفريق هيكلمك على ${l.phone}.`,
+      failed: "مقدرتش أبعته دلوقتي. دوس واتساب والفريق هيوصله كلامك على طول.",
+      editMsg: "تحت أمرك، قولّي أعدّل إيه.",
+      subject: "طلب جديد من ماريو على الموقع",
+    },
+  };
+  // the demo opens in the page, the chat steps aside, and Mario points at it from his bubble
+  let mGuideUntil = 0; // while Mario points at a demo he stays on screen, even though the page scrolls down to it
+  function mGo(k) {
+    if (!s[n].demo.tabs[k]) return;
+    (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
+    st(), rt("#demos"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
+    setTimeout(() => nt(mAct[n].go, null, 9000, !0), 900);
+  }
+  // Mario prepares the request from the chat; nothing is sent until the visitor confirms it, and only a confirmed
+  // delivery is reported as sent. Visitor details are only ever written as text.
+  function mLeadCard(l) {
+    const T = mAct[n], box = document.createElement("div"), list = document.createElement("dl");
+    box.className = "mm mlead";
+    box.append(Object.assign(document.createElement("p"), { textContent: T.check }));
+    for (const [k, v] of [[T.name, l.name], [T.company, l.company], [T.phone, l.phone], [T.need, l.summary]])
+      v && list.append(Object.assign(document.createElement("dt"), { textContent: k }), Object.assign(document.createElement("dd"), { textContent: v }));
+    const row = document.createElement("div"), yes = document.createElement("button"), edit = document.createElement("button");
+    row.className = "mrow";
+    (yes.type = edit.type = "button"), (yes.className = edit.className = "mchip"), (yes.textContent = T.send), (edit.textContent = T.edit);
+    row.append(yes, edit), box.append(list, row), Ne.appendChild(box), Ue();
+    edit.onclick = () => { box.remove(), Je(T.editMsg, []), Be.focus(); };
+    yes.onclick = async () => {
+      (yes.disabled = edit.disabled = !0), row.remove();
+      const ok = await mSendLead(l);
+      ok && mkTrack("mario-lead");
+      Je(ok ? T.sent(l) : T.failed, ok ? [[Ee[n].menu, "n:start"]] : [["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
+    };
+  }
+  async function mSendLead(l) {
+    const root = document.getElementById("mario"), T = mAct[n];
+    const said = mHist.filter((m) => "user" === m.role).map((m) => "- " + m.content).join("\n");
+    const message = (l.summary + "\n\n" + said).slice(0, 2900);
+    const wait = () => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(2e4) : void 0);
+    let ok = !1;
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, solution: l.need, message }),
+        signal: wait(),
+      });
+      const j = await r.json().catch(() => ({}));
+      ok = r.ok && (!0 === j.success || "true" === j.success);
+    } catch (e) {}
+    try {
+      const r = await fetch(new URL("lead", root.dataset.api), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
+        signal: wait(),
+      });
+      ok = ok || r.ok;
+    } catch (e) {}
+    return ok;
   }
   // The AI may end its reply with "SHOW: <path>" for a matching demo, case study or solution. Only known paths
   // become buttons, with our own labels, so nothing the AI writes is ever put in the page as HTML or a link.
   const mShowLabels = {
-    en: { projects: "See a similar project", solutions: "About this solution" },
-    ar: { projects: "شوف مشروع مشابه", solutions: "اعرف الحل ده" },
+    en: { projects: "See a similar project", solutions: "About this solution", pricing: "How pricing works" },
+    ar: { projects: "شوف مشروع مشابه", solutions: "اعرف الحل ده", pricing: "إزاي بنسعّر" },
   };
+  const mNeeds = ["custom-software", "erp-odoo", "ai-agents", "business-automation", "web-mobile", "business-intelligence", "system-integration", "not-sure"];
   function mShow(reply) {
     const paths = [];
+    let go = "", lead = null;
     const text = reply
       .replace(/^[ \t]*SHOW:[ \t]*(.*)$/gim, (_, list) => (paths.push(...list.split(/[\s,]+/)), ""))
+      .replace(/^[ \t]*GO:[ \t]*\/#demo-([a-z]+)[ \t]*$/gim, (_, k) => ((go = go || k), ""))
+      .replace(/^[ \t]*LEAD:[ \t]*(\{.*\})[ \t]*$/gim, (_, j) => ((lead = lead || mLead(j)), ""))
       .trim();
     const chips = [], used = {};
     for (const p of paths) {
+      if (p === "/pricing/" && !used.pricing) { chips.push([mShowLabels[n].pricing, "go:" + ("ar" === n ? "/ar" : "") + "/pricing/"]), (used.pricing = 1); continue; }
       const m = /^\/(?:#demo-([a-z]+)|(projects|solutions)\/([a-z0-9-]+)\/?)$/.exec(p);
       const kind = m && (m[1] ? "demo" : m[2]);
       if (!kind || used[kind] || chips.length >= 2) continue;
@@ -4669,7 +4754,18 @@
       } else chips.push([mShowLabels[n][kind], "go:" + ("ar" === n ? "/ar" : "") + "/" + kind + "/" + m[3] + "/"]);
       used[kind] = 1;
     }
-    return { text, chips };
+    return { text, chips: chips.slice(0, 3), go, lead };
+  }
+  // a request the AI prepared: only a name and a phone number with enough digits make it a request
+  function mLead(json) {
+    let o;
+    try { o = JSON.parse(json); } catch (e) { return null; }
+    const str = (v, max) => ("string" == typeof v ? v.trim().slice(0, max) : "");
+    const phone = str(o.phone, 30).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    const l = { name: str(o.name, 120), company: str(o.company, 160), phone, need: mNeeds.includes(o.need) ? o.need : "not-sure", summary: str(o.summary, 300) };
+    if (l.name.length < 2 || phone.replace(/\D/g, "").length < 8) return null;
+    l.company.length < 2 && (l.company = "ar" === n ? "مش مذكورة" : "Not given");
+    return l;
   }
   // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text
   const mMic = t("#mmic"),
@@ -4902,7 +4998,7 @@
       down = false,
       lastY = scrollY;
     // near the top of the page he always stays: loading can nudge the scroll position, which is not the reader scrolling
-    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && (formOn || (down && scrollY > 120)));
+    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && (formOn || (down && scrollY > 120)));
     new IntersectionObserver(
       (e) => {
         formOn = e[0].isIntersecting;

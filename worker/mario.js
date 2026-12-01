@@ -47,7 +47,9 @@ function cleanMessages(input) {
 }
 
 async function ask(p, env, messages) {
-  const all = [{ role: 'system', content: SYSTEM }, ...messages];
+  // models drift to the page's language; the visitor's own last message decides
+  const arabic = /[؀-ۿ]/.test(messages[messages.length - 1].content);
+  const all = [{ role: 'system', content: `${SYSTEM}\n\nTHIS REPLY: the visitor's last message is in ${arabic ? 'Arabic, so reply in Egyptian Arabic' : 'English (or another Latin-script language), so reply in that language, not Arabic'}.` }, ...messages];
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
     const r = await env.AI.run(p.model, { messages: all, max_tokens: LIMITS.maxTokens });
@@ -207,6 +209,8 @@ export default {
     console.log(`mario: answered by ${r.provider}`);
     const saving = saveTurn(env, body, messages[messages.length - 1].content, r.text);
     if (ctx && ctx.waitUntil) ctx.waitUntil(saving); else await saving;
-    return json({ reply: r.text }, 200, ok);
+    // pages from before Mario could act (no "v": 2) would show the GO and LEAD lines as text, so they are removed for them
+    const text = body.v === 2 ? r.text : r.text.replace(/^[ \t]*(GO|LEAD):.*$/gim, '').trim();
+    return json({ reply: text }, 200, ok);
   },
 };

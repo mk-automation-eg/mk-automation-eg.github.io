@@ -2142,6 +2142,32 @@ html[dir="rtl"] .mbtn {
   line-height: 1.6;
   animation: pop 0.28s ease-out;
 }
+/* the request Mario prepared, shown for the visitor to confirm */
+.mm.mlead {
+  border-color: var(--cyan-d);
+}
+.mlead p {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.mlead dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 0 0 8px;
+}
+.mlead dt {
+  color: #5b6b7a;
+}
+.mlead dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mlead .mrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .mm.me {
   align-self: flex-end;
   background: var(--cyan-d);
