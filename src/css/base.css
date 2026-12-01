@@ -52,10 +52,10 @@
     transform: rotate(0);
   }
   25% {
-    transform: rotate(-14deg);
+    transform: rotate(-22deg);
   }
   75% {
-    transform: rotate(14deg);
+    transform: rotate(22deg);
   }
 }
 @keyframes ping {
@@ -1946,6 +1946,32 @@ html[lang="ar"] .br small {
 }
 .mario.happy .robot .blink, .mshade[hidden], .robot .eyes-h {
   display: none;
+}
+/* when Mario says hello he raises an open hand and waves it; the resting hand hides meanwhile */
+.robot .palm {
+  display: none;
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+}
+.mario.hello .robot .palm, .mario.waving .robot .palm {
+  display: inline;
+  animation: palmWave 0.45s ease-in-out infinite alternate;
+}
+.mario.hello .robot .arm, .mario.waving .robot .arm {
+  visibility: hidden;
+}
+@keyframes palmWave {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mario.hello .robot .palm, .mario.waving .robot .palm {
+    animation: none;
+  }
 }
 .mario.waving .mbtn .robot {
   animation: tilt 1.6s ease-in-out;

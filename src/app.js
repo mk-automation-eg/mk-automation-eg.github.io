@@ -3687,13 +3687,8 @@
         ph: "Ask Mario anything…",
         menu: "Menu",
         greet:
-          "Hi, I'm Mario. Ask me about Odoo, WhatsApp assistants or the demos on this page.",
-        greetChips: [
-          ["Show me around", "open"],
-          ["Talk to Marwan on WhatsApp", "wa"],
-          ["Try a demo", "n:demo"],
-          ["Describe my problem", "w:1"],
-        ],
+          "Hi! I'm Mario, your smart assistant from MK Automation 👋 Tell me what slows your business down, and I'll show you how we'd fix it.",
+        greetChips: [["Show me what you've got", "open"]],
         opened: "Opened it for you. Tap the buttons and watch it work.",
         tips: {
           ai: "Press “Analyse with AI” and I'll read this chart for you.",
@@ -3883,13 +3878,8 @@
         ph: "اسأل ماريو عن أي شيء…",
         menu: "القائمة",
         greet:
-          "أهلاً، أنا ماريو. اسألني عن أودو أو مساعد الواتساب أو العروض اللي في الصفحة.",
-        greetChips: [
-          ["ورّيني عندكم إيه", "open"],
-          ["كلّم مروان على واتساب", "wa"],
-          ["عايز أجرّب ديمو", "n:demo"],
-          ["ساعدني أوصف مشكلتي", "w:1"],
-        ],
+          "أهلاً! أنا ماريو، مساعدك الذكي من MK Automation 👋 احكيلي إيه اللي معطّل شغلك، وأنا أقولك نحلّه إزاي.",
+        greetChips: [["ورّيني عندكم إيه", "open"]],
         opened: "فتحتهولك. اضغط على الأزرار وشوفه بيشتغل إزاي.",
         tips: {
           ai: "اضغط «حلّل بالذكاء الاصطناعي» وأنا أقرالك الرسم.",
@@ -4427,7 +4417,7 @@
       We.offsetWidth,
       We.classList.add("waving"),
       clearTimeout(Ze.t),
-      (Ze.t = setTimeout(() => We.classList.remove("waving"), 1700)));
+      (Ze.t = setTimeout(() => We.classList.remove("waving"), 2600)));
   }
   let et = 0,
     tt = 0;
@@ -4676,13 +4666,13 @@
   function mGo(k) {
     if (!s[n].demo.tabs[k]) return;
     (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
-    st(), rt("#demos"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
+    st(), rt("#dpanel"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
     // check again until the demos sit where the page puts a section: under the fixed header and its own top margin
     let tries = 0;
     const settle = () => {
-      const pad = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t("#demos")).scrollMarginTop) || 0);
-      Math.abs(t("#demos").getBoundingClientRect().top - pad) > 40 && tries++ < 4 && (t("#demos").scrollIntoView({ block: "start" }), setTimeout(settle, 400));
+      const pad = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t("#dpanel")).scrollMarginTop) || 0);
+      Math.abs(t("#dpanel").getBoundingClientRect().top - pad) > 40 && tries++ < 4 && (t("#dpanel").scrollIntoView({ block: "start" }), setTimeout(settle, 400));
     };
     setTimeout(settle, 1200);
     setTimeout(() => nt(mAct[n].go, null, 9000, !0), 900);
