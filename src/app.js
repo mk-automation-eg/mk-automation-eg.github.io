@@ -2486,17 +2486,7 @@
           e ? 0 : 650,
         ),
         setTimeout(() => at("hero"), e ? 0 : 1300));
-    }),
-    innerWidth < 700 &&
-      new IntersectionObserver(
-        (e) => {
-          t("#mario").classList.toggle(
-            "away",
-            e[0].isIntersecting && e[0].intersectionRatio > 0.35,
-          );
-        },
-        { threshold: [0, 0.35, 0.6] },
-      ).observe(m);
+    });
   const A = demoGroups.keys.flat();
   let $ = "ops",
     M = [],
@@ -4897,6 +4887,101 @@
         [Ee[n].menu, "n:start"],
       ]);
   }
+  // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text
+  const mMic = t("#mmic"),
+    mVoice = {
+      en: {
+        mic: "Speak to Mario",
+        stop: "Stop and send",
+        listening: "Listening… tap the mic again to send",
+        unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
+        blocked: "The microphone is blocked in your browser. You can type your question instead.",
+        short: "That was very short. Please speak a little longer.",
+      },
+      ar: {
+        mic: "كلّم ماريو بصوتك",
+        stop: "وقّف وابعت",
+        listening: "بسمعك… دوس على المايك تاني عشان تبعت",
+        unclear: "مقدرتش أسمعك كويس. ممكن تعيد كلامك أو تكتبه؟",
+        blocked: "الميكروفون مقفول في المتصفح. ممكن تكتب سؤالك بدل كده.",
+        short: "التسجيل قصير أوي. اتكلم شوية أطول.",
+      },
+    };
+  let mRec = null;
+  mMic.hidden = !(
+    document.getElementById("mario").dataset.api &&
+    navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia &&
+    window.MediaRecorder
+  );
+  const mMicUi = (on) => {
+    mMic.classList.toggle("rec", on),
+      mMic.setAttribute("aria-pressed", on),
+      mMic.setAttribute("aria-label", on ? mVoice[n].stop : mVoice[n].mic),
+      (Be.placeholder = on ? mVoice[n].listening : Ee[n].ph);
+  };
+  const mDots = () => {
+    const d = document.createElement("div");
+    return (
+      (d.className = "mm typing"),
+      (d.innerHTML = "<i></i><i></i><i></i>"),
+      Ne.appendChild(d),
+      Ue(),
+      We.classList.add("talk"),
+      d
+    );
+  };
+  async function mHear(api, blob) {
+    const dots = mDots();
+    let text = "";
+    try {
+      const c = new AbortController(),
+        k = setTimeout(() => c.abort(), 2e4),
+        r = await fetch(new URL("transcribe", api).href + "?lang=" + n, {
+          method: "POST",
+          headers: { "Content-Type": blob.type },
+          body: blob,
+          signal: c.signal,
+        });
+      clearTimeout(k);
+      const j = await r.json().catch(() => ({}));
+      r.ok && "string" == typeof j.text && (text = j.text.trim());
+    } catch (e) {}
+    return dots.remove(), We.classList.remove("talk"), text;
+  }
+  mMic.addEventListener("click", async () => {
+    if (mRec) return void mRec.stop();
+    const api = document.getElementById("mario").dataset.api;
+    if (!api || mBusy) return;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: !0 });
+    } catch (e) {
+      return void Xe(mVoice[n].blocked);
+    }
+    const type =
+        ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((x) =>
+          MediaRecorder.isTypeSupported(x),
+        ) || "",
+      rec = new MediaRecorder(stream, type ? { mimeType: type } : void 0),
+      chunks = [],
+      t0 = Date.now(),
+      cap = setTimeout(() => "inactive" !== rec.state && rec.stop(), 3e4);
+    (mRec = rec),
+      (rec.ondataavailable = (e) => {
+        e.data && e.data.size && chunks.push(e.data);
+      }),
+      (rec.onstop = async () => {
+        clearTimeout(cap), stream.getTracks().forEach((x) => x.stop()), (mRec = null), mMicUi(!1);
+        const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
+        if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
+        const text = await mHear(api, blob);
+        text ? (Xe(text, !0), mAsk(api, text)) : Xe(mVoice[n].unclear);
+      }),
+      rec.start(),
+      mMicUi(!0),
+      mkTrack("mario-voice");
+  });
   const lt = qe.querySelector(".pupils");
   let dt = !1,
     ct = 0,
@@ -5027,6 +5112,7 @@
       clearInterval(Ge),
       (Ne.innerHTML = ""),
       (mHist.length = 0),
+      mMic.setAttribute("aria-label", mVoice[n].mic),
       (je.innerHTML = ""),
       (He.hidden = !0),
       Oe.hidden || Qe("start");
@@ -5057,7 +5143,8 @@
     let formOn = false,
       down = false,
       lastY = scrollY;
-    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && (formOn || down));
+    // near the top of the page he always stays: loading can nudge the scroll position, which is not the reader scrolling
+    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && (formOn || (down && scrollY > 120)));
     new IntersectionObserver(
       (e) => {
         formOn = e[0].isIntersecting;

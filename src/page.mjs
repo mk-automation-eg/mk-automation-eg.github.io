@@ -38,7 +38,7 @@ export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const mario = marioTpl
     .replace('id="mario"', `id="mario"${MARIO_API ? ` data-api="${esc(MARIO_API)}"` : ''}`)
     .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
-    .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{ask}}', esc(c.m.ask));
+    .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask));
   const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}

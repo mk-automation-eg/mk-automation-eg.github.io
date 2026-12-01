@@ -3439,3 +3439,20 @@ footer.site {
 .fstatus {
   scroll-margin-top: 96px;
 }
+.min .mmic {
+  background: #e9f6fc;
+  color: var(--cyan-d);
+}
+html[dir="rtl"] .min .mmic svg {
+  transform: none;
+}
+.min .mmic.rec {
+  background: #c4320a;
+  color: #fff;
+  animation: mrec 1.2s ease-in-out infinite;
+}
+@keyframes mrec {
+  50% {
+    box-shadow: 0 0 0 6px rgba(196, 50, 10, 0.25);
+  }
+}

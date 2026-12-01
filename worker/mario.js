@@ -87,6 +87,72 @@ export async function reply(env, messages, now = Date.now()) {
   return null;
 }
 
+// ---- voice: the visitor speaks, Whisper writes it down, Mario answers in text
+export const STT = [
+  { name: 'groq-whisper-v3', kind: 'groq', model: 'whisper-large-v3' },
+  { name: 'groq-whisper-turbo', kind: 'groq', model: 'whisper-large-v3-turbo' },
+  { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo' },
+];
+const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mpeg: 'mp3', ogg: 'ogg', wav: 'wav', 'x-m4a': 'm4a', aac: 'm4a' } };
+// words Whisper should spell right, in the language spoken (Groq allows a prompt of up to 224 tokens)
+const HINTS = {
+  ar: 'محادثة مع إم كي أوتوميشن عن نظام ERP وأودو Odoo والمخزون والفروع والمرتبات والحسابات وواتساب WhatsApp والذكاء الاصطناعي والفواتير الإلكترونية.',
+  en: 'A conversation with MK Automation about ERP, Odoo, inventory, branches, payroll, accounting, WhatsApp, AI agents and e-invoicing.',
+};
+// what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
+const PHANTOMS = [/ترجمة نانسي قنقر/, /اشتركوا في القناة/, /شكرا للمشاهدة/, /^(شكرا|thank you|thanks for watching)[.!\s]*$/i, /^[\s.!؟?…]*$/];
+
+function toBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function hear(p, env, audio, ext, lang) {
+  if (p.kind === 'cloudflare') {
+    if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
+    const r = await env.AI.run(p.model, { audio: toBase64(audio), language: lang, initial_prompt: HINTS[lang], vad_filter: true });
+    return r && r.text;
+  }
+  const key = env.GROQ_API_KEY;
+  if (!key) throw Object.assign(new Error('no key'), { skip: true });
+  const form = new FormData();
+  form.append('file', new Blob([audio], { type: 'audio/' + ext }), 'voice.' + ext);
+  form.append('model', p.model);
+  form.append('language', lang);
+  form.append('prompt', HINTS[lang]);
+  form.append('response_format', 'json');
+  form.append('temperature', '0');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), LIMITS.timeoutMs);
+  try {
+    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form, signal: ctrl.signal });
+    if (!r.ok) throw Object.assign(new Error('status ' + r.status), { status: r.status, retryAfter: Number(r.headers.get('retry-after')) || 0 });
+    const data = await r.json();
+    return data && data.text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function transcribe(env, audio, ext, lang, now = Date.now()) {
+  for (const p of STT) {
+    if ((cooldown.get(p.name) || 0) > now) continue;
+    try {
+      const text = ((await hear(p, env, audio, ext, lang)) || '').trim();
+      // an empty or phantom result is an answer too: the recording held no clear speech, so don't ask the next model
+      return PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
+    } catch (e) {
+      if (e.skip) continue;
+      const wait = e.status === 429 ? Math.min(3600, e.retryAfter || 60) * 1000 : e.status === 401 || e.status === 403 ? 3600000 : 30000;
+      cooldown.set(p.name, now + wait);
+      console.log(`mario voice: ${p.name} failed (${e.status || e.name}), next model`);
+    }
+  }
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -99,6 +165,18 @@ export default {
     if (!ok) return json({ error: 'origin' }, 403, '');
     if (request.method !== 'POST') return json({ error: 'method' }, 405, ok);
     if (tooMany(request.headers.get('cf-connecting-ip') || 'unknown', Date.now())) return json({ error: 'busy' }, 429, ok);
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('/transcribe')) {
+      const type = (request.headers.get('content-type') || '').split(';')[0].trim();
+      const ext = type.startsWith('audio/') ? AUDIO.types[type.slice(6)] : '';
+      if (!ext) return json({ error: 'audio type' }, 415, ok);
+      const audio = await request.arrayBuffer();
+      if (!audio.byteLength || audio.byteLength > AUDIO.maxBytes) return json({ error: 'audio size' }, 413, ok);
+      const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ar';
+      const text = await transcribe(env, audio, ext, lang);
+      if (text === null) return json({ error: 'unavailable' }, 503, ok);
+      return json({ text }, 200, ok);
+    }
     let body;
     try { body = await request.json(); } catch { return json({ error: 'bad request' }, 400, ok); }
     const messages = cleanMessages(body && body.messages);

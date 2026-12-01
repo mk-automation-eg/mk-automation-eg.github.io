@@ -364,6 +364,41 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// Mario hears: a fake microphone records, the mocked Worker writes it down, and the words go to Mario as a question.
+// Without MARIO_API (the published default) the microphone button stays hidden.
+{
+  const page0 = await browser.newPage();
+  await page0.goto(base + '/', { waitUntil: 'load' });
+  if (!(await page0.locator('#mmic').isHidden())) fail('/', 'microphone shown while Mario AI is off');
+  await page0.close();
+  const micBrowser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  const ctx = await micBrowser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true, permissions: ['microphone'] });
+  let heard = null, asked = null;
+  await ctx.route('https://mario.test/**', async (r) => {
+    const req = r.request();
+    if (req.url().includes('/transcribe')) {
+      heard = { url: req.url(), type: req.headers()['content-type'], size: (req.postDataBuffer() || Buffer.alloc(0)).length };
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ text: 'عايز نظام يربط الفروع' }) });
+    }
+    asked = JSON.parse(req.postData());
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply: 'أكيد، خليني أفهم منك عدد الفروع.' }) });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + '/ar/', { waitUntil: 'load' });
+  await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; document.getElementById('mmic').hidden = false; });
+  await page.click('#mbtn');
+  await page.click('#mmic');
+  await page.waitForTimeout(1500);
+  if ((await page.getAttribute('#mmic', 'aria-pressed')) !== 'true') fail('/ar/ voice', 'microphone does not show it is recording');
+  await page.click('#mmic');
+  await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm')].some((m) => m.textContent.includes('خليني أفهم منك')), null, { timeout: 8000 }).catch(() => fail('/ar/ voice', 'no answer after speaking'));
+  if (!heard || !heard.url.endsWith('/transcribe?lang=ar') || !/^audio\//.test(heard.type || '') || heard.size < 100) fail('/ar/ voice', 'recording not sent as audio: ' + JSON.stringify(heard));
+  if (!asked || asked.messages.at(-1).content !== 'عايز نظام يربط الفروع') fail('/ar/ voice', 'spoken words were not sent to Mario as the question');
+  if (!(await page.locator('#mmsgs .mm.me', { hasText: 'عايز نظام يربط الفروع' }).count())) fail('/ar/ voice', 'the visitor does not see what Mario heard');
+  await ctx.close();
+  await micBrowser.close();
+}
+
 // every WhatsApp link on a solution or industry page opens with that page's own message; home and contact keep the general one
 const waTexts = (html) => [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map((m) => { const u = new URL(m[1].replace(/&amp;/g, '&')); return [u.pathname, u.searchParams.get('text')]; });
 for (const [lang, pre] of [['en', ''], ['ar', '/ar']]) {

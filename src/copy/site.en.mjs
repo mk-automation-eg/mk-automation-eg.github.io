@@ -1639,9 +1639,9 @@ export default {
   abEngP: 'Technical evaluators should not have to take our word for it. This is what we can show.',
   abLeadH: 'Leadership',
   pvAi: [
-    'Questions you type to Mario',
+    'Questions you type or say to Mario',
     [
-      'When you type a question to Mario, the assistant on our home page, your message and the recent conversation are sent to an AI service provider to write the reply. We do not store these messages ourselves. Please do not share passwords, payment details or other sensitive information in the chat.',
+      'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We do not store these messages or recordings ourselves. Please do not share passwords, payment details or other sensitive information in the chat.',
     ],
   ],
 };

@@ -169,6 +169,7 @@ export default {
     askAny: 'Ask Mario anything…',
     send: 'Send',
     ask: 'Ask Mario',
+    mic: 'Speak to Mario',
   },
   trust: 'All of these systems were delivered under the lead of our founder, Marwan Khater. Client names stay private, and the live demos use sample data.',
   capAll: 'See all solutions',

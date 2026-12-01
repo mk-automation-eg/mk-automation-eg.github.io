@@ -38,7 +38,9 @@
         <div class="mmsgs" id="mmsgs" aria-live="polite"></div>
         <div class="mchips" id="mchips"></div>
         <form class="min" id="mform">
-          <input id="mtext" autocomplete="off" maxlength="300" aria-label="{{askAny}}" /><button type="submit" aria-label="{{send}}">
+          <input id="mtext" autocomplete="off" maxlength="300" aria-label="{{askAny}}" /><button type="button" class="mmic" id="mmic" aria-label="{{mic}}" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+          </button><button type="submit" aria-label="{{send}}">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z" />
             </svg>
