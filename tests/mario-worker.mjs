@@ -28,7 +28,7 @@ const fakeFetch = (plan) => async (url, init) => {
 calls = []; globalThis.fetch = fakeFetch(() => answer('أكيد نقدر نساعدك.'));
 let r = await worker.fetch(post(ask), env());
 check(r.status === 200 && (await r.json()).reply === 'أكيد نقدر نساعدك.', 'first provider should answer');
-check(calls[0] === 'llama-3.3-70b-versatile', 'Groq 70B should be tried first');
+check(calls[0] === 'openai/gpt-oss-120b', 'Groq GPT-OSS should be tried first');
 check(r.headers.get('access-control-allow-origin') === SITE, 'reply must allow only the site origin');
 
 // 1b. with a Gemini key, Gemini answers first with thinking kept minimal; when it is out of quota, Groq answers
@@ -38,20 +38,29 @@ const origFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => { if (String(url).includes('generativelanguage.googleapis.com')) geminiBody = JSON.parse(init.body); return origFetch(url, init); };
 r = await worker.fetch(post(ask), env({ GEMINI_API_KEY: 'test-gemini' }));
 check(calls[0] === 'gemini-3.5-flash-lite' && geminiBody && geminiBody.reasoning_effort === 'minimal', 'Gemini should be tried first, with minimal thinking');
-check((await r.json()).reply === 'from groq' && calls[1] === 'llama-3.3-70b-versatile', 'Gemini out of quota: Groq 70B answers');
+check((await r.json()).reply === 'from groq' && calls[1] === 'openai/gpt-oss-120b', 'Gemini out of quota: Groq GPT-OSS answers');
 
-// 2. Groq 70B is out of quota: the 8B model answers, and 70B is skipped on the next request
-calls = []; globalThis.fetch = fakeFetch((model) => (model === 'llama-3.3-70b-versatile' ? new Response('{}', { status: 429, headers: { 'retry-after': '120' } }) : answer('from 8b')));
+// 2. Groq GPT-OSS is out of quota: Qwen answers, and GPT-OSS is skipped on the next request
+calls = []; globalThis.fetch = fakeFetch((model) => (model === 'openai/gpt-oss-120b' ? new Response('{}', { status: 429, headers: { 'retry-after': '120' } }) : answer('from 8b')));
 r = await worker.fetch(post(ask), env());
-check((await r.json()).reply === 'from 8b', 'should switch to Groq 8B when 70B is out of quota');
+check((await r.json()).reply === 'from 8b', 'should switch to Groq Qwen when GPT-OSS is out of quota');
 calls = [];
 r = await worker.fetch(post(ask), env());
-check(!calls.includes('llama-3.3-70b-versatile') && calls[0] === 'llama-3.1-8b-instant', 'a provider out of quota should rest until its retry time');
+check(!calls.includes('openai/gpt-oss-120b') && calls[0] === 'qwen/qwen3.8-27b', 'a provider out of quota should rest until its retry time');
 
 // 3. both Groq models fail: Cloudflare's own model answers
 calls = []; globalThis.fetch = fakeFetch(() => new Response('{}', { status: 500 }));
 r = await worker.fetch(post(ask), env({ AI: { run: async (model) => ({ response: 'from workers ai ' + model }) } }));
 check((await r.json()).reply?.startsWith('from workers ai'), 'should fall back to Workers AI');
+// newer models answer in the OpenAI shape, and a reasoning model's thinking never reaches the visitor
+{
+  const { cooldown: cd } = await import('../worker/mario.js');
+  cd.clear();
+  calls = []; globalThis.fetch = fakeFetch(() => new Response('{}', { status: 500 }));
+  r = await worker.fetch(post(ask), env({ AI: { run: async () => ({ choices: [{ message: { content: '<think>let me plan</think>من النموذج الجديد' } }] }) } }));
+  check((await r.json()).reply === 'من النموذج الجديد', 'the OpenAI answer shape is read and thinking is removed');
+  cd.clear();
+}
 
 // 4. nothing available at all: 503, so the site uses Mario's built-in replies
 const { reply } = await import('../worker/mario.js');
@@ -226,6 +235,22 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   globalThis.fetch = fakeFetch(() => answer('جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"أحمد","phone":"01099999999"}'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
   check(!/LEAD:/.test(body.reply), 'an invented phone number never reaches the page');
+  // "your request is ready" with no request behind it is rewritten
+  cd.clear();
+  n = 0;
+  globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'جهّزتلك الطلب علشان الفريق يكلمك. أبدأ باسم حضرتك؟' : 'أكيد، أجهّزلك الطلب للفريق. أبدأ باسم حضرتك؟'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عايز حد يكلمني' }], lang: 'ar', v: 2 }), env())).json();
+  check(n === 2 && body.reply.includes('أجهّزلك'), 'a request announced as ready without a request line is rewritten');
+  // a part that never went live: one rewrite; if the model still leaves it out, the note is added for it
+  cd.clear();
+  n = 0;
+  globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'Yes, we have built field-sales tracking with visits and commissions for a distributor.' : 'We built field-sales tracking for a distributor; it was built and tested but is not running in their production yet.'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Have you built sales reps tracking?' }], lang: 'en', v: 2 }), env())).json();
+  check(n === 2 && /not running/.test(body.reply), 'a project part that never went live is disclosed after a rewrite');
+  cd.clear();
+  globalThis.fetch = fakeFetch(() => answer('عملنا تتبع العربيات بالـ GPS لمصنع وموزع.\nSHOW: /projects/mfg-erp/'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات؟' }], lang: 'ar', v: 2 }), env())).json();
+  check(body.reply.includes('مش شغال حاليًا') && /\nSHOW: \/projects\/mfg-erp\/$/.test(body.reply), 'the note is added when the model insists, and the page lines stay last');
   // the knowledge records found for the question reach the model; the eval key opens the debug view only when it matches
   cd.clear();
   let sys = '';

@@ -82,9 +82,12 @@ Events never contain names, phone numbers, emails, company names or anything typ
 
 Off by default: `MARIO_API` in `src/layout.mjs` is empty, so Mario uses only his built-in replies. When it is set,
 questions typed to Mario go to a small Cloudflare Worker (`worker/`) that holds the API keys as secrets and asks the
-AI providers in order: Google Gemini 3.5 Flash-Lite, Groq Llama 3.3 70B, Groq Llama 3.1 8B, Cloudflare Workers AI,
-OpenRouter (free model). A provider without its key is skipped, and one that is out of quota, down or slow is skipped
-until it can be tried again; if none answers, Mario falls back to his built-in replies. No key is ever in this
+AI providers in order: Google Gemini 3.5 Flash-Lite, then the fallbacks Groq GPT-OSS 120B, Groq Qwen 3.8 27B,
+Cloudflare Workers AI (Llama 4 Scout) and OpenRouter (Gemma 4, free), which get a shorter prompt to stay inside their
+free limits. A provider without its key is skipped, and one that is out of quota, down or slow is skipped until it can
+be tried again; if none answers, Mario falls back to his built-in replies. Providers retire models without notice:
+a provider answering 404 means its model id in `worker/mario.js` needs replacing (the evaluation view, below, shows
+each provider's error). No key is ever in this
 repository or in the website.
 
 - Conversations: each answered question and Mario's answer are saved in the D1 database (`chat_turns`) under a random

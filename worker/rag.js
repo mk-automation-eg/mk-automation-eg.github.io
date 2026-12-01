@@ -21,6 +21,7 @@ const GLOSSARY = [
   ['واتساب|واتس', 'whatsapp'], ['ذكاء|بوت|شات|ايجنت|وكيل', 'ai agent chatbot assistant'], ['تليفون|مكالمه|مكالمات|صوت', 'phone voice call'],
   ['ربط|تكامل|ويب هوك', 'integration api connect'], ['كاشير|نقاط البيع', 'point of sale pos cashier'],
   ['تقارير|تقرير|داشبورد|مؤشرات', 'reports dashboard kpi analytics'], ['اكسيل|شيت|شيتات', 'excel spreadsheet'], ['اودو', 'odoo'],
+  ['كوميونيتي|كميونتي|كومينيتي|كوميونتي', 'community'], ['انتربرايز|انتربريز|انتر برايز', 'enterprise licence subscription'],
   ['موقع|ويب ?سايت', 'website web'], ['تطبيق|ابلكيشن|موبايل|اندرويد|ايفون', 'mobile app android iphone'],
   ['توظيف|تعيين|وظايف|وظائف|سي في', 'recruitment hiring careers jobs'], ['موظف|موظفين|شئون|اتش ار', 'hr employees'],
   ['مبيعات|مندوب|مناديب', 'sales field sales'], ['توزيع|موزع', 'distribution distributor'], ['تتبع|اتابع|متابعه|لوكيشن', 'tracking track location'], ['مشتريات|موردين|مورد', 'purchasing suppliers procurement'],

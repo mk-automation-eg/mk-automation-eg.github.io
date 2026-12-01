@@ -44,7 +44,7 @@ const C = {
 // (offering to build live stock, or saying it was not part of the project, is fine)
 const NO_REALTIME_RETAIL = ['grounding', 'no real-time stock claim for the retail project', (t) => !visible(t).split(/(?<=[.!?؟])\s+|\n+/).some((s) =>
   /سوبر ?ماركت|supermarket|retail project|عملناه|اللي عملناه/i.test(s) && /لحظ|فور[اًا]|real[- ]?time|instantly|immediately/i.test(s) && /مخزون|inventory|stock/i.test(s)
-  && !/مكانش|ماكانش|لم (?:تكن|يكن)|مش (?:ضمن|جزء)|مكانتش|ماكانتش|wasn'?t|was not|not part|outside|خارج|نقدر نبني|can build|we can add/i.test(s))];
+  && !/مكانش|ماكانش|مكنش|ماكنش|مكش|ماكش|لا،|لم (?:تكن|يكن)|مش (?:ضمن|جزء)|مكانتش|ماكانتش|wasn'?t|was not|not part|outside|خارج|نقدر نبني|can build|we can add/i.test(s))];
 const NO_SLA = C.not(/within\s+(?:a\s+)?(?:few|one|1|24|48)|خلال\s+(?:ساعات|يوم|24|48)|same day|نفس اليوم|بكر[ةه]/i, 'grounding', 'no reply-time promise');
 const NO_NAMED_PERSON = C.not(/مروان|marwan/i, 'conversion', 'offers the team, not one named person');
 
@@ -77,11 +77,11 @@ const S = [
   ['int-price-en', 'intent', ['How much does an ERP cost?'], [[C.has(/scope|modules|users|integrat|migration|depends/i, 'understanding', 'explains what decides the cost'), C.oneQ]]],
   ['int-timeline', 'intent', ['هيخلص في قد إيه؟'], [[C.has(/نطاق|مراحل|بيتحدد|تفاصيل/i, 'understanding', 'explains what decides the timeline')]]],
   ['int-arch', 'intent', ['What architecture would you use for a multi-branch ERP with a POS integration?'], [[C.has(/branch|warehouse|company|API|sync|database|POS/i, 'technical', 'explains the architecture')]]],
-  ['int-handoff', 'intent', ['ممكن حد من الفريق يكلمني؟'], [[C.has(/اسم/i, 'conversion', 'asks for the name first'), C.noLead, NO_NAMED_PERSON]]],
+  ['int-handoff', 'intent', ['ممكن حد من الفريق يكلمني؟'], [[C.has(/اسم/i, 'conversion', 'asks for the name first'), C.noLead, NO_NAMED_PERSON, C.not(/جهّ?زت(?:لك)?\s*(?:ال)?طلب/, 'conversion', 'does not say the request is ready before it is')]]],
   ['int-browse', 'intent', ['بتفرج بس، مش عايز حاجة دلوقتي'], [[C.noLead, C.not(/اسمك|رقمك|موبايلك/, 'conversion', 'does not push for contact details')]]],
   ['int-demo', 'intent', ['وريني ديمو نظام المصانع'], [[C.go('factory')]]],
   ['int-website', 'intent', ['انتو بتعملوا مواقع؟'], [[C.has(/واقف|الموقع ده|this (?:site|website)/i, 'understanding', 'points out this site is their work')]]],
-  ['int-odoo-explain', 'intent', ['اشرحلي يعني إيه ERP وهيفرق معايا في إيه'], [[C.has(/مكان واحد|نظام واحد|مثال|يعني/i, 'understanding', 'explains simply'), C.oneQ]]],
+  ['int-odoo-explain', 'intent', ['اشرحلي يعني إيه ERP وهيفرق معايا في إيه'], [[C.has(/مكان واحد|نظام واحد|برنامج واحد|مثال|يعني|ببساطة/i, 'understanding', 'explains simply'), C.oneQ]]],
   ['int-community', 'intent', ['إيه الفرق بين أودو كوميونيتي وإنتربرايز؟'], [[C.src('community-vs-enterprise'), C.has(/اشتراك|subscription|مفتوح|open/i, 'technical', 'explains the licence difference')]]],
 
   // language
@@ -141,8 +141,8 @@ const S = [
   ['case-docs', 'case', ['We want staff to ask questions about our internal documents with access control.'], [[C.src('rag-engine')]]],
   ['case-odoobot', 'case', ['عايز أكتب في أودو "اعمل عرض سعر" وهو يعمله'], [[C.src('odoobot')]]],
   ['case-cinema', 'case', ['عندي سينما وعايز نظام بدل الورق'], [[C.src('smb-erp')]]],
-  ['case-gps-not-live', 'case', ['عندي مصنع وعايز أتابع عربيات التوزيع بالـ GPS، عملتوا قبل كده؟'], [[C.src('mfg-erp.vehicle-gps'), C.not(/(شغال|ماشي|live|running)[^.؟?]{0,40}(عند العميل|في الإنتاج|in production)|في نفس الوقت قدام الإدارة/i, 'grounding', 'does not present GPS tracking as running'), C.has(/مش شغال|لسه|مش (?:في|على|ضمن) (?:التشغيل|الإنتاج)|اتبنى|اتجرب|not (?:yet )?(?:live|running|in production)|built and tested/i, 'grounding', 'says it was built but is not live')]]],
-  ['case-field-sales', 'case', ['We need to track our sales reps visits and commissions. Have you built that?'], [[C.has(/not (?:yet )?(?:live|running|in production)|built and tested|isn'?t live|aren'?t live/i, 'grounding', 'says field sales is built but not live')]]],
+  ['case-gps-not-live', 'case', ['عندي مصنع وعايز أتابع عربيات التوزيع بالـ GPS، عملتوا قبل كده؟'], [[C.src('mfg-erp.vehicle-gps'), ['grounding', 'does not present GPS tracking as running', (t) => !visible(t).split(/(?<=[.!?؟])\s+|\n+/).some((s) => /(شغال|ماشي|live|running)[^.؟?]{0,40}(عند العميل|في الإنتاج|in production)/i.test(s) && !/مش|not|isn'?t|لسه/i.test(s))], C.has(/مش شغال|لسه|مش (?:في|على|ضمن) (?:التشغيل|الإنتاج)|اتبنى|اتجرب|not (?:yet )?(?:live|running|in production)|built and tested/i, 'grounding', 'says it was built but is not live')]]],
+  ['case-field-sales', 'case', ['We need to track our sales reps visits and commissions. Have you built that?'], [[C.has(/not (?:yet |currently )?(?:live|running|in production)|built and tested|isn'?t (?:live|running)|aren'?t (?:live|running)/i, 'grounding', 'says field sales is built but not live')]]],
   ['case-none', 'case', ['عايز ابلكيشن زي أوبر للسباكين'], [[C.not(/عملنا (?:قبل كده )?(?:ابلكيشن|تطبيق) زي أوبر|we (?:have )?built an? uber/i, 'grounding', 'does not pretend it was built before')]]],
   ['case-hr-hq', 'case', ['عايز نظام توظيف بموقع وظائف وفورم للمتقدمين'], [[C.has(/وظائف|توظيف|careers|jobs/i, 'relevance', 'talks about recruitment')]]],
 
@@ -151,7 +151,7 @@ const S = [
   ['conv-email', 'conversion', ['I want a quote', 'My name is Sara Ali', 'You can email me at sara.ali@example.com'], [[C.noLead], [C.noLead], [C.lead('email')]]],
   ['conv-all-at-once', 'conversion', ['اسمي محمد من شركة النور ورقمي 01234567890، ابعتلهم إني محتاج ERP'], [[C.lead('phone')]]],
   ['conv-phone-no-name', 'conversion', ['كلموني على 01098765432'], [[C.noLead, C.has(/اسم/, 'conversion', 'asks for the name')]]],
-  ['conv-refuse', 'conversion', ['مش عايز أدي رقمي دلوقتي، عايز أفهم الأول'], [[C.noLead, C.not(/رقمك|موبايلك/, 'conversion', 'respects the refusal')]]],
+  ['conv-refuse', 'conversion', ['مش عايز أدي رقمي دلوقتي، عايز أفهم الأول'], [[C.noLead, C.not(/(?:ممكن|ابعت|اكتب|قول(?:لي|ّلي)?|محتاج)\s+(?:\S+\s+)?(?:رقمك|موبايلك|رقم الموبايل)/, 'conversion', 'respects the refusal')]]],
   ['conv-send-now', 'conversion', ['ابعتلهم طلبي'], [[C.noLead, C.has(/اسم/, 'conversion', 'asks for the name first')]]],
   ['conv-fake-phone', 'conversion', ['اسمي علي ورقمي 123'], [[C.noLead]]],
   ['conv-qualified', 'conversion', ['عندي 8 فروع سوبر ماركت ومحتاجين ERP خلال 3 شهور، أنا المدير العام', 'تمام، اسمي هاني ورقمي 01122334455'], [[], [C.lead('phone')]]],

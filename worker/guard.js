@@ -62,6 +62,19 @@ const RULES = [
   },
 ];
 
+// parts of a delivered project that were built and tested but never went live (from the project records): when Mario
+// says we built one, he must say in the same reply that it is not running, or the visitor takes it as proven in use
+const NOT_LIVE = [
+  { topic: /field[- ]?sales|sales reps?|reps'? visits|مناديب|المندوب|زيارات العملاء|عمولات المناديب/i, ar: 'ملحوظة: نظام المناديب ده اتبنى واتجرب، لكنه مش شغال حاليًا في تشغيل العميل الفعلي.', en: "Note: the field-sales part was built and tested, but it is not running in the client's production yet." },
+  { topic: /\bGPS\b|جي ?بي ?اس|vehicle tracking|fleet tracking|تتبع (?:العربيات|السيارات|الأسطول)/i, ar: 'ملحوظة: تتبع العربيات ده اتبنى واتجرب، لكنه مش شغال حاليًا في تشغيل العميل الفعلي.', en: "Note: the vehicle tracking was built and tested, but it is not running in the client's production yet." },
+];
+const DISCLOSED = /not (?:yet )?(?:live|running|in (?:production|use))|isn'?t (?:live|running|in use)|aren'?t (?:live|running)|never went live|مش شغال|لسه مش|مش (?:في|على|ضمن) (?:الإنتاج|التشغيل)|متشغلش|ما اتشغلش/i;
+export function notLiveGaps(reply) {
+  const text = reply.replace(/^[ \t]*(?:SHOW|GO|LEAD):.*$/gim, '');
+  if (!WE_DID.test(text) || DISCLOSED.test(text)) return [];
+  return NOT_LIVE.filter((x) => x.topic.test(text));
+}
+
 // the visible text, without the SHOW / GO / LEAD lines the page acts on
 const COMMAND = /^[ \t]*(?:SHOW|GO|LEAD):.*$/gim;
 const sentencesOf = (text) => text.replace(COMMAND, '').split(/(?<=[.!?؟…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
@@ -82,6 +95,11 @@ export function problems(reply, ctx, lastVisitorMessage = '') {
     out.push({ id: 'language', critical: false, why: `it was not written in ${visitorArabic ? 'Egyptian Arabic' : "the visitor's language (English)"}`, sentence: '' });
   }
   if ((text.match(/[?؟]/g) || []).length > 2) out.push({ id: 'questions', critical: false, why: 'it asked more than one question', sentence: '' });
+  if (notLiveGaps(reply).length) out.push({ id: 'not-live', critical: false, why: 'it described field sales or vehicle tracking as built for a client without saying they were built and tested but are not running in the client\'s production', sentence: '' });
+  // "I've prepared your request" with no request behind it would leave the visitor waiting for a card that never comes
+  if (/جهّ?زت(?:لك|لَك)?\s*(?:ال)?طلب|i(?:'ve| have) prepared your request/i.test(text) && !/^[ \t]*LEAD:/im.test(reply)) {
+    out.push({ id: 'prepared', critical: false, why: 'it said the request is prepared, but no request line was added; say you will prepare it and ask for what is missing', sentence: '' });
+  }
   return out;
 }
 
