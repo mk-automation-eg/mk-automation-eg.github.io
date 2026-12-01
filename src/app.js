@@ -4999,7 +4999,7 @@
               t = ct - (e.left + e.width / 2),
               a = ht - (e.top + e.height / 2),
               o = Math.hypot(t, a) || 1,
-              s = 2.6 * Math.min(1, o / 260);
+              s = 4 * Math.min(1, o / 260);
             lt.setAttribute(
               "transform",
               `translate(${((t / o) * s).toFixed(2)} ${((a / o) * s).toFixed(2)})`,
@@ -5019,13 +5019,13 @@
           !0,
         ));
   };
-  // on phones Mario waits to be tapped; on wide screens he says hello once per visit, not on every page
+  // Mario says hello soon after the first page of a visit opens, on phones too; not again on later pages
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted");
     sessionStorage.setItem("mkGreeted", "1");
   } catch {}
-  innerWidth >= 700 && !greeted && setTimeout(pt, 9000);
+  greeted || setTimeout(pt, 1500);
   function yt(e) {
     n = e;
     const o = s[e];

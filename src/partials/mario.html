@@ -7,30 +7,24 @@
       <div class="mshade" id="mshade" hidden></div>
       <div class="mpanel" id="mpanel" role="dialog" aria-label="{{mario}}" hidden>
         <div class="mph">
-          <svg viewBox="0 0 64 64" class="robot" aria-hidden="true">
-            <line x1="32" y1="4" x2="32" y2="13" stroke="#0A2540" stroke-width="3" stroke-linecap="round" />
-            <circle class="ant" cx="32" cy="5" r="4.5" fill="#4CC7EE" />
-            <rect x="4" y="27" width="6" height="12" rx="3" fill="#0A9FD6" />
-            <g class="arm">
-              <rect x="52" y="35" width="5.5" height="15" rx="2.75" fill="#0A9FD6" />
-              <circle cx="54.75" cy="51.5" r="4.2" fill="#4CC7EE" />
-            </g>
-            <rect x="54" y="27" width="6" height="12" rx="3" fill="#0A9FD6" />
-            <rect x="9" y="13" width="46" height="40" rx="15" fill="#0A2540" />
-            <rect x="14" y="19" width="36" height="27" rx="11" fill="#103A5C" />
+          <svg viewBox="12 0 96 78" class="robot" aria-hidden="true">
+            <line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round" />
+            <circle class="ant" cx="60" cy="7" r="4.5" fill="#4CC7EE" />
+            <rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6" />
+            <rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6" />
+            <rect x="21" y="17" width="78" height="58" rx="27" fill="#EEF4F9" />
+            <rect x="30" y="28" width="60" height="34" rx="17" fill="#0A2540" />
+            <path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18" />
             <g class="pupils">
-              <g class="blink">
-                <rect x="20.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5" />
-                <rect x="36.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5" />
-              </g>
-              <g class="eyes-h" fill="none" stroke="#5FD4F5" stroke-width="2.6" stroke-linecap="round">
-                <path d="M20 33q4-6 8 0" />
-                <path d="M36 33q4-6 8 0" />
-              </g>
+            <g class="blink">
+            <rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5" />
+            <rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5" />
             </g>
-            <path class="mouth" d="M27 40.5q5 3 10 0" stroke="#5FD4F5" stroke-width="2.2" fill="none" stroke-linecap="round" />
-            <circle cx="17.5" cy="38" r="2.2" fill="#FF8FA3" opacity=".55" />
-            <circle cx="46.5" cy="38" r="2.2" fill="#FF8FA3" opacity=".55" />
+            <g class="eyes-h" fill="none" stroke="#5FD4F5" stroke-width="3.2" stroke-linecap="round">
+            <path d="M44 48q5-8 10 0" />
+            <path d="M66 48q5-8 10 0" />
+            </g>
+            </g>
           </svg>
           <div><b id="mName">Mario</b><small id="mSub"></small></div>
           <button type="button" class="mx" id="mClose" aria-label="{{close}}">×</button>
@@ -48,30 +42,35 @@
         </form>
       </div>
       <button type="button" class="mbtn" id="mbtn" aria-label="{{ask}}" aria-controls="mpanel" aria-expanded="false">
-        <svg viewBox="0 0 64 64" class="robot" aria-hidden="true">
-          <line x1="32" y1="4" x2="32" y2="13" stroke="#0A2540" stroke-width="3" stroke-linecap="round" />
-          <circle class="ant" cx="32" cy="5" r="4.5" fill="#4CC7EE" />
-          <rect x="4" y="27" width="6" height="12" rx="3" fill="#0A9FD6" />
-          <g class="arm">
-            <rect x="52" y="35" width="5.5" height="15" rx="2.75" fill="#0A9FD6" />
-            <circle cx="54.75" cy="51.5" r="4.2" fill="#4CC7EE" />
-          </g>
-          <rect x="54" y="27" width="6" height="12" rx="3" fill="#0A9FD6" />
-          <rect x="9" y="13" width="46" height="40" rx="15" fill="#0A2540" />
-          <rect x="14" y="19" width="36" height="27" rx="11" fill="#103A5C" />
+        <svg viewBox="10 0 100 130" class="robot" aria-hidden="true">
+          <defs>
+          <radialGradient id="mSh" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" /><stop offset=".55" stop-color="#DCE8F2" /><stop offset="1" stop-color="#9FB6CA" /></radialGradient>
+          <linearGradient id="mVz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12395C" /><stop offset="1" stop-color="#06182B" /></linearGradient>
+          <radialGradient id="mGl"><stop offset="0" stop-color="#4CC7EE" stop-opacity=".9" /><stop offset="1" stop-color="#4CC7EE" stop-opacity="0" /></radialGradient>
+          </defs>
+          <ellipse class="jet" cx="60" cy="120" rx="18" ry="8" fill="url(#mGl)" />
+          <circle cx="24" cy="98" r="8" fill="url(#mSh)" />
+          <g class="arm"><circle cx="96" cy="98" r="8" fill="url(#mSh)" /></g>
+          <rect x="38" y="78" width="44" height="36" rx="18" fill="url(#mSh)" />
+          <circle cx="60" cy="95" r="4.5" fill="#19C3A6" />
+          <rect x="52" y="71" width="16" height="9" rx="3" fill="#0A9FD6" />
+          <line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round" />
+          <circle class="ant" cx="60" cy="7" r="4.5" fill="#4CC7EE" />
+          <rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6" />
+          <rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6" />
+          <rect x="21" y="17" width="78" height="58" rx="27" fill="url(#mSh)" />
+          <rect x="30" y="28" width="60" height="34" rx="17" fill="url(#mVz)" />
+          <path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18" />
           <g class="pupils">
-            <g class="blink">
-              <rect x="20.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5" />
-              <rect x="36.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5" />
-            </g>
-            <g class="eyes-h" fill="none" stroke="#5FD4F5" stroke-width="2.6" stroke-linecap="round">
-              <path d="M20 33q4-6 8 0" />
-              <path d="M36 33q4-6 8 0" />
-            </g>
+          <g class="blink">
+          <rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5" />
+          <rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5" />
           </g>
-          <path class="mouth" d="M27 40.5q5 3 10 0" stroke="#5FD4F5" stroke-width="2.2" fill="none" stroke-linecap="round" />
-          <circle cx="17.5" cy="38" r="2.2" fill="#FF8FA3" opacity=".55" />
-          <circle cx="46.5" cy="38" r="2.2" fill="#FF8FA3" opacity=".55" />
+          <g class="eyes-h" fill="none" stroke="#5FD4F5" stroke-width="3.2" stroke-linecap="round">
+          <path d="M44 48q5-8 10 0" />
+          <path d="M66 48q5-8 10 0" />
+          </g>
+          </g>
         </svg>
       </button>
     </div>
