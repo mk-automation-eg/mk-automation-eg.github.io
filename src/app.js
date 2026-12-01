@@ -4842,19 +4842,61 @@
       const t = Be.value.trim();
       if (!t) return;
       (Be.value = ""), Xe(t, !0);
-      const a = Pe(t),
-        o = Re.find(([, e]) =>
-          e.some((e) => ("string" == typeof e ? a.includes(e) : e.test(a))),
-        );
-      o
-        ? Qe(o[0])
-        : ((me.value = me.value.trim() ? me.value.trim() + "\n" + t : t),
-          ge(),
-          Je(Ee[n].fallback, [
-            [s[n].talk, "contact:-1"],
-            [Ee[n].menu, "n:start"],
-          ]));
+      const api = document.getElementById("mario").dataset.api;
+      api ? mAsk(api, t) : mLocal(t);
     });
+  // Mario's built-in replies: keywords open a topic; anything else goes into the contact form
+  function mLocal(t) {
+    const a = Pe(t),
+      o = Re.find(([, e]) =>
+        e.some((e) => ("string" == typeof e ? a.includes(e) : e.test(a))),
+      );
+    o
+      ? Qe(o[0])
+      : ((me.value = me.value.trim() ? me.value.trim() + "\n" + t : t),
+        ge(),
+        Je(Ee[n].fallback, [
+          [s[n].talk, "contact:-1"],
+          [Ee[n].menu, "n:start"],
+        ]));
+  }
+  // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs); when it cannot answer,
+  // the built-in replies take over, so the visitor never sees an error
+  const mHist = [];
+  let mBusy = !1;
+  async function mAsk(api, q) {
+    if (mBusy) return void mLocal(q);
+    (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
+    for (; mHist.length > 12; ) mHist.shift();
+    const dots = document.createElement("div");
+    (dots.className = "mm typing"),
+      (dots.innerHTML = "<i></i><i></i><i></i>"),
+      Ne.appendChild(dots),
+      Ue(),
+      We.classList.add("talk");
+    let a = "";
+    try {
+      const c = new AbortController(),
+        k = setTimeout(() => c.abort(), 2e4),
+        r = await fetch(api, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: mHist, lang: n }),
+          signal: c.signal,
+        });
+      clearTimeout(k);
+      const j = await r.json().catch(() => ({}));
+      r.ok && "string" == typeof j.reply && (a = j.reply.trim());
+    } catch (e) {}
+    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !a))
+      return mHist.pop(), void mLocal(q);
+    mHist.push({ role: "assistant", content: a.slice(0, 800) }),
+      mkTrack("mario-ai-reply"),
+      Je(a, [
+        [s[n].talk, "contact:-1"],
+        [Ee[n].menu, "n:start"],
+      ]);
+  }
   const lt = qe.querySelector(".pupils");
   let dt = !1,
     ct = 0,
@@ -4984,6 +5026,7 @@
       We.classList.remove("talk"),
       clearInterval(Ge),
       (Ne.innerHTML = ""),
+      (mHist.length = 0),
       (je.innerHTML = ""),
       (He.hidden = !0),
       Oe.hidden || Qe("start");

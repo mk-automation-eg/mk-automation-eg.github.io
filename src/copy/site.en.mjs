@@ -1638,4 +1638,10 @@ export default {
   abEngH: 'Our engineering approach',
   abEngP: 'Technical evaluators should not have to take our word for it. This is what we can show.',
   abLeadH: 'Leadership',
+  pvAi: [
+    'Questions you type to Mario',
+    [
+      'When you type a question to Mario, the assistant on our home page, your message and the recent conversation are sent to an AI service provider to write the reply. We do not store these messages ourselves. Please do not share passwords, payment details or other sensitive information in the chat.',
+    ],
+  ],
 };

@@ -2,7 +2,7 @@
 // (hub and one page per project), about, contact and privacy. Every page is rendered in English and
 // Arabic from src/copy/site.{en,ar}.mjs.
 import {
-  SITE, WA, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
+  SITE, WA, MAIL, PHONE, FORM_KEY, MARIO_API, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
 import { art, sketch } from './art.mjs';
@@ -396,7 +396,7 @@ export function privacyPage(s, opts) {
     <div class="s-wrap">
       <article class="pv">
         <p class="pv-date">${v.updated}</p>
-        ${v.sections.map(([h, ps, list]) => `<h2>${h}</h2>${ps.map((p) => `<p>${fill(p)}</p>`).join('')}${list ? `<ul class="pg-dots">${list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('\n        ')}
+        ${(MARIO_API ? [...v.sections, s.pvAi] : v.sections).map(([h, ps, list]) => `<h2>${h}</h2>${ps.map((p) => `<p>${fill(p)}</p>`).join('')}${list ? `<ul class="pg-dots">${list.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`).join('\n        ')}
       </article>
     </div>
   </section>`;

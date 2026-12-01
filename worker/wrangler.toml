@@ -1,0 +1,13 @@
+# Cloudflare Worker for Mario's AI replies. Deploy steps are in README.md ("Mario's AI replies").
+# API keys are never written here: add them as secrets with `npx wrangler secret put GROQ_API_KEY`.
+name = "mk-mario"
+main = "mario.js"
+compatibility_date = "2026-11-01"
+
+# Cloudflare's own models: the third provider in the chain, no external key needed
+[ai]
+binding = "AI"
+
+[vars]
+# only these pages may use the Worker (comma separated)
+ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"

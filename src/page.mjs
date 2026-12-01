@@ -4,7 +4,7 @@
 // src/app.js drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
 // tabs, dpanel, dinfo, dstage, contact, askForm and its fields, mario, nav, menuBtn, lang).
 import { readFileSync } from 'node:fs';
-import { SITE, WA, MAIL, PHONE, FORM_KEY, esc, waLink, href, icon, waSvg, sendSvg, head, header, footer, orgLd } from './layout.mjs';
+import { SITE, WA, MAIL, PHONE, FORM_KEY, MARIO_API, esc, waLink, href, icon, waSvg, sendSvg, head, header, footer, orgLd } from './layout.mjs';
 import { indCard, projStory, faqBlock } from './pages.mjs';
 
 const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
@@ -36,6 +36,7 @@ export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const url = ar ? SITE + 'ar/' : SITE;
   const mario = marioTpl
+    .replace('id="mario"', `id="mario"${MARIO_API ? ` data-api="${esc(MARIO_API)}"` : ''}`)
     .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
     .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{ask}}', esc(c.m.ask));
   const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));

@@ -10,6 +10,9 @@ export const MAIL = 'marwanashraf410@gmail.com';
 export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
 // GoatCounter site code (cookie-free page counts). Empty = no analytics script at all.
 export const GOATCOUNTER = '';
+// Mario's AI replies: the address of the Cloudflare Worker in worker/ (for example https://mk-mario.example.workers.dev/chat).
+// Empty means Mario uses only his built-in replies and the page never contacts it.
+export const MARIO_API = '';
 
 export const logo = readFileSync('src/partials/logo.svg', 'utf8').trim();
 export const plainLogo = logo.replace('role="img" aria-label="MK"', 'aria-hidden="true" focusable="false"');
@@ -58,7 +61,7 @@ export function csp(cspHash) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     `img-src 'self' data:${GOATCOUNTER ? ` https://${GOATCOUNTER}.goatcounter.com` : ''}`,
-    `connect-src 'self' https://api.web3forms.com${GOATCOUNTER ? ` https://${GOATCOUNTER}.goatcounter.com` : ''}`,
+    `connect-src 'self' https://api.web3forms.com${GOATCOUNTER ? ` https://${GOATCOUNTER}.goatcounter.com` : ''}${MARIO_API ? ' ' + new URL(MARIO_API).origin : ''}`,
     "form-action https://api.web3forms.com",
     "base-uri 'self'",
     "object-src 'none'",
