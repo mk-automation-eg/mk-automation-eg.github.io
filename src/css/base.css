@@ -74,14 +74,6 @@
     background: 0 0;
   }
 }
-@keyframes talk {
-  0% {
-    transform: scaleY(0.3);
-  }
-  to {
-    transform: scaleY(1.6);
-  }
-}
 @keyframes ring {
   0% {
     transform: scale(0.9);
@@ -99,6 +91,16 @@
   }
   50% {
     transform: translateY(-3px);
+  }
+}
+@keyframes hover {
+  50% {
+    transform: translate(2px, -9px) rotate(1.5deg);
+  }
+}
+@keyframes jet {
+  50% {
+    opacity: 0.2;
   }
 }
 @keyframes glow {
@@ -128,15 +130,13 @@
     transform: rotate(0);
   }
   15%,
+  45%,
   75% {
-    transform: rotate(-150deg);
+    transform: translate(0, -14px);
   }
   30%,
   60% {
-    transform: rotate(-115deg);
-  }
-  45% {
-    transform: rotate(-160deg);
+    transform: translate(4px, -20px) rotate(18deg);
   }
 }
 @keyframes introPop {
@@ -1156,12 +1156,8 @@ html[dir="rtl"] .pbar i, html[dir="rtl"] .pl::after {
 .paybtn:disabled {
   cursor: default;
 }
-.robot .mouth {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.mario.talk .robot .mouth {
-  animation: talk 0.22s ease-in-out infinite alternate;
+.mario.talk .robot .ant {
+  animation: glow 0.45s ease-in-out infinite;
 }
 .mbtn::before {
   content: "";
@@ -1901,11 +1897,10 @@ html[lang="ar"] .br small {
 }
 .mbtn {
   position: relative;
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
+  width: 96px;
+  height: 126px;
   border: 0;
-  background: #fff;
+  background: radial-gradient(ellipse 30px 6px at 50% 96%, rgba(0, 0, 0, 0.4), transparent 72%) no-repeat;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -1916,10 +1911,14 @@ html[lang="ar"] .br small {
   transform: translateY(-2px) scale(1.04);
 }
 .mbtn .robot {
-  width: 52px;
-  height: 52px;
+  width: 92px;
+  height: 120px;
   overflow: visible;
-  animation: bob 3.2s ease-in-out 4;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+  animation: hover 3.4s ease-in-out infinite;
+}
+.robot .jet {
+  animation: jet 1.7s ease-in-out infinite;
 }
 .mbtn.fresh::after {
   content: "";
@@ -1939,8 +1938,8 @@ html[lang="ar"] .br small {
   animation: blinkE 4.6s infinite;
 }
 .robot .arm {
-  transform-box: view-box;
-  transform-origin: 54.75px 36px;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
 .mario.happy .robot .eyes-h {
   display: inline;
@@ -2012,7 +2011,7 @@ html[dir="rtl"] .mbtn {
   position: absolute;
 }
 .mbub {
-  bottom: 92px;
+  bottom: 138px;
   inset-inline-end: 0;
   width: max-content;
   max-width: min(290px, calc(100vw - 32px));
@@ -2075,10 +2074,10 @@ html[dir="rtl"] .mbtn {
 }
 .mpanel {
   position: absolute;
-  bottom: 80px;
+  bottom: 138px;
   inset-inline-end: 0;
   width: 360px;
-  height: min(560px, calc(100vh - 130px));
+  height: min(560px, calc(100vh - 188px));
   background: #fff;
   border-radius: 20px;
   box-shadow: 0 24px 60px rgba(11, 34, 57, 0.28);
@@ -2103,7 +2102,7 @@ html[dir="rtl"] .mbtn {
   flex: none;
   width: 44px;
   height: 44px;
-  background: #fff;
+  background: #0a2540;
   border-radius: 50%;
   padding: 3px;
 }
@@ -2236,12 +2235,12 @@ html[dir="rtl"] .min button svg {
 }
 @media (max-width: 620px) {
   .mbtn {
-    width: 58px;
-    height: 58px;
+    width: 76px;
+    height: 100px;
   }
   .mbtn .robot {
-    width: 46px;
-    height: 46px;
+    width: 72px;
+    height: 94px;
   }
   .mbub, .mpanel {
     position: fixed;
@@ -2249,7 +2248,7 @@ html[dir="rtl"] .min button svg {
   }
   .mbub {
     inset-inline: 12px;
-    bottom: calc(92px + env(safe-area-inset-bottom, 0));
+    bottom: calc(122px + env(safe-area-inset-bottom, 0));
     max-width: none;
     font-size: 15.5px;
     padding: 14px 16px;
@@ -2793,7 +2792,7 @@ tr.nw.on td {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #fff;
+  background: #0a2540;
   display: grid;
   place-items: center;
 }
@@ -3191,11 +3190,6 @@ fieldset.field {
 }
 .mbtn.fresh::after {
   display: none;
-}
-.mbtn {
-  box-shadow:
-    0 10px 24px rgba(11, 34, 57, 0.2),
-    0 0 0 1px rgba(11, 34, 57, 0.06);
 }
 @media (max-width: 1080px) {
   .dstage {

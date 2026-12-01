@@ -8,7 +8,7 @@ import { SITE, WA, MAIL, PHONE, MARIO_API, FORM_KEY, esc, waLink, href, icon, wa
 import { indCard, projStory, faqBlock } from './pages.mjs';
 
 const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
-const robot = (cls = '') => `<svg viewBox="0 0 64 64"${cls} aria-hidden="true"><line x1="32" y1="4" x2="32" y2="13" stroke="#0A2540" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="4.5" fill="#4CC7EE"/><rect x="4" y="27" width="6" height="12" rx="3" fill="#0A9FD6"/><rect x="54" y="27" width="6" height="12" rx="3" fill="#0A9FD6"/><rect x="9" y="13" width="46" height="40" rx="15" fill="#0A2540"/><rect x="14" y="19" width="36" height="27" rx="11" fill="#103A5C"/><rect x="20.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5"/><rect x="36.5" y="26" width="7" height="10" rx="3.5" fill="#5FD4F5"/><path d="M27 40.5q5 3 10 0" stroke="#5FD4F5" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const robot = (cls = '') => `<svg viewBox="12 0 96 78"${cls} aria-hidden="true"><line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="7" r="4.5" fill="#4CC7EE"/><rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="21" y="17" width="78" height="58" rx="27" fill="#EEF4F9"/><rect x="30" y="28" width="60" height="34" rx="17" fill="#0A2540"/><path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18"/><g><g><rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/><rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/></g></g></svg>`;
 
 function jsonLd(c, s, url) {
   return {

@@ -453,6 +453,9 @@ for (const path of ['/', '/ar/']) {
   await ask('وريني نظام المصانع', 'تعالى أوريك، هفتحلك العرض دلوقتي.\nGO: /#demo-factory');
   await page.waitForTimeout(4500);
   if ((await page.locator('#tabs .tab[aria-selected="true"]').getAttribute('data-k')) !== 'factory') fail('/ar/ mario go', 'Mario did not open the factory demo');
+  await page.waitForTimeout(2000);
+  const [demosTop, pad] = await page.evaluate(() => [document.getElementById('demos').getBoundingClientRect().top, (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(document.getElementById('demos')).scrollMarginTop) || 0)]);
+  if (Math.abs(demosTop - pad) > 60) fail('/ar/ mario go', `the demos are not where a section should sit after Mario opened one (top ${Math.round(demosTop)}px, expected ${pad}px)`);
   if (!(await page.isHidden('#mpanel'))) fail('/ar/ mario go', 'the chat did not step aside');
   if (!(await page.locator('#mbub').textContent()).includes('جرّب السيستم هنا') || await page.isHidden('#mbub')) fail('/ar/ mario go', 'Mario did not point at the demo');
   if (await page.locator('#mmsgs').getByText('GO:').count()) fail('/ar/ mario go', 'the GO line was shown');

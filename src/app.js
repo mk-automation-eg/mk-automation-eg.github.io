@@ -4678,11 +4678,11 @@
     (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
     st(), rt("#demos"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
-    // check again until the demos are at the top of the screen
+    // check again until the demos sit where the page puts a section: under the fixed header and its own top margin
     let tries = 0;
     const settle = () => {
-      const top = t("#demos").getBoundingClientRect().top;
-      Math.abs(top) > 40 && tries++ < 4 && (t("#demos").scrollIntoView({ block: "start" }), setTimeout(settle, 400));
+      const pad = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(t("#demos")).scrollMarginTop) || 0);
+      Math.abs(t("#demos").getBoundingClientRect().top - pad) > 40 && tries++ < 4 && (t("#demos").scrollIntoView({ block: "start" }), setTimeout(settle, 400));
     };
     setTimeout(settle, 1200);
     setTimeout(() => nt(mAct[n].go, null, 9000, !0), 900);
@@ -4887,7 +4887,7 @@
               t = ct - (e.left + e.width / 2),
               a = ht - (e.top + e.height / 2),
               o = Math.hypot(t, a) || 1,
-              s = 2.6 * Math.min(1, o / 260);
+              s = 4 * Math.min(1, o / 260);
             lt.setAttribute(
               "transform",
               `translate(${((t / o) * s).toFixed(2)} ${((a / o) * s).toFixed(2)})`,
@@ -4907,13 +4907,13 @@
           !0,
         ));
   };
-  // on phones Mario waits to be tapped; on wide screens he says hello once per visit, not on every page
+  // Mario says hello soon after the first page of a visit opens, on phones too; not again on later pages
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted");
     sessionStorage.setItem("mkGreeted", "1");
   } catch {}
-  innerWidth >= 700 && !greeted && setTimeout(pt, 9000);
+  greeted || setTimeout(pt, 1500);
   function yt(e) {
     n = e;
     const o = s[e];
