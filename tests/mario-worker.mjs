@@ -159,5 +159,31 @@ check((await change('/admin/api/leads/1', { status: 'hacked' }, { origin: 'https
 check((await change('/admin/api/leads/1', { status: 'contacted', note: 'called' }, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows[0].status === 'contacted' && rows[0].note === 'called', 'the owner can update a lead');
 check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.test', 'x-mk-admin': '1' })).status === 200 && rows.length === 0, 'the owner can delete a lead');
 
+// 8. visits report: read from GoatCounter with the secret key on the server, only for the signed-in owner
+const certs = globalThis.fetch, gcCalls = [];
+globalThis.fetch = async (url, init) => {
+  const u = String(url);
+  if (!u.startsWith('https://mkautomation.goatcounter.com/api/v0/stats/')) return certs(url, init);
+  gcCalls.push({ u, auth: init.headers.authorization });
+  const page = u.split('/stats/')[1].split('?')[0];
+  const body = {
+    total: { total: 130, total_events: 30, stats: [{ day: '2026-11-30', daily: 40 }, { day: '2026-12-01', daily: 60 }] },
+    hits: { hits: [{ path: '/', count: 70 }, { path: '/ar/', count: 30 }, { path: 'whatsapp-click:/', event: true, count: 5 }, { path: 'whatsapp-click:/ar/', event: true, count: 3 }, { path: 'form-submit:/contact/', event: true, count: 2 }] },
+    toprefs: { stats: [{ name: 'google.com', count: 20 }] },
+    locations: { stats: [{ name: 'Egypt', count: 80 }] },
+  }[page];
+  return new Response(JSON.stringify(body));
+};
+const visitsEnv = env({ ...adminEnv, GOATCOUNTER_SITE: 'mkautomation', GOATCOUNTER_TOKEN: 'gc-secret' });
+const getV = async (tok, e = visitsEnv) => worker.fetch(new Request('https://mario.test/admin/api/visits?days=30', { headers: tok ? { 'cf-access-jwt-assertion': tok } : {} }), e);
+check((await getV(null)).status === 403 && (await getV(await token({ email: 'stranger@example.com' }))).status === 403 && !gcCalls.length, 'no sign-in or a stranger: no visits, and GoatCounter is not asked');
+const vRes = await getV(await token());
+const v = await vRes.json();
+check(vRes.status === 200 && v.visits === 100 && v.actions['whatsapp-click'] === 8 && v.actions['form-submit'] === 2 && v.pages.length === 2 && v.refs[0].name === 'google.com' && v.places[0].n === 80, 'the owner gets the visits summary, with events added up per action');
+check(gcCalls.length === 4 && gcCalls.every((c) => c.auth === 'Bearer gc-secret') && !JSON.stringify(v).includes('gc-secret'), 'the GoatCounter key is used only on the server and never sent to the page');
+await getV(await token());
+check(gcCalls.length === 4, 'a second look within 5 minutes uses the saved report');
+check((await (await getV(await token(), env({ ...adminEnv, GOATCOUNTER_SITE: 'mkautomation' }))).json()).off === true, 'without the key the report says it is off');
+
 if (failures.length) { console.error(failures.map((f) => '✗ mario worker: ' + f).join('\n')); process.exit(1); }
 console.log('✓ mario worker checks passed');

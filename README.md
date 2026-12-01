@@ -126,8 +126,10 @@ forged token, or another site cannot read or change leads.
    address with the path `admin`, and a policy that allows only your email. Copy its Application Audience (AUD) tag
    and your team name.
 3. `npx wrangler secret put ACCESS_TEAM`, `npx wrangler secret put ACCESS_AUD`, `npx wrangler secret put ADMIN_EMAILS`.
-4. `npx wrangler deploy`, then open `https://<your worker>/admin`. Visits stay in GoatCounter; set the optional
-   `GOATCOUNTER_URL` secret to show its link on the admin page.
+4. `npx wrangler deploy`, then open `https://<your worker>/admin`.
+5. Visits report (the "الزيارات" tab): in GoatCounter open your username, then API, create a key that can only read
+   statistics, and add it with `npx wrangler secret put GOATCOUNTER_TOKEN`. The Worker reads GoatCounter with it
+   (`worker/visits.js`, the site code is `GOATCOUNTER_SITE` in `wrangler.toml`) and the key never reaches the page.
 
 **To verify after switching on:** open the site, click a WhatsApp button and a contact button, then in the
 GoatCounter dashboard check that `whatsapp-click:/...` and `cta-primary:/...` appear under events (counts can

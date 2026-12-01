@@ -1,81 +1,155 @@
-// The owner's admin page (Arabic). Lead data comes from visitors, so it is always written with textContent,
-// never as HTML. The inline script runs only with the per-response nonce set in the page's security policy.
+// The owner's admin page (Arabic): customer requests and the visits report. Lead data comes from visitors, so it is
+// always written with textContent, never as HTML. The inline script runs only with the per-response nonce set in the
+// page's security policy.
 export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>طلبات إم كي أوتوميشن</title>
+<title>لوحة إم كي أوتوميشن</title>
 <style>
-  :root { color-scheme: dark; --bg: #07101c; --panel: #0e1a2b; --line: #22344d; --text: #e8f0f8; --dim: #9fb3c8; --brand: #33bdf2; --ok: #3ad6b5; --warn: #f2b134; --bad: #ff8f8f; }
+  :root { color-scheme: dark; --bg: #060d18; --panel: #0d1828; --panel2: #112038; --line: #1f3350; --text: #eaf2fb; --dim: #93a9c2; --brand: #33bdf2; --brand2: #2f7cf6; --ok: #34d3a9; --warn: #f2b134; --bad: #ff8f8f; --violet: #a78bfa; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", Tahoma, sans-serif; }
-  header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 22px; margin: 8px 0; }
-  .who { color: var(--dim); font-size: 13px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .stat b { display: block; font-size: 24px; }
-  .stat span { color: var(--dim); font-size: 13px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 16px; }
-  .bar button, .lead button, select, textarea { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
-  .bar button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+  body { margin: 0; background: radial-gradient(1200px 500px at 85% -10%, #10294a 0%, transparent 60%), var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI", Tahoma, system-ui, sans-serif; min-height: 100vh; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(6, 13, 24, .86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 14px; min-height: 64px; flex-wrap: wrap; }
+  .logo { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; letter-spacing: .5px; color: #04111f; background: linear-gradient(135deg, var(--brand), var(--brand2)); }
+  .brand b { display: block; font-size: 16px; }
+  .brand span, .who { color: var(--dim); font-size: 12.5px; }
+  .who { margin-inline-start: auto; }
+  .tabs { display: flex; gap: 6px; padding: 14px 0 4px; }
+  .tabs button { font: inherit; font-weight: 600; color: var(--dim); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--brand); }
+  main { padding: 10px 0 40px; }
+  h2.sec { font-size: 15px; color: var(--dim); font-weight: 600; margin: 22px 0 10px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .kpi { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .kpi::before { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--c, var(--brand)); }
+  .kpi b { display: block; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--dim); font-size: 13px; }
+  .kpi small { display: block; color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 12px; margin-top: 12px; }
+  .card h3 { margin: 0 0 12px; font-size: 15px; }
+  .chart svg { width: 100%; height: 220px; display: block; }
+  .chart text { fill: var(--dim); font-size: 11px; }
+  .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .rank li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 9px; overflow: hidden; font-size: 13.5px; }
+  .rank li i { position: absolute; inset-block: 0; inset-inline-start: 0; background: rgba(51, 189, 242, .12); border-radius: 9px; }
+  .rank li span, .rank li b { position: relative; }
+  .rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: right; }
+  .rank li b { font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { font: inherit; color: var(--dim); background: none; border: 0; border-radius: 9px; padding: 6px 14px; min-height: 36px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel2); color: var(--text); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+  .chip { font: inherit; font-size: 13.5px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 38px; cursor: pointer; }
+  .chip[aria-pressed="true"] { color: var(--text); border-color: var(--brand); background: rgba(51, 189, 242, .1); }
   a { color: var(--brand); }
-  .lead { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .lead h2 { font-size: 17px; margin: 0 0 4px; }
-  .meta { color: var(--dim); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-  .tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 10px; font-size: 12px; }
-  .tag.mario { color: var(--ok); border-color: var(--ok); }
-  .msg { white-space: pre-wrap; margin: 10px 0; background: #0a1422; border-radius: 10px; padding: 10px; }
+  .lead { background: var(--panel); border: 1px solid var(--line); border-inline-start: 4px solid var(--s, var(--brand)); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .lead h3 { font-size: 17px; margin: 0 0 6px; }
+  .meta { color: var(--dim); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 12px; background: var(--panel2); border: 1px solid var(--line); }
+  .pill.mario { color: var(--ok); border-color: rgba(52, 211, 169, .5); }
+  .pill.st { color: var(--s); border-color: var(--s); }
+  .msg { white-space: pre-wrap; margin: 12px 0; background: #0a1322; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .contact a { text-decoration: none; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13.5px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  textarea { width: 100%; min-height: 60px; margin: 8px 0; }
-  .contact { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  .del { color: var(--bad) !important; border-color: #5a2a2a !important; }
-  .empty, .err { color: var(--dim); padding: 20px 0; }
+  .row button, select, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
+  .row button { cursor: pointer; }
+  .row .save { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #04111f; border: 0; font-weight: 700; }
+  textarea { width: 100%; min-height: 64px; margin: 10px 0; resize: vertical; }
+  .del { color: var(--bad) !important; border-color: #5a2a2a !important; background: transparent !important; }
+  .empty, .err { color: var(--dim); padding: 28px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 16px; }
   .err { color: var(--bad); }
+  .note { color: var(--dim); font-size: 13px; }
+  .sk { background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 16px; border: 1px solid var(--line); }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+  [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>طلبات العملاء</h1>
-  <p class="who" id="who"></p>
-  <div class="stats" id="stats"></div>
-  <p>${goatcounterUrl ? `الزيارات ومصادرها: <a href="${goatcounterUrl.replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">لوحة GoatCounter</a>` : 'الزيارات: فعّل GoatCounter وحط لينك لوحته في GOATCOUNTER_URL عشان يظهر هنا.'}</p>
-</header>
-<main>
-  <div class="bar" id="filters" role="group" aria-label="تصفية حسب الحالة"></div>
-  <div id="list" aria-live="polite"></div>
-</main>
+<div class="top"><div class="wrap">
+  <div class="logo" aria-hidden="true">MK</div>
+  <div class="brand"><b>لوحة إم كي أوتوميشن</b><span>الطلبات والزيارات</span></div>
+  <span class="who" id="who"></span>
+</div></div>
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button type="button" role="tab" id="t-leads" aria-controls="p-leads" aria-selected="true">طلبات العملاء</button>
+    <button type="button" role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false" tabindex="-1">الزيارات</button>
+  </div>
+  <main>
+    <section id="p-leads" role="tabpanel" aria-labelledby="t-leads">
+      <div class="kpis" id="lk"></div>
+      <div class="bar" id="filters" role="group" aria-label="تصفية حسب الحالة"></div>
+      <div id="list" aria-live="polite"></div>
+    </section>
+    <section id="p-visits" role="tabpanel" aria-labelledby="t-visits" hidden>
+      <div class="bar"><div class="seg" role="group" aria-label="الفترة"><button type="button" data-d="7" aria-pressed="true">آخر 7 أيام</button><button type="button" data-d="30" aria-pressed="false">آخر 30 يوم</button></div>
+      ${goatcounterUrl ? `<a class="note" href="${goatcounterUrl.replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">التفاصيل الكاملة في GoatCounter</a>` : ''}</div>
+      <div id="vbody" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
 <script nonce="${nonce}">
 (() => {
-  const STATUS = { new: 'جديد', contacted: 'اتكلمنا', proposal: 'عرض سعر', won: 'اتقفل', lost: 'مش هيكمل' };
+  const STATUS = { new: ['جديد', '#33bdf2'], contacted: ['اتكلمنا', '#a78bfa'], proposal: ['عرض سعر', '#f2b134'], won: ['اتقفل', '#34d3a9'], lost: ['مش هيكمل', '#7d8ea3'] };
   const NEED = { 'custom-software': 'برمجيات مخصصة', 'erp-odoo': 'ERP وأودو', 'ai-agents': 'وكلاء ذكاء اصطناعي', 'business-automation': 'أتمتة', 'web-mobile': 'مواقع وتطبيقات', 'business-intelligence': 'تقارير ولوحات', 'system-integration': 'ربط أنظمة', 'not-sure': 'مش متأكد' };
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
-  let all = [], filter = '';
+  const num = (n) => Number(n || 0).toLocaleString('en-US');
   const when = (iso) => new Date(iso).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
   const digits = (p) => String(p || '').replace(/\\D/g, '');
+  const kpi = ([label, value, color, sub]) => { const k = el('div', 'kpi'); if (color) k.style.setProperty('--c', color); k.append(el('b', '', value), el('span', '', label)); if (sub) k.append(el('small', '', sub)); return k; };
+  const skeleton = (heights) => heights.map((h) => { const s = el('div', 'sk'); s.style.height = h + 'px'; s.style.marginBottom = '12px'; return s; });
+
+  // ---- tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function show(tab) {
+    for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; }
+    if (tab.id === 't-visits' && !vLoaded) loadVisits(7);
+  }
+  tabs.forEach((t, i) => {
+    t.onclick = () => show(t);
+    t.onkeydown = (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[(i + 1) % tabs.length]; n.focus(); show(n); } };
+  });
+
+  // ---- requests
+  let all = [], filter = '';
   async function load() {
-    $('#list').textContent = 'جاري التحميل…';
+    $('#lk').replaceChildren(...skeleton([92]));
+    $('#list').replaceChildren(...skeleton([150, 150, 150]));
     try {
       const r = await fetch('/admin/api/leads', { headers: { accept: 'application/json' } });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       all = j.leads || [];
-      $('#who').textContent = 'داخل باسم: ' + j.email;
+      $('#who').textContent = j.email;
       render();
     } catch (e) {
+      $('#lk').replaceChildren();
       $('#list').replaceChildren(el('p', 'err', 'مقدرتش أحمّل الطلبات. جرّب تحدّث الصفحة.'));
     }
   }
   function stats() {
     const week = Date.now() - 7 * 864e5;
-    const items = [['كل الطلبات', all.length], ['آخر 7 أيام', all.filter((l) => Date.parse(l.created_at) > week).length], ['جديد', all.filter((l) => l.status === 'new').length], ['من ماريو', all.filter((l) => l.source === 'mario').length], ['اتقفل', all.filter((l) => l.status === 'won').length]];
-    $('#stats').replaceChildren(...items.map(([t, n]) => { const s = el('div', 'stat'); s.append(el('b', '', n), el('span', '', t)); return s; }));
-    const f = $('#filters');
-    f.replaceChildren(...[['', 'الكل'], ...Object.entries(STATUS)].map(([k, t]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(filter === k)); b.onclick = () => { filter = k; render(); }; return b; }));
+    $('#lk').replaceChildren(...[
+      ['كل الطلبات', num(all.length), '#33bdf2'],
+      ['آخر 7 أيام', num(all.filter((l) => Date.parse(l.created_at) > week).length), '#2f7cf6'],
+      ['جديد ومحتاج رد', num(all.filter((l) => l.status === 'new').length), '#f2b134'],
+      ['جه من ماريو', num(all.filter((l) => l.source === 'mario').length), '#34d3a9'],
+      ['اتقفل', num(all.filter((l) => l.status === 'won').length), '#a78bfa'],
+    ].map(kpi));
+    $('#filters').replaceChildren(...[['', 'الكل'], ...Object.entries(STATUS).map(([k, [t]]) => [k, t])].map(([k, t]) => {
+      const b = el('button', 'chip', t + ' (' + (k ? all.filter((l) => l.status === k).length : all.length) + ')');
+      b.type = 'button'; b.setAttribute('aria-pressed', String(filter === k)); b.onclick = () => { filter = k; render(); }; return b;
+    }));
   }
   async function save(id, body, path = '') {
     const r = await fetch('/admin/api/leads/' + id + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mk-admin': '1' }, body: JSON.stringify(body || {}) });
@@ -83,9 +157,11 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   }
   function card(l) {
     const c = el('article', 'lead');
-    c.append(el('h2', '', l.name + (l.company ? ' · ' + l.company : '')));
+    const st = STATUS[l.status] || [l.status, '#33bdf2'];
+    c.style.setProperty('--s', st[1]);
+    c.append(el('h3', '', l.name + (l.company ? ' · ' + l.company : '')));
     const meta = el('div', 'meta');
-    meta.append(el('span', '', when(l.created_at)), el('span', 'tag' + (l.source === 'mario' ? ' mario' : ''), l.source === 'mario' ? 'من ماريو' : 'من الفورم'), el('span', '', NEED[l.need] || l.need || 'بدون تحديد'), el('span', '', STATUS[l.status] || l.status));
+    meta.append(el('span', 'pill st', st[0]), el('span', 'pill' + (l.source === 'mario' ? ' mario' : ''), l.source === 'mario' ? 'من ماريو' : 'من الفورم'), el('span', '', NEED[l.need] || l.need || 'بدون تحديد'), el('span', '', when(l.created_at)));
     if (l.page) meta.append(el('span', '', l.page));
     c.append(meta);
     const contact = el('div', 'contact');
@@ -98,10 +174,10 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
     if (l.details) c.append(el('p', 'meta', l.details));
     const row = el('div', 'row');
     const sel = el('select'); sel.setAttribute('aria-label', 'حالة الطلب');
-    for (const [k, t] of Object.entries(STATUS)) { const o = el('option', '', t); o.value = k; o.selected = k === l.status; sel.append(o); }
+    for (const [k, [t]] of Object.entries(STATUS)) { const o = el('option', '', t); o.value = k; o.selected = k === l.status; sel.append(o); }
     const note = el('textarea'); note.value = l.note || ''; note.placeholder = 'ملاحظاتك عن العميل'; note.setAttribute('aria-label', 'ملاحظات');
-    const ok = el('button', '', 'حفظ'); ok.type = 'button';
-    ok.onclick = async () => { ok.disabled = true; try { await save(l.id, { status: sel.value, note: note.value }); l.status = sel.value; l.note = note.value; ok.textContent = 'اتحفظ ✓'; stats(); } catch { ok.textContent = 'محصلش حفظ، جرّب تاني'; } ok.disabled = false; };
+    const ok = el('button', 'save', 'حفظ'); ok.type = 'button';
+    ok.onclick = async () => { ok.disabled = true; try { await save(l.id, { status: sel.value, note: note.value }); l.status = sel.value; l.note = note.value; render(); } catch { ok.textContent = 'محصلش حفظ، جرّب تاني'; ok.disabled = false; } };
     const del = el('button', 'del', 'مسح'); del.type = 'button';
     del.onclick = async () => { if (!confirm('تمسح طلب ' + l.name + ' نهائيًا؟')) return; try { await save(l.id, null, '/delete'); all = all.filter((x) => x.id !== l.id); render(); } catch { del.textContent = 'محصلش مسح'; } };
     row.append(sel, ok, del);
@@ -111,8 +187,70 @@ export const adminPage = (nonce, goatcounterUrl) => `<!doctype html>
   function render() {
     stats();
     const list = all.filter((l) => !filter || l.status === filter);
-    $('#list').replaceChildren(...(list.length ? list.map(card) : [el('p', 'empty', 'مفيش طلبات هنا لسه.')]));
+    $('#list').replaceChildren(...(list.length ? list.map(card) : [el('p', 'empty', all.length ? 'مفيش طلبات بالحالة دي.' : 'لسه مفيش طلبات. أول ما حد يبعت الفورم هيظهر هنا.')]));
   }
+
+  // ---- visits
+  let vLoaded = false;
+  const ACT = { 'whatsapp-click': 'ضغطات واتساب', 'cta-primary': 'ضغطات "ابدأ مشروعك"', 'form-start': 'بدأوا يملوا الفورم', 'form-submit': 'طلبات اتبعتت', 'form-error': 'فورم فشل', 'email-click': 'ضغطات الإيميل', 'mario-ai-reply': 'ردود ماريو', 'mario-voice': 'كلموا ماريو بصوتهم', 'demo-open': 'فتحوا عرض حي', 'demo-complete': 'كمّلوا عرض حي', 'service-view': 'شافوا صفحة حل', 'case-study-open': 'فتحوا دراسة حالة' };
+  const SVG = 'http://www.w3.org/2000/svg';
+  const svg = (tag, attrs) => { const e = document.createElementNS(SVG, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  function chart(daily) {
+    const W = 700, H = 220, P = 26, max = Math.max(1, ...daily.map((d) => d.n));
+    const s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'الزيارات كل يوم، أعلى يوم ' + max });
+    const defs = svg('defs', {}), g = svg('linearGradient', { id: 'gb', x1: 0, y1: 0, x2: 0, y2: 1 });
+    g.append(svg('stop', { offset: '0', 'stop-color': '#33bdf2' }), svg('stop', { offset: '1', 'stop-color': '#2f7cf6', 'stop-opacity': '.55' }));
+    defs.append(g); s.append(defs);
+    for (const f of [0, .5, 1]) { const y = P + (H - 2 * P) * (1 - f); s.append(svg('line', { x1: 0, x2: W, y1: y, y2: y, stroke: '#1f3350', 'stroke-dasharray': f ? '3 5' : '' })); const t = svg('text', { x: W - 2, y: y - 4, 'text-anchor': 'end' }); t.textContent = num(Math.round(max * f)); s.append(t); }
+    const bw = (W - 40) / daily.length;
+    daily.forEach((d, i) => {
+      const h = (H - 2 * P) * d.n / max, x = 40 + i * bw;
+      const r = svg('rect', { x: x + bw * .15, y: H - P - h, width: bw * .7, height: Math.max(h, d.n ? 2 : 0), rx: Math.min(6, bw * .2), fill: 'url(#gb)' });
+      const tip = svg('title', {}); tip.textContent = d.day + ': ' + num(d.n) + ' زيارة'; r.append(tip); s.append(r);
+      if (daily.length <= 7 || i % 5 === 0) { const t = svg('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }); t.textContent = d.day.slice(5); s.append(t); }
+    });
+    return s;
+  }
+  function rank(title, rows, empty) {
+    const c = el('div', 'card'); c.append(el('h3', '', title));
+    if (!rows.length) { c.append(el('p', 'note', empty)); return c; }
+    const max = Math.max(1, ...rows.map((r) => r.n)), ul = el('ul', 'rank');
+    for (const r of rows) { const li = el('li'), bar = el('i'); bar.style.width = (100 * r.n / max) + '%'; li.append(bar, el('span', '', r.name), el('b', '', num(r.n))); ul.append(li); }
+    c.append(ul); return c;
+  }
+  async function loadVisits(days) {
+    vLoaded = true;
+    document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.d === String(days))));
+    $('#vbody').replaceChildren(...skeleton([92, 260, 220]));
+    try {
+      const r = await fetch('/admin/api/visits?days=' + days, { headers: { accept: 'application/json' } });
+      const v = await r.json();
+      if (v.off) { $('#vbody').replaceChildren(el('p', 'empty', 'تقرير الزيارات محتاج مفتاح القراءة من GoatCounter (GOATCOUNTER_TOKEN).')); return; }
+      if (!r.ok) throw new Error(r.status);
+      const a = v.actions || {}, sent = a['form-submit'] || 0;
+      const kpis = el('div', 'kpis');
+      kpis.append(...[
+        ['زيارة', num(v.visits), '#33bdf2', 'آخر ' + days + ' يوم'],
+        ['ضغطات واتساب', num(a['whatsapp-click']), '#34d3a9'],
+        ['بدأوا يملوا الفورم', num(a['form-start']), '#f2b134'],
+        ['طلبات اتبعتت', num(sent), '#a78bfa', v.visits ? 'تحويل ' + (100 * sent / v.visits).toFixed(1) + '%' : ''],
+        ['ردود ماريو', num(a['mario-ai-reply']), '#2f7cf6'],
+      ].map(kpi));
+      const ch = el('div', 'card chart'); ch.style.marginTop = '12px'; ch.append(el('h3', '', 'الزيارات كل يوم'), chart(v.daily || []));
+      const grid = el('div', 'grid2');
+      grid.append(
+        rank('أكتر الصفحات زيارة', (v.pages || []).map((p) => ({ name: p.path, n: p.n })), 'لسه مفيش زيارات.'),
+        rank('جايين منين', (v.refs || []).map((x) => ({ name: x.name || 'دخلوا مباشر', n: x.n })), 'لسه مفيش بيانات.'),
+        rank('البلاد', v.places || [], 'لسه مفيش بيانات.'),
+        rank('اللي عملوه في الموقع', Object.entries(a).sort((x, y) => y[1] - x[1]).map(([k, n]) => ({ name: ACT[k] || k, n })), 'لسه مفيش ضغطات.'),
+      );
+      $('#vbody').replaceChildren(kpis, ch, grid);
+    } catch (e) {
+      $('#vbody').replaceChildren(el('p', 'err', 'مقدرتش أجيب الزيارات من GoatCounter. جرّب تاني بعد دقيقة.'));
+    }
+  }
+  document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => loadVisits(Number(b.dataset.d)); });
+
   load();
 })();
 </script>

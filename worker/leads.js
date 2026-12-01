@@ -2,6 +2,7 @@
 // the admin page. Only the site may add a lead; only a signed-in admin (access.js) may read, update or delete one.
 import { adminEmail } from './access.js';
 import { adminPage } from './admin-page.js';
+import { visits } from './visits.js';
 
 const STATUSES = ['new', 'contacted', 'proposal', 'won', 'lost'];
 const FIELDS = { name: [2, 120], company: [2, 160], phone: [8, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
@@ -43,7 +44,7 @@ export async function admin(request, env, url) {
   if (!email) return new Response('Not allowed', { status: 403, headers: { 'cache-control': 'no-store' } });
   if (url.pathname === '/admin' || url.pathname === '/admin/') {
     const nonce = crypto.randomUUID().replace(/-/g, '');
-    return new Response(adminPage(nonce, env.GOATCOUNTER_URL || ''), {
+    return new Response(adminPage(nonce, env.GOATCOUNTER_SITE ? `https://${env.GOATCOUNTER_SITE}.goatcounter.com` : ''), {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
@@ -52,6 +53,10 @@ export async function admin(request, env, url) {
         'referrer-policy': 'no-referrer',
       },
     });
+  }
+  if (url.pathname === '/admin/api/visits' && request.method === 'GET') {
+    const days = url.searchParams.get('days') === '30' ? 30 : 7;
+    try { return reply(await visits(env, days), 200); } catch (e) { return reply({ error: 'goatcounter', status: e.status || 0 }, 502); }
   }
   if (!env.DB) return reply({ error: 'no database' }, 503);
   if (url.pathname === '/admin/api/leads' && request.method === 'GET') {
