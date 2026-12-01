@@ -34,7 +34,7 @@ The published files are built from `src/`; do not edit them by hand.
 - `src/copy/articles.{en,ar}.mjs`: articles
 - `src/layout.mjs`: head, header, footer, icons, and the `GOATCOUNTER` analytics switch
 - `src/page.mjs` (home), `src/pages.mjs` (services, industries, case studies, about, contact, privacy), `src/extra.mjs` (AI + ERP, Egypt, pricing, tools, insights), `src/websites.mjs`, `src/art.mjs` (illustrations)
-- `src/app.js`: home page script (demos, Mario, quick form, solution finder); `src/web.js`: every other page (menu, project form, filters, AI demo, tools, click tracking)
+- `src/app.js`: home page script (demos, Mario, solution finder); the home page has no form of its own and leads to the one project form on the contact page; `src/web.js`: every other page (menu, project form, filters, AI demo, tools, click tracking)
 - `src/css/`: styles; `pages.css` holds everything added in the redesigns
 
 ```bash
@@ -65,9 +65,9 @@ sent anywhere. GoatCounter is free and sets no cookies.
 | `cta-primary:<page>` | A button leading to the contact page is clicked |
 | `whatsapp-click:<page>` | Any WhatsApp link or Mario's WhatsApp button is clicked |
 | `email-click:<page>` | Any email link or Mario's email button is clicked |
-| `form-start:<page>` | First interaction with the contact form or the home form, once per page visit |
-| `form-submit:<page>` | Only after Web3Forms confirms the message was received (`src/web.js`, `src/app.js`) |
-| `form-error:<page>` | The send failed (`src/web.js`, `src/app.js`) |
+| `form-start:<page>` | First interaction with the contact form, once per page visit |
+| `form-submit:<page>` | Only after Web3Forms confirms the message was received (`src/web.js`) |
+| `form-error:<page>` | The send failed, or got no answer within 20 seconds (`src/web.js`) |
 | `service-view:<page>` | A solution page has loaded |
 | `case-study-open:<page>` | A case study page has loaded |
 | `demo-open:<demo>` | A demo is opened on the home page or started on the AI agents page |

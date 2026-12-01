@@ -2,6 +2,7 @@
 // languages on phone and desktop widths. Run with `npm test` after `npm run build`.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -79,28 +80,19 @@ for (const path of ['/', '/ar/']) {
     }
 
     if (width === 390) {
-      // the honeypot stops bots, a person's message is sent with all fields
-      await page.evaluate(() => { document.querySelector('#fHoney').value = 'http://spam.example'; });
-      await page.fill('#fName', 'Smoke test');
-      await page.fill('#fPhone', '+201000000000');
-      await page.fill('#fProblem', 'Testing the form');
-      await page.click('#send');
-      await page.waitForTimeout(400);
-      if (sent) fail(where, 'form sent although the hidden bot field was filled');
-      await page.reload({ waitUntil: 'load' });
-      await page.fill('#fName', 'Smoke test');
-      await page.fill('#fPhone', '+201000000000');
-      await page.fill('#fEmail', 'test@example.com');
-      await page.fill('#fProblem', 'Testing the form');
-      // sends in the first 3 seconds after loading are treated as bots
-      while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
-      await page.click('#send');
-      await page.waitForTimeout(800);
-      if (!sent) fail(where, 'form did not send');
-      else for (const f of ['access_key', 'name', 'phone', 'email', 'message', 'subject'])
-        if (!sent[f]) fail(where, `form sent without ${f}`);
-      const okShown = await page.evaluate(() => { const s = document.querySelector('#fStatus'); return s && !s.hidden && s.classList.contains('ok'); });
-      if (!okShown) fail(where, 'no success message after sending');
+      // one project form on the site: the home page has none of its own and leads to the contact page,
+      // and what the visitor wrote to Mario arrives there as the description
+      if (await page.locator('form[action*="web3forms"]').count()) fail(where, 'home page has its own project form');
+      if (!(await page.getAttribute('#contact .hp-final .s-btn.primary', 'href')).endsWith('/contact/')) fail(where, 'home contact button does not lead to the contact page');
+      // Mario steps aside on phones while the hero is on screen or the reader scrolls down; open him directly
+      await page.evaluate(() => document.querySelector('#mbtn').click());
+      await page.waitForSelector('#mchips [data-act]'); // his greeting has finished
+      await page.fill('#mtext', 'zzqx 4711 qwv');
+      await page.press('#mtext', 'Enter');
+      await page.click('#mchips [data-act="contact:-1"]');
+      await page.waitForURL('**/contact/');
+      if (!(await page.inputValue('#cDesc')).includes('zzqx 4711 qwv')) fail(where, 'what the visitor wrote to Mario did not reach the contact form');
+      if (await page.evaluate(() => sessionStorage.getItem('mk-desc'))) fail(where, 'Mario note kept after it was used');
     }
 
     if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
@@ -246,6 +238,68 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
   }
 }
 
+// contact form, case by case, in both languages, against a mocked Web3Forms (the real endpoint is never called)
+for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]]) {
+  const where = `${pre}/contact/ form @${width}`;
+  const page = await browser.newPage({ viewport: { width, height: 844 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let mode = 'ok', calls = 0, body = null;
+  await page.route('https://api.web3forms.com/**', async (r) => {
+    calls++; body = JSON.parse(r.request().postData() || '{}');
+    if (mode === 'offline') return r.abort('internetdisconnected');
+    if (mode === 'slow') await new Promise((res) => setTimeout(res, 600));
+    await r.fulfill({ status: mode === 'down' ? 500 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: mode === 'down' ? '{"success":false}' : '{"success":true}' });
+  });
+  await page.goto(`${base}${pre}/contact/?need=erp-odoo`, { waitUntil: 'load' });
+  // a valid ?need= preselects the service; the visitor can still change it
+  if ((await page.inputValue('#cNeed')) !== 'erp-odoo') fail(where, 'service not preselected from the link');
+  const valid = { '#cName': 'Form Test', '#cCompany': 'Test Co', '#cPhone': '+20 100 000 0000', '#cDesc': 'Testing every case of the form' };
+  const fillValid = async () => { for (const [k, v] of Object.entries(valid)) await page.fill(k, v); await page.selectOption('#cNeed', 'not-sure'); };
+  const submit = async () => { await page.click('#pjForm button[type=submit]'); await page.waitForTimeout(250); };
+  while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
+  // each required field missing on its own: an error next to it, focus moves there, nothing is sent
+  for (const [sel, err] of [['#cName', 'eCName'], ['#cCompany', 'eCCompany'], ['#cPhone', 'eCPhone'], ['#cNeed', 'eCNeed'], ['#cDesc', 'eCDesc']]) {
+    await fillValid();
+    if (sel === '#cNeed') await page.selectOption(sel, ''); else await page.fill(sel, '');
+    await submit();
+    if (!(await page.textContent('#' + err))) fail(where, `no error when ${sel} is empty`);
+    if ((await page.getAttribute(sel, 'aria-invalid')) !== 'true') fail(where, `${sel} not marked invalid`);
+    if (!(await page.evaluate((s) => document.activeElement === document.querySelector(s), sel))) fail(where, `focus not moved to ${sel}`);
+  }
+  // a wrong phone and a wrong optional email are caught; the email error opens "More details"
+  await fillValid(); await page.fill('#cPhone', '12ab'); await submit();
+  if (!(await page.textContent('#eCPhone'))) fail(where, 'short phone number accepted');
+  await fillValid(); await page.click('#pjForm details.more summary'); await page.fill('#cEmail', 'not-an-email');
+  await page.click('#pjForm details.more summary'); await submit();
+  if (!(await page.textContent('#eCEmail')) || !(await page.evaluate(() => document.querySelector('#cEmail').closest('details').open))) fail(where, 'invalid email accepted or hidden');
+  if (calls) fail(where, `an invalid form was sent ${calls} times`);
+  // no connection: failure message, details kept, WhatsApp fallback carries them
+  await page.fill('#cEmail', ''); mode = 'offline'; await submit();
+  await page.waitForSelector('#pjStatus.bad', { timeout: 5000 }).catch(() => fail(where, 'no error message when offline'));
+  if ((await page.inputValue('#cDesc')) !== valid['#cDesc']) fail(where, 'details lost when offline');
+  const wa = await page.getAttribute('#pjStatus a.fs-wa', 'href').catch(() => null);
+  if (!wa || !decodeURIComponent(wa).includes(valid['#cDesc'])) fail(where, 'no WhatsApp fallback when offline');
+  // a double click sends once; the button is disabled while sending; success only after the endpoint confirms
+  mode = 'slow'; calls = 0;
+  await page.fill('#cEmail', 'test@example.com');
+  for (const [sel, v] of [['#cIndustry', 1], ['#cBranches', 2], ['#cSystem', 1], ['#cTime', 1]]) await page.selectOption(sel, { index: v });
+  await page.dblclick('#pjForm button[type=submit]');
+  if (!(await page.isDisabled('#pjForm button[type=submit]'))) fail(where, 'button not disabled while sending');
+  if (await page.locator('#pjStatus.ok').isVisible()) fail(where, 'success shown before the endpoint answered');
+  await page.waitForSelector('#pjStatus.ok', { timeout: 5000 }).catch(() => fail(where, 'no success message'));
+  if (calls !== 1) fail(where, `double click sent ${calls} requests`);
+  for (const k of ['email', 'industry', 'branches', 'current_system', 'timeline']) if (!body || !body[k]) fail(where, `optional ${k} not sent when filled`);
+  if (body && body.solution !== 'not-sure') fail(where, 'the visitor’s own service choice was overridden');
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
+  // an unknown ?need= is ignored
+  await page.goto(`${base}${pre}/contact/?need=%22%3E%3Cb%3Ex`, { waitUntil: 'load' });
+  if ((await page.inputValue('#cNeed')) !== '') fail(where, 'unknown service in the link was selected');
+  if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
+  await page.close();
+}
+
 // analytics: a mocked GoatCounter records every event; each action must count exactly once and carry no personal data
 {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 820 } });
@@ -268,8 +322,6 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
   await expectOnce('demo-open:retail', 'home demo card');
   await page.click('#tabs .tab[data-k="hr"]'); await settle();
   await expectOnce('demo-open:hr', 'home demo tab');
-  await page.focus('#fName'); await page.focus('#fProblem'); await settle();
-  await expectOnce('form-start:/', 'home form');
   await page.click('#heroWa'); await settle();
   await expectOnce('whatsapp-click:/', 'home WhatsApp');
   await page.click('#hero .s-btn.primary'); await page.waitForURL('**/contact/'); await page.waitForLoadState('load');
@@ -306,13 +358,13 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
   for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (/goatcounter\.com|gc\.zgo\.at/.test(await readFile(join(root, p), 'utf8'))) fail(p, 'GoatCounter is switched on without an owner code');
 }
 
-// home: five steps, five questions closed by default, each opening and closing from the keyboard
+// home: five steps, four questions closed by default, each opening and closing from the keyboard
 for (const path of ['/', '/ar/']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + path, { waitUntil: 'load' });
   if ((await page.locator('#how .hp-how li').count()) !== 5) fail(path, 'how-we-work strip does not have 5 steps');
   const faq = page.locator('#faq .s-faq details');
-  if ((await faq.count()) !== 5) fail(path, `${await faq.count()} home questions, expected 5`);
+  if ((await faq.count()) !== 4) fail(path, `${await faq.count()} home questions, expected 4`);
   if (await page.locator('#faq .s-faq details[open]').count()) fail(path, 'a home question is open by default');
   await page.focus('#faq summary');
   await page.keyboard.press('Enter');
@@ -330,22 +382,57 @@ for (const path of ['/', '/ar/']) {
   await page.close();
 }
 
-// every WhatsApp link on a solution or industry page opens with that page's own message; home and contact keep the general one
+// WhatsApp, every page the build wrote (found on disk): one number, the one in src/layout.mjs, and always an
+// opening message. Home and contact use the general one; each solution, industry and case study page has its own,
+// in the page's language, used by every WhatsApp link on that page.
+const { WA } = await import(new URL('../src/layout.mjs', import.meta.url));
+const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img']);
+const routes = (dir = '') => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory()
+  ? (skipDirs.has(e.name) ? [] : routes(dir + e.name + '/')) : e.name === 'index.html' ? ['/' + dir] : []);
+const allRoutes = routes();
+const inSitemap = ((await readFile(join(root, 'sitemap.xml'), 'utf8')).match(/<loc>/g) || []).length;
+if (allRoutes.length !== inSitemap) fail('routes', `${allRoutes.length} pages on disk, ${inSitemap} in the sitemap`);
 const waTexts = (html) => [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map((m) => { const u = new URL(m[1].replace(/&amp;/g, '&')); return [u.pathname, u.searchParams.get('text')]; });
-for (const [lang, pre] of [['en', ''], ['ar', '/ar']]) {
-  const s = (await import(new URL(`../src/copy/site.${lang}.mjs`, import.meta.url))).default;
-  const pages = [...s.solutions.map((x) => [`${pre}/solutions/${x.slug}/`, x.wa]), ...s.industries.map((d) => [`${pre}/industries/${d.id}/`, d.wa]), [pre + '/', null], [pre + '/contact/', s.waHello]];
-  const seen = new Set();
-  for (const [p, want] of pages) {
-    const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
-    if (!links.length) fail(p, 'no WhatsApp link');
-    if (new Set(links.map(([n]) => n)).size !== 1) fail(p, 'WhatsApp links go to different numbers');
-    if (want === null) { if (!links.some(([, x]) => x === s.waHello)) fail(p, 'home lost the general WhatsApp message'); continue; }
-    const texts = links.map(([, x]) => x).filter(Boolean);
-    if (!texts.length || texts.some((x) => x !== want)) fail(p, 'WhatsApp message is not the page’s own: ' + JSON.stringify([...new Set(texts)]));
-    if (!p.endsWith('/contact/')) { if (seen.has(want)) fail(p, 'WhatsApp message reused from another page'); seen.add(want); }
+const hello = {};
+for (const lang of ['en', 'ar']) hello[lang] = (await import(new URL(`../src/copy/site.${lang}.mjs`, import.meta.url))).default.waHello;
+const own = new Map();
+for (const p of allRoutes) {
+  const lang = p.startsWith('/ar/') ? 'ar' : 'en';
+  const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
+  if (!links.length) { if (!p.endsWith('/websites/')) fail(p, 'no WhatsApp link'); continue; }
+  if (links.some(([n]) => n !== '/' + WA)) fail(p, 'a WhatsApp link goes to another number');
+  const texts = links.map(([, x]) => x);
+  if (texts.some((x) => !x)) fail(p, 'a WhatsApp link opens without a message');
+  if (texts.some((x) => x && /[\u0600-\u06FF]/.test(x) !== (lang === 'ar'))) fail(p, 'a WhatsApp message is not in the page language');
+  const bare = p.replace(/^\/ar/, '');
+  if (bare === '/' || bare === '/contact/') { if (texts.some((x) => x !== hello[lang])) fail(p, 'home and contact must use the general WhatsApp message'); continue; }
+  if (/^\/(solutions|industries|projects)\/[^/]+\/$/.test(bare)) {
+    if (new Set(texts).size !== 1 || texts[0] === hello[lang]) fail(p, 'WhatsApp message is not the page’s own: ' + JSON.stringify([...new Set(texts)]));
+    if (own.has(texts[0])) fail(p, 'WhatsApp message reused from ' + own.get(texts[0]));
+    own.set(texts[0], p);
   }
 }
+
+// content: one project form, no unconfirmed promises, Arabic and English pages built alike
+const claims = [/reply within|respond within|within \d+ (hours?|working days?)|response times?/i, /is always yours|stays yours|belongs to (you|the client)|software you own/i,
+  /hosting you choose|your own server|chosen hosting/i, /support after (launch|go-live)|after go-live|support period|support agreement/i,
+  /ملكك|ملكاً للعميل|استضافة (تختارها|يختارها)|دعم بعد التشغيل|ويدعموه|ويدعموها|أوقات رد|مواعيد الرد|خلال \d+ ساع/];
+for (const p of allRoutes) {
+  if (/\/insights\/./.test(p)) continue; // articles give general advice, not company commitments
+  const html = await readFile(join(root, p, 'index.html'), 'utf8');
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+  for (const re of claims) { const m = text.match(re); if (m) fail(p, `unconfirmed promise "${m[0]}"`); }
+  if (/[\u2013\u2014]/.test(text)) fail(p, 'dash in published copy');
+  const forms = (html.match(/action="https:\/\/api\.web3forms\.com/g) || []).length;
+  if (forms !== (/^(\/ar)?\/contact\/$/.test(p) ? 1 : 0)) fail(p, `${forms} project forms`);
+  if (!p.startsWith('/ar/')) {
+    const twin = await readFile(join(root, 'ar', p, 'index.html'), 'utf8').catch(() => null);
+    if (!twin) { fail(p, 'no Arabic twin'); continue; }
+    const shape = (h) => ['<details', '<h2', 'wa.me/', 'name="', 'class="s-btn primary'].map((k) => h.split(k).length - 1).join(',');
+    if (shape(html) !== shape(twin)) fail(p, `Arabic twin differs in structure (${shape(html)} vs ${shape(twin)})`);
+  }
+}
+if (allRoutes.filter((p) => p.startsWith('/ar/')).length * 2 !== allRoutes.length) fail('routes', 'English and Arabic page counts differ');
 
 await browser.close();
 server.close();

@@ -17,6 +17,8 @@
     const status = $('#pjStatus'), btn = $('button[type=submit]', form), btnText = $('span', btn), d = form.dataset;
     const need = new URLSearchParams(location.search).get('need');
     if (need && $(`#cNeed option[value="${CSS.escape(need)}"]`)) $('#cNeed').value = need;
+    // what the visitor told Mario on the home page (sessionStorage, this visit only) starts the description
+    try { const m = sessionStorage.getItem('mk-desc'); if (m && !$('#cDesc').value) $('#cDesc').value = m; sessionStorage.removeItem('mk-desc'); } catch {}
     const say = (cls, text) => { status.className = 'fstatus ' + cls; status.textContent = text; status.hidden = false; status.focus(); };
     // the five required fields, then the optional email (checked only when filled in)
     const checks = [
@@ -65,9 +67,11 @@
       const label = btnText.textContent;
       btnText.textContent = d.sending;
       try {
-        // same JSON request as the home page form, which is proven to deliver; empty optional fields are left out
+        // JSON request to Web3Forms; empty optional fields are left out
         const data = Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== ''));
-        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+        // a request that hangs fails after 20 seconds, so the WhatsApp fallback always appears
+        const signal = window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined;
+        const r = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal });
         const j = await r.json().catch(() => ({}));
         // only a confirmed success from Web3Forms counts as sent
         if (!r.ok || !(j.success === true || j.success === 'true')) throw new Error(j.message || r.status);

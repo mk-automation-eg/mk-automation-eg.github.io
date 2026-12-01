@@ -148,21 +148,7 @@ export default {
   cP: 'Tell us about your company and the problem you face, and we’ll help you choose the right technical solution.',
   mailUs: 'Email us',
   fullBrief: 'Tell us about your project',
-  fullBriefP: 'Industry, solution and budget in one form',
-  subject: 'New request from the MK Automation website',
-  f: {
-    name: 'Your name',
-    phone: 'WhatsApp or mobile',
-    email: 'Email',
-    help: 'A WhatsApp number or an email is enough for us to reply.',
-    problem: 'What is slowing your business down?',
-    more: 'Add company and what you need (optional)',
-    company: 'Company',
-    need: 'What do you need?',
-    send: 'Send your message',
-    small: 'Prefer your own email app? Write to us at',
-    copy: 'Copy',
-  },
+  fullBriefP: 'Your company, the service you need and your main challenge, in one form',
   m: {
     close: 'Close',
     mario: 'Mario',
@@ -201,10 +187,6 @@ export default {
     [
       'Can your solutions work with our existing systems?',
       'Usually yes. We connect your ERP, CRM, point of sale, devices and partners so data is entered once and stays consistent. If you already have a system, we review it first and tell you honestly whether to extend it or replace it.',
-    ],
-    [
-      'Who owns the data?',
-      'Your business data is always yours. The system can run on your own server or on hosting you choose. Ownership and licensing of any custom code are defined in the project agreement before we start.',
     ],
     [
       'What does the project cost include?',
