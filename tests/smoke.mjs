@@ -330,6 +330,40 @@ for (const path of ['/', '/ar/']) {
   await page.close();
 }
 
+// Mario: with the AI Worker switched on he answers from it and keeps the conversation; when it fails he falls back
+// to his built-in replies. The Worker is mocked; MARIO_API stays empty in the published site until the owner sets it.
+for (const path of ['/', '/ar/']) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
+  let mode = 'ok', got = null;
+  await ctx.route('https://mario.test/**', (r) => {
+    got = JSON.parse(r.request().postData());
+    return mode === 'ok'
+      ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply: 'رد تجريبي <b>من غير HTML</b>' }) })
+      : r.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":"unavailable"}' });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + path, { waitUntil: 'load' });
+  if (await page.getAttribute('#mario', 'data-api')) fail(path, 'Mario AI is switched on in the published build');
+  await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
+  await page.click('#mbtn');
+  await page.fill('#mtext', 'عندي 5 فروع ومحتاج نظام مخزون');
+  await page.press('#mtext', 'Enter');
+  await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm:not(.me):not(.typing)')].some((m) => m.textContent.includes('رد تجريبي')), null, { timeout: 8000 }).catch(() => fail(path, 'Mario did not show the AI reply'));
+  if (!got || got.messages.at(-1).content !== 'عندي 5 فروع ومحتاج نظام مخزون') fail(path, 'Mario did not send the question');
+  if (await page.locator('#mmsgs b').count()) fail(path, 'Mario rendered HTML from the AI reply');
+  await page.fill('#mtext', 'وكام بياخد وقت؟');
+  await page.press('#mtext', 'Enter');
+  await page.waitForTimeout(1500);
+  if (!got || got.messages.length !== 3 || got.messages[1].role !== 'assistant') fail(path, 'Mario did not keep the conversation');
+  mode = 'down';
+  const before = await page.locator('#mmsgs .mm:not(.me)').count();
+  await page.fill('#mtext', 'demo');
+  await page.press('#mtext', 'Enter');
+  await page.waitForTimeout(2500);
+  if ((await page.locator('#mmsgs .mm:not(.me):not(.typing)').count()) <= before) fail(path, 'Mario gave no answer when the AI was down');
+  await ctx.close();
+}
+
 // every WhatsApp link on a solution or industry page opens with that page's own message; home and contact keep the general one
 const waTexts = (html) => [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map((m) => { const u = new URL(m[1].replace(/&amp;/g, '&')); return [u.pathname, u.searchParams.get('text')]; });
 for (const [lang, pre] of [['en', ''], ['ar', '/ar']]) {

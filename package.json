@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/mario-worker.mjs && node tests/smoke.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.10",
