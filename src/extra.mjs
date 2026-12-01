@@ -54,8 +54,8 @@ export function aiErpPage(s, e, opts) {
   <section class="s-sec" id="faq" aria-labelledby="faq-h">
     <div class="s-wrap"><div class="s-head"><h2 id="faq-h">${a.faqH}</h2></div>${faqBlock(a.faq)}</div>
   </section>
-  ${endCta(s, { btn: a.cta, need: 'ai-agents' })}`;
-  return page(s, a.path, { title: a.title, desc: a.desc, ld }, main, opts);
+  ${endCta(s, { btn: a.cta, need: 'ai-agents', wa: a.wa })}`;
+  return page(s, a.path, { title: a.title, desc: a.desc, ld, wa: a.wa }, main, opts);
 }
 
 // ------------------------------------------------------------------ Egypt
@@ -101,9 +101,8 @@ export function pricingPage(s, e, opts) {
   ${sec('drv-h', '', r.driversH, `<ul class="pg-caps">${r.drivers.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
   ${sec('cost-h', '', r.costsH, `<table class="cost-t"><tbody>${r.costs.map(([h, p]) => `<tr><th scope="row">${h}</th><td>${p}</td></tr>`).join('')}</tbody></table>`, true)}
   <section class="s-sec" aria-labelledby="how-h">
-    <div class="s-wrap ind-two">
+    <div class="s-wrap">
       <div><h2 id="how-h">${r.howH}</h2><ol class="ct-next">${r.how.map((x) => `<li>${x}</li>`).join('')}</ol></div>
-      <div><h2>${r.supportH}</h2><p class="pr-sup">${r.supportP}</p></div>
     </div>
   </section>
   ${sec('eng-h', s.engKicker, s.engH, `<ul class="eng">${s.eng.map((x) => `<li><span class="s-ico">${icon(x.k)}</span><h3>${x.h}</h3><dl><dt>${s.engWho}</dt><dd>${x.who}</dd><dt>${s.engInc}</dt><dd>${x.inc}</dd><dt>${s.engGet}</dt><dd>${x.get}</dd><dt>${s.engHow}</dt><dd>${x.how}</dd></dl></li>`).join('')}</ul>`, true, s.engP)}

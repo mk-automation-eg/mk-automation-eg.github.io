@@ -2,9 +2,9 @@
 // so both languages always have the same structure. Home text lives in src/copy/{en,ar}.mjs,
 // text shared with the inner pages in src/copy/site.{en,ar}.mjs.
 // src/app.js drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
-// tabs, dpanel, dinfo, dstage, contact, askForm and its fields, mario, nav, menuBtn, lang).
+// tabs, dpanel, dinfo, dstage, contact, mario, nav, menuBtn, lang). The home page has no form; it leads to /contact/.
 import { readFileSync } from 'node:fs';
-import { SITE, WA, MAIL, PHONE, FORM_KEY, MARIO_API, esc, waLink, href, icon, waSvg, sendSvg, head, header, footer, orgLd } from './layout.mjs';
+import { SITE, WA, MAIL, PHONE, MARIO_API, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
 import { indCard, projStory, faqBlock } from './pages.mjs';
 
 const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
@@ -252,37 +252,12 @@ ${header(s, '/')}
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${c.cBtn}</a>
           <a class="s-btn ghost" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
-        <ul class="s-reach">
-          <li><a href="${waLink(s.waHello)}" target="_blank" rel="noopener"><span class="ri wa">${waSvg}</span><span><b>${s.waTalk}</b><small><bdi dir="ltr">${PHONE}</bdi></small></span></a></li>
-          <li><a href="mailto:${MAIL}"><span class="ri">${icon('mail')}</span><span><b>${c.mailUs}</b><small><bdi dir="ltr">${MAIL}</bdi></small></span></a></li>
-          <li><a href="${href(s.lang, '/contact/')}"><span class="ri">${icon('case')}</span><span><b>${c.fullBrief}</b><small>${c.fullBriefP}</small></span></a></li>
-        </ul>
       </div>
-      <form class="form" id="askForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
-        <input type="hidden" name="access_key" value="${FORM_KEY}">
-        <input type="hidden" name="subject" id="fSubj" value="${esc(c.subject)}">
-        <input type="hidden" name="from_name" value="MK Automation website">
-        <div class="sr" aria-hidden="true"><label for="fHoney">Leave this empty</label><input type="text" name="botcheck" id="fHoney" tabindex="-1" autocomplete="off"></div>
-        <div class="fstatus" id="fStatus" role="status" tabindex="-1" hidden></div>
-        <div class="field"><label for="fName">${c.f.name}</label><input id="fName" name="name" autocomplete="name" aria-describedby="eName"><span class="ferr" id="eName"></span></div>
-        <div class="row">
-          <div class="field"><label for="fPhone">${c.f.phone}</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" aria-describedby="ePhone hContact"><span class="ferr" id="ePhone"></span></div>
-          <div class="field"><label for="fEmail">${c.f.email}</label><input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" aria-describedby="eEmail hContact"><span class="ferr" id="eEmail"></span></div>
-        </div>
-        <p class="fhelp" id="hContact">${c.f.help}</p>
-        <div class="field"><label for="fProblem">${c.f.problem}</label><textarea id="fProblem" name="message" maxlength="1500" aria-describedby="eProblem"></textarea><span class="ferr" id="eProblem"></span></div>
-        <details class="more">
-          <summary>${c.f.more}</summary>
-          <div class="field"><label for="fCompany">${c.f.company}</label><input id="fCompany" name="company" autocomplete="organization"></div>
-          <fieldset class="field"><legend>${c.f.need}</legend><div class="pills" id="pills"></div></fieldset>
-        </details>
-        <p class="fhelp">${s.form.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>
-        <div class="sendrow">
-          <button class="btn primary" id="send" type="submit">${sendSvg}<span id="sendL">${c.f.send}</span></button>
-          <a class="btn wa" id="sendWa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${waSvg}<span>${s.waTalk}</span></a>
-        </div>
-        <p class="small"><span>${c.f.small}</span> <a href="mailto:${MAIL}" id="mailTxt">${MAIL}</a><button type="button" class="copy" id="copyMail">${c.f.copy}</button></p>
-      </form>
+      <ul class="s-reach">
+        <li><a href="${waLink(s.waHello)}" target="_blank" rel="noopener"><span class="ri wa">${waSvg}</span><span><b>${s.waTalk}</b><small><bdi dir="ltr">${PHONE}</bdi></small></span></a></li>
+        <li><a href="mailto:${MAIL}"><span class="ri">${icon('mail')}</span><span><b>${c.mailUs}</b><small><bdi dir="ltr">${MAIL}</bdi></small></span></a></li>
+        <li><a href="${href(s.lang, '/contact/')}"><span class="ri">${icon('case')}</span><span><b>${c.fullBrief}</b><small>${c.fullBriefP}</small></span></a></li>
+      </ul>
     </div>
   </section>
 </main>

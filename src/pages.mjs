@@ -244,6 +244,7 @@ export function caseStudyPage(s, p, opts) {
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]]),
     { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1), mainEntityOfPage: SITE + pjHref(s, p.id).slice(1), datePublished: '2026-11-30', dateModified: '2026-11-30', image: SITE + s.og, about: p.sol.map((k) => solBy(s, k).name) }] };
   const others = s.projects.filter((q) => q !== p && q.sol.some((k) => p.sol.includes(k))).slice(0, 3);
+  const wa = s.waCase.replace('{name}', p.name);
   const links = [
     p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemoSample}</a>` : '',
     p.code ? `<a class="s-btn ghost" href="${p.code}" target="_blank" rel="noopener">${s.pjCode}</a>` : '',
@@ -256,7 +257,7 @@ export function caseStudyPage(s, p, opts) {
     [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
     [s.pjInteg, p.integ && p.integ.length ? `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.pjNoInteg}</p>`],
   ];
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], `${p.indName} · ${s.pjStatus[p.status]}`, p.name, p.summary, ctas(s, links, '', s.ctaCase))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], `${p.indName} · ${s.pjStatus[p.status]}`, p.name, p.summary, ctas(s, links, '', s.ctaCase, wa))}
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
     <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
@@ -266,18 +267,18 @@ export function caseStudyPage(s, p, opts) {
         <h2 class="cs-h" id="ov-h">${s.pjOverview}</h2>
         ${story.map(([h, body], i) => `<div class="cs-step"><span>${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3>${body}</div>`).join('')}
       </div>
-      <aside class="cs-side">
+      <div class="cs-side">
         <h3>${s.pjFilterInd}</h3><p>${p.indName}</p>
         <h3>${s.pjResult}</h3>${p.results.length ? `<ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p>${s.pjNoResult}</p>`}
         <h3>${s.pjTech}</h3><p class="pj-tech">${p.tech.map((x) => `<bdi>${x}</bdi>`).join('')}</p>
         <h3>${s.pjRelated}</h3><ul class="cs-sols">${p.sol.map((k) => `<li><a href="${solHref(s, k)}">${solBy(s, k).short}</a></li>`).join('')}</ul>
-      </aside>
+      </div>
     </div>
   </section>
   ${p.arch ? sec('arch-h', '', s.pjArch, archDiagram(p.arch), true) : ''}
   ${others.length ? sec('more-h', '', s.pjMore, `<ul class="pj-grid">${others.map((q) => projCard(s, q)).join('')}</ul>`) : ''}
-  ${endCta(s, { btn: s.ctaCase })}`;
-  return page(s, path, { title: `${p.name} | ${s.pjKicker} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld }, main, opts);
+  ${endCta(s, { btn: s.ctaCase, wa })}`;
+  return page(s, path, { title: `${p.name} | ${s.pjKicker} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld, wa }, main, opts);
 }
 
 // ------------------------------------------------------------------ about
@@ -301,7 +302,7 @@ export function aboutPage(s, opts) {
       <ol class="s-steps pg-steps six">
         ${s.process.map(([h, p, g]) => `<li><h3>${h}</h3><p>${p}</p><p class="st-get">${g}</p></li>`).join('')}
       </ol>
-      <ul class="pg-feats four">${s.abHow.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
+      <ul class="pg-feats">${s.abHow.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
     </div>
   </section>
   <section class="s-sec alt" aria-labelledby="lead-h">

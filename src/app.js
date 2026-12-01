@@ -3667,252 +3667,19 @@
       const r = a[(o + n + a.length) % a.length];
       r.focus(), r.click();
     });
-  const ae = "https://api.web3forms.com/submit",
-    oe = t("#askForm"),
-    se = t("#pills"),
-    ne = t("#send"),
-    re = t("#sendL"),
-    ie = t("#sendWa"),
-    le = t("#fStatus"),
-    de = t("#fName"),
-    ce = t("#fEmail"),
-    he = t("#fPhone"),
-    pe = t("#fCompany"),
-    me = t("#fProblem"),
-    ue = {
-      fName: t("#eName"),
-      fEmail: t("#eEmail"),
-      fPhone: t("#ePhone"),
-      fProblem: t("#eProblem"),
-    },
-    ye = new Set(),
-    be = () => {
-      se.innerHTML = s[n].needs
-        .map(
-          (e, t) =>
-            `<label class="pill"><input type="checkbox" data-i="${t}"${ye.has(t) ? " checked" : ""}><span class="box" aria-hidden="true"></span><span>${e}</span></label>`,
-        )
-        .join("");
-    },
-    ve = () => ({
-      name: de.value.trim(),
-      email: ce.value.trim(),
-      phone: he.value.trim(),
-      company: pe.value.trim(),
-      problem: me.value.trim(),
-      needs: [...ye].sort((e, t) => e - t).map((e) => s[n].needs[e]),
-    }),
-    fe = (e) => `https://wa.me/${a}?text=${encodeURIComponent(s[n].msg(e))}`;
-  function ge() {
-    ie.href = fe(ve());
-  }
-  const we = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function ke(e, t) {
-    const a = ue[e.id];
-    a && (a.textContent = t),
-      t
-        ? e.setAttribute("aria-invalid", "true")
-        : e.removeAttribute("aria-invalid");
-  }
-  function Ae(e, t) {
-    const a = s[n],
-      o = ve();
-    let r = "";
-    return (
-      e === de && (r = o.name ? "" : t ? a.errName : ""),
-      e === ce &&
-        (r =
-          o.email && !we.test(o.email)
-            ? a.errEmail
-            : !t || o.email || o.phone
-              ? ""
-              : a.errContact),
-      e === he &&
-        (r =
-          o.phone && o.phone.replace(/\D/g, "").length < 8 ? a.errPhone : ""),
-      e === me && (r = o.problem ? "" : t ? a.errProblem : ""),
-      ke(e, r),
-      e === ce && r === a.errContact && he.setAttribute("aria-invalid", "true"),
-      e === he &&
-        t &&
-        !o.email &&
-        !o.phone &&
-        he.setAttribute("aria-invalid", "true"),
-      !r
-    );
-  }
-  const $e = "mk-draft";
-  let Me = 0;
-  function Te() {
-    clearTimeout(Me),
-      (Me = setTimeout(() => {
-        try {
-          const e = ve();
-          localStorage.setItem(
-            $e,
-            JSON.stringify({
-              name: e.name,
-              email: e.email,
-              phone: e.phone,
-              company: e.company,
-              problem: e.problem,
-              needs: [...ye],
-            }),
-          );
-        } catch (e) {}
-      }, 400));
-  }
-  try {
-    const e = JSON.parse(localStorage.getItem($e) || "null");
-    e &&
-      ((de.value = e.name || ""),
-      (ce.value = e.email || ""),
-      (he.value = e.phone || ""),
-      (pe.value = e.company || ""),
-      (me.value = e.problem || ""),
-      (e.needs || []).forEach((e) => ye.add(+e)));
-  } catch (e) {}
-  function Se(e, t) {
-    (le.className = "fstatus " + e), (le.innerHTML = t), (le.hidden = !1);
-  }
-  se.addEventListener("change", (e) => {
-    const t = e.target.closest("input[data-i]");
-    if (!t) return;
-    const a = +t.dataset.i;
-    t.checked ? ye.add(a) : ye.delete(a), ge(), Te();
-  }),
-    [de, ce, he, pe, me].forEach((e) => {
-      e.addEventListener("input", () => {
-        ge(),
-          Te(),
-          "true" === e.getAttribute("aria-invalid") && Ae(e),
-          (e !== ce && e !== he) ||
-            ue.fEmail.textContent !== s[n].errContact ||
-            (!ce.value.trim() && !he.value.trim()) ||
-            (ke(ce, ""), Ae(he));
-      }),
-        e.addEventListener("blur", () => {
-          e.value.trim() && Ae(e);
-        });
-    });
-  let xe = !1;
-  oe.addEventListener("submit", async (a) => {
-    if ((a.preventDefault(), xe)) return;
-    const r = s[n],
-      i = [de, ce, he, me].filter((e) => !Ae(e, !0));
-    if (i.length) {
-      const e = (e) =>
-        (oe.querySelector(`label[for="${e.id}"]`) || {}).textContent || e.id;
-      return (
-        Se(
-          "bad",
-          `<b>${r.errSum}</b><ul>${i.map((t) => `<li><a href="#${t.id}" data-f="${t.id}">${e(t)}</a></li>`).join("")}</ul>`,
-        ),
-        void le.focus()
-      );
-    }
-    const l = ve();
-    // a filled hidden field or a send within 3 seconds of loading is a bot; it gets a normal-looking reply
-    if (t("#fHoney").value || performance.now() < 3e3)
-      return void Se("ok", `<b>${r.sentT}</b><span>${r.sentP}</span>`);
-    // one message every 30 seconds from the same tab is plenty for a person
-    if (Date.now() - (window.__mkSent || 0) < 3e4)
-      return void Se("ok", `<b>${r.sentT}</b><span>${r.sentP}</span>`);
-    (xe = !0),
-      (ne.disabled = !0),
-      ne.setAttribute("aria-busy", "true"),
-      (re.textContent = r.sending),
-      (le.hidden = !0);
-    const d = {
-      access_key: "21800f72-f7b8-4ae7-aa43-c5831971986c",
-      subject: r.subjectNew + (l.name ? ": " + l.name : ""),
-      from_name: "MK Automation website",
-      name: l.name,
-      phone: l.phone || "-",
-      company: l.company || "-",
-      needs: l.needs.join(", ") || "-",
-      message: l.problem,
-      page: location.href,
-      language: n,
-      botcheck: !1,
-    };
-    l.email && (d.email = l.email);
-    let c = !1;
+  // the home page has no form of its own: one project form lives on the contact page. What the visitor told
+  // Mario goes with them in sessionStorage for this visit only, and the contact page fills it in.
+  let marioNote = "";
+  const toContact = () => {
     try {
-      const e = new AbortController(),
-        t = setTimeout(() => e.abort(), 2e4),
-        a = await fetch(ae, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(d),
-          signal: e.signal,
-        });
-      clearTimeout(t);
-      const o = await a.json().catch(() => ({}));
-      c = a.ok && (!0 === o.success || "true" === o.success);
+      marioNote ? sessionStorage.setItem("mk-desc", marioNote) : sessionStorage.removeItem("mk-desc");
     } catch (e) {}
-    (xe = !1),
-      (ne.disabled = !1),
-      ne.removeAttribute("aria-busy"),
-      (re.textContent = s[n].send);
-    const h = s[n];
-    c
-      ? (Se("ok", `<b>${h.sentT}</b><span>${h.sentP}</span>`),
-        (window.__mkSent = Date.now()),
-        (me.value = ""),
-        ye.clear(),
-        be(),
-        ge(),
-        (function () {
-          clearTimeout(Me);
-          try {
-            localStorage.removeItem($e);
-          } catch (e) {}
-        })(),
-        at("sent"),
-        mkTrack("form-submit", !0))
-      : (mkTrack("form-error", !0), Se(
-          "bad",
-          `<b>${h.failT}</b><span>${h.failP}</span><div class="alts"><button type="submit" class="btn primary sm">${h.retry}</button><a class="btn ghost sm" href="${((e) => `mailto:${o}?subject=${encodeURIComponent(s[n].subject)}&body=${encodeURIComponent(s[n].msg(e).replace(/\r?\n/g, "\r\n"))}`)(l)}">${h.failMail}</a><a class="btn ghost sm" href="${fe(l)}" target="_blank" rel="noopener">${h.failWa}</a></div>`,
-        )),
-      le.focus({ preventScroll: !0 }),
-      le.scrollIntoView({ behavior: e ? "auto" : "smooth", block: "nearest" });
-  }),
-    le.addEventListener("click", (a) => {
-      const o = a.target.closest("a[data-f]");
-      if (!o) return;
-      a.preventDefault();
-      const s = t("#" + o.dataset.f);
-      s.focus(),
-        s.scrollIntoView({ behavior: e ? "auto" : "smooth", block: "center" });
-    }),
-    ie.addEventListener("click", (e) => {
-      me.value.trim() ||
-        (e.preventDefault(), ke(me, s[n].errProblem), me.focus());
-    }),
-    t("#copyMail").addEventListener("click", (e) => {
-      const a = e.currentTarget,
-        r = () => {
-          (a.textContent = s[n].copied),
-            setTimeout(() => {
-              a.textContent = s[n].copy;
-            }, 1500);
-        },
-        i = () => {
-          const e = document.createRange();
-          e.selectNodeContents(t("#mailTxt"));
-          const a = getSelection();
-          a.removeAllRanges(), a.addRange(e);
-        };
-      try {
-        navigator.clipboard.writeText(o).then(r, i);
-      } catch (e) {
-        i();
-      }
-    });
+    location.href = ("ar" === n ? "/ar" : "") + "/contact/";
+  };
+  // drafts saved by the earlier home form are not kept any more
+  try {
+    localStorage.removeItem("mk-draft");
+  } catch (e) {}
   const Ee = {
       en: {
         name: "Mario",
@@ -3956,7 +3723,7 @@
           a3: ["Under 20", "20 to 100", "100 to 500", "More than 500"],
           msg: (e, t, a) =>
             `Business: ${e}\nTeam size: ${a}\nMain problem: ${t}\n\nWe'd like to hear how you would solve it.`,
-          done: "I've written it into the form for you 👌 Check it and press “Send your message”.",
+          done: "I've written it up for you 👌 I'll take it to the contact form, where you add your details and press “Send your message”.",
           go: "Take me to the form",
         },
         explainOpen: "Open it",
@@ -3981,7 +3748,7 @@
           ops: "Requests handled, tasks shared out, and the manager knew it all before 9:30.",
         },
         fallback:
-          "Good question. I've added it to the contact form so the team can answer it properly. Just press “Send your message”.",
+          "Good question. Tap “Tell us your problem” and I'll take it to the contact form, so the team can answer it properly.",
         n: {
           start: {
             t: "Hi! I'm Mario, your AI assistant from MK Automation 👋 Ask me anything, or pick one:",
@@ -4006,12 +3773,12 @@
             ],
           },
           support: {
-            t: "We stay after launch to fix, adjust and add what you need next, and you talk to the same people who built your system.",
+            t: "What happens after launch depends on your project, so the team answers that directly. Tell us about it and ask.",
             c: [["Talk to a person", "n:human"]],
           },
           data: {
-            t: "Your system runs on your own server or on a cloud you choose, so the data stays yours.",
-            c: [["Why Odoo Community", "goto:#odoo"]],
+            t: "Where the system runs and how your data is handled are agreed for each project. The team can answer that directly.",
+            c: [["Talk to a person", "n:human"]],
           },
           where: {
             t: "We're based in Cairo, Egypt. Email or WhatsApp us and we'll set up a call.",
@@ -4152,7 +3919,7 @@
           a3: ["أقل من 20", "من 20 لـ 100", "من 100 لـ 500", "أكتر من 500"],
           msg: (e, t, a) =>
             `النشاط: ${e}\nحجم الفريق: ${a}\nالمشكلة الأساسية: ${t}\n\nحابين نعرف هتحلوها إزاي.`,
-          done: "كتبتلك الرسالة في الفورم 👌 راجعها واضغط «أرسل رسالتك».",
+          done: "كتبتلك الرسالة 👌 هوديها لفورم التواصل، تكمّل بياناتك وتدوس «ابعت رسالتك».",
           go: "ودّيني للفورم",
         },
         explainOpen: "افتحه",
@@ -4174,7 +3941,7 @@
           ops: "الطلبات خلصت، والمهام اتوزعت، والمدير عرف كل حاجة قبل 9:30.",
         },
         fallback:
-          "سؤال حلو. كتبتهولك في فورم التواصل علشان الفريق يرد عليك بالتفصيل. اضغط «أرسل رسالتك» وخلاص.",
+          "سؤال حلو. دوس «احكِ لنا مشكلتك» وأنا هوديه لفورم التواصل، علشان الفريق يرد عليك بالتفصيل.",
         n: {
           start: {
             t: "أهلاً! أنا ماريو، مساعدك الذكي من MK Automation 👋 اسألني أي حاجة، أو اختار:",
@@ -4199,12 +3966,12 @@
             ],
           },
           support: {
-            t: "بنفضل معاك بعد التشغيل، نصلّح ونعدّل ونضيف اللي تحتاجه، وبتتكلم مع نفس الناس اللي بنوا نظامك.",
+            t: "اللي بيحصل بعد التشغيل بيختلف حسب مشروعك، فالفريق هو اللي يرد عليك فيه. احكي لنا عن مشروعك واسأل.",
             c: [["عايز أكلم حد", "n:human"]],
           },
           data: {
-            t: "نظامك بيشتغل على سيرفرك أو على سحابة إنت تختارها، فبياناتك بتفضل ملكك.",
-            c: [["ليه Odoo Community", "goto:#odoo"]],
+            t: "النظام هيشتغل فين وبياناتك هتتعامل إزاي، ده بيتحدد في كل مشروع. الفريق يقدر يرد عليك فيه مباشرة.",
+            c: [["عايز أكلم حد", "n:human"]],
           },
           where: {
             t: "إحنا في القاهرة. ابعتلنا إيميل أو واتساب ونحدد معاد مكالمة.",
@@ -4772,15 +4539,9 @@
             );
           if (e.startsWith("w4:")) {
             (it.z = a.a3[+e.slice(3)]), Xe(t, !0);
-            const s = a.msg(it.b, it.a, it.z),
-              n = me.value.trim();
-            me.value = n && !n.includes(s) ? n + "\n\n" + s : s;
-            const r = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2 }[a.a2.indexOf(it.a)];
-            return (
-              void 0 === r || ye.has(r) || (ye.add(r), be()),
-              ge(),
-              void Je(a.done, [[a.go, "contact:-1"], o])
-            );
+            const s = a.msg(it.b, it.a, it.z);
+            marioNote = marioNote && !marioNote.includes(s) ? marioNote + "\n\n" + s : s;
+            return void Je(a.done, [[a.go, "contact:-1"], o]);
           }
           if ("explain" === e) {
             t && Xe(t, !0);
@@ -4805,12 +4566,7 @@
           }
           if (e.startsWith("goto:")) rt(e.slice(5));
           else if (e.startsWith("go:")) location.href = e.slice(3);
-          else if (e.startsWith("contact:")) {
-            const t = +e.slice(8);
-            t >= 0 && !ye.has(t) && (ye.add(t), be(), ge()),
-              rt("#contact"),
-              setTimeout(() => me.focus({ preventScroll: !0 }), 800);
-          }
+          else if (e.startsWith("contact:")) toContact();
         })(
           a.dataset.act,
           e === je || /^(n:|demo:|w:)/.test(a.dataset.act) ? a.textContent : "",
@@ -4835,7 +4591,7 @@
       const api = document.getElementById("mario").dataset.api;
       api ? mAsk(api, t) : mLocal(t);
     });
-  // Mario's built-in replies: keywords open a topic; anything else goes into the contact form
+  // Mario's built-in replies: keywords open a topic; anything else is kept for the contact page
   function mLocal(t) {
     const a = Pe(t),
       o = Re.find(([, e]) =>
@@ -4843,8 +4599,7 @@
       );
     o
       ? Qe(o[0])
-      : ((me.value = me.value.trim() ? me.value.trim() + "\n" + t : t),
-        ge(),
+      : ((marioNote = marioNote ? marioNote + "\n" + t : t),
         Je(Ee[n].fallback, [
           [s[n].talk, "contact:-1"],
           [Ee[n].menu, "n:start"],
@@ -5038,8 +4793,6 @@
         }),
       (t("#lang").textContent = o.langBtn),
       (t("#lang").lang = "en" === e ? "ar" : "en"),
-      (me.placeholder = o.phProblem),
-      (t("#fSubj").value = o.subjectNew),
       (() => {
         const e =
           "https://wa.me/" + a + "?text=" + encodeURIComponent(s[n].waHello);
@@ -5052,36 +4805,12 @@
       c.style.removeProperty("--ry"),
       c.style.removeProperty("--rx"),
       (y = b = v = f = 0),
-      document.querySelectorAll(".sol").forEach((e) => {
-        let t = e.querySelector(".solcta");
-        t ||
-          ((t = document.createElement("a")),
-          (t.className = "solcta"),
-          (t.href = "#contact"),
-          (e.querySelector(".s-acts") || e).appendChild(t),
-          t.addEventListener("click", () => {
-            const t = e.querySelector(".nm").textContent.trim();
-            ye.has(1) || (ye.add(1), be()),
-              me.value.trim() || (me.value = s[n].solAsk(t)),
-              ge(),
-              Te(),
-              setTimeout(() => me.focus({ preventScroll: !0 }), 700);
-          })),
-          (t.textContent =
-            o.solCta + " " + e.querySelector(".nm").textContent.trim());
-      }),
       t("#lang").setAttribute("aria-label", o.aLang),
       t("#nav").setAttribute("aria-label", o.aNav),
       t("#mClose").setAttribute("aria-label", o.aClose),
       t("#mbtn").setAttribute("aria-label", o.aMario),
       t("#mbubX").setAttribute("aria-label", o.aClose),
       t("#mform button").setAttribute("aria-label", o.aSend),
-      be(),
-      ge(),
-      [de, ce, he, me].forEach((e) => {
-        "true" === e.getAttribute("aria-invalid") && Ae(e, !0);
-      }),
-      (le.hidden = !0),
       (function () {
         const e = s[n].demo;
         Z.innerHTML =
@@ -5137,7 +4866,7 @@
       const a = t("#lang").getAttribute("href");
       (a && "#" !== a) || (e.preventDefault(), yt("en" === n ? "ar" : "en"));
     });
-  // on phones Mario steps aside while the contact form is on screen and while the reader scrolls down,
+  // on phones Mario steps aside while the contact section is on screen and while the reader scrolls down,
   // so he never sits on the text being read; he comes back when they scroll up
   if (innerWidth < 700) {
     let formOn = false,
@@ -5151,7 +4880,7 @@
         setAway();
       },
       { threshold: 0.05 },
-    ).observe(t("#askForm"));
+    ).observe(t("#contact"));
     addEventListener(
       "scroll",
       () => {

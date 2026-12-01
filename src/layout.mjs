@@ -167,7 +167,7 @@ export function header(s, path) {
 </header>`;
 }
 
-// wa: the WhatsApp opening message for this page (solution and industry pages pass their own)
+// wa: the WhatsApp opening message for this page (solution, industry and case study pages pass their own)
 export function footer(s, path, wa = '') {
   const ar = s.lang === 'ar';
   return `<footer class="s-footer">
@@ -189,7 +189,7 @@ export function footer(s, path, wa = '') {
         <h2 class="s-fh">${s.footCt}</h2>
         <address class="s-flinks">
           <a href="mailto:${MAIL}"><bdi dir="ltr">${MAIL}</bdi></a>
-          <a href="${wa ? waLink(wa) : `https://wa.me/${WA}`}" target="_blank" rel="noopener">${s.waShort}&nbsp;<bdi dir="ltr">${PHONE}</bdi></a>
+          <a href="${waLink(wa || s.waHello)}" target="_blank" rel="noopener">${s.waShort}&nbsp;<bdi dir="ltr">${PHONE}</bdi></a>
           <span>${s.city}</span>
         </address>
       </div>
