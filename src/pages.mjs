@@ -287,24 +287,37 @@ export function aboutPage(s, opts) {
     { '@type': 'AboutPage', url: SITE + href(s.lang, path).slice(1), name: s.abTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang },
     { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'], sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater', 'https://marwankhater.github.io/'] }] };
   const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s))}
-  <section class="s-sec alt" aria-labelledby="who-h">
+  ${sec('who-h', '', s.abWhoH, `<div class="pg-text">${s.abWho.map((p) => `<p>${p}</p>`).join('')}</div>`, true)}
+  ${sec('story-h', '', s.abStoryH, `<div class="pg-text">${s.abStory.map((p) => `<p>${p}</p>`).join('')}</div>`)}
+  ${sec('build-h', '', s.abBuildH, `<ul class="pg-grid">${s.solutions.map((x) => solCard(s, x)).join('')}</ul>`, true)}
+  ${sec('bel-h', '', s.abBeliefH, `<ul class="pg-why">${s.abBeliefs.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
+  ${sec('eng-h', '', s.abEngH, `<ul class="ev-list">${s.ev.map((v) => `<li><span class="s-ico">${icon(v.k)}</span><h3>${v.h}</h3><p>${v.p}</p>${v.link ? `<a href="${v.link[0]}" target="_blank" rel="noopener">${v.link[1]}${icon('arrow')}</a>` : ''}</li>`).join('')}</ul>
+      <h3 class="ev-archh">${s.evArch}</h3>
+      ${archDiagram(s.projects.find((p) => p.id === 'retail-erp').arch)}`, true, s.abEngP)}
+  <section class="s-sec" id="process" aria-labelledby="process-h">
+    <div class="s-wrap">
+      <div class="s-head"><h2 id="process-h">${s.abHowH}</h2><p>${s.procP}</p></div>
+      <ol class="s-steps pg-steps six">
+        ${s.process.map(([h, p, g]) => `<li><h3>${h}</h3><p>${p}</p><p class="st-get">${g}</p></li>`).join('')}
+      </ol>
+      <ul class="pg-feats four">${s.abHow.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>
+    </div>
+  </section>
+  <section class="s-sec alt" aria-labelledby="lead-h">
     <div class="s-wrap s-about">
       <div class="s-card">
         <div class="mono s-lock" aria-hidden="true">${plainLogo}<span class="s-word">Automation</span></div>
+        <p class="s-kicker" id="lead-h">${s.abLeadH}</p>
         <h2 class="ab-nm">${s.abFounder}</h2>
         <p>${s.abFounderRole}</p>
-        <p class="ab-cred">${s.abFounderP}</p>
         <p class="ab-links">${s.abFounderLinks.map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
       </div>
       <div class="txt">
-        <div class="s-head tight"><h2 id="who-h">${s.abWhoH}</h2></div>
-        ${s.abWho.map((p) => `<p>${p}</p>`).join('')}
+        <p class="ab-cred">${s.abFounderP}</p>
+        <p>${s.abVision}</p>
       </div>
     </div>
   </section>
-  ${sec('bel-h', '', s.abBeliefH, `<ul class="pg-why">${s.abBeliefs.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
-  ${sec('how-h', '', s.abHowH, `<ul class="pg-feats four">${s.abHow.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
-  ${sec('vis-h', '', s.abVisionH, '', false, s.abVision)}
   ${endCta(s)}`;
   return page(s, path, { title: s.abTitle, desc: s.abDesc, ld }, main, opts);
 }
@@ -342,18 +355,19 @@ export function contactPage(s, opts) {
           <div class="field"><label for="cCompany">${f.company} <span class="opt">(${f.optional})</span></label><input id="cCompany" name="company" autocomplete="organization" maxlength="160"></div>
           <div class="field"><label for="cPhone">${f.phone} <span class="opt">(${f.optional})</span></label><input id="cPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30" aria-describedby="eCPhone" data-err="${esc(f.errPhone)}"><span class="ferr" id="eCPhone"></span></div>
         </div>
-        <div class="row">
-          ${select('cCountry', 'country', f.country, f.countries.map((t) => [t, t]), false, f.optional)}
-          ${select('cIndustry', 'industry', f.industry, f.industries.map((t) => [t, t]), false, f.optional)}
-        </div>
-        <div class="row">
-          ${select('cNeed', 'solution', f.solution, [...s.solutions.map((x) => [x.slug, x.short]), ['other', f.solutionOther]], false, f.optional)}
-          ${select('cBudget', 'budget', f.budget.replace(/ \(.*\)$/, ''), f.budgets.map((t) => [t, t]), false, f.optional)}
-        </div>
-        <div class="row">
-          ${select('cTime', 'timeline', f.timeline, f.timelines.map((t) => [t, t]), false, f.optional)}
-        </div>
+        ${select('cNeed', 'solution', f.solution, [...s.solutions.map((x) => [x.slug, x.short]), ['other', f.solutionOther]], false, f.optional)}
         <div class="field"><label for="cDesc">${f.desc}</label><textarea id="cDesc" name="message" required maxlength="3000" aria-describedby="hCDesc eCDesc" data-err="${esc(f.errDesc)}"></textarea><span class="fhelp" id="hCDesc">${f.descHint}</span><span class="ferr" id="eCDesc"></span></div>
+        <details class="more">
+          <summary>${f.more}</summary>
+          <div class="row">
+            ${select('cCountry', 'country', f.country, f.countries.map((t) => [t, t]), false, f.optional)}
+            ${select('cIndustry', 'industry', f.industry, f.industries.map((t) => [t, t]), false, f.optional)}
+          </div>
+          <div class="row">
+            ${select('cBudget', 'budget', f.budget.replace(/ \(.*\)$/, ''), f.budgets.map((t) => [t, t]), false, f.optional)}
+            ${select('cTime', 'timeline', f.timeline, f.timelines.map((t) => [t, t]), false, f.optional)}
+          </div>
+        </details>
         <p class="fhelp ct-privacy">${f.privacy} <a href="${href(s.lang, '/privacy/')}">${s.privacyLink}</a></p>
         <div class="sendrow">
           <button class="btn primary" type="submit">${sendSvg}<span>${f.send}</span></button>

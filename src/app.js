@@ -4009,7 +4009,7 @@
             t: "It depends on the size of the project. The plan we send you gives every step a date, and you see something working every week.",
             c: [
               ["Describe my project", "w:1"],
-              ["How a project goes", "goto:#process"],
+              ["How a project goes", "go:/about/#process"],
             ],
           },
           support: {
@@ -4081,7 +4081,7 @@
             t: "MK HR runs fingerprint attendance, shifts, payroll and leave for every branch, on Odoo 19 Community. Managers get a summary from me every morning.",
             c: [
               ["Try the HR demo", "demo:hr"],
-              ["See MK HR", "goto:#solutions"],
+              ["See MK HR", "go:/solutions/erp-odoo/"],
             ],
           },
           erp: {
@@ -4202,7 +4202,7 @@
             t: "على حسب حجم المشروع. الخطة اللي بنبعتهالك فيها معاد لكل خطوة، وبتشوف حاجة شغالة كل أسبوع.",
             c: [
               ["ساعدني أوصف مشروعي", "w:1"],
-              ["المشروع بيمشي إزاي", "goto:#process"],
+              ["المشروع بيمشي إزاي", "go:/ar/about/#process"],
             ],
           },
           support: {
@@ -4274,7 +4274,7 @@
             t: "MK HR فيه الحضور بالبصمة والورديات والرواتب والإجازات لكل الفروع، على Odoo 19 Community. والمديرين بيوصلهم مني ملخص كل صباح.",
             c: [
               ["جرّب ديمو الموارد البشرية", "demo:hr"],
-              ["شوف MK HR", "goto:#solutions"],
+              ["شوف MK HR", "go:/ar/solutions/erp-odoo/"],
             ],
           },
           erp: {
@@ -4810,6 +4810,7 @@
             );
           }
           if (e.startsWith("goto:")) rt(e.slice(5));
+          else if (e.startsWith("go:")) location.href = e.slice(3);
           else if (e.startsWith("contact:")) {
             const t = +e.slice(8);
             t >= 0 && !ye.has(t) && (ye.add(t), be(), ge()),

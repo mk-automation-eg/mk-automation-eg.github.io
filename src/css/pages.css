@@ -859,6 +859,8 @@ html[dir="rtl"] .ind-flow i {
 }
 .hp-probs li {
   counter-increment: pr;
+  display: flex;
+  flex-direction: column;
   padding: 26px 22px 6px 0;
 }
 html[dir="rtl"] .hp-probs li {
@@ -886,7 +888,7 @@ html[dir="rtl"] .hp-probs li {
 }
 .hp-probs p,
 .pg-probs p {
-  margin: 0;
+  margin: 0 0 10px;
   color: var(--c-dim);
   font-size: 15.5px;
   line-height: 1.65;
@@ -904,6 +906,25 @@ html[dir="rtl"] .hp-probs li {
 .hp-pillars li {
   display: flex;
   flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--c-stroke);
+  border-radius: 18px;
+  background: var(--c-panel);
+}
+.hp-pillars .s-ico {
+  margin-bottom: 14px;
+}
+.pg-steps + .pg-feats {
+  margin-top: 18px;
+}
+.pg-text {
+  max-width: 760px;
+}
+.pg-text p {
+  margin: 0 0 14px;
+  color: var(--c-dim);
+  font-size: 17px;
+  line-height: 1.75;
 }
 .hp-pillars h3 {
   margin: 0 0 8px;
@@ -916,6 +937,7 @@ html[dir="rtl"] .hp-probs li {
   line-height: 1.6;
 }
 .hp-pillars a,
+.hp-probs a,
 .story-acts a,
 .ind-card em {
   display: inline-flex;
@@ -929,12 +951,14 @@ html[dir="rtl"] .hp-probs li {
   text-decoration: none;
 }
 .hp-pillars a svg,
+.hp-probs a svg,
 .story-acts a svg,
 .ind-card em svg {
   width: 17px;
   height: 17px;
 }
 html[dir="rtl"] .hp-pillars a svg,
+html[dir="rtl"] .hp-probs a svg,
 html[dir="rtl"] .story-acts a svg,
 html[dir="rtl"] .ind-card em svg {
   transform: scaleX(-1);
@@ -2933,4 +2957,16 @@ html[dir="rtl"] .rd-q legend {
     padding-bottom: 2px;
     border-bottom: 0;
   }
+}
+
+/* home: sections below the first screen are laid out when they come near, which keeps the Arabic page fast */
+#problem,
+#services,
+#odoo,
+#flagship,
+#work,
+#industries,
+#why {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

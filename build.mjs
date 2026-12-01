@@ -58,6 +58,10 @@ for (const [s, e, arts] of [[siteEn, extraEn, artsEn], [siteAr, extraAr, artsAr]
   html[p + 'privacy/index.html'] = privacyPage(s, opts);
 }
 // company figures come from one file, so they cannot drift apart between pages
+for (const s of [siteEn, siteAr]) {
+  const live = s.projects.filter((x) => x.status === 'live').length;
+  if (String(live) !== metrics.liveCases.value) throw new Error(`metrics.liveCases is ${metrics.liveCases.value} but ${s.lang} copy has ${live} projects in production`);
+}
 for (const f of Object.keys(html)) {
   const lang = f.startsWith('ar/') ? 'ar' : 'en';
   html[f] = html[f].replace(/\{\{m\.(\w+)\}\}/g, (_, k) => {

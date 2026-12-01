@@ -14,6 +14,7 @@ export default {
   },
   testsRetail: { value: '4,000', def: 'Automated tests in the Odoo 19 ERP for the supermarket chain.', source: 'Portfolio.' },
   testsMfg: { value: '2,400', def: 'Automated tests in the Odoo 19 ERP for the manufacturer and distributor.', source: 'Portfolio.' },
+  liveCases: { value: '6', def: 'Case studies on the site whose status is "In production" (client systems in daily use). Open-source projects and prototypes are not counted.', source: 'Counted from site copy projects[].status.' },
   demos: { value: '13', def: 'Interactive demos in the home page demo lab (one per tab in src/app.js).', source: 'Counted from the site.' },
   odooVersions: { value: { en: '16 to 19', ar: '16 إلى 19' }, def: 'Odoo versions the team works with.', source: 'Founder experience: Odoo 16 (OdooBot) to Odoo 19 (both large ERPs).' },
   odoobotTests: { value: '84', def: 'Automated tests in the open-source OdooBot repository, run in CI (59 logic + 25 Odoo integration).', source: 'github.com/Marwankhater/AI_bot_for_odoo16 CI.' },
