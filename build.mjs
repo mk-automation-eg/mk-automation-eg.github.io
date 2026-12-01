@@ -137,8 +137,8 @@ const llms = `# MK Automation
 
 - Website: ${SITE} (English), ${SITE}ar/ (Arabic)
 - Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
-- Founder: Marwan Khater (${SITE}about/). Projects on this site are credited as led by the founder.
-- ${mv('erps')} ERP systems delivered by the founder; more than ${mv('tests')} automated tests across the two largest of them.
+- Projects on this site were delivered by the MK Automation team; the founder, Marwan Khater, is introduced on the about page (${SITE}about/).
+- ${mv('erps')} ERP systems delivered; more than ${mv('tests')} automated tests across the two largest of them.
 - Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
 - Contact: ${SITE}contact/
 

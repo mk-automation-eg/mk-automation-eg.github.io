@@ -3689,6 +3689,8 @@
         greet:
           "Hi! I'm Mario, your smart assistant from MK Automation 👋 Tell me what slows your business down, and I'll show you how we'd fix it.",
         greetChips: [["Show me what you've got", "open"]],
+        nudge: "Need a hand with anything? 👋",
+        nudgeChips: [["Yes, help me", "open"]],
         opened: "Opened it for you. Tap the buttons and watch it work.",
         tips: {
           ai: "Press “Analyse with AI” and I'll read this chart for you.",
@@ -3880,6 +3882,8 @@
         greet:
           "أهلاً! أنا ماريو، مساعدك الذكي من MK Automation 👋 احكيلي إيه اللي معطّل شغلك، وأنا أقولك نحلّه إزاي.",
         greetChips: [["ورّيني عندكم إيه", "open"]],
+        nudge: "تحب أساعدك في حاجة؟ 👋",
+        nudgeChips: [["أيوه، ساعدني", "open"]],
         opened: "فتحتهولك. اضغط على الأزرار وشوفه بيشتغل إزاي.",
         tips: {
           ai: "اضغط «حلّل بالذكاء الاصطناعي» وأنا أقرالك الرسم.",
@@ -4630,11 +4634,8 @@
       return mHist.pop(), void mLocal(q);
     mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),
       mkTrack("mario-ai-reply"),
-      Je(shown.text, [
-        ...shown.chips,
-        [s[n].talk, "contact:-1"],
-        [Ee[n].menu, "n:start"],
-      ]);
+      // the conversation is the way forward: only an in-page demo becomes a button, nothing that leaves the chat for a form or page
+      Je(shown.text, shown.chips.filter((c) => c[1].startsWith("demo:")));
     // after the reply has typed out, Mario takes the visitor to the demo, or shows the request to confirm
     if (shown.go) setTimeout(() => mGo(shown.go), 2600);
     else if (shown.lead) setTimeout(() => mLeadCard(shown.lead), 2200);
@@ -4645,7 +4646,7 @@
       check: "Here is your request. Shall I send it to the team?",
       name: "Name", company: "Company", phone: "Phone", need: "Needs",
       send: "Yes, send it", edit: "Edit something",
-      sent: (l) => `Done, your request is with the team. Marwan or someone from the team will call you on ${l.phone}.`,
+      sent: (l) => `Done, your request is with the team. One of our consultants will call you on ${l.phone}.`,
       failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
       editMsg: "Sure, tell me what to change.",
       subject: "New request from Mario on the website",
@@ -4655,7 +4656,7 @@
       check: "ده طلبك، أبعته للفريق؟",
       name: "الاسم", company: "الشركة", phone: "الموبايل", need: "محتاج",
       send: "أيوه ابعته", edit: "عايز أعدّل",
-      sent: (l) => `تمام، طلبك وصل للفريق. مروان أو حد من الفريق هيكلمك على ${l.phone}.`,
+      sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيكلمك على ${l.phone}.`,
       failed: "مقدرتش أبعته دلوقتي. دوس واتساب والفريق هيوصله كلامك على طول.",
       editMsg: "تحت أمرك، قولّي أعدّل إيه.",
       subject: "طلب جديد من ماريو على الموقع",
@@ -4734,10 +4735,12 @@
   function mShow(reply) {
     const paths = [];
     let go = "", lead = null;
+    // the model sometimes writes these at the end of a sentence, or gives GO a page path: every one leaves the text,
+    // and only known targets are acted on
     const text = reply
-      .replace(/^[ \t]*SHOW:[ \t]*(.*)$/gim, (_, list) => (paths.push(...list.split(/[\s,]+/)), ""))
-      .replace(/^[ \t]*GO:[ \t]*\/#demo-([a-z]+)[ \t]*$/gim, (_, k) => ((go = go || k), ""))
-      .replace(/^[ \t]*LEAD:[ \t]*(\{.*\})[ \t]*$/gim, (_, j) => ((lead = lead || mLead(j)), ""))
+      .replace(/(^|[ \t])LEAD:[ \t]*(\{[^{}]*\})?/gim, (_, s, j) => (j && (lead = lead || mLead(j)), s))
+      .replace(/(^|[ \t])GO:[ \t]*(\S*)/gim, (_, s, p) => ((p = /^\/#demo-([a-z]+)$/.exec(p)) && (go = go || p[1]), s))
+      .replace(/(^|[ \t])SHOW:[ \t]*(.*)$/gim, (_, s, list) => (paths.push(...list.split(/[\s,]+/)), s))
       .trim();
     const chips = [], used = {};
     for (const p of paths) {
@@ -4897,13 +4900,36 @@
           !0,
         ));
   };
-  // Mario says hello soon after the first page of a visit opens, on phones too; not again on later pages
+  // Mario says hello two seconds after the first page of a visit opens in each language, on phones too
   let greeted = null;
   try {
-    greeted = sessionStorage.getItem("mkGreeted");
-    sessionStorage.setItem("mkGreeted", "1");
+    greeted = sessionStorage.getItem("mkGreeted-" + n);
+    sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
-  greeted || setTimeout(pt, 1500);
+  greeted || setTimeout(pt, 2e3);
+  // once a visit, when the reader stops after scrolling a screen or more, Mario offers help; on phones he steps back
+  // on screen for it, since he hides while they scroll down
+  let nudged = null;
+  try {
+    nudged = sessionStorage.getItem("mkNudged");
+  } catch {}
+  if (!nudged) {
+    let idle;
+    const onScroll = () => {
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        if (scrollY < innerHeight * 0.8 || !Oe.hidden || !He.hidden || Date.now() < mGuideUntil) return;
+        removeEventListener("scroll", onScroll);
+        try {
+          sessionStorage.setItem("mkNudged", "1");
+        } catch {}
+        (mGuideUntil = Date.now() + 8e3), We.classList.remove("away");
+        nt(Ee[n].nudge, Ee[n].nudgeChips, 8e3, !0);
+        mkTrack("mario-nudge");
+      }, 1200);
+    };
+    addEventListener("scroll", onScroll, { passive: !0 });
+  }
   function yt(e) {
     n = e;
     const o = s[e];

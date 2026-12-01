@@ -418,8 +418,10 @@ for (const path of ['/', '/ar/']) {
   // "SHOW:" becomes buttons for known pages only, and the line itself is never shown
   const pre = path === '/ar/' ? '/ar' : '';
   if (await page.locator('#mmsgs').getByText('SHOW:').count()) fail(path, 'Mario showed the SHOW line');
-  await page.locator(`.mchip[data-act="go:${pre}/projects/retail-erp/"]`).waitFor({ timeout: 8000 }).catch(() => fail(path, 'no button for the matching case study'));
-  if ((await page.locator('.mchip[data-act="demo:retail"]').count()) !== 1) fail(path, 'no button for the matching demo');
+  // only an in-page demo becomes a button; nothing in the AI reply sends the visitor off to a page or the form
+  await page.locator('.mchip[data-act="demo:retail"]').waitFor({ timeout: 8000 }).catch(() => fail(path, 'no button for the matching demo'));
+  if (await page.locator(`#mchips .mchip[data-act^="go:"], #mchips .mchip[data-act^="contact:"]`).count()) fail(path, 'an AI reply offered a button that leaves the chat');
+  void pre;
   if (await page.locator('.mchip img, .mchip[data-act*="evil"], .mchip[data-act*="/x"]').count()) fail(path, 'Mario made a button from an unknown path');
   await page.fill('#mtext', 'وكام بياخد وقت؟');
   await page.press('#mtext', 'Enter');
@@ -459,7 +461,12 @@ for (const path of ['/', '/ar/']) {
   if (!(await page.isHidden('#mpanel'))) fail('/ar/ mario go', 'the chat did not step aside');
   if (!(await page.locator('#mbub').textContent()).includes('جرّب السيستم هنا') || await page.isHidden('#mbub')) fail('/ar/ mario go', 'Mario did not point at the demo');
   if (await page.locator('#mmsgs').getByText('GO:').count()) fail('/ar/ mario go', 'the GO line was shown');
+  // the same lines written at the end of a sentence, with a page path in GO, are taken out too and open nothing
   await page.click('#mbtn');
+  await ask('طب والمصانع؟', 'تحب أوريك؟ SHOW: /projects/mfg-erp/ GO: /solutions/web-mobile/');
+  await page.waitForTimeout(3500);
+  if (await page.locator('#mmsgs').getByText(/SHOW:|GO:/).count()) fail('/ar/ mario go', 'an inline SHOW or GO line was shown');
+  if (await page.isHidden('#mpanel')) fail('/ar/ mario go', 'a GO with a page path moved the visitor');
   await ask('ابعتلهم', 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"أحمد","company":"سباكة برو","phone":"٠١٠١٢٣٤٥٦٧٨","need":"web-mobile","summary":"تطبيق لطلب السباكين"}');
   await page.locator('.mlead').waitFor({ timeout: 8000 }).catch(() => fail('/ar/ mario lead', 'no request card to confirm'));
   if (sentForm || sentLead) fail('/ar/ mario lead', 'the request was sent before the visitor confirmed it');

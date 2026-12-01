@@ -157,7 +157,7 @@ export default {
     ask: 'Ask Mario',
     mic: 'Speak to Mario',
   },
-  trust: 'All of these systems were delivered under the lead of our founder, Marwan Khater. Client names stay private, and the live demos use sample data.',
+  trust: 'All of these systems were delivered by the MK Automation team, and they are a sample of our work. Client names stay private, and the live demos use sample data.',
   capAll: 'See all solutions',
   flagH: 'Ask your company’s system a question. Get the answer and the next step.',
   flagP: 'An AI assistant connected to your ERP answers managers and customers on WhatsApp from live data, and prepares actions such as transfers or quotations for a person to approve.',

@@ -392,6 +392,6 @@ export default {
     lead: 'Plain-language articles on ERP, Odoo and AI automation, written for the people who decide.',
     read: 'Read the guide',
     min: 'min read',
-    by: 'By Marwan Khater',
+    by: 'By the MK Automation team',
   },
 };

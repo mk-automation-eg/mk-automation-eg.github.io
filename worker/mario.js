@@ -49,7 +49,10 @@ function cleanMessages(input) {
 async function ask(p, env, messages) {
   // models drift to the page's language; the visitor's own last message decides
   const arabic = /[؀-ۿ]/.test(messages[messages.length - 1].content);
-  const all = [{ role: 'system', content: `${SYSTEM}\n\nTHIS REPLY: the visitor's last message is in ${arabic ? 'Arabic, so reply in Egyptian Arabic' : 'English (or another Latin-script language), so reply in that language, not Arabic'}.` }, ...messages];
+  const rule = `Reply in ${arabic ? 'Egyptian Arabic' : 'English (or the Latin-script language of this message), not Arabic'}, as short as possible (1 or 2 short sentences, no filler), with at most one question. Add a GO line only if this message asks to see or open something.`;
+  // the reminder rides on the last message too: small models follow the end of the conversation more than the system text
+  const last = messages[messages.length - 1];
+  const all = [{ role: 'system', content: `${SYSTEM}\n\nTHIS REPLY: ${rule}` }, ...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\n(${rule})` }];
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
     const r = await env.AI.run(p.model, { messages: all, max_tokens: LIMITS.maxTokens });
@@ -210,7 +213,7 @@ export default {
     const saving = saveTurn(env, body, messages[messages.length - 1].content, r.text);
     if (ctx && ctx.waitUntil) ctx.waitUntil(saving); else await saving;
     // pages from before Mario could act (no "v": 2) would show the GO and LEAD lines as text, so they are removed for them
-    const text = body.v === 2 ? r.text : r.text.replace(/^[ \t]*(GO|LEAD):.*$/gim, '').trim();
+    const text = body.v === 2 ? r.text : r.text.replace(/(^|[ \t])(GO|LEAD):.*$/gim, '$1').trim();
     return json({ reply: text }, 200, ok);
   },
 };

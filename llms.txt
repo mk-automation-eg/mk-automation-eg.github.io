@@ -4,8 +4,8 @@
 
 - Website: https://mk-automation-eg.github.io/ (English), https://mk-automation-eg.github.io/ar/ (Arabic)
 - Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
-- Founder: Marwan Khater (https://mk-automation-eg.github.io/about/). Projects on this site are credited as led by the founder.
-- 25 ERP systems delivered by the founder; more than 6,400 automated tests across the two largest of them.
+- Projects on this site were delivered by the MK Automation team; the founder, Marwan Khater, is introduced on the about page (https://mk-automation-eg.github.io/about/).
+- 25 ERP systems delivered; more than 6,400 automated tests across the two largest of them.
 - Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
 - Contact: https://mk-automation-eg.github.io/contact/
 
