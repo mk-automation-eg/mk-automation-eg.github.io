@@ -102,7 +102,7 @@
         ab1: "MK Automation is run by Marwan Khater, an AI solutions engineer. Before starting the company he built ERP and HR systems, WhatsApp and phone assistants, and AI tools inside Odoo for companies in Egypt, and all of them are still running at those companies today.",
         ab2: "His strength is the step most projects get wrong: turning what a manager describes in a meeting into a clear plan the team can build. He leads a small team of developers and takes part in every project, from the first meeting to launch.",
         abChips: [
-          "Odoo 16 to 19",
+          "Odoo 16 to 20",
           "Python",
           "AI agents",
           "Prompt engineering",
@@ -1027,7 +1027,7 @@
         ab1: "يدير مروان خاطر شركة MK Automation، وهو مهندس حلول ذكاء اصطناعي. قبل تأسيس الشركة بنى أنظمة ERP وموارد بشرية، ومساعدين على واتساب والهاتف، وأدوات ذكاء اصطناعي داخل Odoo لشركات في مصر، وكلها ما زالت تعمل لدى هذه الشركات.",
         ab2: "أكثر ما يتقنه هو الخطوة التي تتعثر فيها معظم المشاريع: تحويل ما يشرحه المدير في اجتماع إلى خطة واضحة يستطيع الفريق تنفيذها. يقود فريقاً صغيراً من المطورين، ويشارك في كل مشروع من أول اجتماع حتى التشغيل.",
         abChips: [
-          "Odoo من 16 إلى 19",
+          "Odoo من 16 إلى 20",
           "Python",
           "وكلاء ذكاء اصطناعي",
           "هندسة الأوامر",
@@ -1896,7 +1896,7 @@
     abRole: "Founder and AI solutions engineer",
     abSk: "Skills:",
     abChips:
-      "Odoo 16 to 19, Python, AI agents, prompt engineering, system architecture, WhatsApp and voice.",
+      "Odoo 16 to 20, Python, AI agents, prompt engineering, system architecture, WhatsApp and voice.",
     nxT: "What happens after you send",
     nx1: "We read your message and reply by email or WhatsApp.",
     nx2: "We ask a few questions and look at how your team works today.",
@@ -1983,7 +1983,7 @@
       abRole: "المؤسس ومهندس حلول الذكاء الاصطناعي",
       abSk: "المهارات:",
       abChips:
-        "Odoo من 16 إلى 19، وPython، ووكلاء الذكاء الاصطناعي، وهندسة الأوامر، وتصميم الأنظمة، وواتساب والمكالمات.",
+        "Odoo من 16 إلى 20، وPython، ووكلاء الذكاء الاصطناعي، وهندسة الأوامر، وتصميم الأنظمة، وواتساب والمكالمات.",
       nxT: "ماذا يحدث بعد أن ترسل رسالتك؟",
       nx1: "نقرأ رسالتك ونرد عليك بالبريد الإلكتروني أو على واتساب.",
       nx2: "بنسأل كام سؤال ونشوف فريقك بيشتغل إزاي النهارده.",
@@ -2113,7 +2113,7 @@
       sol3: "Assistants on WhatsApp, the phone and your website that take orders, bookings and questions, sell, take payment and add the customer to your customer list (CRM).",
       ab1: "I'm Marwan Khater, founder of MK Automation. Before the company I built ERP and HR systems, WhatsApp and phone assistants, and tools inside Odoo for companies in Egypt, and they all still run at those companies today.",
       ab2: "I attend the first meeting with you myself, turn what you explain into a clear plan, and then follow the developers' work with you until the system is running.",
-      abChips: "I work with Odoo versions 16 to 19.",
+      abChips: "I work with Odoo versions 16 to 20.",
       nx2: "We ask a few questions and understand how your team works right now.",
       fPhone: "WhatsApp or mobile number",
       fEmail: "Email",
@@ -2197,7 +2197,7 @@
       abRole: "Founder and team lead",
       ab1: "I'm Marwan Khater, founder of MK Automation. I lead a team that builds AI agents and ERP systems, and I've run projects from WhatsApp and phone agents to ERP and HR systems that run whole companies.",
       ab2: "Many of these were large, company-wide projects with many branches and thousands of automated tests. I still attend the first meeting with every client myself and stay with the project until it goes live.",
-      abChips: "I work with Odoo versions 16 to 19.",
+      abChips: "I work with Odoo versions 16 to 20.",
     }),
     Object.assign(s.ar, {
       abRole: "المؤسس وقائد الفريق",

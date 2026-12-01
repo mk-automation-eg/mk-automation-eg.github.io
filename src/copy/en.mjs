@@ -38,7 +38,7 @@ export default {
     flow: ['POS', 'ERP', 'WhatsApp'],
   },
   stats: [
-    ['{{m.liveCases}}', 'client case studies running in production'],
+    ['{{m.systems}}', 'systems delivered to clients'],
     ['{{m.demos}}', 'live demos you can try'],
     ['{{m.odooVersions}}', 'Odoo versions we work with'],
     ['{{m.tests}}+', 'automated tests across our two largest ERP projects'],
@@ -170,7 +170,7 @@ export default {
     send: 'Send',
     ask: 'Ask Mario',
   },
-  trust: 'The client projects shown were delivered under the lead of our founder, Marwan Khater. Client names stay private, and the live demos use sample data.',
+  trust: 'All of these systems were delivered under the lead of our founder, Marwan Khater. Client names stay private, and the live demos use sample data.',
   capAll: 'See all solutions',
   flagH: 'Ask your company’s system a question. Get the answer and the next step.',
   flagP: 'An AI assistant connected to your ERP answers managers and customers on WhatsApp from live data, and prepares actions such as transfers or quotations for a person to approve.',
