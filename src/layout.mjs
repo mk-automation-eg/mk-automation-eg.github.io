@@ -9,7 +9,7 @@ export const MAIL = 'marwanashraf410@gmail.com';
 // Web3Forms access keys are public by design: the key only lets a form send mail to the owner's inbox.
 export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
 // GoatCounter site code (cookie-free page counts). Empty = no analytics script at all.
-export const GOATCOUNTER = '';
+export const GOATCOUNTER = 'mkautomation';
 // Mario's AI replies: the address of the Cloudflare Worker in worker/ (for example https://mk-mario.example.workers.dev/chat).
 // Empty means Mario uses only his built-in replies and the page never contacts it.
 export const MARIO_API = '';

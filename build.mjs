@@ -163,6 +163,9 @@ Every English page has an Arabic twin under ${SITE}ar/ with the same path.
 `;
 // Mario's AI replies (worker/) answer from the same facts as llms.txt, plus how to reach the company
 const marioFacts = llms + `
+## Live demos on the home page (sample data; to offer one, add the line "SHOW: /#demo-<key>")
+${siteEn.demos.filter(([k]) => k !== 'ops').map(([k, h, p]) => `- ${k}: ${h}. ${p}`).join('\n')}
+
 ## Contact
 - WhatsApp: +${WA} (shown as ${PHONE}), link https://wa.me/${WA}
 - Email: ${MAIL}

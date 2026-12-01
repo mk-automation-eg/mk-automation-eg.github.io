@@ -29,6 +29,11 @@ const failures = [];
 const fail = (where, what) => failures.push(`${where}: ${what}`);
 
 const browser = await chromium.launch();
+// tests never reach the real GoatCounter: its script is answered with an empty file (the analytics test mocks it)
+const noCounter = (c) => c.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+const openContext = browser.newContext.bind(browser);
+browser.newContext = async (o) => { const c = await openContext(o); await noCounter(c); return c; };
+browser.newPage = async (o) => { const c = await browser.newContext(o); const p = await c.newPage(); p.on('close', () => c.close()); return p; };
 for (const path of ['/', '/ar/']) {
   for (const width of [320, 390, 1366]) {
     const where = `${path} @${width}`;
@@ -354,8 +359,9 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   if (leaks.length) fail('analytics', 'personal data in events: ' + leaks.join(', '));
   if (!all.every((x) => /^[a-z-]+(:[\w/-]+)?$/.test(x))) fail('analytics', 'unexpected event names: ' + all.join(', '));
   await ctx.close();
-  // live counting stays off while the owner has not set a GoatCounter code
-  for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (/goatcounter\.com|gc\.zgo\.at/.test(await readFile(join(root, p), 'utf8'))) fail(p, 'GoatCounter is switched on without an owner code');
+  // live counting is on with the owner's GoatCounter code, and the privacy page says so
+  for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('data-goatcounter="https://mkautomation.goatcounter.com/count"')) fail(p, 'GoatCounter script missing');
+  for (const p of ['privacy/index.html', 'ar/privacy/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('GoatCounter')) fail(p, 'privacy page does not mention GoatCounter');
 }
 
 // home: five steps, four questions closed by default, each opening and closing from the keyboard
@@ -390,7 +396,7 @@ for (const path of ['/', '/ar/']) {
   await ctx.route('https://mario.test/**', (r) => {
     got = JSON.parse(r.request().postData());
     return mode === 'ok'
-      ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply: 'رد تجريبي <b>من غير HTML</b>' }) })
+      ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply: 'رد تجريبي <b>من غير HTML</b>\nSHOW: /projects/retail-erp/ /#demo-retail /projects/x"><img/ https://evil.test/' }) })
       : r.fulfill({ status: 503, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"error":"unavailable"}' });
   });
   const page = await ctx.newPage();
@@ -398,11 +404,18 @@ for (const path of ['/', '/ar/']) {
   if (await page.getAttribute('#mario', 'data-api')) fail(path, 'Mario AI is switched on in the published build');
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   await page.click('#mbtn');
+  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
   await page.fill('#mtext', 'عندي 5 فروع ومحتاج نظام مخزون');
   await page.press('#mtext', 'Enter');
   await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm:not(.me):not(.typing)')].some((m) => m.textContent.includes('رد تجريبي')), null, { timeout: 8000 }).catch(() => fail(path, 'Mario did not show the AI reply'));
   if (!got || got.messages.at(-1).content !== 'عندي 5 فروع ومحتاج نظام مخزون') fail(path, 'Mario did not send the question');
   if (await page.locator('#mmsgs b').count()) fail(path, 'Mario rendered HTML from the AI reply');
+  // "SHOW:" becomes buttons for known pages only, and the line itself is never shown
+  const pre = path === '/ar/' ? '/ar' : '';
+  if (await page.locator('#mmsgs').getByText('SHOW:').count()) fail(path, 'Mario showed the SHOW line');
+  await page.locator(`.mchip[data-act="go:${pre}/projects/retail-erp/"]`).waitFor({ timeout: 8000 }).catch(() => fail(path, 'no button for the matching case study'));
+  if ((await page.locator('.mchip[data-act="demo:retail"]').count()) !== 1) fail(path, 'no button for the matching demo');
+  if (await page.locator('.mchip img, .mchip[data-act*="evil"], .mchip[data-act*="/x"]').count()) fail(path, 'Mario made a button from an unknown path');
   await page.fill('#mtext', 'وكام بياخد وقت؟');
   await page.press('#mtext', 'Enter');
   await page.waitForTimeout(1500);
@@ -425,6 +438,7 @@ for (const path of ['/', '/ar/']) {
   await page0.close();
   const micBrowser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const ctx = await micBrowser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true, permissions: ['microphone'] });
+  await noCounter(ctx);
   let heard = null, asked = null;
   await ctx.route('https://mario.test/**', async (r) => {
     const req = r.request();

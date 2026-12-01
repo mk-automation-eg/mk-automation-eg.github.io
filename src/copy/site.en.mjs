@@ -1419,7 +1419,7 @@ export default {
         [
           'When you use a contact form: your name, email, phone or WhatsApp number, company, country, industry, the solution you need, your budget range and your message. Only the fields marked as required are needed.',
           'When you message us on WhatsApp or by email: the information in your messages.',
-          'This website uses no analytics, no advertising trackers and no tracking cookies.',
+          'We count visits and button clicks anonymously with GoatCounter, which sets no cookies and does not record who you are. This website uses no advertising trackers and no tracking cookies.',
         ],
       ],
       [

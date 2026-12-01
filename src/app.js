@@ -4633,14 +4633,41 @@
       const j = await r.json().catch(() => ({}));
       r.ok && "string" == typeof j.reply && (a = j.reply.trim());
     } catch (e) {}
-    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !a))
+    const shown = mShow(a);
+    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text))
       return mHist.pop(), void mLocal(q);
-    mHist.push({ role: "assistant", content: a.slice(0, 800) }),
+    mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),
       mkTrack("mario-ai-reply"),
-      Je(a, [
+      Je(shown.text, [
+        ...shown.chips,
         [s[n].talk, "contact:-1"],
         [Ee[n].menu, "n:start"],
       ]);
+  }
+  // The AI may end its reply with "SHOW: <path>" for a matching demo, case study or solution. Only known paths
+  // become buttons, with our own labels, so nothing the AI writes is ever put in the page as HTML or a link.
+  const mShowLabels = {
+    en: { projects: "See a similar project", solutions: "About this solution" },
+    ar: { projects: "شوف مشروع مشابه", solutions: "اعرف الحل ده" },
+  };
+  function mShow(reply) {
+    const paths = [];
+    const text = reply
+      .replace(/^[ \t]*SHOW:[ \t]*(.*)$/gim, (_, list) => (paths.push(...list.split(/[\s,]+/)), ""))
+      .trim();
+    const chips = [], used = {};
+    for (const p of paths) {
+      const m = /^\/(?:#demo-([a-z]+)|(projects|solutions)\/([a-z0-9-]+)\/?)$/.exec(p);
+      const kind = m && (m[1] ? "demo" : m[2]);
+      if (!kind || used[kind] || chips.length >= 2) continue;
+      if (kind === "demo") {
+        const name = s[n].demo.tabs[m[1]];
+        if (!name) continue;
+        chips.push([s[n].tryDemo + ": " + name, "demo:" + m[1]]);
+      } else chips.push([mShowLabels[n][kind], "go:" + ("ar" === n ? "/ar" : "") + "/" + kind + "/" + m[3] + "/"]);
+      used[kind] = 1;
+    }
+    return { text, chips };
   }
   // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text
   const mMic = t("#mmic"),
