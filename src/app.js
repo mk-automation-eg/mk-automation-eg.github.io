@@ -5015,14 +5015,33 @@
       const a = t("#lang").getAttribute("href");
       (a && "#" !== a) || (e.preventDefault(), yt("en" === n ? "ar" : "en"));
     });
-  // on phones Mario steps aside while the contact section is on screen and while the reader scrolls down,
-  // so he never sits on the text being read; he comes back when they scroll up
+  // Mario stays with the reader: he floats along while they scroll, waves now and then when they stop, and takes a
+  // short stroll when the page is quiet. On phones he steps aside only while the contact section is on screen,
+  // so he never sits on the form.
+  {
+    let still, lastWave = Date.now();
+    const busy = () => We.classList.contains("open") || !He.hidden;
+    addEventListener(
+      "scroll",
+      () => {
+        We.classList.add("scrolling");
+        clearTimeout(still);
+        still = setTimeout(() => {
+          We.classList.remove("scrolling");
+          if (!busy() && Date.now() - lastWave > 25e3) (lastWave = Date.now()), Ze();
+        }, 350);
+      },
+      { passive: !0 },
+    );
+    setInterval(() => {
+      if (document.hidden || busy() || We.classList.contains("scrolling") || We.classList.contains("waving")) return;
+      We.classList.add("stroll");
+      setTimeout(() => We.classList.remove("stroll"), 3200);
+    }, 16e3);
+  }
   if (innerWidth < 700) {
-    let formOn = false,
-      down = false,
-      lastY = scrollY;
-    // near the top of the page he always stays: loading can nudge the scroll position, which is not the reader scrolling
-    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && (formOn || (down && scrollY > 120)));
+    let formOn = false;
+    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && formOn);
     new IntersectionObserver(
       (e) => {
         formOn = e[0].isIntersecting;
@@ -5030,17 +5049,6 @@
       },
       { threshold: 0.05 },
     ).observe(t("#contact"));
-    addEventListener(
-      "scroll",
-      () => {
-        const y = scrollY;
-        if (Math.abs(y - lastY) < 12) return;
-        down = y > lastY;
-        lastY = y;
-        setAway();
-      },
-      { passive: true },
-    );
   }
   // phone menu
   const menuBtn = t("#menuBtn"),

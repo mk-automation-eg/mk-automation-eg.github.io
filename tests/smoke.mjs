@@ -436,6 +436,23 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// Mario stays with the reader on phones: visible while they scroll down, floating along, then still again
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(base + '/ar/', { waitUntil: 'load' });
+  await page.waitForTimeout(1000);
+  await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(150);
+  const during = await page.evaluate(() => { const m = document.getElementById('mario'); return { away: m.classList.contains('away'), scrolling: m.classList.contains('scrolling') }; });
+  if (during.away) fail('/ar/ mario scroll', 'Mario hid while the reader scrolled down');
+  if (!during.scrolling) fail('/ar/ mario scroll', 'Mario did not float along while the page scrolled');
+  await page.waitForTimeout(800);
+  if (await page.evaluate(() => document.getElementById('mario').classList.contains('scrolling'))) fail('/ar/ mario scroll', 'Mario kept floating after scrolling stopped');
+  if (await page.isHidden('#mbtn')) fail('/ar/ mario scroll', 'Mario is not on screen after scrolling down');
+  await ctx.close();
+}
+
 // Mario acts: "GO:" opens the matching demo and points at it; "LEAD:" shows the request to confirm, nothing is sent
 // before the visitor agrees, and "sent" is said only after a real success (Web3Forms and the Worker are mocked)
 {

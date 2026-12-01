@@ -49,7 +49,7 @@ function cleanMessages(input) {
 async function ask(p, env, messages) {
   // models drift to the page's language; the visitor's own last message decides
   const arabic = /[؀-ۿ]/.test(messages[messages.length - 1].content);
-  const rule = `Reply in ${arabic ? 'Egyptian Arabic' : 'English (or the Latin-script language of this message), not Arabic'}, as short as possible (1 or 2 short sentences, no filler), with at most one question. Add a GO line only if this message asks to see or open something.`;
+  const rule = `Reply in ${arabic ? 'Egyptian Arabic' : 'English (or the Latin-script language of this message), not Arabic'}, warm and human like a friendly professional salesperson; usually 2 or 3 short sentences, but if this message asks you to explain or how something works, explain it simply in 4 to 6 sentences with an everyday example; at most one question. Add a GO line only if this message asks to see or open something.`;
   // the reminder rides on the last message too: small models follow the end of the conversation more than the system text
   const last = messages[messages.length - 1];
   const all = [{ role: 'system', content: `${SYSTEM}\n\nTHIS REPLY: ${rule}` }, ...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\n(${rule})` }];
