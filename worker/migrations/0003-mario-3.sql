@@ -15,3 +15,6 @@ CREATE TABLE IF NOT EXISTS lead_progress (lead_id INTEGER PRIMARY KEY, stage TEX
 CREATE TABLE IF NOT EXISTS lead_history (lead_id INTEGER NOT NULL, at TEXT NOT NULL, stage TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS lead_history_lead ON lead_history (lead_id, at);
 CREATE TABLE IF NOT EXISTS deletions (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, leads INTEGER NOT NULL, conversations INTEGER NOT NULL, external TEXT, external_done_at TEXT);
+-- which migrations this database has (the first run's time is kept)
+CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, at TEXT NOT NULL);
+INSERT OR IGNORE INTO schema_migrations (name, at) VALUES ('0003-mario-3', datetime('now'));

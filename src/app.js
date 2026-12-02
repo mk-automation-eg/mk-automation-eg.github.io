@@ -4641,7 +4641,7 @@
     const shown = mShow(a);
     if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
       // the question goes with the visitor to the form, so nothing they wrote is lost
-      mHist.pop(), (mLastQ = q), (marioNote = marioNote ? marioNote + "\n" + q : q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
+      mHist.pop(), (mLastQ = q), (marioNote = !marioNote ? q : marioNote.includes(q) ? marioNote : marioNote + "\n" + q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
       return void Je(429 === status ? mAct[n].busy : mAct[n].down, [[mAct[n].retry, "retry"], [s[n].talk, "contact:-1"], ["WhatsApp", "wa"]]);
     }
     mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),

@@ -439,9 +439,13 @@ for (const path of ['/', '/ar/']) {
   await page.waitForFunction((d) => [...document.querySelectorAll('#mmsgs .mm:not(.me)')].some((m) => m.textContent.includes(d)), down, { timeout: 8000 }).catch(() => fail(path, 'Mario did not say plainly that the AI is down'));
   if (!(await page.locator('#mchips [data-act="contact:-1"]').count()) || !(await page.locator('#mchips a[href^="https://wa.me/"]').count())) fail(path, 'with the AI down, the form and WhatsApp were not offered');
   if (!(await page.locator('#mchips [data-act="retry"]').count())) fail(path, 'with the AI down, there is no button to try again');
+  await page.click('#mchips [data-act="retry"]');
+  await page.locator('#mmsgs .mm:not(.me)').filter({ hasText: down }).nth(1).waitFor({ timeout: 8000 }).catch(() => fail(path, 'retry did not ask again'));
   await page.click('#mchips [data-act="contact:-1"]');
   await page.waitForURL('**/contact/').catch(() => fail(path, 'the form button did not open the contact page'));
-  if (!(await page.inputValue('#cDesc').catch(() => '')).includes('demo')) fail(path, 'the question asked while the AI was down did not reach the form');
+  const desc = await page.inputValue('#cDesc').catch(() => '');
+  if (!desc.includes('demo')) fail(path, 'the question asked while the AI was down did not reach the form');
+  if (desc.split('demo').length > 2) fail(path, 'a retried question reached the form twice');
   await ctx.close();
 }
 

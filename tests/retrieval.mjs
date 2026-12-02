@@ -104,10 +104,14 @@ if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
       const r = await fetch(process.env.MARIO_URL, { method: 'POST', headers: { origin: 'https://mk-automation-eg.github.io', 'content-type': 'application/json', 'x-mario-eval': process.env.MARIO_EVAL_KEY, 'x-mario-retrieve-only': '1', 'x-mario-search': mode }, body: JSON.stringify({ v: 2, messages: [{ role: 'user', content: q }] }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.debug) throw new Error(`staging answered ${r.status}`);
-      return { ids: j.debug.sources, weak: j.debug.weak };
+      return { ids: j.debug.sources, weak: j.debug.weak, meaning: j.debug.by && j.debug.by.meaning };
     };
     for (const [name, set] of Object.entries(sets)) {
-      const { misses, ...m } = await measure(set, remote);
+      // a meaning or hybrid run where the meaning search did not answer (no AI binding, no neurons) is not a result
+      let noMeaning = 0;
+      const tracked = async (q) => { const x = await remote(q); if (mode !== 'words' && !x.meaning) noMeaning++; return x; };
+      const { misses, ...m } = await measure(set, tracked);
+      if (noMeaning) { console.log(`deployed ${mode} search, ${name}: BLOCKED (the meaning search did not answer for ${noMeaning} of ${set.length} questions)`); (deployed[mode] = deployed[mode] || {})[name] = { blocked: `meaning search unavailable for ${noMeaning}/${set.length}` }; continue; }
       console.log(`deployed ${mode} search, ${name}: ${JSON.stringify(m)}`);
       (deployed[mode] = deployed[mode] || {})[name] = m;
     }

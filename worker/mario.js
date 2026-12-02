@@ -426,6 +426,8 @@ async function handle(request, env, ctx) {
   const probe = evaluating && request.headers.get('x-mario-brakes-probe');
   if (probe) {
     const r = await brakes(env, await visitorId(env, 'probe:' + probe.slice(0, 40), now), conv, now, false, false);
+    // the outage is recorded whichever request finds D1 back
+    if (r.recovered) later(count(env, [{ name: 'd1:recovered', n: 1, ms: r.recovered.ms }, { name: 'd1:refused-while-down', n: r.recovered.refused }]));
     return json({ stop: r.stop || '', mode: state.mode, d1ms: r.d1ms }, 200, ok);
   }
   const brake = await brakes(env, id, conv, now, evaluating, voice);

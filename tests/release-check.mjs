@@ -36,8 +36,11 @@ const ret = evidence('retrieval-deployed.json');
 if (!ret) rows.push({ gate: 'B', what: 'Hybrid and meaning search on hidden v2', status: 'BLOCKED', detail: 'needs a staging version: MARIO_URL=... MARIO_EVAL_KEY=... node tests/retrieval.mjs' });
 else {
   const m = ret.hybrid && ret.hybrid['hidden-v2'];
+  if (m && m.blocked) rows.push({ gate: 'B', what: 'Hybrid search on hidden v2', status: 'BLOCKED', detail: m.blocked + ' (' + ret.at + ')' });
+  else {
   const ok = m && m.hitAt7 >= gates.hitAt7 && m.mrr >= gates.mrr && m.top1 >= gates.top1 && m.noMatchFlagged / m.noMatch >= gates.noMatchFlaggedShare && (!m.projectQuestions || m.wrongProjectTop1 / m.projectQuestions <= gates.wrongProjectTop1Share);
   rows.push({ gate: 'B', what: 'Hybrid search on hidden v2 against the frozen gate', status: ok ? 'PASS' : 'FAIL', detail: m ? `hit@7 ${m.hitAt7}, MRR ${m.mrr}, top-1 ${m.top1}, no-match ${m.noMatchFlagged}/${m.noMatch}, wrong project ${m.wrongProjectTop1 || 0}/${m.projectQuestions || 0} (${ret.at})` : 'no hybrid result in the evidence' });
+  }
 }
 // C: real providers, each alone and the chain
 const mat = evidence('eval-matrix.json');
@@ -46,6 +49,10 @@ else for (const p of mat.rows) rows.push({ gate: 'C', what: `Provider ${p.name}`
 // D: staging infrastructure
 const d1 = evidence('d1-staging.json');
 rows.push(d1 ? { gate: 'D', what: 'Brakes on the real D1', status: d1.passed === d1.of ? 'PASS' : 'FAIL', detail: `${d1.passed}/${d1.of} (${d1.at})` } : { gate: 'D', what: 'Brakes on the real D1', status: 'BLOCKED', detail: 'needs the staging migration and a staging version: node tests/d1-staging.mjs' });
+for (const [f, what, how] of [['staging-remote.json', 'Requests, admin, permissions and lock-out on staging', 'node tests/staging-remote.mjs'], ['staging-journey.json', 'Visitor journey in a browser against staging', 'node tests/staging-journey.mjs']]) {
+  const e = evidence(f);
+  rows.push(e ? { gate: 'D', what, status: e.passed === e.of ? 'PASS' : 'FAIL', detail: `${e.passed}/${e.of} (${e.at})` + (e.passed === e.of ? '' : ': ' + e.results.filter((x) => !x.ok).map((x) => x.what).join('; ')) } : { gate: 'D', what, status: 'BLOCKED', detail: 'needs the staging Worker: ' + how });
+}
 const cron = evidence('cron.json');
 rows.push(cron ? { gate: 'D', what: 'Daily clean-up (Cron) on staging', status: cron.ok ? 'PASS' : 'FAIL', detail: cron.note || '' } : { gate: 'D', what: 'Daily clean-up (Cron) on staging', status: 'BLOCKED', detail: 'after a staging deploy: the health view shows cleanup:runs the next day; record it in tests/evidence/cron.json' });
 // E: human review of real conversations from the tested build

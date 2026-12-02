@@ -47,18 +47,26 @@ database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 [env.staging]
 name = "mk-mario-staging"
 
-[env.staging.ai]
-binding = "AI"
+# No AI binding yet, on purpose: Workers AI's free daily neurons belong to the whole account, so staging would spend
+# production's allowance (the meaning search, Llama and Whisper). Add it back after the owner approves that usage:
+# [env.staging.ai]
+# binding = "AI"
 
 [env.staging.vars]
 ENVIRONMENT = "staging"
-ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"
+# the site's origin as in production, plus the local page the staging browser tests serve (no public staging site)
+ALLOWED_ORIGINS = "https://mk-automation-eg.github.io,http://127.0.0.1:8797"
 GOATCOUNTER_SITE = "mkautomation"
+# the remote tests send hundreds of signed brake probes and records-only searches (no model is called); production
+# keeps the default 400 signed evaluation requests a day
+EVAL_DAILY_BUDGET = "2000"
 
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "mk-leads-staging"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "a92484f4-91cd-4759-b535-c39ea8896764"
 
 [env.staging.triggers]
+# production's schedule (verified on 2 December 2026 with a 10-minute schedule: runs at 10:50 and 11:00 UTC deleted
+# only the synthetic old rows)
 crons = ["17 3 * * *"]

@@ -143,7 +143,7 @@ if (oldSchema) {
   check(twice, 'the migration runs on the old production schema, and again without error');
   check(['counters', 'provider_state', 'events', 'lead_progress', 'lead_history', 'deletions'].every((t) => tables.includes(t)) && m.prepare('SELECT COUNT(*) AS n FROM leads').get().n === 1, 'the migration adds the new tables and keeps the existing rows');
 } else failed.push('could not read the old schema from main (git show)');
-check(SCHEMA.includes(MIGRATION.split('\n').filter((l) => l.startsWith('CREATE')).join('\n')), 'schema.sql and the migration create the same tables');
+check(MIGRATION.split('\n').filter((l) => l.startsWith('CREATE')).every((l) => SCHEMA.includes(l)), 'schema.sql and the migration create the same tables');
 
 // ---- 4. privacy: what the model receives
 const samples = [
