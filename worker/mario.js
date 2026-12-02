@@ -45,7 +45,7 @@ export function allowed(env, p) {
 
 // chainMs: the page gives up after 20 seconds, so the whole chain (first answer and any rewrite) stops trying new
 // providers after 15; rewriteBefore: a first answer slower than this is checked and cut, not rewritten
-const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, chainMs: 15000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
+const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, chainMs: 15000, requestMs: 17000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
 export const cooldown = new Map(); // provider name -> time it may be tried again (this instance, plus what D1 says)
 export const failures = new Map(); // provider name -> failures in a row, for the circuit breaker
 const visits = new Map(); // visitor -> recent request times: the brake for local development without D1
@@ -246,7 +246,8 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
   // the models see placeholders for names, mobiles and emails and nothing of sensitive values (privacy.js); the
   // checks below read the real text
   const mask = opts.mask || redact(messages);
-  const deadline = started + LIMITS.chainMs;
+  // one deadline for the whole AI part: the chain's own 15 seconds, and never past the request's budget (search included)
+  const deadline = Math.min(started + LIMITS.chainMs, opts.deadline || Infinity);
   const first = await reply(env, mask.messages, now, records, [], errors, { ...opts, deadline });
   if (!first) return null;
   first.text = mask.show(first.text);
@@ -289,9 +290,9 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
 // stored, cached or logged, and dropped when the request ends. The transcript goes back to the page, which sends it
 // as an ordinary message, so it is redacted like any typed message before a model sees it.
 export const STT = [
-  { name: 'groq-whisper-v3', kind: 'groq', model: 'whisper-large-v3' },
-  { name: 'groq-whisper-turbo', kind: 'groq', model: 'whisper-large-v3-turbo' },
-  { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo' },
+  { name: 'groq-whisper-v3', kind: 'groq', model: 'whisper-large-v3', privacy: GROQ },
+  { name: 'groq-whisper-turbo', kind: 'groq', model: 'whisper-large-v3-turbo', privacy: GROQ },
+  { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo', privacy: WORKERS_AI },
 ];
 const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mpeg: 'mp3', ogg: 'ogg', wav: 'wav', 'x-m4a': 'm4a', aac: 'm4a' } };
 // words Whisper should spell right, in the language spoken (Groq allows a prompt of up to 224 tokens)
@@ -341,6 +342,7 @@ export async function transcribe(env, audio, ext, lang, now = Date.now(), events
   for (const p of STT) {
     if ((cooldown.get(p.name) || 0) > now) continue;
     if (p.kind === 'groq' ? !env.GROQ_API_KEY : !env.AI) continue;
+    if (!allowed(env, p)) continue; // the same privacy switches as for text (PROVIDERS_OFF, NO_TRAINING_PROVIDERS)
     if (!(await spend(env, p.name, now))) { events.push(`cap:${p.name}`); continue; }
     try {
       const text = ((await hear(p, env, audio, ext, lang)) || '').trim();
@@ -463,7 +465,8 @@ async function handle(request, env, ctx) {
   if (evaluating && request.headers.get('x-mario-retrieve-only') === '1') return json({ debug: { sources: found.records.map((x) => x.id), by: found.by, weak: found.weak, ms: found.ms } }, 200, ok);
   const errors = [], events = [], started = Date.now();
   const only = evaluating ? (request.headers.get('x-mario-provider') || '').slice(0, 40) : '';
-  const r = await answer(env, messages, found.records, now, errors, { evaluating, only, events, later, mask, weak: found.weak });
+  // the page gives up after 20 seconds: the search and the AI chain together stay inside 17
+  const r = await answer(env, messages, found.records, now, errors, { evaluating, only, events, later, mask, weak: found.weak, deadline: now + LIMITS.requestMs });
   const ms = Date.now() - started;
   if (!found.by.meaning) events.push('search:words-only');
   if (!found.by.words) events.push('search:no-words');

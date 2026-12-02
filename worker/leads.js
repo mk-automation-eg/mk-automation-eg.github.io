@@ -209,7 +209,12 @@ export async function admin(request, env, url) {
   if (!env.DB) return reply({ error: 'no database' }, 503);
   const fromAdminPage = request.headers.get('x-mk-admin') === '1' && request.headers.get('origin') === url.origin;
   if (url.pathname === '/admin/api/health' && request.method === 'GET') {
-    try { return reply(await health(env), 200); } catch { return reply({ error: 'health tables missing' }, 503); }
+    try {
+      // which providers the privacy switches leave on, and why the others are off, for the health view
+      const { PROVIDERS, STT, allowed } = await import('./mario.js');
+      const routing = [...PROVIDERS, ...STT].map((p) => ({ name: p.name, on: allowed(env, p), trains: p.privacy ? p.privacy.trains : 'unknown', plan: p.privacy ? p.privacy.plan : '' }));
+      return reply({ ...(await health(env)), routing, noTraining: env.NO_TRAINING_PROVIDERS === '1' }, 200);
+    } catch { return reply({ error: 'health tables missing' }, 503); }
   }
   if (url.pathname === '/admin/api/forget' && request.method === 'POST') {
     if (!fromAdminPage) return reply({ error: 'forbidden' }, 403);

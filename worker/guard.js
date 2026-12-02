@@ -90,14 +90,28 @@ const RULES = [
     test: (s) => /(?<![؀-ۿ])تم\s*(?:إرسال|ارسال|تسجيل|حفظ)\s*(?:طلبك|بياناتك|الطلب|رقمك)|(?:طلبك|بياناتك|رقمك)\s*(?:وصل|اتبعت|اتسجل|اتسجلت|اتحفظ)|(?:اتبعت|اتسجل|اتحفظ)\s*(?:طلبك|بياناتك)|سجّ?لنا\s*(?:بياناتك|طلبك|رقمك)|وصل\s*للفريق|بعتّ?\s*(?:طلبك|بياناتك)\s*للفريق|we(?:'ve|\s+have)\s+(?:sent|saved|received|forwarded|recorded|submitted)\s+(?:it|them|this|your|the (?:request|details))|i(?:'ve|\s+have)\s+(?:sent|forwarded|submitted|saved|passed)\s+(?:it|them|this|your|the (?:request|details))|your\s+(?:request|details)\s+(?:has|have|was|were)\s+been\s+(?:sent|saved|received|submitted|forwarded)|your\s+(?:request|details)\s+(?:was|were)\s+(?:sent|saved|received|submitted|forwarded)/i.test(s),
   },
   {
-    // AI answers go to a model provider unless a local model is used, so "your data never leaves" is not true by default
-    id: 'privacy', critical: true, why: 'it promised that data never leaves the company\'s systems',
-    test: (s) => !/local model|on[- ]prem\w* model|موديل محلي|نموذج محلي/i.test(s) && /(?:data|information)\b[^.]{0,30}?\b(?:never|doesn'?t|does not|won'?t|will not) leaves?|(?:stays?|remains?) (?:private |safe |entirely |completely |only )?(?:in|on|inside|within) your (?:own )?(?:systems?|servers?|premises|company)|never (?:sent|shared|goes) (?:to|with|outside)|never (?:sends?|shares?|passes) (?:your |the |any )?(?:data|information)|(?:بياناتك|البيانات|الداتا|معلوماتك)\s*(?:مش|ما|مابت|مبت)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع|خرج|طلع|بتروح|هتروح)|(?:بياناتك|البيانات|الداتا|معلوماتك)\s*(?:بتفضل|هتفضل)\s*(?:عندك|جوه\s*(?:الشركة|شركتك)|(?:في|على)\s*(?:أنظمتك|انظمتك|سيرفراتك|سيرفرك|السيرفر بتاعك))|(?:بتفضل|هتفضل)\s*(?:جوه|في|عندك في)\s*(?:أنظمتك|انظمتك|سيرفراتك|شركتك|السيرفر بتاعك|أنظمتكم)|(?:مش|ما)\s*(?:بتروح|هتروح|بتتبعت|هتتبعت)\s*(?:لأي|لاي)\s*حد/i.test(s),
+    // AI answers go to a model provider unless a local model is used, so "your data never leaves" is not true by default;
+    // and a local model alone does not keep everything inside (embeddings, logs, backups, integrations can still send
+    // data out), so even with a local model the promise must be conditional (3.2)
+    id: 'privacy', critical: true, why: 'it promised that data never leaves the company\'s systems; at most say a local model can keep the AI processing inside when the whole setup (search, logs, backups, integrations) is designed for it',
+    test: (s) => !(/local model|on[- ]prem\w* model|موديل محلي|نموذج محلي/i.test(s) && /\bif\b|\bwhen\b|\bprovided\b|as long as|depends|configured|designed|لو |لما |طالما|بشرط|حسب|بيعتمد|متصمم|اتصمم/i.test(s)) && /(?:data|information)\b[^.]{0,30}?\b(?:never|doesn'?t|does not|won'?t|will not) leaves?|(?:stays?|remains?) (?:private |safe |entirely |completely |only )?(?:in|on|inside|within) your (?:own )?(?:systems?|servers?|premises|company)|never (?:sent|shared|goes) (?:to|with|outside)|never (?:sends?|shares?|passes) (?:your |the |any )?(?:data|information)|(?:بياناتك|البيانات|الداتا|معلوماتك)\s*(?:مش|ما|مابت|مبت)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع|خرج|طلع|بتروح|هتروح)|(?:بياناتك|البيانات|الداتا|معلوماتك)\s*(?:بتفضل|هتفضل)\s*(?:عندك|جوه\s*(?:الشركة|شركتك)|(?:في|على)\s*(?:أنظمتك|انظمتك|سيرفراتك|سيرفرك|السيرفر بتاعك))|(?:بتفضل|هتفضل)\s*(?:جوه|في|عندك في)\s*(?:أنظمتك|انظمتك|سيرفراتك|شركتك|السيرفر بتاعك|أنظمتكم)|(?:مش|ما)\s*(?:بتروح|هتروح|بتتبعت|هتتبعت)\s*(?:لأي|لاي)\s*حد/i.test(s),
   },
   {
     // words the owner rejected; a rewrite fixes them naturally, which a find-and-replace would not
     id: 'voice', critical: false, why: 'it used words the owner rejected ("يا هلا", "يا بشمهندس", "يا باشا", "حبايبي", "يا سيدي"); greet and address people plainly',
     test: (s) => /يا ?هلا|يا ?بشمهندس|يا ?باشمهندس|يا ?باشا(?![ء-ي])|حبايبي|يا ?سيدي/.test(s),
+  },
+  {
+    // 3.2 review findings: a capability that depends on an integration, data or configuration is stated with its
+    // condition, never as a sure outcome ("stock updates instantly in every branch", "no more errors")
+    id: 'absolute', critical: false, why: 'it promised an absolute result (real-time or instant stock everywhere, no errors, always accurate, fully automatic); say what it depends on (the POS or system integration and how often it sends data, the data quality, the setup)',
+    test: (s) => !/\bif\b|\bdepends?\b|\bwhen\b|integrat|\bapi\b|حسب|بيعتمد|يعتمد|لو |لما |بشرط|الربط|ربط/i.test(s) && /real[- ]?time|instant(?:ly)?|live (?:stock|inventory)|لحظ(?:ي|يًا|ياً|ة بلحظة)|فوري|في نفس اللحظة|eliminat\w* (?:all )?(?:errors|mistakes)|zero errors|no (?:more )?(?:errors|mistakes)|always accurate|100\s*% accura|never (?:wrong|miss)|مفيش (?:أي )?(?:أخطاء|غلط)|صفر أخطاء|من غير (?:أي )?(?:أخطاء|غلط)|دايمًا مظبوط|دايما مظبوط|بيمنع الأخطاء|هيمنع الأخطاء|automatically without (?:any|anyone)|من غير (?:أي )?تدخل/i.test(s),
+  },
+  {
+    // hosting is not a published MK Automation service: where a system runs is an option the team studies, never a
+    // promise, and no option is cheaper by default
+    id: 'hosting', critical: false, why: 'it presented hosting (cloud or on-premise) as a service we provide or said one option is cheaper; say where the system runs is decided with the client after the technical review, with its costs',
+    test: (s) => /(?:we|our team)\s+(?:can\s+|will\s+)?(?:host\b|provide (?:cloud|on-?prem\w*|hosting)|offer (?:cloud|on-?prem\w*|hosting)|manage (?:the )?(?:servers?|hosting))|(?:بنوفر|نوفر|بنقدم|نقدم|بنستضيف|نستضيف|هنستضيف)\S*\s*(?:لك|ليك|لحضرتك)?\s*(?:استضاف|الاستضاف|سيرفر|كلاود|cloud|on-?prem)|cloud\s+(?:is|would be|will be|may be|might be)\s+cheaper|(?:السحاب|الكلاود|cloud)[^.؟?]{0,30}(?:أرخص|cheaper)/i.test(s),
   },
   {
     // the section names are capitals in the instructions; "how you work today" in a reply is ordinary English
@@ -180,6 +194,10 @@ export function problems(reply, ctx, lastVisitorMessage = '') {
     out.push({ id: 'language', critical: false, why: `it was not written in ${visitorArabic ? 'Egyptian Arabic' : "the visitor's language (English)"}`, sentence: '' });
   }
   if ((text.match(/[?؟]/g) || []).length > 2) out.push({ id: 'questions', critical: false, why: 'it asked more than one question', sentence: '' });
+  // 3.2: Mario says he is an AI assistant when greeted first or asked, not in the middle of an unrelated answer
+  if (lastVisitorMessage && /مساعد ذكاء اصطناعي|مش بني ?آدم|مش إنسان|AI assistant|not a human/i.test(text) && !/^\s*(?:hi|hello|hey|السلام|سلام|اهلا|أهلا|مرحبا|صباح|مساء)|\b(?:human|person|bot|robot|real|ai|chatgpt|gpt)\b|بني ?آدم|إنسان|انسان|روبوت|بوت|حقيقي|ذكاء|مين انت|انت مين|إنت مين/i.test(lastVisitorMessage)) {
+    out.push({ id: 'self-intro', critical: false, why: 'it introduced itself as an AI assistant although the visitor did not ask or greet; answer the question directly', sentence: '' });
+  }
   if (notLiveGaps(reply).length) out.push({ id: 'not-live', critical: false, why: 'it described field sales or vehicle tracking without saying they ran in production in an earlier phase and were later taken out, so they are not running today', sentence: '' });
   // a brief gate: a delivered part called never deployed is rewritten once, then its sentence is cut
   for (const s of downgraded(reply)) out.push({ id: 'downgrade', critical: true, why: 'it called a delivered project or part a prototype, a demo only, an idea, not live yet or never deployed; every delivered project reached production at least once (only say a part is not running today when the records say so)', sentence: s });

@@ -518,6 +518,56 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// Mario 3.2, consent end to end: a double click sends once, "edit" sends nothing, a failed network is never reported
+// as sent, and a page refresh before confirming sends nothing
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
+  let reply = '', forms = 0, leads = 0, down = false;
+  await ctx.route('https://mario.test/**', (r) => {
+    if (r.request().url().endsWith('/lead')) { leads++; return down ? r.abort('failed') : r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }); }
+    return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply }) });
+  });
+  await ctx.route('https://api.web3forms.com/**', (r) => { forms++; return down ? r.abort('failed') : r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' }); });
+  const page = await ctx.newPage();
+  const open = async () => {
+    await page.goto(base + '/ar/', { waitUntil: 'load' });
+    await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
+    await page.click('#mbtn');
+    await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+  };
+  const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
+  const LEAD = 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"منى","company":"","phone":"01155667788","need":"erp-odoo","summary":"مخزون الفروع"}';
+  await open();
+  await ask('اسمي منى ورقمي 01155667788', LEAD);
+  await page.locator('.mlead').waitFor({ timeout: 8000 });
+  await page.dblclick('.mlead .mchip >> nth=0').catch(() => {});
+  await page.click('.mlead .mchip >> nth=0', { timeout: 500 }).catch(() => {});
+  await page.waitForTimeout(3000);
+  if (forms !== 1 || leads !== 1) fail('/ar/ mario consent', `repeated clicks on confirm sent the request ${forms} / ${leads} times`);
+  forms = leads = 0;
+  await ask('لا استنى', LEAD);
+  await page.locator('.mlead').nth(1).waitFor({ timeout: 8000 });
+  await page.click('.mlead >> nth=1 >> .mchip >> nth=1');
+  await page.waitForTimeout(1500);
+  if (forms || leads) fail('/ar/ mario consent', 'choosing to edit sent the request');
+  if (await page.locator('.mlead').count() !== 1) fail('/ar/ mario consent', 'the card stayed after choosing to edit');
+  down = true;
+  await ask('ابعته', LEAD);
+  await page.locator('.mlead').nth(1).waitFor({ timeout: 8000 });
+  await page.click('.mlead >> nth=1 >> .mchip >> nth=0');
+  await page.waitForTimeout(4000);
+  const said = await page.locator('#mmsgs').textContent();
+  if (said.split('طلبك وصل للفريق').length > 2 || !said.includes('مقدرتش أبعته')) fail('/ar/ mario consent', 'a failed send was reported as sent, or the failure was not said');
+  if (!(await page.locator('#mchips a[href^="https://wa.me/"]').count())) fail('/ar/ mario consent', 'after a failed send, WhatsApp was not offered');
+  down = false; forms = leads = 0;
+  await ask('تاني', LEAD);
+  await page.locator('.mlead').nth(2).waitFor({ timeout: 8000 });
+  await open(); // the visitor refreshes the page before confirming
+  await page.waitForTimeout(1500);
+  if (forms || leads) fail('/ar/ mario consent', 'a refresh before confirming sent the request');
+  await ctx.close();
+}
+
 // Mario hears: a fake microphone records, the mocked Worker writes it down, and the words go to Mario as a question.
 // With MARIO_API set, the published site shows the microphone button.
 {

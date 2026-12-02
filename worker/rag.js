@@ -69,6 +69,16 @@ export function wordRanking(query) {
   return wordScores(query).map(([i]) => i);
 }
 // [record index, BM25 score], best first
+const queryTerms = (q) => ({ own: [...new Set(tokens(q))], twins: [...new Set(tokens(GLOSSARY.filter(([re]) => re.test(q)).map(([, en]) => en).join(' ')))] });
+const idfOf = (w) => { const { df, docs } = wordIndex(); const d = df.get(w) || 0; return Math.log(1 + (docs.length - d + 0.5) / (d + 0.5)); };
+// how much of the question the best record covers: the share of the question's word weight (idf) found in it. An
+// unrelated question usually shares one common word with some record ("build", "contracts"): low coverage. A question
+// in Arabic is usually matched through its glossary twins, so the better of the two shares counts.
+export function coverage(query, i) {
+  const { own, twins } = queryTerms(norm(query)), d = wordIndex().docs[i];
+  const share = (terms) => { let all = 0, hit = 0; for (const w of terms) { const v = idfOf(w); all += v; if (d && d.tf.get(w)) hit += v; } return all ? hit / all : 0; };
+  return Math.max(share(own), share(twins));
+}
 export function wordScores(query) {
   const { docs, df, avg } = wordIndex();
   const q = norm(query);
@@ -89,8 +99,12 @@ export function wordScores(query) {
 // meaning: unit vectors stored as int8 in D1, one row per part of the knowledge base
 let vectors = null, dim = 0, loading = null, building = null;
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
-async function embed(env, texts) {
-  const r = await env.AI.run(EMBED_MODEL, { text: texts });
+// a question's embedding must not hold up the answer: after EMBED_TIMEOUT_MS the search goes on with words alone
+const EMBED_TIMEOUT_MS = 3000;
+async function embed(env, texts, timeoutMs = 0) {
+  let timer;
+  const run = env.AI.run(EMBED_MODEL, { text: texts });
+  const r = timeoutMs ? await Promise.race([run, new Promise((_, no) => { timer = setTimeout(() => no(new Error('embedding timeout')), timeoutMs); })]).finally(() => clearTimeout(timer)) : await run;
   const data = r && (r.data || r.response);
   if (!Array.isArray(data) || data.length !== texts.length) throw new Error('embedding shape');
   return data;
@@ -103,7 +117,8 @@ const TABLE = 'CREATE TABLE IF NOT EXISTS kb_index (hash TEXT, part INTEGER, dim
 async function buildIndex(env) {
   const texts = KB.records.map((r) => `${r.title}. ${r.text}`.slice(0, 2000));
   const parts = [];
-  for (let i = 0; i < texts.length; i += 40) parts.push(...(await embed(env, texts.slice(i, i + 40))));
+  // each batch has its own time limit, so a stuck embedding service cannot keep the build running
+  for (let i = 0; i < texts.length; i += 40) parts.push(...(await embed(env, texts.slice(i, i + 40), 20000)));
   const d = parts[0].length;
   const all = new Int8Array(parts.length * d);
   parts.forEach((v, i) => unit(v).forEach((x, j) => { all[i * d + j] = Math.round(x * 127); }));
@@ -145,7 +160,7 @@ async function loadVectors(env, ctx) {
 async function meaningRanking(env, ctx, query, withScores = false) {
   if (!(await loadVectors(env, ctx))) return null;
   try {
-    const q = unit((await embed(env, [query.slice(0, 1500)]))[0]);
+    const q = unit((await embed(env, [query.slice(0, 1500)], EMBED_TIMEOUT_MS))[0]);
     const scores = KB.records.map((_, i) => { let s = 0; for (let j = 0; j < dim; j++) s += q[j] * vectors[i * dim + j]; return [i, s]; });
     const top = scores.sort((a, b) => b[1] - a[1]).slice(0, 40);
     return withScores ? top : top.map(([i]) => i);
@@ -161,6 +176,11 @@ async function meaningRanking(env, ctx, query, withScores = false) {
 // and the meaning search, when it ran, found nothing closer than WEAK_MEANING (not yet calibrated
 // on real embeddings: set from the staging run, see README)
 export const WEAK_WORDS = 4.0, WEAK_MEANING = 0.45;
+// 3.2: a middling best score (under WEAK_SCORE) counts as weak too when the best record covers under MIN_COVERAGE of the
+// question's word weight: an unrelated question that shares one word ("cost", "build") with some record. Set on the
+// development and validation sets (12 + 4 unrelated questions: 10 caught; 1 of 36 answerable flagged) before the
+// hidden v2 set was run.
+export const WEAK_SCORE = 10, MIN_COVERAGE = 0.45;
 // opts.wordsOnly / opts.meaningOnly: the evaluation's single-search runs. Either ranking can fail or find nothing; the
 // other still answers.
 export async function retrieve(env, ctx, query, page = '', opts = {}) {
@@ -176,8 +196,16 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   for (const list of [byWords, byMeaning || [], onPage]) list.forEach((i, rank) => fused.set(i, (fused.get(i) || 0) + 1 / (60 + rank)));
   // the reviewed records are dense and say what may and may not be claimed, so they outrank a page section of equal fit
   const weight = (i) => (KB.records[i].status === 'PUBLISHED' ? 1 : 1.5);
-  const ids = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, TOP).map(([i]) => i);
-  const weak = (scored.length ? scored[0][1] : 0) < WEAK_WORDS && (!meaning || !meaning.length || meaning[0][1] / 127 < WEAK_MEANING);
+  // rerank (3.2): among the best 20, a record whose title shares more of the question's words moves up (score x
+  // (1 + share of its title words in the question)). Measured: validation top-1 0.639 -> 0.694, MRR 0.780 -> 0.800;
+  // the diagnostic set (old hidden v1) MRR 0.490 -> 0.545; under 0.1 ms a question
+  const qt = new Set(tokens(norm(query) + ' ' + GLOSSARY.filter(([re]) => re.test(norm(query))).map(([, en]) => en).join(' ')));
+  const titleShare = (i) => { const t = tokens(KB.records[i].title); return t.length ? t.filter((w) => qt.has(w)).length / t.length : 0; };
+  const ids = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, 20)
+    .map(([i, s]) => [i, s * weight(i) * (1 + titleShare(i))]).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([i]) => i);
+  const best = scored.length ? scored[0] : null;
+  const wordsWeak = !best || best[1] < WEAK_WORDS || (best[1] < WEAK_SCORE && coverage(query, best[0]) < MIN_COVERAGE);
+  const weak = wordsWeak && (!meaning || !meaning.length || meaning[0][1] / 127 < WEAK_MEANING);
   return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, ms: Date.now() - started };
 }
 

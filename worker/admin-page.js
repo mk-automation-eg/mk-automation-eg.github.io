@@ -435,6 +435,10 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       if (down(today)) st.append(el('p', 'alert', 'فيه زوار ماريو مقدرش يرد عليهم النهارده (كل المزوّدين وقعوا أو الميزانية خلصت). اتأكد من المفاتيح والحصص.'));
       if (sum((x) => x === 'search:words-only', today) > answered(today) / 2 && answered(today)) st.append(el('p', 'alert', 'البحث بالمعنى واقف أغلب النهارده (حصة Workers AI)، ماريو بيدوّر بالكلمات بس.'));
       const PROBLEM = { 'rate-salt-missing': 'السر RATE_SALT مش موجود أو أقصر من 32 حرف', 'db-missing': 'قاعدة البيانات D1 مش مربوطة' };
+      if (h.routing) {
+        const off = h.routing.filter((x) => !x.on).map((x) => x.name), trains = h.routing.filter((x) => x.on && x.trains !== false).map((x) => x.name);
+        st.append(el('p', 'note', 'الخصوصية: ' + (h.noTraining ? 'المزوّدين اللي ممكن يدرّبوا على البيانات مقفولين. ' : '') + (off.length ? 'مقفول: ' + off.join('، ') + '. ' : '') + (trains.length ? 'شغالين وشروطهم المجانية بتسمح بالتدريب أو مش واضحة: ' + trains.join('، ') + '.' : 'كل الشغالين شروطهم مابتسمحش بالتدريب.')));
+      }
       if (h.problems && h.problems.length) st.append(el('p', 'alert', 'الإعدادات ناقصة، فماريو موقف الردود الذكية: ' + h.problems.map((x) => PROBLEM[x] || x).join('، ') + '.'));
       if (sum((x) => x === 'd1:recovered', today)) st.append(el('p', 'alert', 'قاعدة البيانات وقعت النهارده ' + num(sum((x) => x === 'd1:recovered', today)) + ' مرة ورجعت؛ ' + num(sum((x) => x === 'd1:refused-while-down', today)) + ' سؤال اتقاله "مش متاح" وقتها.'));
       const fb = sum((x) => x === 'fallback', today);

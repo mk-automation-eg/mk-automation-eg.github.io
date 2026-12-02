@@ -242,6 +242,28 @@ repository or in the website.
   `tests/retrieval.mjs` (development, validation and hidden question sets; with `MARIO_URL` also the deployed
   keyword, meaning and hybrid search) and `tests/review-package.mjs` (a human review sheet from a run's transcripts).
 
+**Mario 3.2: search and claims** (`worker/rag.js`, `worker/guard.js`, `tests/retrieval.mjs`, `tests/mario-v32.mjs`):
+- Search: a light reranking step (a record whose title shares more of the question's words moves up among the best
+  20) and a "no good record" flag from the best score and how much of the question it covers; on the hidden v2 set
+  (80 questions, run once against thresholds frozen in `tests/retrieval-gates.json`) keyword search alone found a
+  right record among 7 for 78.6% and flagged 8 of 10 unrelated questions. Tried and dropped, because they did not
+  help on unseen questions: the Arabic page text as search terms, Arabic stemming, lower weight for glossary twins.
+  The meaning (bge-m3) and hybrid search are measured on staging only (`node tests/retrieval.mjs` with `MARIO_URL`).
+- Claims (rewritten once with the reason): real-time or instant stock and "no errors" promised without their
+  condition, hosting offered as our service or "cloud is cheaper", an AI self-introduction nobody asked for; a
+  local model presented as keeping all data inside without the whole setup is a critical privacy failure.
+- One time budget: the search (its embedding stops waiting after 3 seconds) and the provider chain stay inside 17
+  seconds; the meaning-index build stops a stuck batch after 20 seconds.
+
+**Staging runbook (needs the owner's approval; nothing here touches production):** 1. a staging D1 database
+(`npx wrangler d1 create mk-leads-staging`, then `--file=schema.sql` on it) or the owner's approval to use the live
+one for counters only; 2. `RATE_SALT` and an `EVAL_KEY` on the uploaded version; 3. evaluation keys
+(`EVAL_GEMINI_API_KEY`, `EVAL_GROQ_API_KEY`, `EVAL_OPENROUTER_API_KEY`) or `EVAL_SHARED_QUOTA=1` approved; 4. run, in
+order: `node tests/d1-staging.mjs` (brakes on the real D1; 4/4), `node tests/retrieval.mjs` with `MARIO_URL` (hybrid
+gate in `tests/retrieval-gates.json`), `node tests/eval-matrix.mjs <dir>` after 10:00 Cairo (each provider, the
+chain, keyword only; 0 critical), `node tests/review-package.mjs <dir>/chain/transcripts.json review-3.2.md 36` for
+the human review; 5. the Cron run shows as `cleanup:runs` on the health view the next day.
+
 **Mario 3.1 release, in this order** (nothing in it has run on the live Worker yet):
 1. `npm run build`, `npm run check`, `npm test`: all pass.
 2. Database, additive only, safe to run twice: from `worker/`,
