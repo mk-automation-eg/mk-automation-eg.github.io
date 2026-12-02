@@ -541,7 +541,7 @@ for (const path of ['/', '/ar/']) {
 // opening message. Home and contact use the general one; each solution, industry and case study page has its own,
 // in the page's language, used by every WhatsApp link on that page.
 const { WA } = await import(new URL('../src/layout.mjs', import.meta.url));
-const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img']);
+const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img', 'showcase']);
 const routes = (dir = '') => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory()
   ? (skipDirs.has(e.name) ? [] : routes(dir + e.name + '/')) : e.name === 'index.html' ? ['/' + dir] : []);
 const allRoutes = routes();
