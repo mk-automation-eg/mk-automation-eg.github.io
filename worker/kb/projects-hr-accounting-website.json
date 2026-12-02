@@ -158,8 +158,7 @@
     "title": "Egyptian accounting and tax reporting on Odoo 20 Community",
     "text": "A group of companies needed full accounting on Odoo Community: its own chart of accounts, Egyptian VAT and withholding returns, bank reconciliation, fixed assets and proper financial statements. Community lacks most of these, and the community add-ons used on Odoo 19 were not yet available for Odoo 20. MK Automation built them as eleven modules on Odoo 20 Community, one of which only holds tests, after an earlier seven-module version on Odoo 19. Accountants get roles, report screens with drill-down and Excel or PDF export, the tax forms, bank statement import with automatic matching, fixed assets, budgets, deferrals and payment reminders. Screens are in English, each user can switch to Arabic, and documents sent out follow each customer's language. The repository holds the scripts used on the client's production server.",
     "claims": [
-      "Eleven custom modules on Odoo 20 Community, one of them only for tests, counted from the manifests on the active branch.",
-      "An earlier Odoo 19 version had seven modules.",
+      "The current work runs on Odoo 20 Community with eleven custom modules (one only for tests); an earlier Odoo 19 version had seven. The case study page says Odoo 19; which version first went live is for the team to confirm.",
       "No Enterprise licence and no third-party add-ons on Odoo 20.",
       "Screens in English, Arabic per user, and customer documents in the customer's language.",
       "The repository holds the scripts used on the client's production server."
@@ -169,7 +168,8 @@
       "Closing balances carry forward to the next year automatically; this is not built yet.",
       "It runs on Odoo Enterprise.",
       "Manufacturing orders or production costing.",
-      "Any time or money saved; nothing was measured."
+      "Any time or money saved; nothing was measured.",
+      "Do not state one Odoo version as the version it went live on: say the case study page says Odoo 19, the current work is on Odoo 20, and the team confirms the rest."
     ]
   },
   {

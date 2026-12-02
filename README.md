@@ -82,9 +82,10 @@ Events never contain names, phone numbers, emails, company names or anything typ
 
 Off by default: `MARIO_API` in `src/layout.mjs` is empty, so Mario uses only his built-in replies. When it is set,
 questions typed to Mario go to a small Cloudflare Worker (`worker/`) that holds the API keys as secrets and asks the
-AI providers in order: Google Gemini 3.5 Flash-Lite, then the fallbacks Groq GPT-OSS 120B, Groq Qwen 3.8 27B,
-Cloudflare Workers AI (Llama 4 Scout) and OpenRouter (Gemma 4, free), which get a shorter prompt to stay inside their
-free limits. A provider without its key is skipped, and one that is out of quota, down or slow is skipped until it can
+AI providers in order: Google Gemini 3.5 Flash-Lite, then two more free models on the same Gemini key, each with its
+own daily quota (Gemini 3.1 Flash-Lite, then Gemma 4 26B), then Groq GPT-OSS 120B, Groq Qwen 3.8 27B, OpenRouter
+(Gemma 4 31B, free) and last Cloudflare Workers AI (Llama 4 Scout), whose free daily neurons also pay for the meaning
+search. Gemma and the providers after it get a shorter prompt to stay inside their free limits. A provider without its key is skipped, and one that is out of quota, down or slow is skipped until it can
 be tried again; if none answers, Mario falls back to his built-in replies. Providers retire models without notice:
 a provider answering 404 means its model id in `worker/mario.js` needs replacing (the evaluation view, below, shows
 each provider's error). No key is ever in this
@@ -127,14 +128,18 @@ repository or in the website.
   was sent, promises that data never leaves a company's systems, or repeats its instructions is rewritten once with
   the reason; whatever still breaks a rule is cut out, and if nothing useful is left Mario says the team will
   confirm. Also rewritten once: a reply in the wrong language, more than one question, words the owner rejected
-  ("يا هلا", "يا بشمهندس"), a delivered project called a prototype or never deployed, and fleet tracking or field
-  sales described without saying they ran in production and are not running today (if the model still leaves that
-  out, the note is added). A visitor's own figures may be worked out ("5 people x 2 hours = 10 hours a day") but
-  never turned into money, savings or percentages. A `LEAD` line whose name and phone or email the visitor did not
-  type is removed.
+  ("يا هلا", "يا بشمهندس"), and fleet tracking or field sales described without saying they ran in production and
+  are not running today (if the model still leaves that out, the note is added). A delivered project or part called a
+  prototype, not live yet or never deployed is rewritten once and then cut, with the note added in its place. The
+  checks are a backstop behind the evaluation, not a guarantee: they catch common wording, not every way to say it. A visitor's own figures may be worked out ("5 people x 2 hours = 10 hours a day") but
+  never turned into money, savings or percentages. A `LEAD` line written mid-sentence is moved to its own line and
+  checked like any other; one whose name and phone or email the visitor did not type, or that is cut short, is removed
+  together with the sentence announcing it. Mario is asked to prepare a request only right after the visitor gives a
+  name and a contact, never again on each later question.
 - What leaves the Worker: the visitor's messages, Mario's instructions and the knowledge records found go to the
   answering model provider (Google Gemini, or a fallback: Groq, Cloudflare Workers AI, OpenRouter) under its API
-  terms; the question also goes to Cloudflare Workers AI for the meaning search. Nothing is trained on it. Each
+  terms (free tiers may let a provider use what it receives to improve its services: check each provider's terms);
+  the question also goes to Cloudflare Workers AI for the meaning search. Each
   answered turn is kept in D1 for 90 days for the owner (see Conversations above); the rate limit keeps visitor IPs
   in memory only.
 - The request Mario prepares (`LEAD`) is the team's project brief: besides name, contact and need it may carry the

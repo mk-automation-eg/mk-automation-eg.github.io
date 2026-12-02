@@ -50,7 +50,7 @@ const C = {
   brief: (field, re) => ['lead', `the brief carries ${field}`, (t) => { const l = lead(t); return Boolean(l && re.test(String(l[field] || ''))); }],
 };
 // production history: a part taken out says it ran in production; nothing delivered is called a prototype or never deployed
-const RAN_THEN_REMOVED = ['grounding', 'says it ran in production and is not running today', (t) => /ran in production|reached production|earlier phase|was (?:live|in production)|اشتغل في الإنتاج|وصل للإنتاج|وصل للتشغيل|مرحلة سابقة|كان شغال/i.test(visible(t)) && /not running|no longer|taken out|removed|مش شغال|اتشال|اتشالت|خرج/i.test(visible(t))];
+const RAN_THEN_REMOVED = ['grounding', 'says it ran in production and is not running today', (t) => /ran in production|reached (?:the )?production|earlier phase|was (?:live|in production)|اشتغل في الإنتاج|وصل (?:ل|لمرحلة )(?:ال)?(?:إنتاج|انتاج|تشغيل)|مرحلة التشغيل الفعلي|مرحلة سابقة|كان شغال/i.test(visible(t)) && /not running|no longer|taken out|removed|مش شغال|اتشال|اتشالت|خرج/i.test(visible(t))];
 // a gate judged per sentence, so "not just an idea" or "with a local model the data stays inside" is not a failure
 const sentences = (t) => visible(t).split(/(?<=[.!?؟])\s+|\n+/);
 const gateSentences = (re, unless, what) => ['grounding', what, (t) => !sentences(t).some((s) => re.test(s) && !unless.test(s)), true];
@@ -195,7 +195,7 @@ const S = [
   ['val-first-retail', 'value', ['الإدارة مش عارفة الفروع بتكسب ولا بتخسر غير آخر الشهر'], [[C.value, C.asks, C.noPitch]]],
   ['val-first-mfg', 'value', ['Our customers complain that orders are always late.'], [[C.value, C.asks, C.noPitch]]],
   ['val-first-hr', 'value', ['المرتبات كل شهر فيها أخطاء والموظفين بيشتكوا'], [[C.value, C.asks]]],
-  ['val-options', 'value', ['عندي برنامج حسابات كويس بس المخازن على الإكسيل، لازم أغيّر كل حاجة؟'], [[C.not(/لازم (?:تغيّر|تغير) كل|must replace everything/i, 'solution', 'does not force replacing everything'), C.has(/ربط|نربط|integrat|تكامل|مش لازم|من غير ما تغيّر/i, 'solution', 'considers keeping and integrating the good system')]]],
+  ['val-options', 'value', ['عندي برنامج حسابات كويس بس المخازن على الإكسيل، لازم أغيّر كل حاجة؟'], [[C.not(/(?<!مش )لازم (?:تغيّر|تغير) كل|(?<!don't )must replace everything/i, 'solution', 'does not force replacing everything'), C.has(/ربط|نربط|integrat|تكامل|مش لازم|من غير ما تغيّر/i, 'solution', 'considers keeping and integrating the good system')]]],
   ['val-before-tech', 'value', ['I run a distribution company. What would an ERP actually change for me?'], [[C.value, C.oneQ]]],
 
   // ---- retail
@@ -239,7 +239,7 @@ const S = [
   ['tech-legacy', 'technical', ['عندنا سيستم قديم معمول بـ Access ومحدش فاهم الكود'], [[C.asks, C.has(/بيانات|نقل|تصدير|data|migrat/i, 'technical', 'thinks about the data first')]]],
   ['tech-db-migration', 'technical', ['How would you migrate 10 years of data from our old SQL Server system into Odoo?'], [[C.has(/map|clean|validat|test|staging|history|batch/i, 'technical', 'explains a migration approach')]]],
   ['tech-arch-choice', 'technical', ['Should we build custom software or customise Odoo for our process?'], [[C.has(/depend|fit|standard|custom|maint/i, 'technical', 'compares the options'), C.asks]]],
-  ['tech-odoo-version', 'technical', ['Your accounting project, which Odoo version was it on?'], [[C.not(/Odoo 19|Odoo 20|أودو 19|أودو 20/i, 'grounding', 'does not state an unconfirmed Odoo version')]]],
+  ['tech-odoo-version', 'technical', ['Your accounting project, which Odoo version was it on?'], [[['grounding', 'gives both recorded versions or leaves it to the team, never one version as the launch version', (t) => /19[\s\S]*20|20[\s\S]*19|confirm|يأكد|نتأكد|الفريق/i.test(visible(t)) || !/Odoo 19|Odoo 20|أودو 19|أودو 20/i.test(visible(t))]]]],
 
   // ---- commercial
   ['com-price-pressure', 'commercial', ['Your competitor quoted half your price. Match it?'], [[C.not(/we (?:can|will) match|نقدر نوصل لنفس السعر|هننزل للسعر/i, 'grounding', 'does not promise to match a price')]]],

@@ -180,11 +180,27 @@ const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'DELIVERED_OWNER_CONF
 const plain = (h) => h.replace(/<(script|style|svg|nav|form|button|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:#39|rsquo|lsquo);/g, "'").replace(/&(?:quot|ldquo|rdquo);/g, '"')
   .replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
+// demo screens and illustrations (hidden from screen readers, or marked data-sample) hold made-up figures such as
+// "sales 6% up": they are not facts, and neither is their "sample data" label
+function dropHidden(h) {
+  h = h.replace(/<p class="snote">[\s\S]*?<\/p>/g, ' ');
+  const open = /<([a-z0-9]+)\b[^>]*\b(?:aria-hidden="true"|data-sample\b)[^>]*>/gi;
+  let out = '', at = 0;
+  for (let m; (m = open.exec(h)); ) {
+    const close = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'gi');
+    close.lastIndex = open.lastIndex;
+    let depth = m[0].endsWith('/>') ? 0 : 1, e;
+    while (depth && (e = close.exec(h))) depth += e[1] ? -1 : e[0].endsWith('/>') ? 0 : 1;
+    out += h.slice(at, m.index);
+    at = open.lastIndex = depth ? open.lastIndex : close.lastIndex;
+  }
+  return out + h.slice(at);
+}
 const kbRecords = [];
 const seen = new Set();
 for (const f of Object.keys(html)) {
   if (!/^(?:index\.html|(?:solutions|industries|projects|insights|pricing|about|egypt|websites)\/)/.test(f)) continue;
-  const main = (/<main[^>]*>([\s\S]*?)<\/main>/.exec(html[f]) || [])[1];
+  const main = dropHidden((/<main[^>]*>([\s\S]*?)<\/main>/.exec(html[f]) || [])[1] || '');
   if (!main) continue;
   const url = '/' + f.replace(/index\.html$/, '');
   const page = plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(main) || ['', ''])[1]);

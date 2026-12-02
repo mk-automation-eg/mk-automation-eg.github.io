@@ -24,7 +24,8 @@ export const PROVIDERS = [
   { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-4-scout-17b-16e-instruct', size: 'lite' },
 ];
 
-const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, replyChars: 1500, maxTokens: 450 };
+// rewriteBefore: the page gives up after 20 seconds, so a first answer slower than this is checked and cut, not rewritten
+const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
 export const cooldown = new Map(); // provider name -> time it may be tried again (per Worker instance; tests clear it)
 const visits = new Map(); // visitor IP -> recent request times (per Worker instance, a light abuse brake)
 
@@ -82,7 +83,13 @@ const textOf = (r) => {
 async function ask(p, env, all) {
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
-    return textOf(await env.AI.run(p.model, { messages: all, max_tokens: LIMITS.maxTokens }));
+    // the binding has no timeout of its own
+    let timer;
+    try {
+      return textOf(await Promise.race([env.AI.run(p.model, { messages: all, max_tokens: LIMITS.maxTokens }), new Promise((_, no) => { timer = setTimeout(() => no(new Error('timeout')), LIMITS.timeoutMs); })]));
+    } finally {
+      clearTimeout(timer);
+    }
   }
   const key = env[p.keyName];
   if (!key) throw Object.assign(new Error('no key'), { skip: true });
@@ -108,7 +115,7 @@ export async function reply(env, messages, now = Date.now(), records = [], follo
     if ((cooldown.get(p.name) || 0) > now) { errors.push(`${p.name}: resting`); continue; }
     try {
       const text = await ask(p, env, [...prepare(messages, records, p.size), ...followUp]);
-      if (typeof text === 'string' && text.trim()) return { text: text.trim().slice(0, LIMITS.replyChars), provider: p.name };
+      if (typeof text === 'string' && text.trim()) return { text: tidy(text), provider: p.name };
       errors.push(`${p.name}: empty`);
       cooldown.set(p.name, now + 30000);
     } catch (e) {
@@ -127,12 +134,19 @@ export async function reply(env, messages, now = Date.now(), records = [], follo
 const COMMAND_LINE = /^[ \t]*(?:SHOW|GO|LEAD):.*$/gim;
 const visibleOf = (t) => t.replace(COMMAND_LINE, '').trim();
 const commandsOf = (t) => t.match(COMMAND_LINE) || [];
+// each command on its own line, so the checks and the page read the same thing ("…confirm below. LEAD: {…}"); a long
+// reply is shortened in its visible text, never in a request line
+const tidy = (t) => {
+  t = t.trim().replace(/[ \t]+((?:SHOW|GO|LEAD):)/g, '\n$1');
+  return t.length <= LIMITS.replyChars ? t : [visibleOf(t).slice(0, LIMITS.replyChars), ...commandsOf(t)].join('\n');
+};
 
 // numbers Mario may use: the ones in his instructions, the company facts and the knowledge base
 const APPROVED = SYSTEM + '\n' + KB_TEXT;
 
 // an answer that breaks a rule in guard.js is rewritten once with the reason; what still breaks a critical rule is cut
 export async function answer(env, messages, records = [], now = Date.now(), errors = []) {
+  const started = Date.now();
   const first = await reply(env, messages, now, records, [], errors);
   if (!first) return null;
   const said = messages.filter((m) => m.role === 'user').map((m) => m.content);
@@ -146,15 +160,16 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
   };
   let { text, provider } = first;
   let found = check(text), rewritten = false;
-  if (found.length) {
+  if (found.length && Date.now() - started < LIMITS.rewriteBefore) {
     const note = `(Rewrite your last reply. It broke these rules: ${[...new Set(found.map((x) => x.why))].join('; ')}. Keep the same language and the same helpful intent; where that information was needed, say the team confirms it after understanding the details. Reply with the rewritten message only.)`;
     const second = await reply(env, messages, now, records, [{ role: 'assistant', content: text }, { role: 'user', content: note }]);
     if (second) ({ text, provider } = second), (found = check(text)), (rewritten = true);
   }
   const lang = /[\u0600-\u06FF]/.test(last) ? 'ar' : 'en';
-  if (found.some((x) => x.critical || x.id === 'lead')) text = cut(text, found, lang);
-  // still silent about a part that never went live: the note is added, so the visitor is never left to assume it runs
-  const gaps = notLiveGaps(text);
+  if (found.some((x) => x.critical || x.id === 'lead' || x.id === 'prepared')) text = cut(text, found, lang);
+  // still silent about a part that is not running today (or a sentence calling it never deployed was cut): the note is
+  // added, so the visitor neither assumes it runs nor that it never ran
+  const gaps = notLiveGaps(text, found.filter((x) => x.id === 'downgrade').map((x) => x.sentence).join(' '));
   if (gaps.length) text = [visibleOf(text), ...gaps.map((g) => g[lang]), ...commandsOf(text)].join('\n');
   return { text, provider, flags: found.map((x) => x.id), rewritten };
 }

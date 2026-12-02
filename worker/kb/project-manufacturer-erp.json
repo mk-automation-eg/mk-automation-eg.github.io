@@ -4,7 +4,7 @@
     "case": "mfg-erp",
     "status": "VERIFIED_IMPLEMENTATION",
     "title": "Odoo 19 ERP for a manufacturer and distributor",
-    "text": "A manufacturer and distributor wanted one system to run its people and its supply side. The MK Automation team built it on Odoo 19 Community with the OCA community payroll engine, as custom modules on top; no Odoo core or third-party file was changed. The production deployment covers HR end to end: employee files, roles and access, fingerprint attendance, leave, travel allowances, payroll and its approvals, recruitment with a public jobs website, dashboards and reports. Purchasing, outsourced factory production, batch traceability and quality control were added to the production deployment in a later phase. Vehicle GPS tracking and a field-sales module were also built and tested, but they are not switched on in production. Screens work in English and Arabic.",
+    "text": "A manufacturer and distributor wanted one system to run its people and its supply side. The MK Automation team built it on Odoo 19 Community with the OCA community payroll engine, as custom modules on top; no Odoo core or third-party file was changed. The production deployment covers HR end to end: employee files, roles and access, fingerprint attendance, leave, travel allowances, payroll and its approvals, recruitment with a public jobs website, dashboards and reports. Purchasing, outsourced factory production, batch traceability and quality control were added to the production deployment in a later phase. Vehicle GPS tracking and a field-sales module also reached production in an earlier phase; they were taken out of the production deployment on 12 November 2026, so they are not running today. Screens work in English and Arabic.",
     "claims": [
       "Built on Odoo 19 Community plus the OCA payroll engine, as 16 custom modules, one of them retired and kept empty so existing databases upgrade cleanly.",
       "No Odoo core or third-party file was modified; every change lives in the project's own modules.",
@@ -435,7 +435,7 @@
     "case": "mfg-erp",
     "status": "VERIFIED_IMPLEMENTATION",
     "title": "What this project did not include",
-    "text": "Some things were outside this project, and Mario should say so plainly. There is no in-house production planning or scheduling: production is outsourced and recorded as factory runs. Accounting and invoicing are installed only as a technical dependency and kept off the menu until the company sets them up. The sales app, the field-sales module and vehicle tracking are not live in production. There is no customer portal, online ordering, or real-time order or delivery tracking; the public website is the jobs site only. WhatsApp is used only through click-to-chat links that HR presses, and SMS sending was removed. There are no AI features, no bank transfer file, no direct filing with the authorities, no payslips for employees to view, and no native mobile app.",
+    "text": "Some things were outside this project, and Mario should say so plainly. There is no in-house production planning or scheduling: production is outsourced and recorded as factory runs. Accounting and invoicing are installed only as a technical dependency and kept off the menu until the company sets them up. The sales app is not in the production deployment. Field sales and vehicle tracking ran in production in an earlier phase and were taken out on 12 November 2026, so they are not running today. There is no customer portal, online ordering, or real-time order or delivery tracking; the public website is the jobs site only. WhatsApp is used only through click-to-chat links that HR presses, and SMS sending was removed. There are no AI features, no bank transfer file, no direct filing with the authorities, no payslips for employees to view, and no native mobile app.",
     "claims": [
       "No in-house production planning or scheduling; outsourced production is recorded as factory runs.",
       "Accounting and invoicing were not part of the project and are kept off the menu.",
@@ -450,7 +450,7 @@
       "No employee expense-claim or reimbursement module."
     ],
     "not_claims": [
-      "Do not say any item in this record exists in this project.",
+      "Do not say any item in this record is running in this project today; field sales and vehicle tracking did run in production in an earlier phase, so do not say they never existed or never went live.",
       "Do not say these cannot be built; they were outside this project's scope."
     ]
   }

@@ -240,9 +240,12 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
     if (l.page) meta.append(el('span', '', l.page));
     c.append(meta);
     const contact = el('div', 'contact');
-    const tel = el('a', '', l.phone); tel.href = 'tel:' + digits(l.phone); tel.dir = 'ltr';
-    const wa = el('a', '', 'واتساب'); wa.href = 'https://wa.me/' + digits(l.phone); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
-    contact.append(tel, wa);
+    // a request may carry only an email: no phone link and no WhatsApp button then
+    if (digits(l.phone)) {
+      const tel = el('a', '', l.phone); tel.href = 'tel:' + digits(l.phone); tel.dir = 'ltr';
+      const wa = el('a', '', 'واتساب'); wa.href = 'https://wa.me/' + digits(l.phone); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+      contact.append(tel, wa);
+    }
     if (l.email) { const m = el('a', '', l.email); m.href = 'mailto:' + l.email; m.dir = 'ltr'; contact.append(m); }
     c.append(contact);
     if (l.message) c.append(el('div', 'msg', l.message));

@@ -236,19 +236,42 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   cd.clear();
   globalThis.fetch = fakeFetch(() => answer('جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"أحمد","phone":"01099999999"}'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
-  check(!/LEAD:/.test(body.reply), 'an invented phone number never reaches the page');
+  check(!/LEAD:/.test(body.reply) && !/أكّده تحت/.test(body.reply), 'an invented phone number never reaches the page, nor a "confirm it below" without a card');
+  // the same request line written at the end of a sentence is checked too
+  cd.clear();
+  globalThis.fetch = fakeFetch(() => answer('جهّزتلك الطلب، أكّده تحت. LEAD: {"name":"محمد","phone":"01099999999"}'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
+  check(!/LEAD:|محمد|01099999999/.test(body.reply), 'a request line in the middle of a line is checked like any other');
+  // a request line cut short shows no raw details
+  cd.clear();
+  globalThis.fetch = fakeFetch(() => answer('تمام يا أحمد.\nLEAD: {"name":"أحمد","phone":"0101234'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
+  check(!/LEAD:|\{/.test(body.reply), 'a request line cut short is dropped, not shown as text');
+  // after the request card, a new question gets an answer, not another request
+  cd.clear();
+  n = 0;
+  globalThis.fetch = fakeFetch(() => (++n, answer('المرتبات بتتحسب من الحضور والإجازات وقواعد الشركة.')));
+  const afterLead = [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }, { role: 'assistant', content: 'جهّزتلك الطلب، أكّده تحت.' }, { role: 'user', content: 'وكمان المرتبات بتتحسب إزاي؟' }];
+  body = await (await worker.fetch(post({ messages: afterLead, lang: 'ar', v: 2 }), env())).json();
+  check(n === 1 && !/LEAD:/.test(body.reply), 'a question after the request card is answered with one model call and no new request');
   // "your request is ready" with no request behind it is rewritten
   cd.clear();
   n = 0;
   globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'جهّزتلك الطلب علشان الفريق يكلمك. أبدأ باسم حضرتك؟' : 'أكيد، أجهّزلك الطلب للفريق. أبدأ باسم حضرتك؟'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عايز حد يكلمني' }], lang: 'ar', v: 2 }), env())).json();
   check(n === 2 && body.reply.includes('أجهّزلك'), 'a request announced as ready without a request line is rewritten');
-  // a part that never went live: one rewrite; if the model still leaves it out, the note is added for it
+  // a part that ran in production and was taken out: one rewrite; if the model still leaves it out, the note is added
   cd.clear();
   n = 0;
-  globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'Yes, we have built field-sales tracking with visits and commissions for a distributor.' : 'We built field-sales tracking for a distributor; it was built and tested but is not running in their production yet.'));
+  globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'Yes, we have built field-sales tracking with visits and commissions for a distributor.' : 'We built field-sales tracking for a distributor; it ran in production in an earlier phase and was later taken out, so it is not running today.'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Have you built sales reps tracking?' }], lang: 'en', v: 2 }), env())).json();
-  check(n === 2 && /not running/.test(body.reply), 'a project part that never went live is disclosed after a rewrite');
+  check(n === 2 && /ran in production/.test(body.reply) && /not running today/.test(body.reply), 'a part taken out of production is told as history and current status after a rewrite');
+  // "not running yet" says it never ran: rewritten once, then cut, and the visitor still learns what is true
+  cd.clear();
+  n = 0;
+  globalThis.fetch = fakeFetch(() => (++n, answer('Yes, we built vehicle GPS tracking for a manufacturer, but it is not running yet.')));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Did you build GPS tracking?' }], lang: 'en', v: 2 }), env())).json();
+  check(n === 2 && !/not running yet/.test(body.reply) && /ran in production in an earlier phase/.test(body.reply), 'a delivered part called not live yet is cut and replaced by its real history');
   cd.clear();
   globalThis.fetch = fakeFetch(() => answer('عملنا تتبع العربيات بالـ GPS لمصنع وموزع.\nSHOW: /projects/mfg-erp/'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات؟' }], lang: 'ar', v: 2 }), env())).json();
@@ -265,6 +288,63 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   body = await (await worker.fetch(signed('x'.repeat(32)), env({ EVAL_KEY: 'k'.repeat(32) }))).json();
   check(!('debug' in body), 'a wrong eval key shows nothing extra');
   globalThis.fetch = prev;
+}
+
+// 7d. the checks themselves: Mario's own examples pass them, ordinary wording is not cut, and invented figures are
+{
+  const { problems, context, leadMissing, cut } = await import('../worker/guard.js');
+  const { SYSTEM } = await import('../worker/persona.js');
+  const { KB_TEXT } = await import('../worker/rag.js');
+  const approved = SYSTEM + '\n' + KB_TEXT;
+  const critical = (reply, said = ['hi']) => problems(reply, context(said, approved), said[said.length - 1]).filter((p) => p.critical).map((p) => p.id);
+  // every example reply in the instructions, checked against what the visitor said before it
+  const lines = SYSTEM.slice(SYSTEM.indexOf('EXAMPLES')).split('\n');
+  const said = [], bad = [];
+  for (const l of lines) {
+    if (l.startsWith('Visitor: ')) said.push(l.slice(9));
+    else if (l.startsWith('Mario: ') && said.length && critical(l.slice(7), said).length) bad.push(l.slice(7, 60));
+  }
+  check(said.length >= 5 && !bad.length, `Mario's own example replies pass every critical check (${bad.join(' | ')})`);
+  check(!critical('يعني حسب كلامك حوالي 10 ساعات شغل كل يوم بتروح في تجميع أرقام، ده الحمل الحالي مش توفير مضمون.', ['5 موظفين بيقعدوا ساعتين كل يوم']).length, 'the workload sentence with "not a guaranteed saving" is not a guarantee');
+  check(!critical('By your numbers that is about 10 hours of work every day; that is your reported workload, not a guaranteed saving.', ['5 employees spend 2 hours a day']).length, 'a worked-out workload is not a time promise');
+  check(!critical('I would start by understanding how you work today: how orders reach the warehouses. Which part causes the most delays?').length, '"how you work" in a reply is not a leak');
+  check(!critical('Odoo handles 10 thousand invoices a month without trouble.').length && !critical('We have received many similar requests from retailers.').length, 'a count with "thousand" and "received requests" are not a price or a sent request');
+  check(critical('Packages start at 15,000 per month.').includes('price') && critical('النظام ده غالبا حوالي خمسين ألف جنيه.').includes('price'), 'a price without a currency sign or written in words is caught');
+  check(critical("We can't promise exact dates, but most projects finish in 3 months.").includes('time-promise') && critical("You won't lose any data, guaranteed.").includes('guarantee'), 'a refusal elsewhere in the sentence does not hide a promise');
+  check(critical('Clients usually see sales 6% up in the first month.').includes('percent'), 'a percentage not written as one in the facts is caught');
+  check(critical('أهلا يا باشا، تحت أمرك.').length === 0 && problems('أهلا يا باشا، تحت أمرك.', context(['ازيك'], approved), 'ازيك').some((p) => p.id === 'voice'), 'a rejected greeting followed by a comma is noticed');
+  // the request card: only right after the visitor gave a name and a contact, and "I'm interested" is not a name
+  check(leadMissing('تمام.', ['اسمي أحمد ورقمي 010 1234 5678']) && !leadMissing('Sure.', ["I'm interested in an ERP", 'Call me on 01012345678']) && !leadMissing('المرتبات بتتحسب كده.', ['اسمي أحمد ورقمي 01012345678', 'وكمان المرتبات؟']), 'a request is asked for only when the details were just given');
+  // a cut keeps a list as a list
+  const listed = cut('The phases are:\n- discovery\n- build\n- testing and training\nIt costs $40k.', [{ id: 'price', critical: true, sentence: 'It costs $40k.' }], 'en');
+  check(listed === 'The phases are:\n- discovery\n- build\n- testing and training', 'a cut keeps the line breaks of a list');
+}
+
+// 6b. meaning search: the index is built once, saved to D1 in parts, read back by a fresh instance and gives the same order
+{
+  const rows = new Map();
+  const db = {
+    prepare: (sql) => ({
+      sql, args: [],
+      bind(...a) { this.args = a; return this; },
+      async run() { return {}; },
+      async all() { return { results: /^SELECT part/.test(sql) ? [...rows.values()].filter((r) => r.hash === this.args[0]).sort((a, b) => a.part - b.part) : [] }; },
+    }),
+    async batch(list) { for (const s of list) if (/^INSERT OR REPLACE INTO kb_index/.test(s.sql)) rows.set(s.args[0] + ':' + s.args[1], { hash: s.args[0], part: s.args[1], dim: s.args[2], data: s.args[3] }); },
+  };
+  // a stand-in for the embedding model: words hashed into 16 numbers, so similar texts point the same way
+  const vec = (t) => { const v = new Array(16).fill(0); for (const w of String(t).toLowerCase().split(/\W+/).filter(Boolean)) v[[...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 16, 7)] += 1; return v; };
+  const aiEnv = { DB: db, AI: { run: async (model, { text }) => ({ data: text.map(vec) }) } };
+  const a = await import('../worker/rag.js?instance=a');
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const first = await a.retrieve(aiEnv, ctx, 'payroll attendance fingerprint');
+  await Promise.all(waits);
+  const second = await a.retrieve(aiEnv, ctx, 'payroll attendance fingerprint');
+  const b = await import('../worker/rag.js?instance=b');
+  const fresh = await b.retrieve(aiEnv, { waitUntil() {} }, 'payroll attendance fingerprint');
+  check(!first.by.meaning && rows.size > 1 && second.by.meaning, 'the first answer goes out on words while the index is built and saved in parts');
+  check(fresh.by.meaning && fresh.records.map((r) => r.id).join() === second.records.map((r) => r.id).join(), 'a fresh instance reads the saved index back and ranks the same way');
 }
 
 // 7b. Mario's conversations: each answered question is saved for the owner, old ones are deleted, strangers see nothing

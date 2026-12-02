@@ -60,7 +60,7 @@ ${header(s, '/')}
         <p class="s-trustline">${c.trustLine}</p>
         <p class="s-alt">${c.orWa} <a id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a></p>
       </div>
-      <div class="scene" id="scene">
+      <div class="scene" id="scene" data-sample>
         <div class="rig" id="rig">
           <div class="erp" aria-hidden="true">
             <div class="erp-bar"><span class="wdots"><i></i><i></i><i></i></span><b>${c.mock.app}</b><span>${c.mock.crumb}</span></div>

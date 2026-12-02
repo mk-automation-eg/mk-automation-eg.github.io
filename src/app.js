@@ -4664,8 +4664,10 @@
   };
   // the demo opens in the page, the chat steps aside, and Mario points at it from his bubble
   let mGuideUntil = 0; // while Mario points at a demo he stays on screen, even though the page scrolls down to it
+  // only the demo's own tabs: a name such as "constructor" would otherwise pass the lookup
+  const mTab = (k) => Object.prototype.hasOwnProperty.call(s[n].demo.tabs, k) && s[n].demo.tabs[k];
   function mGo(k) {
-    if (!s[n].demo.tabs[k]) return;
+    if (!mTab(k)) return;
     (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
     st(), rt("#dpanel"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
@@ -4693,8 +4695,11 @@
     edit.onclick = () => { box.remove(), Je(T.editMsg, []), Be.focus(); };
     yes.onclick = async () => {
       (yes.disabled = edit.disabled = !0), row.remove();
+      // sending can take a few seconds: Mario shows he is on it, the way he does while he thinks
+      const dots = document.createElement("div");
+      (dots.className = "mm typing"), (dots.innerHTML = "<i></i><i></i><i></i>"), Ne.appendChild(dots), Ue();
       const ok = await mSendLead(l);
-      ok && mkTrack("mario-lead");
+      dots.remove(), ok && mkTrack("mario-lead");
       Je(ok ? T.sent(l) : T.failed, ok ? [[Ee[n].menu, "n:start"]] : [["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
     };
   }
@@ -4704,27 +4709,22 @@
     // the handoff summary Mario prepared for the team, then the visitor's own words
     const message = (l.summary + (l.brief ? "\n\n" + l.brief : "") + "\n\n" + said).slice(0, 2900);
     const wait = () => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(2e4) : void 0);
-    let ok = !1;
-    try {
-      const r = await fetch("https://api.web3forms.com/submit", {
+    // both at once: the email to the team and the owner's admin list; either one arriving counts as sent
+    const [form, own] = await Promise.allSettled([
+      fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, email: l.email, solution: l.need, message }),
         signal: wait(),
-      });
-      const j = await r.json().catch(() => ({}));
-      ok = r.ok && (!0 === j.success || "true" === j.success);
-    } catch (e) {}
-    try {
-      const r = await fetch(new URL("lead", root.dataset.api), {
+      }).then(async (r) => { const j = await r.json().catch(() => ({})); return r.ok && (!0 === j.success || "true" === j.success); }),
+      fetch(new URL("lead", root.dataset.api), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, email: l.email, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
         signal: wait(),
-      });
-      ok = ok || r.ok;
-    } catch (e) {}
-    return ok;
+      }).then((r) => r.ok),
+    ]);
+    return ("fulfilled" === form.status && form.value) || ("fulfilled" === own.status && own.value);
   }
   // The AI may end its reply with "SHOW: <path>" for a matching demo, case study or solution. Only known paths
   // become buttons, with our own labels, so nothing the AI writes is ever put in the page as HTML or a link.
@@ -4739,7 +4739,8 @@
     // the model sometimes writes these at the end of a sentence, or gives GO a page path: every one leaves the text,
     // and only known targets are acted on
     const text = reply
-      .replace(/(^|[ \t])LEAD:[ \t]*(\{[^{}]*\})?/gim, (_, s, j) => (j && (lead = lead || mLead(j)), s))
+      // the whole request line leaves the text, even one cut short or not readable, so no details show as raw text
+      .replace(/(^|[ \t])LEAD:[ \t]*(.*)$/gim, (_, s, j) => (j && (lead = lead || mLead(j.trim())), s))
       .replace(/(^|[ \t])GO:[ \t]*(\S*)/gim, (_, s, p) => ((p = /^\/#demo-([a-z]+)$/.exec(p)) && (go = go || p[1]), s))
       .replace(/(^|[ \t])SHOW:[ \t]*(.*)$/gim, (_, s, list) => (paths.push(...list.split(/[\s,]+/)), s))
       .trim();
@@ -4750,7 +4751,7 @@
       const kind = m && (m[1] ? "demo" : m[2]);
       if (!kind || used[kind] || chips.length >= 2) continue;
       if (kind === "demo") {
-        const name = s[n].demo.tabs[m[1]];
+        const name = mTab(m[1]);
         if (!name) continue;
         chips.push([s[n].tryDemo + ": " + name, "demo:" + m[1]]);
       } else chips.push([mShowLabels[n][kind], "go:" + ("ar" === n ? "/ar" : "") + "/" + kind + "/" + m[3] + "/"]);

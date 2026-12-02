@@ -599,7 +599,7 @@ export default {
       ],
       uses: [
         ['retail', 'Fingerprint devices in every branch feeding attendance and payroll.'],
-        ['logistics', 'Live GPS for delivery vehicles and sales reps inside the ERP.'],
+        ['logistics', 'Real-time GPS positions of delivery vehicles and sales reps shown inside the ERP.'],
         ['enterprise', 'A nightly pipeline from the POS database to the ERP, reconciled.'],
       ],
       approach: [
@@ -735,7 +735,7 @@ export default {
       auto: ['Live GPS positions inside the ERP', 'Stock moves recorded at each step', 'Order status answered on WhatsApp'],
       flow: 'Order picked in the warehouse → vehicle assigned → live position visible to the team → customer asks on WhatsApp and gets the status',
       projects: ['mfg-erp'],
-      done: 'Live GPS tracking for delivery vehicles and sales reps inside a distributor’s ERP.',
+      done: 'GPS tracking for delivery vehicles and sales reps inside a distributor’s ERP, in an earlier phase; it was later taken out of the current setup.',
       exp: true,
       why: 'Distribution runs on vehicles, warehouses and promises to customers. When tracking, stock and orders live in different tools, dispatchers spend the day on the phone.',
       connect: ['GPS trackers', 'Warehouse stock moves', 'Sales orders', 'WhatsApp for customer updates'],
@@ -764,7 +764,7 @@ export default {
       auto: ['Orders on WhatsApp sent to the kitchen screen', 'Bookings confirmed automatically', 'A loyalty app with points and offers'],
       flow: 'Customer orders on WhatsApp in Arabic → order confirmed and priced → kitchen screen updated → customer told when it is on the way',
       projects: ['order-agents', 'smb-erp'],
-      done: 'A restaurant ordering agent and booking agents in production, and an ERP for a cinema.',
+      done: 'A restaurant ordering agent, booking agents and an ERP for a cinema, all of which reached production.',
       exp: true,
       why: 'Phones and chat apps were never built to take orders. At peak hours messages are missed, orders are mistyped, and bookings end up in three places.',
       connect: ['WhatsApp Business', 'Phone line', 'Kitchen screen or POS', 'Booking calendar'],
@@ -964,24 +964,24 @@ export default {
       indName: 'Manufacturing',
       ind: ['manufacturing', 'logistics'],
       sol: ['erp-odoo', 'system-integration'],
-      summary: 'Production, quality per batch, and HR and payroll in one ERP, with fleet GPS tracking delivered in an earlier phase.',
+      summary: 'Purchasing, outsourced production runs, quality per batch, and HR and payroll in one ERP, with fleet GPS tracking that ran in production in an earlier phase.',
       challenge: 'Production, supply chain, quality and a fleet of delivery vehicles were managed in separate tools.',
       approach: 'Each department’s process mapped into custom Odoo modules, with automated tests covering production, quality and payroll rules.',
-      solution: 'An Odoo 19 ERP covering production and supply chain, quality control per batch, and HR and payroll. GPS tracking for delivery vehicles and sales representatives ran in production in an earlier phase and was later taken out of the current setup.',
-      features: ['Production and supply chain', 'Quality control per batch', 'GPS tracking for vehicles and sales reps (earlier phase)', 'HR and payroll'],
+      solution: 'An Odoo 19 ERP covering purchasing and outsourced production runs, quality control per batch, and HR and payroll. GPS tracking for delivery vehicles and sales representatives ran in production in an earlier phase and was later taken out of the current setup.',
+      features: ['Purchasing and outsourced production', 'Quality control per batch', 'GPS tracking for vehicles and sales reps (earlier phase)', 'HR and payroll'],
       results: ['16 custom modules', 'More than {{m.testsMfg}} automated tests'],
       tech: ['Odoo 19', 'Python', 'PostgreSQL'],
       demo: 'factory',
       prev: 'Production, supply chain, quality and the delivery fleet were each managed in separate tools.',
-      integ: ['GPS trackers for vehicles and sales reps'],
+      integ: ['GPS trackers for vehicles and sales reps (earlier phase)'],
       arch: [
         [
           'Operations',
-          ['Production lines', 'Delivery vehicles', 'Sales reps'],
+          ['Outsourced production runs', 'Delivery vehicles', 'Sales reps'],
         ],
         [
           'Integration',
-          ['GPS tracking'],
+          ['GPS tracking (earlier phase)'],
         ],
         [
           'ERP',
@@ -1442,6 +1442,8 @@ export default {
           'Google (Gmail) stores our email.',
           'WhatsApp (Meta) carries WhatsApp conversations.',
           'GitHub Pages hosts this website and, like any web host, records technical data such as IP addresses in its server logs.',
+          'Cloudflare runs Mario and stores his conversations and the requests he prepares.',
+          'AI service providers (Google Gemini, Groq, OpenRouter and Cloudflare Workers AI) write Mario’s replies from your messages, under their own terms.',
         ],
       ],
       [
@@ -1476,8 +1478,8 @@ export default {
   indConnect: 'Systems we connect',
   indBuild: 'What we would build',
   indImpl: 'What implementation involves',
-  pjCatLive: 'Client projects in production',
-  pjCatLiveP: 'Client systems in daily use. Names stay private; numbers are measured.',
+  pjCatLive: 'Client projects that reached production',
+  pjCatLiveP: 'Systems that ran for real clients. Names stay private; numbers are measured.',
   pjCatDemo: 'Demonstrations and prototypes',
   pjCatDemoP: 'Interactive demos built with sample data to show how a solution works. They are not client systems.',
   pjCatOpen: 'Open-source engineering projects',
@@ -1555,7 +1557,7 @@ export default {
     {
       k: 'link',
       h: 'Real integrations',
-      p: 'Fingerprint devices, a nightly SQL Server point of sale pipeline and live GPS tracking, connected to Odoo 19.',
+      p: 'Fingerprint devices, a nightly SQL Server point of sale pipeline and, in an earlier phase, live GPS tracking, connected to Odoo 19.',
     },
   ],
   evArch: 'Example: how a multi-branch retail ERP connects',
@@ -1588,7 +1590,7 @@ export default {
   pvAi: [
     'Questions you type or say to Mario',
     [
-      'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We keep the text of the conversation (never the recordings) for up to 90 days so we can improve Mario’s answers and follow up on what you asked; only MK Automation can read it, and it is not linked to your name unless you send the contact form. To have a conversation deleted, write to {MAIL}. Please do not share passwords, payment details or other sensitive information in the chat.',
+      'When you type or say a question to Mario, the assistant on our home page, your message (or your recording, turned into text) and the recent conversation are sent to an AI service provider to write the reply. We keep the text of the conversation (never the recordings) for up to 90 days so we can improve Mario’s answers and follow up on what you asked; only MK Automation can read it. If you give Mario your name or contact details, they are kept with that conversation, and a request he prepares reaches our team only when you confirm it. To have a conversation deleted, write to {MAIL}. Please do not share passwords, payment details or other sensitive information in the chat.',
     ],
   ],
   pvLeads: [

@@ -50,6 +50,8 @@ function wordIndex() {
   words = { docs, df, avg: docs.reduce((n, d) => n + d.len, 0) / docs.length };
   return words;
 }
+// built when the Worker starts, which has its own time budget, not inside the first visitor's request
+wordIndex();
 export function wordRanking(query) {
   const { docs, df, avg } = wordIndex();
   const q = norm(query);
@@ -77,7 +79,8 @@ async function embed(env, texts) {
   return data;
 }
 const toB64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
-const fromB64 = (s) => Int8Array.from(atob(s), (c) => (c.charCodeAt(0) << 24) >> 24);
+// a plain loop: Int8Array.from with a callback took about 15 times longer, CPU a free-plan request does not have
+const fromB64 = (s) => { const b = atob(s), out = new Int8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = (b.charCodeAt(i) << 24) >> 24; return out; };
 const TABLE = 'CREATE TABLE IF NOT EXISTS kb_index (hash TEXT, part INTEGER, dim INTEGER, data TEXT, at TEXT, PRIMARY KEY (hash, part))';
 
 async function buildIndex(env) {
@@ -90,9 +93,11 @@ async function buildIndex(env) {
   const per = 150 * d;
   const rows = [];
   for (let p = 0; p * per < all.length; p++) rows.push(env.DB.prepare('INSERT OR REPLACE INTO kb_index (hash, part, dim, data, at) VALUES (?, ?, ?, ?, ?)').bind(KB.hash, p, d, toB64(new Uint8Array(all.buffer, p * per, Math.min(per, all.length - p * per))), new Date().toISOString()));
-  await env.DB.batch([env.DB.prepare(TABLE), ...rows, env.DB.prepare('DELETE FROM kb_index WHERE hash != ?').bind(KB.hash)]);
+  // kept in memory first: if saving fails, this instance still searches by meaning instead of embedding everything again
   vectors = all;
   dim = d;
+  // other versions' rows go after a week, so a preview and production running side by side do not delete each other's
+  await env.DB.batch([env.DB.prepare(TABLE), ...rows, env.DB.prepare('DELETE FROM kb_index WHERE hash != ? AND at < ?').bind(KB.hash, new Date(Date.now() - 7 * 864e5).toISOString())]);
 }
 
 async function loadVectors(env, ctx) {
