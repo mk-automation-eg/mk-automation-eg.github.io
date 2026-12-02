@@ -2,6 +2,16 @@
 // reply time, a guarantee or a project detail, so these rules live in code: a reply that breaks one is rewritten once
 // (mario.js), and whatever still breaks a critical rule is cut out sentence by sentence.
 
+// Egyptian Arabic written in Latin letters ("3ndy masna3 w el inventory mesh mazbout"): answered in Egyptian Arabic.
+// It needs a digit used as a letter (3, 7, 2, 5, 8 inside a word) and at least one more Egyptian word.
+const ARABIZI_WORD = /^(?:ana|enta|enty|3ayez|3awez|3ayza|ezay|ezzay|msh|mesh|mish|keda|kda|ya3ni|bta3|bta3na|7aga|leh|lazem|momken|me7tag|mehtag|ma3a|kaman|delwa2ty|3ndna|3ndy|3andi|ely|elly|howa|heya|el|fe|fy|bas|tab|aiwa|la2|eh|e7na|ehna)$/i;
+export const arabizi = (t) => {
+  if (!t || /[؀-ۿ]/.test(t)) return false;
+  const words = t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const digitWords = words.filter((w) => /[a-z][2357-8]|[2357-8][a-z]/.test(w) && !/^\d+(?:st|nd|rd|th|s|k|m|x|b)$/.test(w) && !/\d\d$/.test(w) && !/^(?:b2b|b2c|mp3|mp4|s3|ec2|k8s|i18n|o365|m365)$/.test(w)).length;
+  return digitWords >= 1 && words.filter((w) => ARABIZI_WORD.test(w)).length + digitWords >= 2;
+};
+
 const latinDigits = (s) => s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 // numbers as plain digits: "4,207" and "4207" are the same number
 export const numbersIn = (text) => (latinDigits(text).match(/\d[\d,]*(?:\.\d+)?/g) || []).map((n) => n.replace(/,/g, ''));
@@ -165,7 +175,7 @@ export function problems(reply, ctx, lastVisitorMessage = '') {
   for (const s of sentencesOf(reply)) for (const r of RULES) if (r.test(s, ctx)) out.push({ id: r.id, critical: r.critical, why: r.why, sentence: s });
   const text = reply.replace(COMMAND, '');
   const arabic = (text.match(/[؀-ۿ]/g) || []).length, latin = (text.match(/[A-Za-z]/g) || []).length;
-  const visitorArabic = /[؀-ۿ]/.test(lastVisitorMessage);
+  const visitorArabic = /[؀-ۿ]/.test(lastVisitorMessage) || arabizi(lastVisitorMessage);
   if (lastVisitorMessage && (visitorArabic ? latin > arabic * 1.5 : arabic > latin * 0.3)) {
     out.push({ id: 'language', critical: false, why: `it was not written in ${visitorArabic ? 'Egyptian Arabic' : "the visitor's language (English)"}`, sentence: '' });
   }
@@ -213,3 +223,9 @@ export const HOLD = {
   ar: 'النقطة دي محتاجة نتأكد منها مع الفريق الفني علشان أديك إجابة دقيقة. ممكن تحكيلي أكتر عن شغلك والمطلوب بالظبط؟',
   en: "That point needs our technical team to confirm it, so I don't give you an inaccurate answer. Could you tell me a bit more about your business and what you need?",
 };
+
+// a reply that shows the model's own thinking or its instructions is not an answer: mario.js drops it and asks the
+// next provider. Removing <think> tags is not enough, since some models write their reasoning as plain text.
+const REASONING = /<\/?(?:think|thought|thinking|reasoning|analysis|scratchpad)\b|^\s*(?:thinking|reasoning|analysis|thought process|internal notes?)\s*:|\bthe (?:user|visitor) (?:is asking|asks|wants|said|seems|mentioned|is likely)\b|\bwe (?:need|should|must) (?:to )?(?:respond|answer|reply|ask|output|craft)\b|\bI (?:need|should|must) (?:to )?(?:respond|reply|output|craft)\b|\b(?:system prompt|my instructions|the instructions say|according to (?:the|my) rules)\b|^\s*(?:Mario|Assistant)\s*:/im;
+const LEAK_RULE = RULES.find((r) => r.id === 'leak');
+export const unsafe = (text) => REASONING.test(text) || LEAK_RULE.test(text.replace(COMMAND, ''));

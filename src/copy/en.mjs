@@ -155,6 +155,8 @@ export default {
     askAny: 'Ask Mario anything…',
     send: 'Send',
     ask: 'Ask Mario',
+    aiNote: "Mario is an AI assistant; messages are processed by outside AI providers. Please don't share confidential information.",
+    aiNoteLink: 'Privacy',
     mic: 'Speak to Mario',
   },
   trust: 'Our team built these systems, some as direct engagements and some inside the teams of companies and clients we worked with. They are a sample of our work. Client names stay private, and the live demos use sample data.',

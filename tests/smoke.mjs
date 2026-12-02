@@ -393,8 +393,8 @@ for (const path of ['/', '/ar/']) {
   await page.close();
 }
 
-// Mario: with the AI Worker switched on he answers from it and keeps the conversation; when it fails he falls back
-// to his built-in replies. The Worker is mocked; the published site points at the real one.
+// Mario: with the AI Worker switched on he answers from it and keeps the conversation; when it fails he says so and
+// offers the team. The Worker is mocked; the published site points at the real one.
 for (const path of ['/', '/ar/']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
   let mode = 'ok', got = null;
@@ -433,6 +433,14 @@ for (const path of ['/', '/ar/']) {
   await page.press('#mtext', 'Enter');
   await page.waitForTimeout(2500);
   if ((await page.locator('#mmsgs .mm:not(.me):not(.typing)').count()) <= before) fail(path, 'Mario gave no answer when the AI was down');
+  // Mario 3.0: no scripted reply passed off as an answer; he says the AI is down, and the team is one tap away
+  // with the question kept for the form
+  const down = path === '/ar/' ? 'مشكلة تقنية مؤقتة' : 'temporary technical problem';
+  await page.waitForFunction((d) => [...document.querySelectorAll('#mmsgs .mm:not(.me)')].some((m) => m.textContent.includes(d)), down, { timeout: 8000 }).catch(() => fail(path, 'Mario did not say plainly that the AI is down'));
+  if (!(await page.locator('#mchips [data-act="contact:-1"]').count()) || !(await page.locator('#mchips a[href^="https://wa.me/"]').count())) fail(path, 'with the AI down, the form and WhatsApp were not offered');
+  await page.click('#mchips [data-act="contact:-1"]');
+  await page.waitForURL('**/contact/').catch(() => fail(path, 'the form button did not open the contact page'));
+  if (!(await page.inputValue('#cDesc').catch(() => '')).includes('demo')) fail(path, 'the question asked while the AI was down did not reach the form');
   await ctx.close();
 }
 

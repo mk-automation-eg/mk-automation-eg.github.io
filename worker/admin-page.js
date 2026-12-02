@@ -1,7 +1,7 @@
 // The owner's admin page (Arabic): customer requests and the visits report. Lead data comes from visitors, so it is
 // always written with textContent, never as HTML. The inline script runs only with the per-response nonce set in the
 // page's security policy.
-export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!doctype html>
+export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 90) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -59,9 +59,10 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
   .contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .contact a { text-decoration: none; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13.5px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .row button, select, textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
+  .row button, select, textarea, .row input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-height: 40px; }
   .row button { cursor: pointer; }
   .row .save { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #04111f; border: 0; font-weight: 700; }
+  .alert { color: var(--bad); margin: 8px 0 0; }
   textarea { width: 100%; min-height: 64px; margin: 10px 0; resize: vertical; }
   .del { color: var(--bad) !important; border-color: #5a2a2a !important; background: transparent !important; }
   .empty, .err { color: var(--dim); padding: 28px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: 16px; }
@@ -92,6 +93,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
     <button type="button" role="tab" id="t-leads" aria-controls="p-leads" aria-selected="true">طلبات العملاء</button>
     <button type="button" role="tab" id="t-chats" aria-controls="p-chats" aria-selected="false" tabindex="-1">محادثات ماريو</button>
     <button type="button" role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false" tabindex="-1">الزيارات</button>
+    <button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">صحة ماريو</button>
   </div>
   <main>
     <section id="p-leads" role="tabpanel" aria-labelledby="t-leads">
@@ -101,13 +103,22 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
     </section>
     <section id="p-chats" role="tabpanel" aria-labelledby="t-chats" hidden>
       <div class="kpis" id="ck"></div>
-      <p class="note">كل سؤال ورد بيتحفظ 90 يوم وبعدين بيتمسح لوحده.</p>
+      <p class="note">كل سؤال ورد بيتحفظ ${Number(keepDays) || 90} يوم وبعدين بيتمسح لوحده.</p>
       <div id="chats" aria-live="polite"></div>
     </section>
     <section id="p-visits" role="tabpanel" aria-labelledby="t-visits" hidden>
       <div class="bar"><div class="seg" role="group" aria-label="الفترة"><button type="button" data-d="7" aria-pressed="true">آخر 7 أيام</button><button type="button" data-d="30" aria-pressed="false">آخر 30 يوم</button></div>
       ${goatcounterUrl ? `<a class="note" href="${goatcounterUrl.replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">التفاصيل الكاملة في GoatCounter</a>` : ''}</div>
       <div id="vbody" aria-live="polite"></div>
+    </section>
+    <section id="p-health" role="tabpanel" aria-labelledby="t-health" hidden>
+      <div id="hbody" aria-live="polite"></div>
+      <form class="card" id="forget" style="margin-top:12px">
+        <h3>مسح بيانات زائر</h3>
+        <p class="note">اكتب الموبايل أو الإيميل اللي الزائر استخدمه: هيتمسح طلبه وكل محادثة فيها الرقم ده أو مربوطة بطلبه. المسح نهائي.</p>
+        <div class="row"><input id="fc" dir="ltr" autocomplete="off" aria-label="الموبايل أو الإيميل" placeholder="01xxxxxxxxx / name@example.com" style="flex:1"><button type="submit" class="del">مسح نهائي</button></div>
+        <p class="note" id="fout" role="status"></p>
+      </form>
     </section>
   </main>
 </div>
@@ -129,6 +140,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
     for (const t of tabs) { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; }
     if (tab.id === 't-visits' && !vLoaded) loadVisits(7);
     if (tab.id === 't-chats' && !cLoaded) loadChats();
+    if (tab.id === 't-health' && !hLoaded) loadHealth();
   }
   tabs.forEach((t, i) => {
     t.onclick = () => show(t);
@@ -328,6 +340,59 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false) => `<!docty
     }
   }
   document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => loadVisits(Number(b.dataset.d)); });
+
+  // ---- Mario's health: counters only (who answered, failures, brakes, requests), never conversation text
+  let hLoaded = false;
+  async function loadHealth() {
+    hLoaded = true;
+    $('#hbody').replaceChildren(...skeleton([92, 220, 220]));
+    try {
+      const r = await fetch('/admin/api/health', { headers: { accept: 'application/json' } });
+      const h = await r.json();
+      if (!r.ok) throw new Error(h.error || r.status);
+      const today = new Date(h.now).toISOString().slice(0, 10);
+      const sum = (pred, day) => h.events.filter((e) => (!day || e.day === day) && pred(e.name)).reduce((n, e) => n + e.n, 0);
+      const answered = (d) => sum((x) => x.startsWith('answered:'), d), down = (d) => sum((x) => x === 'unavailable', d);
+      const kpis = el('div', 'kpis');
+      kpis.append(...[
+        ['ردود النهارده', num(answered(today)), '#33bdf2', 'من ميزانية ' + num(h.budgets.ai) + ' في اليوم'],
+        ['مقدرش يرد النهارده', num(down(today)), down(today) ? '#ff8f8f' : '#34d3a9'],
+        ['ردود من بديل', num(sum((x) => x === 'fallback', today)), '#f2b134', 'الموديل الأول مكانش متاح'],
+        ['طلبات اتسجلت (14 يوم)', num(sum((x) => x === 'lead:saved')), '#a78bfa', num(sum((x) => x === 'lead:duplicate')) + ' مكررة اتشالت'],
+        ['اتوقفوا بالحدود (14 يوم)', num(sum((x) => x.startsWith('limited:'))), '#7d8ea3'],
+      ].map(kpi));
+      const resting = h.providers.filter((p) => p.until > h.now);
+      const KIND = { quota: 'خلصت الحصة', auth: 'المفتاح مرفوض', gone: 'الموديل اتشال', server: 'عطل عند المزوّد', timeout: 'اتأخر', network: 'شبكة', request: 'طلب مرفوض', empty: 'رد فاضي' };
+      const st = el('div', 'card'); st.append(el('h3', '', 'المزوّدين دلوقتي'));
+      st.append(resting.length ? el('p', 'alert', resting.map((p) => p.name + ': ' + (KIND[p.kind] || p.kind) + '، يرجع ' + new Date(p.until).toLocaleTimeString('ar-EG-u-nu-latn', { timeStyle: 'short' })).join(' · ')) : el('p', 'note', 'كل المزوّدين متاحين.'));
+      if (down(today)) st.append(el('p', 'alert', 'فيه زوار ماريو مقدرش يرد عليهم النهارده (كل المزوّدين وقعوا أو الميزانية خلصت). اتأكد من المفاتيح والحصص.'));
+      if (sum((x) => x === 'search:words-only', today) > answered(today) / 2 && answered(today)) st.append(el('p', 'alert', 'البحث بالمعنى واقف أغلب النهارده (حصة Workers AI)، ماريو بيدوّر بالكلمات بس.'));
+      const by = (prefix, label) => Object.entries(h.events.filter((e) => e.name.startsWith(prefix)).reduce((m, e) => ((m[e.name.slice(prefix.length)] = (m[e.name.slice(prefix.length)] || 0) + e.n), m), {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ name: label ? label(k) : k, n }));
+      const grid = el('div', 'grid2');
+      grid.append(
+        rank('مين رد (14 يوم)', by('answered:'), 'لسه مفيش ردود.'),
+        rank('الأعطال (14 يوم)', by('fail:', (k) => { const [p, kd] = k.split(':'); return p + ' · ' + (KIND[kd] || kd); }), 'مفيش أعطال.'),
+        rank('وقت الرد (14 يوم)', by('latency:'), 'لسه مفيش بيانات.'),
+        rank('الطلبات (14 يوم)', by('lead:', (k) => ({ saved: 'اتسجلت', duplicate: 'مكررة اتشالت', limited: 'اتوقفت بالحد', invalid: 'بيانات ناقصة', 'high-intent': 'جاهز يبدأ', qualified: 'مؤهل', exploratory: 'بيستكشف', 'not qualified yet': 'لسه مش واضح' })[k] || k), 'لسه مفيش طلبات.'),
+      );
+      $('#hbody').replaceChildren(kpis, st, grid);
+    } catch (e) {
+      $('#hbody').replaceChildren(el('p', 'err', 'مقدرتش أجيب صحة ماريو. لو أول مرة، شغّل ملف الترحيل migrations/0003-mario-3.sql على قاعدة البيانات.'));
+    }
+  }
+  $('#forget').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = $('#fc').value.trim();
+    if (!v || !confirm('تمسح كل بيانات ' + v + ' نهائيًا؟')) return;
+    $('#fout').textContent = 'بيتمسح…';
+    try {
+      const r = await fetch('/admin/api/forget', { method: 'POST', headers: { 'content-type': 'application/json', 'x-mk-admin': '1' }, body: JSON.stringify({ contact: v }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      $('#fout').textContent = 'اتمسح: ' + j.leads + ' طلب و' + j.conversations + ' محادثة.';
+      $('#fc').value = ''; cLoaded = false; load();
+    } catch { $('#fout').textContent = 'محصلش مسح. اتأكد إن الرقم 8 أرقام على الأقل أو إن الإيميل صحيح.'; }
+  };
 
   load();
 })();

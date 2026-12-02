@@ -4599,14 +4599,15 @@
           [Ee[n].menu, "n:start"],
         ]));
   }
-  // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs); when it cannot answer,
-  // the built-in replies take over, so the visitor never sees an error
+  // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs). When it cannot answer, Mario
+  // says so plainly and offers the team (the form keeps the question, WhatsApp, the menu): a scripted reply is never
+  // passed off as an answer to the question
   const mHist = [];
   // a random id per page visit groups one conversation on the admin page; it says nothing about the visitor
   const mConv = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
   let mBusy = !1;
   async function mAsk(api, q, voice) {
-    if (mBusy) return void mLocal(q);
+    if (mBusy) return void Je(mAct[n].wait, []);
     (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
     for (; mHist.length > 20; ) mHist.shift();
     const dots = document.createElement("div");
@@ -4615,7 +4616,7 @@
       Ne.appendChild(dots),
       Ue(),
       We.classList.add("talk");
-    let a = "";
+    let a = "", status = 0;
     try {
       const c = new AbortController(),
         k = setTimeout(() => c.abort(), 2e4),
@@ -4625,13 +4626,16 @@
           body: JSON.stringify({ v: 2, messages: mHist, lang: n, conv: mConv, page: location.pathname, voice: !!voice }),
           signal: c.signal,
         });
-      clearTimeout(k);
+      clearTimeout(k), (status = r.status);
       const j = await r.json().catch(() => ({}));
       r.ok && "string" == typeof j.reply && (a = j.reply.trim());
     } catch (e) {}
     const shown = mShow(a);
-    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text))
-      return mHist.pop(), void mLocal(q);
+    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
+      // the question goes with the visitor to the form, so nothing they wrote is lost
+      mHist.pop(), (marioNote = marioNote ? marioNote + "\n" + q : q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
+      return void Je(429 === status ? mAct[n].busy : mAct[n].down, [[s[n].talk, "contact:-1"], ["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
+    }
     mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),
       mkTrack("mario-ai-reply"),
       // the conversation is the way forward: only an in-page demo becomes a button, nothing that leaves the chat for a form or page
@@ -4649,6 +4653,9 @@
       sent: (l) => `Done, your request is with the team. One of our consultants will contact you on ${l.phone || l.email}.`,
       failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
       editMsg: "Sure, tell me what to change.",
+      down: "Sorry, my AI answers are unavailable right now because of a temporary technical problem, so I can't study your question properly. Your question is kept: you can send it to the team with the form, message us on WhatsApp, or try again in a little while.",
+      busy: "That's a lot of messages in a short time. Please wait a minute and try again, or send your request to the team directly.",
+      wait: "One moment, I'm still answering your last message.",
       subject: "New request from Mario on the website",
     },
     ar: {
@@ -4659,6 +4666,9 @@
       sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيتواصل معاك على ${l.phone || l.email}.`,
       failed: "مقدرتش أبعته دلوقتي. دوس واتساب والفريق هيوصله كلامك على طول.",
       editMsg: "تحت أمرك، قولّي أعدّل إيه.",
+      down: "معلش، الردود الذكية مش متاحة دلوقتي بسبب مشكلة تقنية مؤقتة، فمش هقدر أدرس سؤالك صح. سؤالك محفوظ: تقدر تبعته للفريق من الفورم، أو تكلمنا واتساب، أو تجرّب تاني بعد شوية.",
+      busy: "رسايل كتير ورا بعض في وقت قصير. استنى دقيقة وجرّب تاني، أو ابعت طلبك للفريق مباشرة.",
+      wait: "لحظة، لسه بردّ على رسالتك اللي فاتت.",
       subject: "طلب جديد من ماريو على الموقع",
     },
   };

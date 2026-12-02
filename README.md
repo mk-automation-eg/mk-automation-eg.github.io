@@ -86,14 +86,21 @@ AI providers in order: Google Gemini 3.5 Flash-Lite, then two more free models o
 own daily quota (Gemini 3.1 Flash-Lite, then Gemma 4 26B), then Groq GPT-OSS 120B, Groq Qwen 3.8 27B, OpenRouter
 (Gemma 4 31B, free) and last Cloudflare Workers AI (Llama 4 Scout), whose free daily neurons also pay for the meaning
 search. Gemma and the providers after it get a shorter prompt to stay inside their free limits. A provider without its key is skipped, and one that is out of quota, down or slow is skipped until it can
-be tried again; if none answers, Mario falls back to his built-in replies. Providers retire models without notice:
+be tried again (each kind of failure is told apart: quota, refused key, retired model, provider error, timeout,
+network, context too long; a provider rests 30 seconds to an hour, doubling with each failure in a row, and the rest
+is shared with every Worker instance through D1). An answer that shows the model's thinking or instructions is
+dropped and the next provider answers. If none answers, Mario says plainly that his AI answers are unavailable and
+offers the contact form (which keeps the question), WhatsApp and the menu; a scripted reply is never passed off as an
+answer. Providers retire models without notice:
 a provider answering 404 means its model id in `worker/mario.js` needs replacing (the evaluation view, below, shows
 each provider's error). No key is ever in this
 repository or in the website.
 
 - Conversations: each answered question and Mario's answer are saved in the D1 database (`chat_turns`) under a random
   id per page visit, with the page and whether it was asked by voice (never the recording). The owner reads them on the
-  admin page ("محادثات ماريو"); rows older than 90 days are deleted on every save. The privacy page says so.
+  admin page ("محادثات ماريو"); rows older than 90 days (`CHAT_RETENTION_DAYS`) are deleted on every save. The privacy
+  page says 90: change both together. The admin page's "صحة ماريو" tab deletes everything kept about one visitor
+  (their requests and every conversation holding their mobile or email or linked to their request).
 
 - Voice: the microphone button (shown only when `MARIO_API` is set) records up to 30 seconds; the Worker sends it to
   Whisper (Groq large-v3, then Groq turbo, then Cloudflare) with the page language and a list of business words, and
@@ -137,11 +144,14 @@ repository or in the website.
   together with the sentence announcing it. Mario is asked to prepare a request only right after the visitor gives a
   name and a contact, never again on each later question.
 - What leaves the Worker: the visitor's messages, Mario's instructions and the knowledge records found go to the
-  answering model provider (Google Gemini, or a fallback: Groq, Cloudflare Workers AI, OpenRouter) under its API
-  terms (free tiers may let a provider use what it receives to improve its services: check each provider's terms);
-  the question also goes to Cloudflare Workers AI for the meaning search. Each
-  answered turn is kept in D1 for 90 days for the owner (see Conversations above); the rate limit keeps visitor IPs
-  in memory only.
+  answering model provider (Google Gemini, or a fallback: Groq, OpenRouter, Cloudflare Workers AI) under its API
+  terms; the question also goes to Cloudflare Workers AI for the meaning search, and a recording to Groq or
+  Cloudflare. Mobile numbers and emails are replaced by placeholders (`[PHONE_1]`, `[EMAIL_1]`, `worker/privacy.js`)
+  before anything is sent, and the Worker puts the real values back into the request line; names and the business
+  discussion are sent as written. On the free tiers in use, Google may use what it receives to improve its products
+  and its reviewers may read it (Gemini API terms, unpaid services); the privacy page and the note under the chat say
+  so. Each answered turn is kept in D1 for the owner (see Conversations above). The brakes store no address: only a
+  hash salted with the day and `RATE_SALT`, deleted after two days.
 - The request Mario prepares (`LEAD`) is the team's project brief: besides name, contact and need it may carry the
   industry, challenge, business impact, current systems, the first direction discussed, the related case study,
   integrations, open questions, timeline, role and a stage (informational, exploring, qualified, high-intent,
@@ -153,9 +163,25 @@ repository or in the website.
   handoff acceptance = Mario leads moved past "new" on the admin page / Mario leads; proposal rate = leads at
   "proposal", "won" or "lost" after a proposal / qualified leads; won rate = "won" / proposals. Demos opened and
   leads confirmed are also counted in GoatCounter (`demo-open:*`, `mario-lead`).
-- Guards in the Worker: only the site's origin may call it, at most 20 messages of 800 characters, a per-visitor
-  rate limit, a 12-second timeout per provider, short replies.
-- Tests: `tests/mario-worker.mjs` (providers mocked) and the Mario checks in `tests/smoke.mjs` (Worker mocked).
+- Guards in the Worker (`worker/limits.js`, counters in D1 so every instance sees them; the Origin check only keeps
+  other sites' pages out, it is not a security boundary): 8 messages a minute and 80 a day per visitor, 40 a day per
+  conversation, 5 requests (leads) a day per visitor, and a daily AI budget for the whole site (`AI_DAILY_BUDGET`,
+  default 1,500 answers) so a flood cannot spend every free quota; past it Mario says his AI answers are unavailable.
+  The same person confirming a request twice within a day is saved once. Requests over 64 KB, more than 20 messages
+  or messages over 800 characters are refused; a 12-second timeout per provider. If D1 cannot be reached, each
+  instance falls back to its own in-memory brake. Health counters (who answered, failures by kind, fallbacks,
+  latency bands, brakes hit, requests saved, duplicates, qualification) are kept per day without any conversation
+  text, and shown on the admin page's "صحة ماريو" tab with alerts when a provider rests, when visitors got no answer,
+  or when the meaning search is down.
+- Each request from Mario is qualified on the server from its brief, with the reasons, in the lead's details:
+  not qualified yet, exploratory, qualified (industry, problem and its impact or current systems known), or
+  high-intent (qualified, a decision maker, and a timeline or an explicit wish to start). A phone number alone never
+  makes a request high-intent.
+- Tests: `tests/mario-worker.mjs` (providers mocked), `tests/mario-v3.mjs` (brakes, provider resting, health counters,
+  duplicates, qualification, deleting a visitor's data, contact masking, unsafe output and the evaluation's own
+  quotas, against a real SQLite database loaded with `schema.sql`), `tests/retrieval.mjs` (keyword search hit@7, MRR
+  and precision@7 on 36 visitor questions, with floors), `tests/kb-audit.mjs` (project history rules in every
+  knowledge record) and the Mario checks in `tests/smoke.mjs` (Worker mocked).
 - Evaluation: `tests/mario-eval.mjs` holds about 150 real conversations (business value and workload math, discovery,
   retail, manufacturing, distribution, HR and finance, AI and data, technical consulting, commercial pressure,
   project history, language, memory, requests), graded by fixed rules and scored with the Mario 2.1 weights
@@ -166,8 +192,30 @@ repository or in the website.
   said to run today, or a free study or free support promised. Run it against a version that is not yet live:
   from `worker/`, `npx wrangler versions upload --var EVAL_KEY:<random key> --tag <name>` prints a preview address
   that only you use; then `MARIO_URL=<that address>/chat MARIO_EVAL_KEY=<the key> node tests/mario-eval.mjs <out-dir>`.
-  Each full run adds its score to `tests/eval-history.jsonl`. Promote a version only after a clean run, with
+  Every run adds its summary to `tests/eval-history.jsonl`, filtered reruns too (marked in `mode.filter`), so a rerun
+  never replaces the first result. A run that gets no answer (quota, every provider down) is counted as an
+  infrastructure failure, apart from the score, never as a pass or as the model's failure; the summary lists the
+  failed scenarios, the latency (median, p95) and which provider answered. `MARIO_EVAL_PROVIDER=<name>` tests one
+  provider alone and `MARIO_EVAL_SEARCH=words` the keyword search alone. The evaluation never spends the site's
+  quotas by default: it uses `EVAL_GEMINI_API_KEY`, `EVAL_GROQ_API_KEY`, `EVAL_OPENROUTER_API_KEY` when they are set
+  on the tested version, the site's own keys and Workers AI only with `EVAL_SHARED_QUOTA=1`, and stops at
+  `EVAL_DAILY_BUDGET` (default 400) answers a day. Promote a version only after a clean run, with
   `npx wrangler versions deploy`, from a version uploaded without the `EVAL_KEY` var (or `npx wrangler deploy`).
+
+**Mario 3.0 release, in this order** (nothing in it has run on the live Worker yet):
+1. `npm run build`, `npm run check`, `npm test`: all pass.
+2. Database, additive only: `npx wrangler d1 execute mk-leads --remote --file=migrations/0003-mario-3.sql` (from
+   `worker/`). The old Worker ignores the new tables, so this is safe before the deploy.
+3. Secret: `npx wrangler secret put RATE_SALT` (any long random text). Optional vars: `AI_DAILY_BUDGET`,
+   `CHAT_RETENTION_DAYS` (keep the privacy page in step), `LEAD_RETENTION_DAYS` (unset keeps requests until deleted).
+4. Upload a preview (`npx wrangler versions upload --var EVAL_KEY:<random key> --var EVAL_SHARED_QUOTA:1 --tag mario-3`)
+   and run the evaluation against it, then upload a clean version (no `EVAL_` vars) and `npx wrangler versions deploy`
+   it, or `npx wrangler deploy`. Note the version id it replaces.
+5. Publish the site (the chat note, the privacy text and the honest "unavailable" message), then check on the live
+   site: one Arabic and one English question answered, `/admin` "صحة ماريو" shows the answers, a test request
+   confirmed once appears once.
+6. Rollback: `npx wrangler versions deploy <previous version id>@100%` (or `npx wrangler rollback`); the new tables can
+   stay, the old Worker does not read them. Reverting the site is a revert commit of the release.
 
 **To switch it on** (free accounts, about 15 minutes):
 1. Create accounts on Cloudflare, Groq, Google AI Studio (Gemini) and, optionally, OpenRouter, and create their API keys.

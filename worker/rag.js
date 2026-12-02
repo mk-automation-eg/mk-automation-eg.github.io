@@ -26,7 +26,9 @@ const GLOSSARY = [
   ['توظيف|تعيين|وظايف|وظائف|سي في', 'recruitment hiring careers jobs'], ['موظف|موظفين|شئون|اتش ار', 'hr employees'],
   ['مبيعات', 'sales'], ['مندوب|مناديب', 'field sales reps'], ['ارقام|مدير|مديرين|بره الشغل|برا الشغل|بره المكتب', 'management managers figures'],
   ['سينما|سنيما', 'cinema'], ['مكتبه', 'library'], ['ورق|ورقي|دفاتر|دفتر', 'paper spreadsheets'], ['اوردر|اوردرات|طلبيات|يطلبوا|طلب اكل', 'order orders ordering'], ['توزيع|موزع', 'distribution distributor'], ['تتبع|اتابع|متابعه|لوكيشن', 'tracking track location'], ['مشتريات|موردين|مورد', 'purchasing suppliers procurement'],
-  ['نقل البيانات|ترحيل', 'data migration'], ['تدريب', 'training'], ['دعم|صيانه', 'support maintenance'],
+  ['نقل البيانات|ترحيل', 'data migration'], ['خام|خامات|مواد خام', 'raw materials purchasing replenishment'], ['بتخلص|بيخلص|نقص|نفد|نفدت|عجز', 'shortage replenishment reordering'],
+  ['بتروح فين|سريه|سرية|بياناتنا|الداتا|خصوصيه', 'data privacy hosted local models access'], ['قابضه|مجموعه شركات|كذا شركه|شركات تابعه|اكتر من شركه', 'multi-company group companies'],
+  ['retail|grocery|supermarket chain', 'supermarket retail chain'], ['case stud|portfolio|have you (?:built|done|delivered)|examples? of your work', 'project delivered overview'], ['تدريب', 'training'], ['دعم|صيانه', 'support maintenance'],
   ['امان|صلاحيات|خصوصيه', 'security permissions access'], ['مشروع|مشاريع|عملتوا|سابقه', 'case study project delivered'],
   ['مده|امتي|هتخلص|هتسلم', 'timeline phases milestones'], ['اختبار|اختبارات|تيست', 'tests testing quality'],
 ].map(([ar, en]) => [new RegExp(ar), en]);
@@ -139,9 +141,10 @@ async function meaningRanking(env, ctx, query) {
 }
 
 // the records that fit the question: rankings fused by reciprocal rank; the page the visitor is on counts as a hint
-export async function retrieve(env, ctx, query, page = '') {
+// opts.wordsOnly: the evaluation's keyword-only run. Either ranking can fail or find nothing; the other still answers.
+export async function retrieve(env, ctx, query, page = '', opts = {}) {
   const byWords = wordRanking(query).slice(0, 40);
-  const byMeaning = await meaningRanking(env, ctx, query);
+  const byMeaning = opts.wordsOnly ? null : await meaningRanking(env, ctx, query);
   const path = String(page || '').replace(/^\/ar\//, '/');
   const caseId = (/^\/projects\/([a-z0-9-]+)\//.exec(path) || [])[1];
   const onPage = path.length > 1 ? KB.records.map((r, i) => [i, r]).filter(([, r]) => r.url === path || (caseId && r.case === caseId)).map(([i]) => i).slice(0, 10) : [];

@@ -2292,6 +2292,17 @@ html[dir="rtl"] .mbtn {
   width: 18px;
   height: 18px;
 }
+.mnote {
+  margin: 0;
+  padding: 0 12px 10px;
+  background: #f6f9fb;
+  font: 400 11.5px/1.5 var(--f-body);
+  color: #52626f;
+}
+.mnote a {
+  color: inherit;
+  text-decoration: underline;
+}
 html[dir="rtl"] .min button svg {
   transform: scaleX(-1);
 }

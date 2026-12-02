@@ -143,6 +143,8 @@ const fakeDB = {
       if (sql.startsWith('DELETE FROM chat_turns WHERE conv')) chatRows.splice(0, chatRows.length, ...chatRows.filter((x) => x.conv !== st.args[0]));
     };
     if (sql.includes('chat_turns')) st.run = async () => (st.chat(), {});
+    // the Mario 3.0 brakes and health counters have their own tests (8b); here they are accepted and ignored
+    if (/counters|events|provider_state/.test(sql)) { st.run = async () => ({ results: [] }); st.all = st.run; }
     if (sql.includes('login_fails')) {
       st.run = async () => {
         if (sql.startsWith('INSERT')) failRows.push({ ip: st.args[0], at: st.args[1] });
@@ -154,7 +156,7 @@ const fakeDB = {
     }
     return st;
   },
-  async batch(list) { for (const st of list) await st.run(); return []; },
+  async batch(list) { const out = []; for (const st of list) out.push((await st.run()) || {}); return out.map((x) => ({ results: [], ...x })); },
 };
 const chatRows = [], failRows = [];
 const TEAM = 'mkteam', AUD = 'aud-123', ADMIN = 'owner@example.com';
@@ -291,7 +293,7 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   const plain = fakeFetch(() => answer('تمام.'));
   globalThis.fetch = async (url, init) => { sys = JSON.parse(init.body).messages[0].content; return plain(url, init); };
   const signed = (key) => new Request('https://mario.test/chat', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': '10.9.9.8', 'x-mario-eval': key }, body: JSON.stringify({ messages: [{ role: 'user', content: 'الفرق بين أودو كوميونيتي وإنتربرايز إيه؟' }], lang: 'ar', v: 2 }) });
-  body = await (await worker.fetch(signed('k'.repeat(32)), env({ EVAL_KEY: 'k'.repeat(32) }))).json();
+  body = await (await worker.fetch(signed('k'.repeat(32)), env({ EVAL_KEY: 'k'.repeat(32), EVAL_SHARED_QUOTA: '1' }))).json();
   check(sys.includes('RETRIEVED KNOWLEDGE') && /community-vs-enterprise/.test(sys), 'the records found for the question reach the model');
   check(body.debug && body.debug.sources.length > 0 && body.debug.by.words === true, 'the eval key shows why Mario answered');
   body = await (await worker.fetch(signed('x'.repeat(32)), env({ EVAL_KEY: 'k'.repeat(32) }))).json();
