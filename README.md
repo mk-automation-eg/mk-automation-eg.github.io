@@ -255,9 +255,9 @@ repository or in the website.
 - One time budget: the search (its embedding stops waiting after 3 seconds) and the provider chain stay inside 17
   seconds; the meaning-index build stops a stuck batch after 20 seconds.
 
-**Staging runbook (needs the owner's approval; nothing here touches production):** 1. a staging D1 database
-(`npx wrangler d1 create mk-leads-staging`, then `--file=schema.sql` on it) or the owner's approval to use the live
-one for counters only; 2. `RATE_SALT` and an `EVAL_KEY` on the uploaded version; 3. evaluation keys
+**Staging runbook (needs the owner's approval; nothing here touches production):** 1. a separate Worker and database,
+set up in `wrangler.toml` under `[env.staging]` (steps in its comment; a preview version of `mk-mario` would use the
+production database, so it is not used for testing); 2. `RATE_SALT` and an `EVAL_KEY` on the uploaded version; 3. evaluation keys
 (`EVAL_GEMINI_API_KEY`, `EVAL_GROQ_API_KEY`, `EVAL_OPENROUTER_API_KEY`) or `EVAL_SHARED_QUOTA=1` approved; 4. run, in
 order: `node tests/d1-staging.mjs` (brakes on the real D1; 4/4), `node tests/retrieval.mjs` with `MARIO_URL` (hybrid
 gate in `tests/retrieval-gates.json`), `node tests/eval-matrix.mjs <dir>` after 10:00 Cairo (each provider, the
@@ -278,8 +278,9 @@ the human review; 5. the Cron run shows as `cleanup:runs` on the health view the
    Cairo, when the free quotas reset), `node tests/review-package.mjs <dir>/chain/transcripts.json review.md` and a
    person's review. Gates: 0 critical, no leak, no invented price or guarantee, no false production claim, no
    unconfirmed request.
-5. Production: upload a clean version (no `EVAL_` vars) and `npx wrangler versions deploy` it (or `npx wrangler
-   deploy`); note the version it replaces. The Cron Trigger is deployed with it.
+5. Production: `npx wrangler deploy --env=""` (the empty `--env` targets production now that `wrangler.toml` also
+   defines `staging`; without it Wrangler warns), or upload a clean version (no `EVAL_` vars) and
+   `npx wrangler versions deploy --env=""` it; note the version it replaces. The Cron Trigger is deployed with it.
 6. Publish the site, then on the live site: one Arabic and one English question answered, a sensitive value removed
    with the notice, `/admin` "صحة ماريو" shows NORMAL counters and no configuration problem, a test request confirmed
    twice appears once.

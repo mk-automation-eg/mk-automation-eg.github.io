@@ -37,7 +37,8 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
 
 // what production needs before the brakes can be trusted; ENVIRONMENT = "production" is set in wrangler.toml, so a
 // local run or a test (no ENVIRONMENT) uses a development salt that production never accepts
-export const production = (env) => env.ENVIRONMENT === 'production';
+// staging runs with production's protections, so its tests measure the real behaviour
+export const production = (env) => env.ENVIRONMENT === 'production' || env.ENVIRONMENT === 'staging';
 export function configProblems(env) {
   if (!production(env)) return [];
   return [!env.DB && 'db-missing', !(typeof env.RATE_SALT === 'string' && env.RATE_SALT.length >= 32) && 'rate-salt-missing'].filter(Boolean);

@@ -27,6 +27,10 @@ r = [];
 for (let i = 0; i < 5; i++) r.push(...(await Promise.all(Array.from({ length: 9 }, (_, j) => probe(`conv-${i}-${j}`, conv)))));
 report('45 messages in one conversation', r.filter((x) => x.stop === 'conversation').length === 5, `${r.filter((x) => x.stop === '').length} passed`);
 report('no probe failed on D1', r.every((x) => x.mode === 'NORMAL'), [...new Set(r.map((x) => x.mode))].join(','));
-console.log(JSON.stringify({ at: new Date().toISOString(), passed: results.filter((x) => x.ok).length, of: results.length }));
+const summary = { at: new Date().toISOString(), url: URL_.replace(/\/\/[^.]+-mk-mario/, '//<version>-mk-mario'), passed: results.filter((x) => x.ok).length, of: results.length, results };
+console.log(JSON.stringify(summary));
+// kept for npm run release-check (tests/evidence is not committed)
+(await import('node:fs')).mkdirSync(new URL('./evidence/', import.meta.url), { recursive: true });
+(await import('node:fs')).writeFileSync(new URL('./evidence/d1-staging.json', import.meta.url), JSON.stringify(summary, null, 1));
 process.exit(results.every((x) => x.ok) ? 0 : 1);
 function median(a) { const s = a.filter((x) => typeof x === 'number').sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; }

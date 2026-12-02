@@ -97,6 +97,7 @@ for (const [name, set] of Object.entries(sets)) {
 }
 
 // a deployed version, through records-only evaluation requests: keyword, meaning and hybrid search side by side
+const deployed = {};
 if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
   for (const mode of ['words', 'meaning', 'hybrid']) {
     const remote = async (q) => {
@@ -108,10 +109,16 @@ if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
     for (const [name, set] of Object.entries(sets)) {
       const { misses, ...m } = await measure(set, remote);
       console.log(`deployed ${mode} search, ${name}: ${JSON.stringify(m)}`);
+      (deployed[mode] = deployed[mode] || {})[name] = m;
     }
   }
 }
 
+if (Object.keys(deployed).length) {
+  // kept for npm run release-check (tests/evidence is not committed)
+  (await import('node:fs')).mkdirSync(new URL('./evidence/', import.meta.url), { recursive: true });
+  (await import('node:fs')).writeFileSync(new URL('./evidence/retrieval-deployed.json', import.meta.url), JSON.stringify({ at: new Date().toISOString(), url: process.env.MARIO_URL.replace(/\/\/[^.]+-mk-mario/, '//<version>-mk-mario'), ...deployed }, null, 1));
+}
 // hidden v2 against the frozen keyword gate (the fallback); the hybrid gate needs a deployed version
 const checkGate = (m, g) => Object.entries(g).map(([k, v]) => {
   const val = k === 'noMatchFlaggedShare' ? m.noMatchFlagged / m.noMatch : k === 'wrongProjectTop1Share' ? (m.projectQuestions ? m.wrongProjectTop1 / m.projectQuestions : 0) : m[k];

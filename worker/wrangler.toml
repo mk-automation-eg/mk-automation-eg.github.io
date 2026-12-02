@@ -35,3 +35,30 @@ database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 #   ACCESS_AUD    the Application Audience (AUD) tag of the Access application that protects /admin
 #   ADMIN_EMAILS  the email(s) allowed in, comma separated
 # Visits report: GOATCOUNTER_TOKEN, a GoatCounter API key that can only read statistics.
+
+# ---- Staging: a separate Worker (mk-mario-staging) and a separate database, so tests never touch production. A preview
+# version of mk-mario would use the production database, so it is not used for testing. Nothing here exists until the
+# owner approves these steps (all on the Free plan, no cost):
+#   npx wrangler d1 create mk-leads-staging            then paste its database_id below
+#   npx wrangler d1 execute mk-leads-staging --remote --env staging --file=schema.sql
+#   npx wrangler secret put RATE_SALT --env staging     (and EVAL_KEY, plus evaluation keys if approved)
+#   npx wrangler deploy --env staging                   -> https://mk-mario-staging.<account>.workers.dev
+# Remove it afterwards with: npx wrangler delete --env staging, npx wrangler d1 delete mk-leads-staging
+[env.staging]
+name = "mk-mario-staging"
+
+[env.staging.ai]
+binding = "AI"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"
+GOATCOUNTER_SITE = "mkautomation"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "mk-leads-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[env.staging.triggers]
+crons = ["17 3 * * *"]

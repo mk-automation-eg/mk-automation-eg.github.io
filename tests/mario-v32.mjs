@@ -59,5 +59,28 @@ globalThis.fetch = async (url) => { heard.push(String(url)); return new Response
 const ra = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: SITE, 'content-type': 'audio/webm', 'cf-connecting-ip': '10.32.0.4' }, body: new Uint8Array(1000) }), { ...env, AI: { run: async () => ({ text: 'من كلاودفلير' }) }, PROVIDERS_OFF: 'groq-whisper-v3,groq-whisper-turbo' });
 check(ra.status === 200 && heard.length === 0 && (await ra.json()).text === 'من كلاودفلير', 'audio respects PROVIDERS_OFF: the turned-off Groq models get no recording');
 
+// 5. final phase: malicious request payloads, the health view holds no visitor data, the evaluation honours the
+// provider switches
+const leadReq = (payload, extra = {}) => worker.fetch(new Request('https://mario.test/lead', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': '10.32.1.' + Math.floor(Math.random() * 200), ...extra }, body: typeof payload === 'string' ? payload : JSON.stringify(payload) }), env);
+const base = { source: 'mario', name: 'Test', company: 'Co', phone: '01011112222', need: 'erp-odoo', message: 'x' };
+check((await leadReq('{not json')).status === 400, 'a request that is not JSON is refused');
+check((await leadReq({ ...base, name: ['a', 'b'] })).status === 400 && (await leadReq({ ...base, phone: { $ne: '' } })).status === 400, 'non-text fields are refused');
+check((await leadReq({ ...base, message: 'x'.repeat(3001) })).status === 400, 'an over-long message is refused');
+check((await leadReq('{"a":"' + 'x'.repeat(20000) + '"}', { 'content-length': '20020' })).status === 413, 'an oversized body is refused before it is read');
+const sneaky = await leadReq({ ...base, phone: '01033334444', name: "Robert'); DROP TABLE leads;--", source: 'admin', status: 'won', id: 1 });
+const row = db.prepare("SELECT name, source, status FROM leads WHERE phone = '01033334444'").get();
+check(sneaky.status === 200 && row && row.name === "Robert'); DROP TABLE leads;--" && row.source === 'form' && row.status === 'new', 'SQL in a field is stored as text; source, status and id cannot be set by the visitor');
+const { health } = await import('../worker/limits.js');
+const h = JSON.stringify(await health(env));
+check(!/0115|01155667788|منى|سؤال|المخزون/.test(h), 'the health data holds no message text, names or numbers');
+cooldown.clear(); failures.clear(); resetState();
+let asked = [];
+globalThis.fetch = async (url, init) => { asked.push(JSON.parse(init.body).model); return new Response(JSON.stringify({ choices: [{ message: { content: 'تمام.' } }] })); };
+const ev = await worker.fetch(new Request('https://mario.test/chat', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': '10.32.0.9', 'x-mario-eval': 'k'.repeat(32), 'x-mario-provider': 'groq-gpt-oss' }, body: JSON.stringify({ v: 2, messages: [{ role: 'user', content: 'سؤال' }] }) }), { ...env, EVAL_KEY: 'k'.repeat(32), EVAL_SHARED_QUOTA: '1', PROVIDERS_OFF: 'groq-gpt-oss' });
+check(ev.status === 503 && asked.length === 0, 'the evaluation cannot reach a provider turned off by PROVIDERS_OFF');
+
+const { configProblems } = await import('../worker/limits.js');
+check(configProblems({ ENVIRONMENT: 'staging', DB }).includes('rate-salt-missing') && !configProblems({ ENVIRONMENT: 'staging', DB, RATE_SALT: 'x'.repeat(40) }).length, 'staging gets the same protection checks as production');
+
 if (failed.length) { console.error(failed.map((f) => '✗ mario 3.2: ' + f).join('\n')); process.exit(1); }
 console.log('✓ mario 3.2 checks passed');
