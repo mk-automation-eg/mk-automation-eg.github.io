@@ -4,19 +4,24 @@
 import { SYSTEM, SYSTEM_LITE } from './persona.js';
 import { addLead, admin } from './leads.js';
 import { retrieve, formatRecords, KB_TEXT } from './rag.js';
-import { problems, context, leadProblem, cut, notLiveGaps } from './guard.js';
+import { problems, context, leadProblem, leadMissing, cut, notLiveGaps } from './guard.js';
 
 const OPENAI_STYLE = (url, model, keyName) => ({ kind: 'openai', url, model, keyName });
 export const PROVIDERS = [
   // Gemini's OpenAI-style endpoint; "minimal" keeps its thinking near off so replies stay fast
   { name: 'gemini', ...OPENAI_STYLE('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-3.5-flash-lite', 'GEMINI_API_KEY'), extra: { reasoning_effort: 'minimal' } },
-  // the fallbacks take a shorter prompt (size) to stay inside their free limits. Providers retire models: when one
-  // answers 404, list the current ones (Groq's /openai/v1/models, `npx wrangler ai models list`, OpenRouter's /api/v1/models).
+  // the same key reaches other free Gemini API models, each with its own daily quota (counted per model and project,
+  // reset at midnight Pacific time): an older Flash-Lite, then Gemma 4, slower but with a far larger daily allowance
+  { name: 'gemini-3.1', ...OPENAI_STYLE('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemini-3.1-flash-lite', 'GEMINI_API_KEY') },
+  { name: 'gemma', ...OPENAI_STYLE('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', 'gemma-4-26b-a4b-it', 'GEMINI_API_KEY'), size: 'lite' },
+  // the other fallbacks take a shorter prompt (size) to stay inside their free limits. Providers retire models: when
+  // one answers 404, list the current ones (Groq's /openai/v1/models, `npx wrangler ai models list`, OpenRouter's /api/v1/models).
   // The reasoning models get more tokens, since their thinking is counted in max_tokens.
   { name: 'groq-gpt-oss', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'GROQ_API_KEY'), size: 'lite', extra: { reasoning_effort: 'low', max_tokens: 1500 } },
   { name: 'groq-qwen', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'qwen/qwen3.8-27b', 'GROQ_API_KEY'), size: 'lite', extra: { reasoning_format: 'hidden', max_tokens: 1500 } },
-  { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-4-scout-17b-16e-instruct', size: 'lite' },
   { name: 'openrouter', ...OPENAI_STYLE('https://openrouter.ai/api/v1/chat/completions', 'google/gemma-4-31b-it:free', 'OPENROUTER_API_KEY'), size: 'lite' },
+  // last: its free daily allowance (neurons) also pays for the meaning search, which matters more
+  { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-4-scout-17b-16e-instruct', size: 'lite' },
 ];
 
 const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, replyChars: 1500, maxTokens: 450 };
@@ -136,6 +141,7 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
   const check = (text) => {
     const found = problems(text, ctx, last);
     if (leadProblem(text, said.join('\n'))) found.push({ id: 'lead', critical: false, why: 'it added a LEAD line without a name and a mobile number or email the visitor actually typed; ask for what is missing instead and do not say the request is ready', sentence: '' });
+    if (leadMissing(text, said)) found.push({ id: 'lead-missing', critical: false, why: 'the visitor already gave a name and a mobile number or email: prepare their request now with the LEAD line and say it is ready to confirm below', sentence: '' });
     return found;
   };
   let { text, provider } = first;

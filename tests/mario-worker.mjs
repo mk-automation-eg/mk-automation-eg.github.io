@@ -31,14 +31,16 @@ check(r.status === 200 && (await r.json()).reply === 'أكيد نقدر نساع
 check(calls[0] === 'openai/gpt-oss-120b', 'Groq GPT-OSS should be tried first');
 check(r.headers.get('access-control-allow-origin') === SITE, 'reply must allow only the site origin');
 
-// 1b. with a Gemini key, Gemini answers first with thinking kept minimal; when it is out of quota, Groq answers
+// 1b. with a Gemini key, Gemini answers first with thinking kept minimal; when its models are all out of quota (each
+// has its own quota on the same key: Flash-Lite, the older Flash-Lite, Gemma 4), Groq answers
 let geminiBody = null;
-calls = []; globalThis.fetch = fakeFetch((model) => { if (model.startsWith('gemini')) { return new Response('{}', { status: 429, headers: { 'retry-after': '60' } }); } return answer('from groq'); });
+calls = []; globalThis.fetch = fakeFetch((model) => { if (/^(gemini|gemma)/.test(model)) { return new Response('{}', { status: 429, headers: { 'retry-after': '60' } }); } return answer('from groq'); });
 const origFetch = globalThis.fetch;
-globalThis.fetch = async (url, init) => { if (String(url).includes('generativelanguage.googleapis.com')) geminiBody = JSON.parse(init.body); return origFetch(url, init); };
+globalThis.fetch = async (url, init) => { if (!geminiBody && String(url).includes('generativelanguage.googleapis.com')) geminiBody = JSON.parse(init.body); return origFetch(url, init); };
 r = await worker.fetch(post(ask), env({ GEMINI_API_KEY: 'test-gemini' }));
 check(calls[0] === 'gemini-3.5-flash-lite' && geminiBody && geminiBody.reasoning_effort === 'minimal', 'Gemini should be tried first, with minimal thinking');
-check((await r.json()).reply === 'from groq' && calls[1] === 'openai/gpt-oss-120b', 'Gemini out of quota: Groq GPT-OSS answers');
+check(calls.slice(0, 4).join() === 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-26b-a4b-it,openai/gpt-oss-120b', 'every Gemini-key model is tried before Groq');
+check((await r.json()).reply === 'from groq', 'Gemini models out of quota: Groq GPT-OSS answers');
 
 // 2. Groq GPT-OSS is out of quota: Qwen answers, and GPT-OSS is skipped on the next request
 calls = []; globalThis.fetch = fakeFetch((model) => (model === 'openai/gpt-oss-120b' ? new Response('{}', { status: 429, headers: { 'retry-after': '120' } }) : answer('from 8b')));

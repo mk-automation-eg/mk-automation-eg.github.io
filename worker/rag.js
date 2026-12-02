@@ -24,7 +24,7 @@ const GLOSSARY = [
   ['كوميونيتي|كميونتي|كومينيتي|كوميونتي', 'community'], ['انتربرايز|انتربريز|انتر برايز', 'enterprise licence subscription'],
   ['موقع|ويب ?سايت', 'website web'], ['تطبيق|ابلكيشن|موبايل|اندرويد|ايفون', 'mobile app android iphone'],
   ['توظيف|تعيين|وظايف|وظائف|سي في', 'recruitment hiring careers jobs'], ['موظف|موظفين|شئون|اتش ار', 'hr employees'],
-  ['مبيعات|مندوب|مناديب', 'sales field sales'], ['توزيع|موزع', 'distribution distributor'], ['تتبع|اتابع|متابعه|لوكيشن', 'tracking track location'], ['مشتريات|موردين|مورد', 'purchasing suppliers procurement'],
+  ['مبيعات|مندوب|مناديب', 'sales field sales'], ['اوردر|اوردرات|طلبيات|يطلبوا|طلب اكل', 'order orders ordering'], ['توزيع|موزع', 'distribution distributor'], ['تتبع|اتابع|متابعه|لوكيشن', 'tracking track location'], ['مشتريات|موردين|مورد', 'purchasing suppliers procurement'],
   ['نقل البيانات|ترحيل', 'data migration'], ['تدريب', 'training'], ['دعم|صيانه', 'support maintenance'],
   ['امان|صلاحيات|خصوصيه', 'security permissions access'], ['مشروع|مشاريع|عملتوا|سابقه', 'case study project delivered'],
   ['مده|امتي|هتخلص|هتسلم', 'timeline phases milestones'], ['اختبار|اختبارات|تيست', 'tests testing quality'],

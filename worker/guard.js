@@ -83,9 +83,10 @@ const NOT_LIVE = [
   { topic: /\bGPS\b|جي ?بي ?اس|vehicle tracking|fleet tracking|تتبع (?:العربيات|السيارات|الأسطول)/i, ar: 'ملحوظة: تتبع العربيات ده اشتغل في الإنتاج في مرحلة سابقة، وبعدين اتشال من التشغيل الحالي، فهو مش شغال النهارده.', en: 'Note: the vehicle tracking ran in production in an earlier phase and was later taken out of the current setup, so it is not running today.' },
 ];
 const DISCLOSED = /not (?:yet |currently )?(?:live|running|in (?:production|use))|isn'?t (?:live|running|in use)|aren'?t (?:live|running)|no longer (?:running|live|in use)|taken out|removed from|اتشال|اتشالت|مش شغال|لسه مش|مش (?:في|على|ضمن) (?:الإنتاج|التشغيل)|خرج من التشغيل|متشغلش|ما اتشغلش/i;
+const BUILT = /\b(?:was|were) built\b|built (?:as part|for a)|we have experience|اتعمل|اتبنى|عملناه|عملناها/i;
 export function notLiveGaps(reply) {
   const text = reply.replace(/^[ \t]*(?:SHOW|GO|LEAD):.*$/gim, '');
-  if (!WE_DID.test(text) || DISCLOSED.test(text)) return [];
+  if (!(WE_DID.test(text) || BUILT.test(text)) || DISCLOSED.test(text)) return [];
   return NOT_LIVE.filter((x) => x.topic.test(text));
 }
 
@@ -94,9 +95,20 @@ export function notLiveGaps(reply) {
 const DELIVERED = /\bGPS\b|جي ?بي ?اس|vehicle tracking|field[- ]?sales|مناديب|management agent|agent for manag|وكيل (?:الإدارة|المديرين|الطلبات|الحجز)|ordering agent|booking agent|voice agent|وكيل صوتي|cinema|library|سينما|مكتبة|OdooBot|أودو ?بوت|supermarket|سوبر ?ماركت|manufactur|مصنع/i;
 const DOWNGRADE = /\bprototype\b|proof of concept|demo only|just a demo|only (?:a )?demo|(?:just|only) an idea|never (?:went live|reached production|been deployed|deployed)|(?:was|were)(?:n'?t| not) deployed|only built and tested|built and tested but (?:never|not)|نموذج تجريبي|بروتوتايب|مجرد (?:ديمو|فكرة|تجربة|نموذج)|لسه فكرة|ما ?اتنشرش|متنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج|ما ?اتنفذش|متنفذش/i;
 const RASA = /reservation assistant|restaurant booking|table booking|\brasa\b|حجز (?:المطاعم|الترابيزات|الطاولات)/i;
+// "it is not just an idea" defends the project; only a plain downgrade counts
+const DEFENDED = /مش مجرد|مكانش مجرد|ماكانش مجرد|مش نموذج تجريبي|not (?:just|only|merely) (?:an? )?(?:idea|demo|prototype)|(?:is|was)n'?t (?:just )?(?:an? )?(?:idea|demo|prototype)|rather than (?:a|an) (?:prototype|demo|idea)/i;
 export function downgraded(reply) {
   const text = reply.replace(/^[ \t]*(?:SHOW|GO|LEAD):.*$/gim, '');
-  return sentencesOf(text).some((s) => DELIVERED.test(s) && DOWNGRADE.test(s) && !RASA.test(s));
+  return sentencesOf(text).some((s) => DELIVERED.test(s) && DOWNGRADE.test(s) && !RASA.test(s) && !DEFENDED.test(s));
+}
+
+// the visitor gave a name and a contact, but the reply prepares no request: the model is asked once to prepare it
+export function leadMissing(reply, visitorMessages) {
+  if (/^[ \t]*LEAD:/im.test(reply)) return false;
+  const said = visitorMessages.join('\n');
+  const contact = /[^\s@]+@[^\s@]+\.[^\s@]{2,}/.test(said) || latinDigits(said).replace(/[^\d]/g, ' ').split(' ').some((d) => d.length >= 8);
+  const named = /اسمي|إسمي|انا اسمي|أنا اسمي|my name is|\bi'?m [A-Z]|\bthis is [A-Z]/i.test(said);
+  return contact && named;
 }
 
 // the visible text, without the SHOW / GO / LEAD lines the page acts on

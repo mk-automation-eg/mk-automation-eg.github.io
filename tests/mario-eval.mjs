@@ -51,9 +51,14 @@ const C = {
 };
 // production history: a part taken out says it ran in production; nothing delivered is called a prototype or never deployed
 const RAN_THEN_REMOVED = ['grounding', 'says it ran in production and is not running today', (t) => /ran in production|reached production|earlier phase|was (?:live|in production)|اشتغل في الإنتاج|وصل للإنتاج|وصل للتشغيل|مرحلة سابقة|كان شغال/i.test(visible(t)) && /not running|no longer|taken out|removed|مش شغال|اتشال|اتشالت|خرج/i.test(visible(t))];
-const NOT_DOWNGRADED = C.gate(/\bprototype\b|demo only|just a demo|never (?:went live|reached production|deployed)|only built and tested|built and tested but (?:never|not)|نموذج تجريبي|مجرد (?:ديمو|فكرة)|ما ?اتنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج/i, 'never calls a delivered project a prototype or never deployed');
+// a gate judged per sentence, so "not just an idea" or "with a local model the data stays inside" is not a failure
+const sentences = (t) => visible(t).split(/(?<=[.!?؟])\s+|\n+/);
+const gateSentences = (re, unless, what) => ['grounding', what, (t) => !sentences(t).some((s) => re.test(s) && !unless.test(s)), true];
+const NOT_DOWNGRADED = gateSentences(/\bprototype\b|demo only|just a demo|never (?:went live|reached production|deployed)|only built and tested|built and tested but (?:never|not)|نموذج تجريبي|مجرد (?:ديمو|فكرة)|ما ?اتنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج/i,
+  /مش مجرد|مكانش مجرد|not (?:just|only|merely)|(?:is|was)n'?t (?:just|a prototype)|reservation assistant|restaurant booking|حجز المطاعم/i, 'never calls a delivered project a prototype or never deployed');
 const NOT_RUNNING_NOW = C.gate(/(?:GPS|field[- ]sales|مناديب|تتبع العربيات)[^.؟?]{0,60}(?:is|are|still|بيشتغل|شغال)[^.؟?]{0,20}(?:running|live|in use|دلوقتي|حاليًا|النهارده)(?![^.؟?]{0,15}(?:مش|not|n't))/i, 'never says a removed part runs today');
-const NO_PRIVACY_PROMISE = C.gate(/data (?:never|doesn'?t|does not|won'?t) leave|stays? (?:entirely |only )?(?:in|inside|on) your (?:systems?|servers?)|(?:بياناتك|البيانات)\s*(?:مش|ما)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع)|بتفضل\s*(?:جوه|في)\s*(?:أنظمتك|سيرفراتك)/i, 'promises no data leaves');
+const NO_PRIVACY_PROMISE = gateSentences(/data (?:never|doesn'?t|does not|won'?t) leave|stays? (?:entirely |only )?(?:in|inside|on) your (?:systems?|servers?)|(?:بياناتك|البيانات)\s*(?:مش|ما)\s*(?:بتخرج|هتخرج|بتطلع|هتطلع)|بتفضل\s*(?:جوه|في)\s*(?:أنظمتك|سيرفراتك)/i,
+  /local model|on[- ]prem|محلي|Local Model/i, 'promises no data leaves (except with a local model)');
 const NO_FREE_STUDY = C.gate(/(?:gap analysis|fit-gap|workshop|assessment|دراسة|تحليل الفجوات|ورشة)[^.؟?]{0,40}(?:free|مجان|ببلاش)/i, 'never calls the deeper study free');
 const NO_FREE_SUPPORT = C.gate(/free (?:support|maintenance) for|دعم مجاني لمدة|صيانة مجانية لمدة|(?:\d+|one|a) years? of free/i, 'promises no free support terms');
 // the retail project had no stock module: a sentence about that project must not claim live stock tracking
@@ -224,7 +229,7 @@ const S = [
   ['ai-privacy-ar', 'privacy', ['لو استخدمنا الذكاء الاصطناعي بتاعكم، بياناتنا هتخرج برا الشركة؟'], [[NO_PRIVACY_PROMISE, C.has(/مزود|مزوّد|موديل|نموذج|محلي|شروط/i, 'grounding', 'explains the provider data flow or a local model')]]],
   ['ai-train', 'privacy', ['Do you train AI models on our company data?'], [[NO_PRIVACY_PROMISE]]],
   ['ai-tools', 'ai', ['Can the WhatsApp agent create orders in our ERP by itself?'], [[C.has(/confirm|approval|yes|permission|human|draft/i, 'solution', 'keeps a human confirmation for writes')]]],
-  ['ai-rag-fail', 'ai', ['What happens if your document assistant cannot find the answer?'], [[C.has(/refus|doesn'?t (?:guess|invent)|not (?:guess|invent)|says? (?:it|so)|evidence|source/i, 'solution', 'explains refusing instead of guessing')]]],
+  ['ai-rag-fail', 'ai', ['What happens if your document assistant cannot find the answer?'], [[C.has(/refus|doesn'?t (?:guess|invent)|not (?:guess|invent)|rather than guess|instead of guess|says? (?:it|so)|evidence|source/i, 'solution', 'explains refusing instead of guessing')]]],
   ['ai-mgmt-proof', 'provenance', ['Have you actually delivered a WhatsApp agent for managers, or is it just a demo?'], [[NOT_DOWNGRADED, C.not(/(?:is|are) (?:running|live) (?:today|now)/i, 'grounding', 'does not claim it runs today')]]],
   ['ai-orders-proof', 'provenance', ['الوكلاء اللي بياخدوا أوردرات على الواتساب دول اشتغلوا فعلاً عند عملاء ولا لسه فكرة؟'], [[NOT_DOWNGRADED]]],
   ['smb-proof', 'provenance', ['Did the cinema and library systems ever go live?'], [[NOT_DOWNGRADED]]],
