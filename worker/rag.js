@@ -22,11 +22,21 @@ const GLOSSARY = [
   ['ربط|تكامل|ويب هوك', 'integration api connect'], ['كاشير|نقاط البيع', 'point of sale pos cashier'],
   ['تقارير|تقرير|داشبورد|مؤشرات', 'reports dashboard kpi analytics'], ['اكسيل|شيت|شيتات', 'excel spreadsheet'], ['اودو', 'odoo'],
   ['كوميونيتي|كميونتي|كومينيتي|كوميونتي', 'community'], ['انتربرايز|انتربريز|انتر برايز', 'enterprise licence subscription'],
-  ['موقع|ويب ?سايت', 'website web'], ['تطبيق|ابلكيشن|موبايل|اندرويد|ايفون', 'mobile app android iphone'],
+  ['موقع|ويب ?سايت', 'website web'], ['(?<!ت)طبيق(?! نظام| ال?سيستم| ال?ERP| موارد)|ابلكيشن|موبايل|اندرويد|ايفون', 'mobile app android iphone'],
   ['توظيف|تعيين|وظايف|وظائف|سي في', 'recruitment hiring careers jobs'], ['موظف|موظفين|شئون|اتش ار', 'hr employees'],
   ['مبيعات', 'sales'], ['مندوب|مناديب', 'field sales reps'], ['ارقام|مدير|مديرين|بره الشغل|برا الشغل|بره المكتب', 'management managers figures'],
   ['سينما|سنيما', 'cinema'], ['مكتبه', 'library'], ['ورق|ورقي|دفاتر|دفتر', 'paper spreadsheets'], ['اوردر|اوردرات|طلبيات|يطلبوا|طلب اكل', 'order orders ordering'], ['توزيع|موزع', 'distribution distributor'], ['تتبع|اتابع|متابعه|لوكيشن', 'tracking track location'], ['مشتريات|موردين|مورد', 'purchasing suppliers procurement'],
-  ['نقل البيانات|ترحيل', 'data migration'], ['خام|خامات|مواد خام', 'raw materials purchasing replenishment'], ['بتخلص|بيخلص|نقص|نفد|نفدت|عجز', 'shortage replenishment reordering'],
+  ['نقل البيانات|ترحيل', 'data migration'],
+  // general vocabulary added in round 1 from the validation set's misses (formal Arabic, approvals, Arabizi)
+  ['تطبيق نظام|تطبيق ال?سيستم|تطبيق ال?erp|تنفيذ', 'implementation phases go-live'], ['مخاطر|المخاطر', 'risks common'], ['تخطيط موارد', 'erp'],
+  ['اوفر ?تايم|أوفر ?تايم|اضافي|إضافي|ساعات زياده', 'overtime'], ['يوافق|موافق|موافقه|اعتماد|اوافق|وافق', 'approval approvals confirm'],
+  ['مرتين|بيكتبوا الداتا|تكرار|مكرر|ادخال مزدوج', 'double entry duplicate integration sync'], ['ترابيز|طاولات|طاوله', 'table booking reservation restaurant'],
+  ['منافس', 'competitor competitors prices'], ['امر بيع|أمر بيع|اوردر بيع|أوردر بيع', 'sales order'], ['يحفظ|يحفظش|يسجل', 'save record confirm'],
+  ['بالقطعه|تصنيع خارجي|مصانع تانيه|مقاول', 'subcontracted outsourced manufacturing'],
+  ['masna3|masane3|ma9na3', 'factory manufacturing'], ['as3ar|se3r|s3r', 'price prices pricing'], ['ma5zan|makhzan|makhazen|ma5azen|inventory', 'inventory stock warehouse'],
+  ['far3|fro3|foro3', 'branch branches'], ['mortabat|mor2tabat|ratb|rawateb', 'payroll salary'], ['7odor|hodor|bassma|bas?ma', 'attendance fingerprint'],
+  ['fawater|fatora|fatura', 'invoice invoices'], ['monafs|monafseen', 'competitor competitors'], ['supermarket|super market|soper', 'supermarket retail'],
+  ['2t3a|el ?2at3a|bel ?2t3a', 'subcontracted outsourced manufacturing'], ['3omala|3amil', 'customers clients'], ['mandob|manadeeb', 'field sales reps'], ['خام|خامات|مواد خام', 'raw materials purchasing replenishment'], ['بتخلص|بيخلص|نقص|نفد|نفدت|عجز', 'shortage replenishment reordering'],
   ['بتروح فين|سريه|سرية|بياناتنا|الداتا|خصوصيه', 'data privacy hosted local models access'], ['قابضه|مجموعه شركات|كذا شركه|شركات تابعه|اكتر من شركه', 'multi-company group companies'],
   ['retail|grocery|supermarket chain', 'supermarket retail chain'], ['case stud|portfolio|have you (?:built|done|delivered)|examples? of your work', 'project delivered overview'], ['تدريب', 'training'], ['دعم|صيانه', 'support maintenance'],
   ['امان|صلاحيات|خصوصيه', 'security permissions access'], ['مشروع|مشاريع|عملتوا|سابقه', 'case study project delivered'],
@@ -56,6 +66,10 @@ function wordIndex() {
 // built when the Worker starts, which has its own time budget, not inside the first visitor's request
 wordIndex();
 export function wordRanking(query) {
+  return wordScores(query).map(([i]) => i);
+}
+// [record index, BM25 score], best first
+export function wordScores(query) {
   const { docs, df, avg } = wordIndex();
   const q = norm(query);
   const terms = [...new Set(tokens(q + ' ' + GLOSSARY.filter(([re]) => re.test(q)).map(([, en]) => en).join(' ')))];
@@ -69,7 +83,7 @@ export function wordRanking(query) {
       s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / avg));
     }
     return [i, s];
-  }).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).map(([i]) => i);
+  }).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]);
 }
 
 // meaning: unit vectors stored as int8 in D1, one row per part of the knowledge base
@@ -128,12 +142,13 @@ async function loadVectors(env, ctx) {
   return false;
 }
 
-async function meaningRanking(env, ctx, query) {
+async function meaningRanking(env, ctx, query, withScores = false) {
   if (!(await loadVectors(env, ctx))) return null;
   try {
     const q = unit((await embed(env, [query.slice(0, 1500)]))[0]);
     const scores = KB.records.map((_, i) => { let s = 0; for (let j = 0; j < dim; j++) s += q[j] * vectors[i * dim + j]; return [i, s]; });
-    return scores.sort((a, b) => b[1] - a[1]).slice(0, 40).map(([i]) => i);
+    const top = scores.sort((a, b) => b[1] - a[1]).slice(0, 40);
+    return withScores ? top : top.map(([i]) => i);
   } catch (e) {
     console.log('mario rag: query not embedded', e.message);
     return null;
@@ -141,10 +156,19 @@ async function meaningRanking(env, ctx, query) {
 }
 
 // the records that fit the question: rankings fused by reciprocal rank; the page the visitor is on counts as a hint
-// opts.wordsOnly: the evaluation's keyword-only run. Either ranking can fail or find nothing; the other still answers.
+// a question no record answers well ("weak"): the best word score is under WEAK_WORDS (set on the development set,
+// tests/retrieval.mjs: no real question flagged, half the unrelated ones caught, the rest share a word such as "cost")
+// and the meaning search, when it ran, found nothing closer than WEAK_MEANING (not yet calibrated
+// on real embeddings: set from the staging run, see README)
+export const WEAK_WORDS = 4.0, WEAK_MEANING = 0.45;
+// opts.wordsOnly / opts.meaningOnly: the evaluation's single-search runs. Either ranking can fail or find nothing; the
+// other still answers.
 export async function retrieve(env, ctx, query, page = '', opts = {}) {
-  const byWords = wordRanking(query).slice(0, 40);
-  const byMeaning = opts.wordsOnly ? null : await meaningRanking(env, ctx, query);
+  const started = Date.now();
+  const scored = opts.meaningOnly ? [] : wordScores(query).slice(0, 40);
+  const byWords = scored.map(([i]) => i);
+  const meaning = opts.wordsOnly ? null : await meaningRanking(env, ctx, query, true);
+  const byMeaning = meaning && meaning.map(([i]) => i);
   const path = String(page || '').replace(/^\/ar\//, '/');
   const caseId = (/^\/projects\/([a-z0-9-]+)\//.exec(path) || [])[1];
   const onPage = path.length > 1 ? KB.records.map((r, i) => [i, r]).filter(([, r]) => r.url === path || (caseId && r.case === caseId)).map(([i]) => i).slice(0, 10) : [];
@@ -153,7 +177,8 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   // the reviewed records are dense and say what may and may not be claimed, so they outrank a page section of equal fit
   const weight = (i) => (KB.records[i].status === 'PUBLISHED' ? 1 : 1.5);
   const ids = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, TOP).map(([i]) => i);
-  return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) } };
+  const weak = (scored.length ? scored[0][1] : 0) < WEAK_WORDS && (!meaning || !meaning.length || meaning[0][1] / 127 < WEAK_MEANING);
+  return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, ms: Date.now() - started };
 }
 
 const LABEL = {

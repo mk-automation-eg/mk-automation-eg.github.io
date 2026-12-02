@@ -98,6 +98,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   <main>
     <section id="p-leads" role="tabpanel" aria-labelledby="t-leads">
       <div class="kpis" id="lk"></div>
+      <div class="card" id="funnel" style="margin-top:12px"></div>
       <div class="bar" id="filters" role="group" aria-label="تصفية حسب الحالة"></div>
       <div id="list" aria-live="polite"></div>
     </section>
@@ -113,6 +114,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     </section>
     <section id="p-health" role="tabpanel" aria-labelledby="t-health" hidden>
       <div id="hbody" aria-live="polite"></div>
+      <div class="card" id="dels" style="margin-top:12px"></div>
       <form class="card" id="forget" style="margin-top:12px">
         <h3>مسح بيانات زائر</h3>
         <p class="note">اكتب الموبايل أو الإيميل اللي الزائر استخدمه: هيتمسح طلبه وكل محادثة فيها الرقم ده أو مربوطة بطلبه. المسح نهائي.</p>
@@ -131,7 +133,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   const num = (n) => Number(n || 0).toLocaleString('en-US');
   const when = (iso) => new Date(iso).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' });
   const digits = (p) => String(p || '').replace(/\\D/g, '');
-  const kpi = ([label, value, color, sub]) => { const k = el('div', 'kpi'); if (color) k.style.setProperty('--c', color); k.append(el('b', '', value), el('span', '', label)); if (sub) k.append(el('small', '', sub)); return k; };
+  const kpi = ([label, value, color, sub]) => { const k = el('div', 'kpi'); if (color) k.style.setProperty('--c', color); const v = el('b', '', value); if (/^[<>]?\\d/.test(String(value))) v.dir = 'ltr'; k.append(v, el('span', '', label)); if (sub) k.append(el('small', '', sub)); return k; };
   const skeleton = (heights) => heights.map((h) => { const s = el('div', 'sk'); s.style.height = h + 'px'; s.style.marginBottom = '12px'; return s; });
 
   // ---- tabs
@@ -217,6 +219,8 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       all = j.leads || [];
+      prog = Object.fromEntries((j.progress || []).map((p) => [p.lead_id, p]));
+      hist = j.history || [];
       $('#who').textContent = j.email === 'owner' ? 'داخل بالباسورد' : j.email;
       render();
     } catch (e) {
@@ -224,7 +228,49 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       $('#list').replaceChildren(el('p', 'err', 'مقدرتش أحمّل الطلبات. جرّب تحدّث الصفحة.'));
     }
   }
+  // ---- sales follow-up: stage, owner, next action, lost reason (leads.js setProgress); the funnel is counted from it
+  let prog = {}, hist = [];
+  const STAGE = { new: 'جديد', attempted: 'حاولنا نتواصل', contacted: 'اتكلمنا', qualified: 'مؤهل', meeting: 'اجتماع متحدد', proposal: 'عرض سعر', won: 'اتقفل', lost: 'مش هيكمل', 'not-fit': 'مش مناسب' };
+  const LOST = { price: 'السعر', timing: 'التوقيت', 'no-response': 'مردش', competitor: 'راح لمنافس', 'not-a-fit': 'مش مناسب لينا', 'no-budget': 'مفيش ميزانية', other: 'سبب تاني' };
+  const LEGACY = { new: 'new', attempted: 'new', contacted: 'contacted', qualified: 'contacted', meeting: 'contacted', proposal: 'proposal', won: 'won', lost: 'lost', 'not-fit': 'lost' };
+  const ORDER = ['new', 'attempted', 'contacted', 'qualified', 'meeting', 'proposal', 'won'];
+  const stageOf = (l) => (prog[l.id] && prog[l.id].stage) || ({ new: 'new', contacted: 'contacted', proposal: 'proposal', won: 'won', lost: 'lost' })[l.status] || 'new';
+  // the furthest stage a request reached, from its history (a lost request that had a meeting still counts as a meeting)
+  const reached = (l) => Math.max(ORDER.indexOf(stageOf(l)), ...hist.filter((h) => h.lead_id === l.id).map((h) => ORDER.indexOf(h.stage)));
+  const field = (l, k) => ((new RegExp('^' + k + ':[ \\t]*(.+)$', 'mi').exec(l.message || '') || [])[1] || '').trim();
+  function funnel() {
+    const box = $('#funnel'); box.replaceChildren(el('h3', '', 'مسار المبيعات'));
+    const n = all.length;
+    if (!n) { box.append(el('p', 'note', 'لسه مفيش طلبات.')); return; }
+    const at = (stage) => all.filter((l) => reached(l) >= ORDER.indexOf(stage)).length;
+    const rate = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '—');
+    const closed = all.filter((l) => ['won', 'lost', 'not-fit'].includes(stageOf(l))).length;
+    const rows = [
+      ['اتواصلنا معاهم', at('contacted'), rate(at('contacted'), n) + ' من كل الطلبات'],
+      ['مؤهلين', at('qualified'), rate(at('qualified'), n) + ' من كل الطلبات'],
+      ['وصلوا لاجتماع', at('meeting'), rate(at('meeting'), at('qualified')) + ' من المؤهلين'],
+      ['عرض سعر', at('proposal'), rate(at('proposal'), at('meeting')) + ' من الاجتماعات'],
+      ['اتقفلوا', at('won'), rate(at('won'), closed) + ' من اللي خلصوا'],
+    ];
+    const ul = el('ul', 'rank');
+    for (const [label, count, sub] of rows) { const li = el('li'), bar = el('i'); bar.style.width = (100 * count / n) + '%'; li.append(bar, el('span', '', label + ' · ' + sub), el('b', '', num(count))); ul.append(li); }
+    box.append(ul);
+    const late = all.filter((l) => prog[l.id] && prog[l.id].next_at && prog[l.id].next_at < new Date().toISOString().slice(0, 10) && !['won', 'lost', 'not-fit'].includes(stageOf(l))).length;
+    if (late) box.append(el('p', 'alert', late + ' طلب ميعاد خطوته الجاية فات.'));
+    const lostWhy = {}; for (const l of all) { const p = prog[l.id]; if (p && p.lost_reason) lostWhy[p.lost_reason] = (lostWhy[p.lost_reason] || 0) + 1; }
+    const byNeed = {}; for (const l of all) { const k = NEED[l.need] || 'بدون تحديد'; byNeed[k] = byNeed[k] || [0, 0]; byNeed[k][0]++; if (stageOf(l) === 'won') byNeed[k][1]++; }
+    const byInd = {}; for (const l of all.filter((x) => x.source === 'mario')) { const k = field(l, 'Industry') || 'مش مذكور'; byInd[k] = (byInd[k] || 0) + 1; }
+    const grid = el('div', 'grid2'); grid.style.marginTop = '12px';
+    grid.append(
+      rank('حسب نوع الحل (طلبات · اتقفل)', Object.entries(byNeed).map(([k, [a, w]]) => ({ name: k + ' · ' + w + ' اتقفل', n: a })), '—'),
+      rank('حسب المجال (من ماريو)', Object.entries(byInd).map(([k, v]) => ({ name: k, n: v })), 'لسه مفيش.'),
+      rank('ليه مكملوش', Object.entries(lostWhy).map(([k, v]) => ({ name: LOST[k] || k, n: v })), 'مفيش.'),
+    );
+    box.append(grid);
+    if (n < 20) box.append(el('p', 'note', 'البيانات لسه قليلة (أقل من 20 طلب): النسب دي مش أساس للمقارنة ولا للأهداف لسه.'));
+  }
   function stats() {
+    funnel();
     const week = Date.now() - 7 * 864e5;
     $('#lk').replaceChildren(...[
       ['كل الطلبات', num(all.length), '#33bdf2'],
@@ -263,15 +309,36 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     if (l.message) c.append(el('div', 'msg', l.message));
     if (l.details) c.append(el('p', 'meta', l.details));
     const row = el('div', 'row');
-    const sel = el('select'); sel.setAttribute('aria-label', 'حالة الطلب');
-    for (const [k, [t]] of Object.entries(STATUS)) { const o = el('option', '', t); o.value = k; o.selected = k === l.status; sel.append(o); }
+    const p = prog[l.id] || {};
+    const sel = el('select'); sel.setAttribute('aria-label', 'مرحلة الطلب');
+    for (const [k, t] of Object.entries(STAGE)) { const o = el('option', '', t); o.value = k; o.selected = k === stageOf(l); sel.append(o); }
+    const who = el('input'); who.value = p.assigned || ''; who.placeholder = 'مين ماسكه'; who.setAttribute('aria-label', 'مين ماسك الطلب');
+    const next = el('input'); next.value = p.next_action || ''; next.placeholder = 'الخطوة الجاية'; next.setAttribute('aria-label', 'الخطوة الجاية');
+    const nextAt = el('input'); nextAt.type = 'date'; nextAt.value = p.next_at || ''; nextAt.setAttribute('aria-label', 'ميعاد الخطوة الجاية');
+    const why = el('select'); why.setAttribute('aria-label', 'ليه مكملش');
+    for (const [k, t] of Object.entries(LOST)) { const o = el('option', '', t); o.value = k; o.selected = k === p.lost_reason; why.append(o); }
+    const showWhy = () => { why.hidden = !['lost', 'not-fit'].includes(sel.value); };
+    sel.onchange = showWhy; showWhy();
+    const follow = el('div', 'row'); follow.append(who, next, nextAt, why);
     const note = el('textarea'); note.value = l.note || ''; note.placeholder = 'ملاحظاتك عن العميل'; note.setAttribute('aria-label', 'ملاحظات');
     const ok = el('button', 'save', 'حفظ'); ok.type = 'button';
-    ok.onclick = async () => { ok.disabled = true; try { await save(l.id, { status: sel.value, note: note.value }); l.status = sel.value; l.note = note.value; render(); } catch { ok.textContent = 'محصلش حفظ، جرّب تاني'; ok.disabled = false; } };
+    ok.onclick = async () => {
+      ok.disabled = true;
+      try {
+        await save(l.id, { status: LEGACY[sel.value], note: note.value });
+        l.status = LEGACY[sel.value]; l.note = note.value;
+        try {
+          await save(l.id, { stage: sel.value, assigned: who.value, next_action: next.value, next_at: nextAt.value, lost_reason: why.value }, '/progress');
+          prog[l.id] = { lead_id: l.id, stage: sel.value, assigned: who.value, next_action: next.value, next_at: nextAt.value, lost_reason: ['lost', 'not-fit'].includes(sel.value) ? why.value : null };
+          hist.push({ lead_id: l.id, at: new Date().toISOString(), stage: sel.value });
+        } catch { /* the follow-up tables come with the 3.1 migration; the status and note are saved */ }
+        render();
+      } catch { ok.textContent = 'محصلش حفظ، جرّب تاني'; ok.disabled = false; }
+    };
     const del = el('button', 'del', 'مسح'); del.type = 'button';
     del.onclick = async () => { if (!confirm('تمسح طلب ' + l.name + ' نهائيًا؟')) return; try { await save(l.id, null, '/delete'); all = all.filter((x) => x.id !== l.id); render(); } catch { del.textContent = 'محصلش مسح'; } };
     row.append(sel, ok, del);
-    c.append(note, row);
+    c.append(note, row, follow);
     return c;
   }
   function render() {
@@ -352,7 +419,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       if (!r.ok) throw new Error(h.error || r.status);
       const today = new Date(h.now).toISOString().slice(0, 10);
       const sum = (pred, day) => h.events.filter((e) => (!day || e.day === day) && pred(e.name)).reduce((n, e) => n + e.n, 0);
-      const answered = (d) => sum((x) => x.startsWith('answered:'), d), down = (d) => sum((x) => x === 'unavailable', d);
+      const answered = (d) => sum((x) => x.startsWith('ok:'), d), down = (d) => sum((x) => x === 'unavailable', d);
       const kpis = el('div', 'kpis');
       kpis.append(...[
         ['ردود النهارده', num(answered(today)), '#33bdf2', 'من ميزانية ' + num(h.budgets.ai) + ' في اليوم'],
@@ -367,18 +434,64 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       st.append(resting.length ? el('p', 'alert', resting.map((p) => p.name + ': ' + (KIND[p.kind] || p.kind) + '، يرجع ' + new Date(p.until).toLocaleTimeString('ar-EG-u-nu-latn', { timeStyle: 'short' })).join(' · ')) : el('p', 'note', 'كل المزوّدين متاحين.'));
       if (down(today)) st.append(el('p', 'alert', 'فيه زوار ماريو مقدرش يرد عليهم النهارده (كل المزوّدين وقعوا أو الميزانية خلصت). اتأكد من المفاتيح والحصص.'));
       if (sum((x) => x === 'search:words-only', today) > answered(today) / 2 && answered(today)) st.append(el('p', 'alert', 'البحث بالمعنى واقف أغلب النهارده (حصة Workers AI)، ماريو بيدوّر بالكلمات بس.'));
+      const PROBLEM = { 'rate-salt-missing': 'السر RATE_SALT مش موجود أو أقصر من 32 حرف', 'db-missing': 'قاعدة البيانات D1 مش مربوطة' };
+      if (h.problems && h.problems.length) st.append(el('p', 'alert', 'الإعدادات ناقصة، فماريو موقف الردود الذكية: ' + h.problems.map((x) => PROBLEM[x] || x).join('، ') + '.'));
+      if (sum((x) => x === 'd1:recovered', today)) st.append(el('p', 'alert', 'قاعدة البيانات وقعت النهارده ' + num(sum((x) => x === 'd1:recovered', today)) + ' مرة ورجعت؛ ' + num(sum((x) => x === 'd1:refused-while-down', today)) + ' سؤال اتقاله "مش متاح" وقتها.'));
+      const fb = sum((x) => x === 'fallback', today);
+      if (answered(today) >= 10 && fb > answered(today) / 2) st.append(el('p', 'alert', 'أكتر من نص ردود النهارده جت من موديل بديل: الموديل الأول غالبًا خلصت حصته أو فيه عطل.'));
+      if (sum((x) => x === 'lead:error', today)) st.append(el('p', 'alert', 'فيه طلبات مااتحفظتش في القائمة النهارده (اتبعتت بالإيميل بس لو Web3Forms نجح).'));
+      if (answered(today) > h.budgets.ai * 0.8) st.append(el('p', 'alert', 'ردود النهارده قربت من الميزانية اليومية (' + num(h.budgets.ai) + ').'));
+      if (sum((x) => x.startsWith('limited:'), today) > 50) st.append(el('p', 'alert', 'عدد غير عادي من الطلبات اتوقف بالحدود النهارده: ممكن يكون حد بيحاول يستغل الشات.'));
+      // percentiles from the latency bands: the upper edge of the band that holds that share of answers
+      const BANDS = ['<1s', '<2s', '<3s', '<5s', '<8s', '<12s', '<20s', '>20s'];
+      const lat = BANDS.map((b) => sum((x) => x === 'lat:' + b));
+      const totalLat = lat.reduce((a, b) => a + b, 0);
+      const pct = (q) => { let acc = 0; for (let i = 0; i < BANDS.length; i++) { acc += lat[i]; if (acc >= q * totalLat) return BANDS[i]; } return '—'; };
+      const d1 = h.events.filter((e) => e.name === 'd1').reduce((m, e) => ({ n: m.n + e.n, ms: m.ms + e.ms }), { n: 0, ms: 0 });
+      const perf = el('div', 'kpis'); perf.style.marginTop = '12px';
+      perf.append(...[
+        ['P50 وقت الرد', totalLat ? pct(0.5) : '—', '#33bdf2', '14 يوم'], ['P95', totalLat ? pct(0.95) : '—', '#f2b134'], ['P99', totalLat ? pct(0.99) : '—', '#ff8f8f'],
+        ['متوسط وقت D1', d1.n ? Math.round(d1.ms / d1.n) + ' ms' : '—', '#34d3a9', 'للحدود في كل طلب'],
+      ].map(kpi));
+      const tok = {}; for (const e of h.events.filter((x) => x.name.startsWith('ok:'))) { const [, prov, est] = e.name.split(':'); const t = (tok[prov] = tok[prov] || { n: 0, tin: 0, tout: 0, est: false }); t.n += e.n; t.tin += e.tin; t.tout += e.tout; t.est = t.est || est === 'est'; }
+      const tokens = rank('التوكنز حسب المزوّد (14 يوم، داخل/خارج)', Object.entries(tok).map(([k, t]) => ({ name: k + ' · ' + num(t.tin) + ' / ' + num(t.tout) + (t.est ? ' (تقديري)' : ''), n: t.n })), 'لسه مفيش.');
+      const caps = Object.entries(h.providerBudgets || {}).map(([k, cap]) => ({ name: k + ' · الحد ' + num(cap) + ' في اليوم، اتقفل ' + num(sum((x) => x === 'cap:' + k, today)) + ' مرة النهارده', n: sum((x) => x === 'ok:' + k || x === 'ok:' + k + ':est', today) }));
       const by = (prefix, label) => Object.entries(h.events.filter((e) => e.name.startsWith(prefix)).reduce((m, e) => ((m[e.name.slice(prefix.length)] = (m[e.name.slice(prefix.length)] || 0) + e.n), m), {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ name: label ? label(k) : k, n }));
       const grid = el('div', 'grid2');
       grid.append(
-        rank('مين رد (14 يوم)', by('answered:'), 'لسه مفيش ردود.'),
+        rank('مين رد (14 يوم)', by('ok:', (k) => k.replace(/:est$/, '')), 'لسه مفيش ردود.'),
         rank('الأعطال (14 يوم)', by('fail:', (k) => { const [p, kd] = k.split(':'); return p + ' · ' + (KIND[kd] || kd); }), 'مفيش أعطال.'),
-        rank('وقت الرد (14 يوم)', by('latency:'), 'لسه مفيش بيانات.'),
+        tokens,
+        rank('حدود المزوّدين اليومية (ردود النهارده)', caps, '—'),
         rank('الطلبات (14 يوم)', by('lead:', (k) => ({ saved: 'اتسجلت', duplicate: 'مكررة اتشالت', limited: 'اتوقفت بالحد', invalid: 'بيانات ناقصة', 'high-intent': 'جاهز يبدأ', qualified: 'مؤهل', exploratory: 'بيستكشف', 'not qualified yet': 'لسه مش واضح' })[k] || k), 'لسه مفيش طلبات.'),
       );
-      $('#hbody').replaceChildren(kpis, st, grid);
+      $('#hbody').replaceChildren(kpis, st, perf, grid);
+      loadDeletions();
     } catch (e) {
       $('#hbody').replaceChildren(el('p', 'err', 'مقدرتش أجيب صحة ماريو. لو أول مرة، شغّل ملف الترحيل migrations/0003-mario-3.sql على قاعدة البيانات.'));
     }
+  }
+  // the deletion log: counts and the outside copies still to delete by hand, never the deleted contact
+  async function loadDeletions() {
+    const box = $('#dels'); box.replaceChildren(el('h3', '', 'سجل المسح'));
+    try {
+      const r = await fetch('/admin/api/deletions', { headers: { accept: 'application/json' } });
+      const j = await r.json();
+      if (!r.ok) throw new Error(r.status);
+      if (!j.deletions.length) { box.append(el('p', 'note', 'لسه محدش طلب مسح.')); return; }
+      for (const d of j.deletions) {
+        const line = el('div', 'row');
+        line.append(el('span', '', when(d.at) + ': ' + d.leads + ' طلب و' + d.conversations + ' محادثة'));
+        if (d.external && !d.external_done_at) {
+          line.append(el('span', 'alert', 'لسه: امسح الإيميل من صندوق الفريق واطلب من Web3Forms يمسحوا نسختهم'));
+          const b = el('button', 'save', 'اتمسح'); b.type = 'button';
+          b.onclick = async () => { b.disabled = true; await fetch('/admin/api/deletions/' + d.id + '/done', { method: 'POST', headers: { 'content-type': 'application/json', 'x-mk-admin': '1' }, body: '{}' }); loadDeletions(); };
+          line.append(b);
+        } else if (d.external) line.append(el('span', 'note', 'النسخ اللي برّه اتمسحت ' + when(d.external_done_at)));
+        box.append(line);
+      }
+      box.append(el('p', 'note', 'اللي وصل لمزوّدي الذكاء الاصطناعي بيفضل حسب شروطهم، ومينفعش يتمسح من هنا.'));
+    } catch { box.append(el('p', 'note', 'السجل هيظهر بعد تشغيل ملف الترحيل 0003.')); }
   }
   $('#forget').onsubmit = async (e) => {
     e.preventDefault();

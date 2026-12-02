@@ -4558,6 +4558,11 @@
               void Je(Ee[n].opened, [[Ee[n].menu, "n:start"]])
             );
           }
+          if ("retry" === e) {
+            // asks the same question again, once the AI may be back
+            const api = document.getElementById("mario").dataset.api;
+            return void (api && mLastQ && (Xe(mLastQ, !0), mAsk(api, mLastQ)));
+          }
           if (e.startsWith("goto:")) rt(e.slice(5));
           else if (e.startsWith("go:")) location.href = e.slice(3);
           else if (e.startsWith("contact:")) toContact();
@@ -4605,7 +4610,7 @@
   const mHist = [];
   // a random id per page visit groups one conversation on the admin page; it says nothing about the visitor
   const mConv = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
-  let mBusy = !1;
+  let mBusy = !1, mLastQ = "";
   async function mAsk(api, q, voice) {
     if (mBusy) return void Je(mAct[n].wait, []);
     (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
@@ -4629,12 +4634,15 @@
       clearTimeout(k), (status = r.status);
       const j = await r.json().catch(() => ({}));
       r.ok && "string" == typeof j.reply && (a = j.reply.trim());
+      // the Worker removed sensitive values (an ID, a card, a password...) from the question: the page keeps the
+      // cleaned copy, so they are not sent again with the next message or in a request to the team
+      r.ok && "string" == typeof j.q && mHist.length && (mHist[mHist.length - 1].content = j.q.slice(0, 800));
     } catch (e) {}
     const shown = mShow(a);
     if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
       // the question goes with the visitor to the form, so nothing they wrote is lost
-      mHist.pop(), (marioNote = marioNote ? marioNote + "\n" + q : q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
-      return void Je(429 === status ? mAct[n].busy : mAct[n].down, [[s[n].talk, "contact:-1"], ["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
+      mHist.pop(), (mLastQ = q), (marioNote = marioNote ? marioNote + "\n" + q : q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
+      return void Je(429 === status ? mAct[n].busy : mAct[n].down, [[mAct[n].retry, "retry"], [s[n].talk, "contact:-1"], ["WhatsApp", "wa"]]);
     }
     mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),
       mkTrack("mario-ai-reply"),
@@ -4656,6 +4664,7 @@
       down: "Sorry, my AI answers are unavailable right now because of a temporary technical problem, so I can't study your question properly. Your question is kept: you can send it to the team with the form, message us on WhatsApp, or try again in a little while.",
       busy: "That's a lot of messages in a short time. Please wait a minute and try again, or send your request to the team directly.",
       wait: "One moment, I'm still answering your last message.",
+      retry: "Try again",
       subject: "New request from Mario on the website",
     },
     ar: {
@@ -4669,6 +4678,7 @@
       down: "معلش، الردود الذكية مش متاحة دلوقتي بسبب مشكلة تقنية مؤقتة، فمش هقدر أدرس سؤالك صح. سؤالك محفوظ: تقدر تبعته للفريق من الفورم، أو تكلمنا واتساب، أو تجرّب تاني بعد شوية.",
       busy: "رسايل كتير ورا بعض في وقت قصير. استنى دقيقة وجرّب تاني، أو ابعت طلبك للفريق مباشرة.",
       wait: "لحظة، لسه بردّ على رسالتك اللي فاتت.",
+      retry: "جرّب تاني",
       subject: "طلب جديد من ماريو على الموقع",
     },
   };
@@ -4709,7 +4719,7 @@
       const dots = document.createElement("div");
       (dots.className = "mm typing"), (dots.innerHTML = "<i></i><i></i><i></i>"), Ne.appendChild(dots), Ue();
       const ok = await mSendLead(l);
-      dots.remove(), ok && mkTrack("mario-lead");
+      dots.remove(), mkTrack(ok ? "mario-lead" : "mario-lead-failed");
       Je(ok ? T.sent(l) : T.failed, ok ? [[Ee[n].menu, "n:start"]] : [["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
     };
   }
@@ -4783,7 +4793,7 @@
     l.company.length < 2 && (l.company = "ar" === n ? "مش مذكورة" : "Not given");
     // what Mario learned in the chat, for the team: only what the visitor said, empty fields left out
     l.brief = [["Stage", o.stage], ["Industry", o.industry], ["Challenge", o.challenge], ["Business impact", o.impact], ["Current systems", o.systems],
-      ["First direction", o.solution], ["Related case study", o.case], ["Integrations", o.integrations], ["Open questions", o.pending], ["Timeline", o.timeline], ["Role", o.role]]
+      ["First direction", o.solution], ["Related case study", o.case], ["Integrations", o.integrations], ["Open questions", o.pending], ["Timeline", o.timeline], ["Role", o.role], ["Solution confidence", o.confidence]]
       .map(([k, v]) => [k, str(v, 240)]).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
     return l;
   }

@@ -155,7 +155,7 @@ export default {
     askAny: 'Ask Mario anything…',
     send: 'Send',
     ask: 'Ask Mario',
-    aiNote: "Mario is an AI assistant; messages are processed by outside AI providers. Please don't share confidential information.",
+    aiNote: "Mario is an AI assistant; messages and voice recordings are processed by outside AI providers. Please don't share confidential information.",
     aiNoteLink: 'Privacy',
     mic: 'Speak to Mario',
   },

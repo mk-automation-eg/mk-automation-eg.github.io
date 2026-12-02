@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { cooldown, failures, failureKind, restFor } from '../worker/mario.js';
+import { resetState } from '../worker/limits.js';
 import { unsafe } from '../worker/guard.js';
 import { SYSTEM } from '../worker/persona.js';
 import { contactMask } from '../worker/privacy.js';
@@ -41,7 +42,7 @@ const provider = (plan) => async (url, init) => {
   calls.push(body.model); bodies.push({ body, auth: init.headers.authorization });
   return plan(body.model);
 };
-const fresh = () => { cooldown.clear(); failures.clear(); calls = []; bodies = []; };
+const fresh = () => { cooldown.clear(); failures.clear(); resetState(); calls = []; bodies = []; };
 const env = (extra = {}) => ({ ALLOWED_ORIGINS: SITE, GROQ_API_KEY: 'test-groq', OPENROUTER_API_KEY: 'test-or', RATE_SALT: 'salt', ...extra });
 const chat = (content, { ip = '10.1.1.1', conv = 'aaaaaaaaaaaaaaaa', headers = {}, history = [] } = {}) => new Request('https://mario.test/chat', {
   method: 'POST',
@@ -106,7 +107,9 @@ check(rowsOf(DB, "SELECT n FROM events WHERE name = 'limited:ai-budget'")[0]?.n 
 const broken = { prepare() { const st = { bind: () => st, run: async () => { throw new Error('down'); }, all: async () => { throw new Error('down'); } }; return st; }, batch: async () => { throw new Error('down'); } };
 fresh();
 r = await worker.fetch(chat('سؤال', { ip: '10.7.8.1' }), env({ DB: broken }));
-check(r.status === 200, 'with D1 down, Mario still answers (the instance brake takes over)');
+// Mario 3.1: with D1 down the global brakes cannot be enforced, so AI answers pause (DEGRADED, tests/mario-v31.mjs)
+check(r.status === 503 && calls.length === 0, 'with D1 down, AI answers pause instead of running without the global brakes');
+resetState();
 
 // 5. a provider resting in D1 is skipped by every instance; a failure is written there
 fresh();
@@ -122,7 +125,7 @@ await worker.fetch(chat('سؤال', { ip: '10.7.9.2' }), env({ DB }));
 const state = rowsOf(DB, 'SELECT name, kind, fails FROM provider_state');
 const ev = Object.fromEntries(rowsOf(DB, 'SELECT name, n FROM events').map((x) => [x.name, x.n]));
 check(state.length === 1 && state[0].name === 'groq-gpt-oss' && state[0].kind === 'server', 'a failing provider rests in D1 with the kind of failure');
-check(ev['fail:groq-gpt-oss:server'] === 1 && ev['answered:groq-qwen'] === 1 && ev.fallback === 1 && Object.keys(ev).some((k) => k.startsWith('latency:')), 'the health view counts the failure, the fallback, who answered and the latency band');
+check(ev['fail:groq-gpt-oss:server'] === 1 && ev['ok:groq-qwen:est'] === 1 && ev.fallback === 1 && Object.keys(ev).some((k) => k.startsWith('lat:')), 'the health view counts the failure, the fallback, who answered and the latency band');
 check(!Object.keys(ev).some((k) => /سؤال|10\.7/.test(k)), 'health counters hold no conversation text or address');
 
 // 6. the evaluation never spends the site's quotas by default

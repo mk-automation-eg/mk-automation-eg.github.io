@@ -98,7 +98,7 @@ repository or in the website.
 
 - Conversations: each answered question and Mario's answer are saved in the D1 database (`chat_turns`) under a random
   id per page visit, with the page and whether it was asked by voice (never the recording). The owner reads them on the
-  admin page ("محادثات ماريو"); rows older than 90 days (`CHAT_RETENTION_DAYS`) are deleted on every save. The privacy
+  admin page ("محادثات ماريو"); rows older than 90 days (`CHAT_RETENTION_DAYS`) are deleted by the daily clean-up. The privacy
   page says 90: change both together. The admin page's "صحة ماريو" tab deletes everything kept about one visitor
   (their requests and every conversation holding their mobile or email or linked to their request).
 
@@ -168,8 +168,8 @@ repository or in the website.
   conversation, 5 requests (leads) a day per visitor, and a daily AI budget for the whole site (`AI_DAILY_BUDGET`,
   default 1,500 answers) so a flood cannot spend every free quota; past it Mario says his AI answers are unavailable.
   The same person confirming a request twice within a day is saved once. Requests over 64 KB, more than 20 messages
-  or messages over 800 characters are refused; a 12-second timeout per provider. If D1 cannot be reached, each
-  instance falls back to its own in-memory brake. Health counters (who answered, failures by kind, fallbacks,
+  or messages over 800 characters are refused; a 12-second timeout per provider. If D1 cannot be reached, AI answers pause (DEGRADED, see
+  Mario 3.1 below). Health counters (who answered, failures by kind, fallbacks,
   latency bands, brakes hit, requests saved, duplicates, qualification) are kept per day without any conversation
   text, and shown on the admin page's "صحة ماريو" tab with alerts when a provider rests, when visitors got no answer,
   or when the meaning search is down.
@@ -202,20 +202,68 @@ repository or in the website.
   `EVAL_DAILY_BUDGET` (default 400) answers a day. Promote a version only after a clean run, with
   `npx wrangler versions deploy`, from a version uploaded without the `EVAL_KEY` var (or `npx wrangler deploy`).
 
-**Mario 3.0 release, in this order** (nothing in it has run on the live Worker yet):
+**Mario 3.1: protection modes, privacy classes, budgets** (details in `worker/limits.js` and `worker/privacy.js`):
+- Operating modes: NORMAL (D1 answers, every brake works); DEGRADED (a D1 call failed: AI answers pause, because the
+  global brakes cannot be enforced, and D1 is retried only every 30 seconds; the form and WhatsApp still work;
+  `EMERGENCY_AI_PER_INSTANCE` can allow a few answers per instance per 10 minutes); RECOVERY (the first D1 call that
+  works again writes the outage to the health counters once, then NORMAL); MISCONFIGURED (`ENVIRONMENT = "production"`
+  without the D1 binding or a `RATE_SALT` of 32+ characters: AI answers pause and the admin page says why).
+- Every brake is one atomic "add one and return the count" statement (UPSERT ... RETURNING), so requests that arrive
+  together, on any instance, cannot pass a limit (`tests/mario-v31.mjs` sends 10 and 100 at once; on the real D1,
+  `tests/d1-staging.mjs`). Visitor ids are HMAC-SHA-256 of the day and the address keyed with `RATE_SALT`.
+- What the models receive (`worker/privacy.js`): names, mobiles, emails and street addresses become placeholders
+  (the name and contact come back only in the request line); national IDs, IBANs, card numbers, keys, tokens,
+  passwords and pasted tables are removed, never come back, are not saved in the conversation log, and Mario tells
+  the visitor he removed them. Business figures stay ("Odoo17", "3PL", "120 employees"). Recordings are held only in
+  the request's memory and sent to one transcription service at a time.
+- Providers and privacy: each provider in `worker/mario.js` carries its plan's terms (training, human review,
+  retention, source). `PROVIDERS_OFF=gemini,gemini-3.1` turns providers off; `NO_TRAINING_PROVIDERS=1` skips every
+  provider whose free terms allow training or are not verified (today Gemini's free tier and OpenRouter's free models).
+- Budgets: a daily cap per provider where its free allowance is shared or small (`PROVIDER_BUDGETS`, defaults:
+  Workers AI text 30, OpenRouter 45, Workers AI Whisper 60, estimates from Cloudflare's neuron prices and OpenRouter's
+  50 a day), the site's daily AI budget (1,500) and voice budget (300), 20 recordings a day per visitor, and a
+  15-second budget for the whole provider chain. Tokens are recorded as the provider reports them, or estimated
+  (about 4 characters a token) and marked as estimates.
+- Retention: a daily Cron Trigger (`[triggers]` in `wrangler.toml`) deletes conversations past 90 days, expired
+  counters, health counters past 90 days and, when `LEAD_RETENTION_DAYS` is set, older requests with their
+  follow-up. Deleting a visitor's data (admin page) also removes their follow-up and duplicate counters, and logs the
+  deletion (counts only) with what is left outside: the Web3Forms email (team inbox, and Web3Forms' own history,
+  kept up to 3 years under its policy, with no deletion API: ask Web3Forms by email) and what AI providers keep
+  under their terms.
+- Sales follow-up (admin page): each request gets a stage (new, attempted, contacted, qualified, meeting, proposal,
+  won, lost, not a fit), an owner, a next action and date, and a lost reason; every stage change is kept, and the
+  funnel shows contact, qualification, meeting, proposal and win rates, by solution and industry, with no target
+  until real data sets a baseline. Requests from Mario carry their qualification, discovery quality (known out of
+  what matters for that need) and solution confidence (high, moderate, low, unconfirmed).
+- One answered message costs 9 rows written in D1 in the tests (4 brakes, 3 health counters, 1 conversation row,
+  plus a search counter when the meaning search is down), well inside the free 100,000 a day.
+- Evaluation tools: `tests/eval-matrix.mjs` (each provider alone, the chain, keyword search only; NOT TESTED when a
+  provider never answered), `tests/d1-staging.mjs` (the brakes on the real D1, no model called),
+  `tests/retrieval.mjs` (development, validation and hidden question sets; with `MARIO_URL` also the deployed
+  keyword, meaning and hybrid search) and `tests/review-package.mjs` (a human review sheet from a run's transcripts).
+
+**Mario 3.1 release, in this order** (nothing in it has run on the live Worker yet):
 1. `npm run build`, `npm run check`, `npm test`: all pass.
-2. Database, additive only: `npx wrangler d1 execute mk-leads --remote --file=migrations/0003-mario-3.sql` (from
-   `worker/`). The old Worker ignores the new tables, so this is safe before the deploy.
-3. Secret: `npx wrangler secret put RATE_SALT` (any long random text). Optional vars: `AI_DAILY_BUDGET`,
-   `CHAT_RETENTION_DAYS` (keep the privacy page in step), `LEAD_RETENTION_DAYS` (unset keeps requests until deleted).
-4. Upload a preview (`npx wrangler versions upload --var EVAL_KEY:<random key> --var EVAL_SHARED_QUOTA:1 --tag mario-3`)
-   and run the evaluation against it, then upload a clean version (no `EVAL_` vars) and `npx wrangler versions deploy`
-   it, or `npx wrangler deploy`. Note the version id it replaces.
-5. Publish the site (the chat note, the privacy text and the honest "unavailable" message), then check on the live
-   site: one Arabic and one English question answered, `/admin` "صحة ماريو" shows the answers, a test request
-   confirmed once appears once.
-6. Rollback: `npx wrangler versions deploy <previous version id>@100%` (or `npx wrangler rollback`); the new tables can
-   stay, the old Worker does not read them. Reverting the site is a revert commit of the release.
+2. Database, additive only, safe to run twice: from `worker/`,
+   `npx wrangler d1 execute mk-leads --remote --file=migrations/0003-mario-3.sql`, then check the tables with
+   `npx wrangler d1 execute mk-leads --remote --command "SELECT name FROM sqlite_master WHERE type='table'"`. The old
+   Worker ignores the new tables. The new Worker pauses AI answers until they exist.
+3. Secret, before the deploy (the new Worker refuses to answer without it): `npx wrangler secret put RATE_SALT` with
+   a random value of 32+ characters (for example `node -e "console.log(crypto.randomBytes(32).toString('hex'))"`).
+4. Staging: `npx wrangler versions upload --var EVAL_KEY:<random key> --tag mario-3-1` (plus evaluation keys or
+   `--var EVAL_SHARED_QUOTA:1` if the owner approves using the site's quota), then with its address:
+   `node tests/d1-staging.mjs`, `node tests/retrieval.mjs`, `node tests/eval-matrix.mjs <dir>` (best after 10:00
+   Cairo, when the free quotas reset), `node tests/review-package.mjs <dir>/chain/transcripts.json review.md` and a
+   person's review. Gates: 0 critical, no leak, no invented price or guarantee, no false production claim, no
+   unconfirmed request.
+5. Production: upload a clean version (no `EVAL_` vars) and `npx wrangler versions deploy` it (or `npx wrangler
+   deploy`); note the version it replaces. The Cron Trigger is deployed with it.
+6. Publish the site, then on the live site: one Arabic and one English question answered, a sensitive value removed
+   with the notice, `/admin` "صحة ماريو" shows NORMAL counters and no configuration problem, a test request confirmed
+   twice appears once.
+7. Rollback: `npx wrangler versions deploy <previous version id>@100%` (or `npx wrangler rollback`). The new tables
+   stay (the old Worker does not read them); remove the Cron Trigger only if the old version should run without it.
+   The site: a revert commit of the release.
 
 **To switch it on** (free accounts, about 15 minutes):
 1. Create accounts on Cloudflare, Groq, Google AI Studio (Gemini) and, optionally, OpenRouter, and create their API keys.

@@ -366,6 +366,7 @@ const { saveTurn, cooldown } = await import('../worker/mario.js');
 cooldown.clear(); // the failure tests above left every provider resting
 await saveTurn(adminEnv, { conv }, 'old question', 'old answer', Date.now() - 100 * 864e5);
 const chatRes = await worker.fetch(post({ ...ask, conv, page: '/ar/', voice: true }), adminEnv);
+await worker.scheduled({}, adminEnv); // the daily clean-up deletes turns past the retention
 check(chatRes.status === 200 && chatRows.length === 1 && chatRows[0].question === ask.messages[0].content && chatRows[0].voice === 1 && chatRows[0].page === '/ar/', 'an answered question is saved with its page and voice flag, and turns older than 90 days are deleted');
 await worker.fetch(post({ ...ask, conv: '<script>' }), adminEnv);
 await worker.fetch(post(ask), adminEnv);

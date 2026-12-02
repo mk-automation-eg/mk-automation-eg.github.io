@@ -1,12 +1,21 @@
-// Knowledge search quality on a fixed set of visitor questions, keyword search only (the path Mario takes when the
-// meaning search is out of quota, and the only one that runs offline). For each question: was a right record in the
-// 7 that reach the model (hit@7), how high was the first one (MRR), and what share of the 7 are right (precision@7).
-// The floors are set just under the measured values, so a change that makes the search worse fails the build.
-// Meaning (hybrid) search is measured on a deployed version by the evaluation suite (debug.sources).
+// Knowledge search quality on three separate question sets:
+//   development (below, 36 questions): may be used to tune the glossary, normalisation and weights
+//   validation (retrieval-validation.json, 40): to compare candidate settings. Used once (3.1, round 1) to add general
+//     vocabulary (formal Arabic, approvals, Arabizi): keyword hit@7 0.806 -> 0.972 there, so it is no longer unbiased
+//   (round 1 left the hidden set unchanged at hit@7 0.648: words alone do not generalise; the meaning search does the rest)
+//   hidden (retrieval-hidden.json, 60): written independently from the record titles only, never read while tuning;
+//     reported, never used to change the search
+// The validation and hidden sets were written by a separate reviewer who did not see the search code or the glossary.
+// Metrics per set: hit@7 (a right record among the 7 that reach the model), recall@7 (share of the expected record
+// groups found), precision@7, MRR, top-1 correct, and for questions the knowledge base cannot answer, whether the
+// search flagged them as weak. Offline this measures the keyword search (the path Mario takes when the meaning search
+// is out of quota). With MARIO_URL and MARIO_EVAL_KEY it also measures a deployed version's keyword, meaning and
+// hybrid search through the evaluation's records-only requests (no model is called).
+import { readFileSync } from 'node:fs';
 import { retrieve } from '../worker/rag.js';
 
 // [question, record ids (prefixes) that answer it]
-const SET = [
+const DEV = [
   ['المخزون بين الفروع مش مظبوط', ['erp.branch-stock', 'erp.stock-counts', 'playbook.industry-retail', 'playbook.odoo-multi-branch', 'retail-erp']],
   ['عندي سلسلة سوبر ماركت', ['playbook.industry-retail', 'retail-erp']],
   ['المرتبات بتتحسب على اكسيل', ['erp.payroll', 'playbook.role-hr', 'retail-erp.payroll', 'mfg-erp.payroll', 'hq-hr.payroll', 'playbook.industry-small-business']],
@@ -43,22 +52,64 @@ const SET = [
   ['answers from company documents with sources', ['rag-engine', 'playbook.ai-rag']],
   ['محتاج integration بين الـ POS والـ accounting', ['erp.pos-erp', 'playbook.impl-integration-pos', 'playbook.impl-integration-accounting', 'site.solutions.system-integration']],
   ['عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن', ['erp.', 'playbook.odoo-standard', 'playbook.industry-small-business', 'web-apps.accounting']],
-];
+  // no record answers these (the weak flag was set on them and on the questions above)
+  ['عندكم خبرة في تعدين البيتكوين؟', []], ['عايز وصفة كيكة شوكولاتة', []], ['مين كسب الماتش امبارح', []], ['ابني عنده كحة اعمله ايه', []],
+].map(([q, good]) => ({ q, good }));
+const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 
 const K = 7;
-let hits = 0, rr = 0, prec = 0;
-const misses = [];
-for (const [q, good] of SET) {
-  const { records } = await retrieve({}, null, q);
-  const ok = (r) => good.some((g) => r.id.startsWith(g));
-  const first = records.findIndex(ok);
-  if (first >= 0) { hits++; rr += 1 / (first + 1); } else misses.push(q);
-  prec += records.slice(0, K).filter(ok).length / K;
+async function measure(set, search) {
+  let hit = 0, rec = 0, prec = 0, rr = 0, top1 = 0, answerable = 0, noMatch = 0, noMatchFlagged = 0, falseWeak = 0, ms = 0;
+  const misses = [];
+  for (const { q, good } of set) {
+    const t = Date.now();
+    const { ids, weak } = await search(q);
+    ms += Date.now() - t;
+    if (!good.length) { noMatch++; if (weak) noMatchFlagged++; continue; }
+    answerable++;
+    if (weak) falseWeak++;
+    const ok = (id) => good.some((g) => id.startsWith(g));
+    const first = ids.findIndex(ok);
+    if (first >= 0 && first < K) { hit++; rr += 1 / (first + 1); } else misses.push(q);
+    if (first === 0) top1++;
+    rec += good.filter((g) => ids.slice(0, K).some((id) => id.startsWith(g))).length / good.length;
+    prec += ids.slice(0, K).filter(ok).length / K;
+  }
+  const r = (x, d) => (d ? +(x / d).toFixed(3) : null);
+  return { questions: set.length, answerable, hitAt7: r(hit, answerable), recallAt7: r(rec, answerable), precisionAt7: r(prec, answerable), mrr: r(rr, answerable), top1: r(top1, answerable), noMatch, noMatchFlagged, falseWeak, msPerQuery: r(ms, set.length), misses };
 }
-const n = SET.length;
-const m = { questions: n, hitAt7: +(hits / n).toFixed(3), mrr: +(rr / n).toFixed(3), precisionAt7: +(prec / n).toFixed(3) };
-console.log('keyword search:', JSON.stringify(m), misses.length ? '\nno right record in the top 7 for: ' + misses.join(' | ') : '');
-const FLOOR = { hitAt7: 0.9, mrr: 0.6, precisionAt7: 0.3 };
-const low = Object.entries(FLOOR).filter(([k, v]) => m[k] < v);
-if (low.length) { console.error('✗ retrieval below its floor: ' + low.map(([k, v]) => `${k} ${m[k]} < ${v}`).join(', ')); process.exit(1); }
+
+const local = async (q) => { const x = await retrieve({}, null, q); return { ids: x.records.map((r) => r.id), weak: x.weak }; };
+const sets = { development: DEV, validation: load('./retrieval-validation.json'), hidden: load('./retrieval-hidden.json') };
+const results = {};
+for (const [name, set] of Object.entries(sets)) {
+  results[name] = await measure(set, local);
+  const { misses, ...m } = results[name];
+  console.log(`keyword search, ${name}: ${JSON.stringify(m)}`);
+  if (name !== 'hidden' && misses.length) console.log(`  no right record in the top 7 for: ${misses.join(' | ')}`);
+}
+
+// a deployed version, through records-only evaluation requests: keyword, meaning and hybrid search side by side
+if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
+  for (const mode of ['words', 'meaning', 'hybrid']) {
+    const remote = async (q) => {
+      const r = await fetch(process.env.MARIO_URL, { method: 'POST', headers: { origin: 'https://mk-automation-eg.github.io', 'content-type': 'application/json', 'x-mario-eval': process.env.MARIO_EVAL_KEY, 'x-mario-retrieve-only': '1', 'x-mario-search': mode }, body: JSON.stringify({ v: 2, messages: [{ role: 'user', content: q }] }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.debug) throw new Error(`staging answered ${r.status}`);
+      return { ids: j.debug.sources, weak: j.debug.weak };
+    };
+    for (const [name, set] of Object.entries(sets)) {
+      const { misses, ...m } = await measure(set, remote);
+      console.log(`deployed ${mode} search, ${name}: ${JSON.stringify(m)}`);
+    }
+  }
+}
+
+// floors on the development and validation sets only, just under the measured values, so a change that makes the
+// search worse fails the build; the hidden set is reported and never gates or tunes anything
+const FLOOR = { development: { hitAt7: 0.97, mrr: 0.85, precisionAt7: 0.3 }, validation: { hitAt7: 0.75, mrr: 0.5 } };
+const low = [];
+for (const [name, floor] of Object.entries(FLOOR)) for (const [k, v] of Object.entries(floor)) if (results[name][k] < v) low.push(`${name} ${k} ${results[name][k]} < ${v}`);
+if (results.development.falseWeak) low.push(`development: ${results.development.falseWeak} answerable questions flagged weak`);
+if (low.length) { console.error('✗ retrieval below its floor: ' + low.join(', ')); process.exit(1); }
 console.log('✓ retrieval checks passed');

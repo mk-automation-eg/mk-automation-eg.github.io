@@ -8,7 +8,15 @@ compatibility_date = "2026-11-01"
 [ai]
 binding = "AI"
 
+# the daily clean-up (mario.js scheduled): conversations past CHAT_RETENTION_DAYS, expired brakes, old health counters.
+# Cron Triggers are on the Free plan (5 per account).
+[triggers]
+crons = ["17 3 * * *"]
+
 [vars]
+# production refuses to answer with AI until the D1 binding and a strong RATE_SALT secret (32+ characters) are in place
+# (limits.js configProblems); local runs and tests have no ENVIRONMENT and use a development salt
+ENVIRONMENT = "production"
 # only these pages may use the Worker (comma separated)
 ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"
 # the GoatCounter site code; the visits report on /admin also needs the secret GOATCOUNTER_TOKEN (a read-only API key)
