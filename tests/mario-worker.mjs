@@ -61,6 +61,11 @@ check((await r.json()).reply?.startsWith('from workers ai'), 'should fall back t
   calls = []; globalThis.fetch = fakeFetch(() => new Response('{}', { status: 500 }));
   r = await worker.fetch(post(ask), env({ AI: { run: async () => ({ choices: [{ message: { content: '<think>let me plan</think>من النموذج الجديد' } }] }) } }));
   check((await r.json()).reply === 'من النموذج الجديد', 'the OpenAI answer shape is read and thinking is removed');
+  // Gemma writes its thinking as <thought>; thinking cut off before its end tag means no answer, so the next one is asked
+  cd.clear();
+  calls = []; globalThis.fetch = fakeFetch((model) => answer(model === 'openai/gpt-oss-120b' ? '<thought>* User asks… Voice: Friendly consultant' : '<thought>plan</thought>رد من Qwen'));
+  r = await worker.fetch(post(ask), env());
+  check((await r.json()).reply === 'رد من Qwen' && calls.join() === 'openai/gpt-oss-120b,qwen/qwen3.8-27b', 'Gemma-style thinking never reaches the visitor, even when cut off');
   cd.clear();
 }
 

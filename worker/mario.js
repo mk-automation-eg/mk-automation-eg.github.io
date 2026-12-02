@@ -74,10 +74,11 @@ export function prepare(messages, records = [], size = 'full') {
 }
 
 // the reply text in either answer shape (older Workers AI models: { response }; newer and OpenAI-style: { choices }),
-// without any thinking a reasoning model left in it
+// without any thinking a reasoning model left in it (<think> or Gemma's <thought>); thinking cut off before its end
+// tag leaves nothing, so the next provider answers
 const textOf = (r) => {
   const t = r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content));
-  return typeof t === 'string' ? t.replace(/<think>[\s\S]*?<\/think>/gi, '') : t;
+  return typeof t === 'string' ? t.replace(/<(think|thought)>[\s\S]*?(?:<\/\1>|$)/gi, '') : t;
 };
 
 async function ask(p, env, all) {
