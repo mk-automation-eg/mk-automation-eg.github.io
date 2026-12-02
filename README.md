@@ -260,7 +260,8 @@ set up in `wrangler.toml` under `[env.staging]` (steps in its comment; a preview
 production database, so it is not used for testing); 2. `RATE_SALT` and an `EVAL_KEY` on the uploaded version; 3. evaluation keys
 (`EVAL_GEMINI_API_KEY`, `EVAL_GROQ_API_KEY`, `EVAL_OPENROUTER_API_KEY`) or `EVAL_SHARED_QUOTA=1` approved; 4. run, in
 order: `node tests/d1-staging.mjs` (brakes on the real D1; 4/4), `node tests/retrieval.mjs` with `MARIO_URL` (hybrid
-gate in `tests/retrieval-gates.json`), `node tests/eval-matrix.mjs <dir>` after 10:00 Cairo (each provider, the
+gate in `tests/retrieval-gates.json`) (the meaning search through `node tests/staging-meaning.mjs`: one index build, then the measurement, and
+it stops without retrying if the index does not come up; Workers AI's daily neurons are shared with production), `node tests/eval-matrix.mjs <dir>` after 10:00 Cairo (each provider, the
 chain, keyword only; 0 critical), `node tests/review-package.mjs <dir>/chain/transcripts.json review-3.2.md 36` for
 the human review; 5. the Cron run shows as `cleanup:runs` on the health view the next day.
 
