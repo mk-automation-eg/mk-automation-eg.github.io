@@ -137,7 +137,7 @@ const commandsOf = (t) => t.match(COMMAND_LINE) || [];
 // each command on its own line, so the checks and the page read the same thing ("…confirm below. LEAD: {…}"); a long
 // reply is shortened in its visible text, never in a request line
 const tidy = (t) => {
-  t = t.trim().replace(/[ \t]+((?:SHOW|GO|LEAD):)/g, '\n$1');
+  t = t.trim().replace(/(?<=\S)[ \t]*\b((?:SHOW|GO|LEAD):)/g, '\n$1');
   return t.length <= LIMITS.replyChars ? t : [visibleOf(t).slice(0, LIMITS.replyChars), ...commandsOf(t)].join('\n');
 };
 

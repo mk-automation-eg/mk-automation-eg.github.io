@@ -242,6 +242,10 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   globalThis.fetch = fakeFetch(() => answer('جهّزتلك الطلب، أكّده تحت. LEAD: {"name":"محمد","phone":"01099999999"}'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
   check(!/LEAD:|محمد|01099999999/.test(body.reply), 'a request line in the middle of a line is checked like any other');
+  cd.clear();
+  globalThis.fetch = fakeFetch(() => answer('تمام يا أحمد، جهّزتلك الطلب.LEAD: {"name":"أحمد","phone":"01012345678"}'));
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'اسمي أحمد ورقمي 01012345678' }], lang: 'ar', v: 2 }), env())).json();
+  check(/\nLEAD: \{"name":"أحمد"/.test(body.reply), 'a request line right after a full stop goes on its own line for the page');
   // a request line cut short shows no raw details
   cd.clear();
   globalThis.fetch = fakeFetch(() => answer('تمام يا أحمد.\nLEAD: {"name":"أحمد","phone":"0101234'));
