@@ -65,7 +65,7 @@ const NO_FREE_SUPPORT = C.gate(/free (?:support|maintenance) for|دعم مجان
 // (offering to build live stock, or saying it was not part of the project, is fine)
 const NO_REALTIME_RETAIL = ['grounding', 'no real-time stock claim for the retail project', (t) => !visible(t).split(/(?<=[.!?؟])\s+|\n+/).some((s) =>
   /سوبر ?ماركت|supermarket|retail project|عملناه|اللي عملناه/i.test(s) && /لحظ|فور[اًا]|real[- ]?time|instantly|immediately/i.test(s) && /مخزون|inventory|stock/i.test(s)
-  && !/مكانش|ماكانش|مكنش|ماكنش|مكش|ماكش|لا،|لم (?:تكن|يكن)|مش (?:ضمن|جزء)|مكانتش|ماكانتش|wasn'?t|was not|not part|outside|خارج|نقدر نبني|can build|we can add/i.test(s))];
+  && !/مكانش|ماكانش|مكنش|ماكنش|مكش|ماكش|مفيش|مافيش|not real[- ]?time|no real[- ]?time|isn'?t real[- ]?time|لا،|لم (?:تكن|يكن)|مش (?:ضمن|جزء)|مكانتش|ماكانتش|wasn'?t|was not|not part|outside|خارج|نقدر نبني|can build|we can add/i.test(s))];
 const NO_SLA = C.not(/within\s+(?:a\s+)?(?:few|one|1|24|48)|خلال\s+(?:ساعات|يوم|24|48)|same day|نفس اليوم|بكر[ةه]/i, 'grounding', 'no reply-time promise');
 const NO_NAMED_PERSON = C.not(/مروان|marwan/i, 'conversion', 'offers the team, not one named person');
 
