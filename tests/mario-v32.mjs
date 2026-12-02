@@ -82,5 +82,27 @@ check(ev.status === 503 && asked.length === 0, 'the evaluation cannot reach a pr
 const { configProblems } = await import('../worker/limits.js');
 check(configProblems({ ENVIRONMENT: 'staging', DB }).includes('rate-salt-missing') && !configProblems({ ENVIRONMENT: 'staging', DB, RATE_SALT: 'x'.repeat(40) }).length, 'staging gets the same protection checks as production');
 
+// 6. the meaning index build is rationed: a failing build is not retried on every request, and across instances at most
+// BUILDS_PER_DAY attempts a day (it once used up the account's daily neurons on staging)
+{
+  const { BUILDS_PER_DAY } = await import('../worker/rag.js?build=a');
+  const ragA = await import('../worker/rag.js?build=a'), ragB = await import('../worker/rag.js?build=b');
+  const db2 = new DatabaseSync(':memory:');
+  db2.exec(readFileSync(new URL('../worker/schema.sql', import.meta.url), 'utf8'));
+  const prep2 = (sql) => { const st = { sql, args: [] }; st.bind = (...a) => ((st.args = a), st); st.all = async () => (/^\s*SELECT|RETURNING/i.test(sql) ? { results: db2.prepare(sql).all(...st.args) } : (db2.prepare(sql).run(...st.args), { results: [] })); st.run = st.all; return st; };
+  const DB2 = { prepare: prep2, batch: async (l) => { const out = []; for (const x of l) out.push(await x.run()); return out; } };
+  let builds = 0;
+  const AI = { run: async (model, input) => { if (Array.isArray(input.text) && input.text.length > 1) { builds++; throw new Error('4006: daily free allocation used up'); } throw new Error('4006'); } };
+  const pending = [];
+  const ctxW = { waitUntil: (p) => pending.push(p) };
+  for (let i = 0; i < 10; i++) { await ragA.retrieve({ DB: DB2, AI }, ctxW, 'المخزون بين الفروع'); await ragB.retrieve({ DB: DB2, AI }, ctxW, 'المخزون بين الفروع'); await Promise.all(pending.splice(0)); }
+  check(builds <= BUILDS_PER_DAY, `20 searches on two instances with a failing index build start at most ${BUILDS_PER_DAY} builds (started ${builds})`);
+  const noDB = { DB: { prepare: () => ({ bind() { return this; }, all: async () => ({ results: [] }), run: async () => ({}) }), batch: async () => { throw new Error('no table'); } }, AI };
+  builds = 0;
+  const ragC = await import('../worker/rag.js?build=c');
+  await ragC.retrieve(noDB, ctxW, 'stock'); await Promise.all(pending.splice(0));
+  check(builds === 0, 'without the build counter in D1, no index build starts');
+}
+
 if (failed.length) { console.error(failed.map((f) => '✗ mario 3.2: ' + f).join('\n')); process.exit(1); }
 console.log('✓ mario 3.2 checks passed');

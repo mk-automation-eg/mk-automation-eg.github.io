@@ -341,7 +341,8 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
       async run() { return {}; },
       async all() { return { results: /^SELECT part/.test(sql) ? [...rows.values()].filter((r) => r.hash === this.args[0]).sort((a, b) => a.part - b.part) : [] }; },
     }),
-    async batch(list) { for (const s of list) if (/^INSERT OR REPLACE INTO kb_index/.test(s.sql)) rows.set(s.args[0] + ':' + s.args[1], { hash: s.args[0], part: s.args[1], dim: s.args[2], data: s.args[3] }); },
+    // the build counter (rag.js claimBuild) answers 1: the first build of the day
+    async batch(list) { return list.map((s) => { if (/^INSERT OR REPLACE INTO kb_index/.test(s.sql)) rows.set(s.args[0] + ':' + s.args[1], { hash: s.args[0], part: s.args[1], dim: s.args[2], data: s.args[3] }); return { results: /INTO counters/.test(s.sql) ? [{ n: 1 }] : [] }; }); },
   };
   // a stand-in for the embedding model: words hashed into 16 numbers, so similar texts point the same way
   const vec = (t) => { const v = new Array(16).fill(0); for (const w of String(t).toLowerCase().split(/\W+/).filter(Boolean)) v[[...w].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 16, 7)] += 1; return v; };

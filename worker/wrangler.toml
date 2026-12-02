@@ -47,8 +47,11 @@ database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 [env.staging]
 name = "mk-mario-staging"
 
-# No AI binding yet, on purpose: Workers AI's free daily neurons belong to the whole account, so staging would spend
-# production's allowance (the meaning search, Llama and Whisper). Add it back after the owner approves that usage:
+# Workers AI's free daily neurons belong to the whole account, shared with production. The owner approved (2 December
+# 2026) about 220 neurons for the meaning search on staging (building its index, then one embedding per question), so
+# the binding is on and the Workers AI chat and voice models are off (PROVIDERS_OFF below): no Llama answers here.
+# Off again (2 December 2026, 11:57 UTC): a failed index build was retried on every request and the account's daily
+# neurons ran out. Turn it back on only after the build lock (rag.js) is deployed here and the owner approves:
 # [env.staging.ai]
 # binding = "AI"
 
@@ -60,6 +63,8 @@ GOATCOUNTER_SITE = "mkautomation"
 # the remote tests send hundreds of signed brake probes and records-only searches (no model is called); production
 # keeps the default 400 signed evaluation requests a day
 EVAL_DAILY_BUDGET = "2000"
+# the binding is for the meaning search only (see above)
+PROVIDERS_OFF = "workers-ai,workers-ai-whisper"
 
 [[env.staging.d1_databases]]
 binding = "DB"

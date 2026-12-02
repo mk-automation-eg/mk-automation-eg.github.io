@@ -149,12 +149,30 @@ async function loadVectors(env, ctx) {
     return true;
   })().catch((e) => { console.log('mario rag: index not loaded', e.message); return false; }).finally(() => { loading = null; });
   if (await loading) return true;
-  // first use of this knowledge-base version: build the index after this answer, which goes out on words alone
-  if (!building) {
-    building = buildIndex(env).catch((e) => console.log('mario rag: index not built', e.message)).finally(() => { building = null; });
+  // first use of this knowledge-base version: build the index after this answer, which goes out on words alone. A
+  // build costs about 300 neurons of the account's shared daily allowance, so it is rationed: one instance at a time,
+  // at most BUILDS_PER_DAY attempts a day per version across every instance (a D1 counter), and an instance that saw a
+  // build fail waits an hour. Without the counter (D1 down, table missing) nothing is built. Before this, a failed
+  // build was retried on every request and used up the day's neurons (staging, 2 December 2026).
+  if (!building && Date.now() - buildFailedAt > 3600e3) {
+    building = (async () => {
+      if (!(await claimBuild(env))) return;
+      await buildIndex(env);
+    })().catch((e) => { buildFailedAt = Date.now(); console.log('mario rag: index not built', e.message); }).finally(() => { building = null; });
     if (ctx && ctx.waitUntil) ctx.waitUntil(building);
   }
   return false;
+}
+export const BUILDS_PER_DAY = 2;
+let buildFailedAt = 0;
+async function claimBuild(env) {
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    const [r] = await env.DB.batch([env.DB.prepare('INSERT INTO counters (k, n, until) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n').bind(`kbbuild:${KB.hash}:${day}`, Date.now() + 2 * 864e5)]);
+    return ((r.results || [])[0] || {}).n <= BUILDS_PER_DAY;
+  } catch {
+    return false;
+  }
 }
 
 async function meaningRanking(env, ctx, query, withScores = false) {
