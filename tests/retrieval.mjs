@@ -18,46 +18,9 @@ import { readFileSync } from 'node:fs';
 import { retrieve } from '../worker/rag.js';
 
 // [question, record ids (prefixes) that answer it]
-const DEV = [
-  ['المخزون بين الفروع مش مظبوط', ['erp.branch-stock', 'erp.stock-counts', 'playbook.industry-retail', 'playbook.odoo-multi-branch', 'retail-erp']],
-  ['عندي سلسلة سوبر ماركت', ['playbook.industry-retail', 'retail-erp']],
-  ['المرتبات بتتحسب على اكسيل', ['erp.payroll', 'playbook.role-hr', 'retail-erp.payroll', 'mfg-erp.payroll', 'hq-hr.payroll', 'playbook.industry-small-business']],
-  ['البصمة والحضور والانصراف', ['erp.attendance', 'playbook.impl-integration-fingerprint', 'retail-erp.fingerprint', 'mfg-erp.fingerprint', 'hq-hr.fingerprint']],
-  ['الإنتاج بيتأخر في المصنع', ['consult.production-delay', 'playbook.industry-manufacturing', 'erp.boms', 'erp.work-centres']],
-  ['الخامات بتخلص فجأة', ['erp.replenishment', 'erp.purchasing', 'playbook.industry-manufacturing', 'consult.production-delay']],
-  ['الجودة والهالك وإعادة التشغيل', ['erp.quality', 'mfg-erp.quality']],
-  ['تتبع العربيات بالـ GPS', ['mfg-erp.vehicle-gps', 'playbook.industry-logistics']],
-  ['مناديب المبيعات في الشارع', ['mfg-erp.field-sales', 'playbook.industry-distribution']],
-  ['ربط الكاشير بالحسابات', ['erp.pos-erp', 'playbook.impl-integration-pos', 'retail-erp.pos']],
-  ['الفاتورة الإلكترونية والضرائب', ['playbook.impl-integration-accounting-einvoicing', 'web-apps.accounting-tax']],
-  ['الإقرار الضريبي نموذج 10', ['web-apps.accounting-tax']],
-  ['اقفال الشهر والقيود', ['erp.month-end', 'retail-erp.monthly-close', 'web-apps.accounting']],
-  ['أودو كوميونيتي ولا انتربرايز', ['playbook.odoo-community-vs-enterprise', 'erp.payroll-community', 'site.insights.odoo-community-vs-enterprise']],
-  ['وكيل واتساب للمديرين يرد بالأرقام', ['mgmt-agent', 'playbook.ai-whatsapp', 'ai.erp-agent', 'site.solutions.ai-agents-for-erp']],
-  ['بوت ياخد الأوردرات على واتساب', ['order-agents', 'playbook.ai-whatsapp']],
-  ['مساعد صوتي يرد على التليفون', ['order-agents.voice', 'playbook.ai-voice']],
-  ['البيانات بتروح فين لما أستخدم الذكاء الاصطناعي', ['ai.hosted-vs-local', 'playbook.ai-data-access', 'rag-engine.local-models']],
-  ['نقل البيانات من السيستم القديم', ['playbook.impl-data-migration', 'erp.master-data']],
-  ['التكلفة بتتحدد إزاي', ['playbook.commercial-cost', 'playbook.commercial-what-a-quote', 'site.pricing']],
-  ['هتخلصوا امتى', ['playbook.commercial-no-timeline', 'playbook.commercial-phased']],
-  ['صلاحيات الموظفين كل واحد يشوف بتاعه', ['mfg-erp.role-based', 'hq-hr.manager-chain', 'retail-erp.branch-companies', 'playbook.ai-data-access', 'erp.approvals']],
-  ['التوظيف وموقع الوظائف', ['retail-erp.recruitment', 'mfg-erp.recruitment', 'hq-hr.careers', 'hq-hr.hiring']],
-  ['سينما ومكتبة شغالين على الورق', ['smb-erp', 'playbook.industry-small-business']],
-  ['شركة قابضة فيها كذا شركة', ['erp.multi-company', 'playbook.industry-multi-company', 'hq-hr']],
-  ['How do you handle multi-branch inventory in Odoo?', ['erp.branch-stock', 'playbook.odoo-multi-branch', 'erp.multi-company']],
-  ['Our production keeps running late', ['consult.production-delay', 'playbook.industry-manufacturing']],
-  ['Can your AI agent change records in the ERP?', ['playbook.ai-agent-erp-actions', 'odoobot.confirm', 'ai.erp-agent']],
-  ['Do you have a case study for retail?', ['retail-erp', 'playbook.industry-retail']],
-  ['Testing and UAT before go live', ['playbook.impl-testing', 'playbook.impl-training-go-live']],
-  ['Support after go-live', ['playbook.impl-support', 'site.pricing']],
-  ['restaurant booking chatbot', ['rasa-bot', 'playbook.industry-restaurants', 'order-agents.booking']],
-  ['clinic appointments system', ['playbook.industry-clinics']],
-  ['answers from company documents with sources', ['rag-engine', 'playbook.ai-rag']],
-  ['محتاج integration بين الـ POS والـ accounting', ['erp.pos-erp', 'playbook.impl-integration-pos', 'playbook.impl-integration-accounting', 'site.solutions.system-integration']],
-  ['عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن', ['erp.', 'playbook.odoo-standard', 'playbook.industry-small-business', 'web-apps.accounting']],
-  // no record answers these (the weak flag was set on them and on the questions above)
-  ['عندكم خبرة في تعدين البيتكوين؟', []], ['عايز وصفة كيكة شوكولاتة', []], ['مين كسب الماتش امبارح', []], ['ابني عنده كحة اعمله ايه', []],
-].map(([q, good]) => ({ q, good }));
+// the development set lives in retrieval-dev.json (36 questions with answers, 12 unrelated ones), shared with
+// tests/calibrate-weak.mjs
+const DEV = JSON.parse(readFileSync(new URL('./retrieval-dev.json', import.meta.url), 'utf8'));
 const load = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 
 const K = 7;

@@ -191,9 +191,12 @@ async function meaningRanking(env, ctx, query, withScores = false) {
 // the records that fit the question: rankings fused by reciprocal rank; the page the visitor is on counts as a hint
 // a question no record answers well ("weak"): the best word score is under WEAK_WORDS (set on the development set,
 // tests/retrieval.mjs: no real question flagged, half the unrelated ones caught, the rest share a word such as "cost")
-// and the meaning search, when it ran, found nothing closer than WEAK_MEANING (not yet calibrated
-// on real embeddings: set from the staging run, see README)
-export const WEAK_WORDS = 4.0, WEAK_MEANING = 0.45;
+// and, when the meaning search ran, the rule below WEAK_MEANING decides instead
+export const WEAK_WORDS = 4.0;
+// 3 December 2026, calibrated on staging with bge-m3 on the development and validation sets only (tests/calibrate-weak.mjs):
+// weak when the best meaning similarity is under WEAK_MEANING, or under WEAK_MEANING + 0.05 with weak word evidence;
+// caught 13 of 16 unrelated questions there and flagged 3 of 72 answerable ones (the 0.45 guess caught 1 of 10 on hidden v2)
+export const WEAK_MEANING = 0.475;
 // 3.2: a middling best score (under WEAK_SCORE) counts as weak too when the best record covers under MIN_COVERAGE of the
 // question's word weight: an unrelated question that shares one word ("cost", "build") with some record. Set on the
 // development and validation sets (12 + 4 unrelated questions: 10 caught; 1 of 36 answerable flagged) before the
@@ -223,8 +226,11 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
     .map(([i, s]) => [i, s * weight(i) * (1 + titleShare(i))]).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([i]) => i);
   const best = scored.length ? scored[0] : null;
   const wordsWeak = !best || best[1] < WEAK_WORDS || (best[1] < WEAK_SCORE && coverage(query, best[0]) < MIN_COVERAGE);
-  const weak = wordsWeak && (!meaning || !meaning.length || meaning[0][1] / 127 < WEAK_MEANING);
-  return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, ms: Date.now() - started };
+  const m = meaning && meaning.length ? meaning[0][1] / 127 : null;
+  const weak = m === null ? wordsWeak : m < WEAK_MEANING || (wordsWeak && m < WEAK_MEANING + 0.05);
+  // scores: the evidence behind the weak flag, for calibrating its thresholds on staging (records-only requests)
+  const scores = { words: best ? +best[1].toFixed(2) : 0, coverage: best ? +coverage(query, best[0]).toFixed(2) : 0, meaning: meaning && meaning.length ? +(meaning[0][1] / 127).toFixed(3) : null };
+  return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, scores, ms: Date.now() - started };
 }
 
 const LABEL = {

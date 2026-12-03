@@ -464,7 +464,7 @@ async function handle(request, env, ctx) {
   // records only (x-mario-retrieve-only: 1, no model is called) or ask one provider alone (x-mario-provider)
   const search = evaluating ? request.headers.get('x-mario-search') || 'hybrid' : 'hybrid';
   const found = await retrieve(env, ctx, said.slice(-3).join('\n'), body.page, { wordsOnly: search === 'words', meaningOnly: search === 'meaning' });
-  if (evaluating && request.headers.get('x-mario-retrieve-only') === '1') return json({ debug: { sources: found.records.map((x) => x.id), by: found.by, weak: found.weak, ms: found.ms } }, 200, ok);
+  if (evaluating && request.headers.get('x-mario-retrieve-only') === '1') return json({ debug: { sources: found.records.map((x) => x.id), by: found.by, weak: found.weak, scores: found.scores, ms: found.ms } }, 200, ok);
   const errors = [], events = [], started = Date.now();
   const only = evaluating ? (request.headers.get('x-mario-provider') || '').slice(0, 40) : '';
   // the page gives up after 20 seconds: the search and the AI chain together stay inside 17

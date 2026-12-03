@@ -1,0 +1,334 @@
+[
+ {
+  "q": "المخزون بين الفروع مش مظبوط",
+  "good": [
+   "erp.branch-stock",
+   "erp.stock-counts",
+   "playbook.industry-retail",
+   "playbook.odoo-multi-branch",
+   "retail-erp"
+  ]
+ },
+ {
+  "q": "عندي سلسلة سوبر ماركت",
+  "good": [
+   "playbook.industry-retail",
+   "retail-erp"
+  ]
+ },
+ {
+  "q": "المرتبات بتتحسب على اكسيل",
+  "good": [
+   "erp.payroll",
+   "playbook.role-hr",
+   "retail-erp.payroll",
+   "mfg-erp.payroll",
+   "hq-hr.payroll",
+   "playbook.industry-small-business"
+  ]
+ },
+ {
+  "q": "البصمة والحضور والانصراف",
+  "good": [
+   "erp.attendance",
+   "playbook.impl-integration-fingerprint",
+   "retail-erp.fingerprint",
+   "mfg-erp.fingerprint",
+   "hq-hr.fingerprint"
+  ]
+ },
+ {
+  "q": "الإنتاج بيتأخر في المصنع",
+  "good": [
+   "consult.production-delay",
+   "playbook.industry-manufacturing",
+   "erp.boms",
+   "erp.work-centres"
+  ]
+ },
+ {
+  "q": "الخامات بتخلص فجأة",
+  "good": [
+   "erp.replenishment",
+   "erp.purchasing",
+   "playbook.industry-manufacturing",
+   "consult.production-delay"
+  ]
+ },
+ {
+  "q": "الجودة والهالك وإعادة التشغيل",
+  "good": [
+   "erp.quality",
+   "mfg-erp.quality"
+  ]
+ },
+ {
+  "q": "تتبع العربيات بالـ GPS",
+  "good": [
+   "mfg-erp.vehicle-gps",
+   "playbook.industry-logistics"
+  ]
+ },
+ {
+  "q": "مناديب المبيعات في الشارع",
+  "good": [
+   "mfg-erp.field-sales",
+   "playbook.industry-distribution"
+  ]
+ },
+ {
+  "q": "ربط الكاشير بالحسابات",
+  "good": [
+   "erp.pos-erp",
+   "playbook.impl-integration-pos",
+   "retail-erp.pos"
+  ]
+ },
+ {
+  "q": "الفاتورة الإلكترونية والضرائب",
+  "good": [
+   "playbook.impl-integration-accounting-einvoicing",
+   "web-apps.accounting-tax"
+  ]
+ },
+ {
+  "q": "الإقرار الضريبي نموذج 10",
+  "good": [
+   "web-apps.accounting-tax"
+  ]
+ },
+ {
+  "q": "اقفال الشهر والقيود",
+  "good": [
+   "erp.month-end",
+   "retail-erp.monthly-close",
+   "web-apps.accounting"
+  ]
+ },
+ {
+  "q": "أودو كوميونيتي ولا انتربرايز",
+  "good": [
+   "playbook.odoo-community-vs-enterprise",
+   "erp.payroll-community",
+   "site.insights.odoo-community-vs-enterprise"
+  ]
+ },
+ {
+  "q": "وكيل واتساب للمديرين يرد بالأرقام",
+  "good": [
+   "mgmt-agent",
+   "playbook.ai-whatsapp",
+   "ai.erp-agent",
+   "site.solutions.ai-agents-for-erp"
+  ]
+ },
+ {
+  "q": "بوت ياخد الأوردرات على واتساب",
+  "good": [
+   "order-agents",
+   "playbook.ai-whatsapp"
+  ]
+ },
+ {
+  "q": "مساعد صوتي يرد على التليفون",
+  "good": [
+   "order-agents.voice",
+   "playbook.ai-voice"
+  ]
+ },
+ {
+  "q": "البيانات بتروح فين لما أستخدم الذكاء الاصطناعي",
+  "good": [
+   "ai.hosted-vs-local",
+   "playbook.ai-data-access",
+   "rag-engine.local-models"
+  ]
+ },
+ {
+  "q": "نقل البيانات من السيستم القديم",
+  "good": [
+   "playbook.impl-data-migration",
+   "erp.master-data"
+  ]
+ },
+ {
+  "q": "التكلفة بتتحدد إزاي",
+  "good": [
+   "playbook.commercial-cost",
+   "playbook.commercial-what-a-quote",
+   "site.pricing"
+  ]
+ },
+ {
+  "q": "هتخلصوا امتى",
+  "good": [
+   "playbook.commercial-no-timeline",
+   "playbook.commercial-phased"
+  ]
+ },
+ {
+  "q": "صلاحيات الموظفين كل واحد يشوف بتاعه",
+  "good": [
+   "mfg-erp.role-based",
+   "hq-hr.manager-chain",
+   "retail-erp.branch-companies",
+   "playbook.ai-data-access",
+   "erp.approvals"
+  ]
+ },
+ {
+  "q": "التوظيف وموقع الوظائف",
+  "good": [
+   "retail-erp.recruitment",
+   "mfg-erp.recruitment",
+   "hq-hr.careers",
+   "hq-hr.hiring"
+  ]
+ },
+ {
+  "q": "سينما ومكتبة شغالين على الورق",
+  "good": [
+   "smb-erp",
+   "playbook.industry-small-business"
+  ]
+ },
+ {
+  "q": "شركة قابضة فيها كذا شركة",
+  "good": [
+   "erp.multi-company",
+   "playbook.industry-multi-company",
+   "hq-hr"
+  ]
+ },
+ {
+  "q": "How do you handle multi-branch inventory in Odoo?",
+  "good": [
+   "erp.branch-stock",
+   "playbook.odoo-multi-branch",
+   "erp.multi-company"
+  ]
+ },
+ {
+  "q": "Our production keeps running late",
+  "good": [
+   "consult.production-delay",
+   "playbook.industry-manufacturing"
+  ]
+ },
+ {
+  "q": "Can your AI agent change records in the ERP?",
+  "good": [
+   "playbook.ai-agent-erp-actions",
+   "odoobot.confirm",
+   "ai.erp-agent"
+  ]
+ },
+ {
+  "q": "Do you have a case study for retail?",
+  "good": [
+   "retail-erp",
+   "playbook.industry-retail"
+  ]
+ },
+ {
+  "q": "Testing and UAT before go live",
+  "good": [
+   "playbook.impl-testing",
+   "playbook.impl-training-go-live"
+  ]
+ },
+ {
+  "q": "Support after go-live",
+  "good": [
+   "playbook.impl-support",
+   "site.pricing"
+  ]
+ },
+ {
+  "q": "restaurant booking chatbot",
+  "good": [
+   "rasa-bot",
+   "playbook.industry-restaurants",
+   "order-agents.booking"
+  ]
+ },
+ {
+  "q": "clinic appointments system",
+  "good": [
+   "playbook.industry-clinics"
+  ]
+ },
+ {
+  "q": "answers from company documents with sources",
+  "good": [
+   "rag-engine",
+   "playbook.ai-rag"
+  ]
+ },
+ {
+  "q": "محتاج integration بين الـ POS والـ accounting",
+  "good": [
+   "erp.pos-erp",
+   "playbook.impl-integration-pos",
+   "playbook.impl-integration-accounting",
+   "site.solutions.system-integration"
+  ]
+ },
+ {
+  "q": "عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن",
+  "good": [
+   "erp.",
+   "playbook.odoo-standard",
+   "playbook.industry-small-business",
+   "web-apps.accounting"
+  ]
+ },
+ {
+  "q": "عندكم خبرة في تعدين البيتكوين؟",
+  "good": []
+ },
+ {
+  "q": "عايز وصفة كيكة شوكولاتة",
+  "good": []
+ },
+ {
+  "q": "مين كسب الماتش امبارح",
+  "good": []
+ },
+ {
+  "q": "ابني عنده كحة اعمله ايه",
+  "good": []
+ },
+ {
+  "q": "How much does a wedding photographer cost?",
+  "good": []
+ },
+ {
+  "q": "Can you fix my car engine?",
+  "good": []
+ },
+ {
+  "q": "What is the weather in Cairo?",
+  "good": []
+ },
+ {
+  "q": "Do you sell solar panels?",
+  "good": []
+ },
+ {
+  "q": "Can you design a logo for my bakery?",
+  "good": []
+ },
+ {
+  "q": "عايز حد يصمملي ديكور شقة",
+  "good": []
+ },
+ {
+  "q": "Do you do penetration testing for banks?",
+  "good": []
+ },
+ {
+  "q": "ممكن تعملولي لعبة موبايل؟",
+  "good": []
+ }
+]
