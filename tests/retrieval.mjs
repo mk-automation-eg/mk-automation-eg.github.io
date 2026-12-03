@@ -62,14 +62,16 @@ for (const [name, set] of Object.entries(sets)) {
 // a deployed version, through records-only evaluation requests: keyword, meaning and hybrid search side by side
 const deployed = {};
 if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
-  for (const mode of ['words', 'meaning', 'hybrid']) {
+  // MODES / SETS (comma separated) measure part of it, e.g. finishing a run the evaluation's daily request cap stopped
+  const only = (v, all) => (v ? v.split(',') : all);
+  for (const mode of only(process.env.MODES, ['words', 'meaning', 'hybrid'])) {
     const remote = async (q) => {
       const r = await fetch(process.env.MARIO_URL, { method: 'POST', headers: { origin: 'https://mk-automation-eg.github.io', 'content-type': 'application/json', 'x-mario-eval': process.env.MARIO_EVAL_KEY, 'x-mario-retrieve-only': '1', 'x-mario-search': mode }, body: JSON.stringify({ v: 2, messages: [{ role: 'user', content: q }] }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.debug) throw new Error(`staging answered ${r.status}`);
       return { ids: j.debug.sources, weak: j.debug.weak, meaning: j.debug.by && j.debug.by.meaning };
     };
-    for (const [name, set] of Object.entries(sets)) {
+    for (const [name, set] of Object.entries(sets).filter(([n]) => only(process.env.SETS, [n]).includes(n))) {
       // a meaning or hybrid run where the meaning search did not answer (no AI binding, no neurons) is not a result
       let noMeaning = 0;
       const tracked = async (q) => { const x = await remote(q); if (mode !== 'words' && !x.meaning) noMeaning++; return x; };
