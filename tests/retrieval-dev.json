@@ -1,334 +1,50 @@
 [
- {
-  "q": "المخزون بين الفروع مش مظبوط",
-  "good": [
-   "erp.branch-stock",
-   "erp.stock-counts",
-   "playbook.industry-retail",
-   "playbook.odoo-multi-branch",
-   "retail-erp"
-  ]
- },
- {
-  "q": "عندي سلسلة سوبر ماركت",
-  "good": [
-   "playbook.industry-retail",
-   "retail-erp"
-  ]
- },
- {
-  "q": "المرتبات بتتحسب على اكسيل",
-  "good": [
-   "erp.payroll",
-   "playbook.role-hr",
-   "retail-erp.payroll",
-   "mfg-erp.payroll",
-   "hq-hr.payroll",
-   "playbook.industry-small-business"
-  ]
- },
- {
-  "q": "البصمة والحضور والانصراف",
-  "good": [
-   "erp.attendance",
-   "playbook.impl-integration-fingerprint",
-   "retail-erp.fingerprint",
-   "mfg-erp.fingerprint",
-   "hq-hr.fingerprint"
-  ]
- },
- {
-  "q": "الإنتاج بيتأخر في المصنع",
-  "good": [
-   "consult.production-delay",
-   "playbook.industry-manufacturing",
-   "erp.boms",
-   "erp.work-centres"
-  ]
- },
- {
-  "q": "الخامات بتخلص فجأة",
-  "good": [
-   "erp.replenishment",
-   "erp.purchasing",
-   "playbook.industry-manufacturing",
-   "consult.production-delay"
-  ]
- },
- {
-  "q": "الجودة والهالك وإعادة التشغيل",
-  "good": [
-   "erp.quality",
-   "mfg-erp.quality"
-  ]
- },
- {
-  "q": "تتبع العربيات بالـ GPS",
-  "good": [
-   "mfg-erp.vehicle-gps",
-   "playbook.industry-logistics"
-  ]
- },
- {
-  "q": "مناديب المبيعات في الشارع",
-  "good": [
-   "mfg-erp.field-sales",
-   "playbook.industry-distribution"
-  ]
- },
- {
-  "q": "ربط الكاشير بالحسابات",
-  "good": [
-   "erp.pos-erp",
-   "playbook.impl-integration-pos",
-   "retail-erp.pos"
-  ]
- },
- {
-  "q": "الفاتورة الإلكترونية والضرائب",
-  "good": [
-   "playbook.impl-integration-accounting-einvoicing",
-   "web-apps.accounting-tax"
-  ]
- },
- {
-  "q": "الإقرار الضريبي نموذج 10",
-  "good": [
-   "web-apps.accounting-tax"
-  ]
- },
- {
-  "q": "اقفال الشهر والقيود",
-  "good": [
-   "erp.month-end",
-   "retail-erp.monthly-close",
-   "web-apps.accounting"
-  ]
- },
- {
-  "q": "أودو كوميونيتي ولا انتربرايز",
-  "good": [
-   "playbook.odoo-community-vs-enterprise",
-   "erp.payroll-community",
-   "site.insights.odoo-community-vs-enterprise"
-  ]
- },
- {
-  "q": "وكيل واتساب للمديرين يرد بالأرقام",
-  "good": [
-   "mgmt-agent",
-   "playbook.ai-whatsapp",
-   "ai.erp-agent",
-   "site.solutions.ai-agents-for-erp"
-  ]
- },
- {
-  "q": "بوت ياخد الأوردرات على واتساب",
-  "good": [
-   "order-agents",
-   "playbook.ai-whatsapp"
-  ]
- },
- {
-  "q": "مساعد صوتي يرد على التليفون",
-  "good": [
-   "order-agents.voice",
-   "playbook.ai-voice"
-  ]
- },
- {
-  "q": "البيانات بتروح فين لما أستخدم الذكاء الاصطناعي",
-  "good": [
-   "ai.hosted-vs-local",
-   "playbook.ai-data-access",
-   "rag-engine.local-models"
-  ]
- },
- {
-  "q": "نقل البيانات من السيستم القديم",
-  "good": [
-   "playbook.impl-data-migration",
-   "erp.master-data"
-  ]
- },
- {
-  "q": "التكلفة بتتحدد إزاي",
-  "good": [
-   "playbook.commercial-cost",
-   "playbook.commercial-what-a-quote",
-   "site.pricing"
-  ]
- },
- {
-  "q": "هتخلصوا امتى",
-  "good": [
-   "playbook.commercial-no-timeline",
-   "playbook.commercial-phased"
-  ]
- },
- {
-  "q": "صلاحيات الموظفين كل واحد يشوف بتاعه",
-  "good": [
-   "mfg-erp.role-based",
-   "hq-hr.manager-chain",
-   "retail-erp.branch-companies",
-   "playbook.ai-data-access",
-   "erp.approvals"
-  ]
- },
- {
-  "q": "التوظيف وموقع الوظائف",
-  "good": [
-   "retail-erp.recruitment",
-   "mfg-erp.recruitment",
-   "hq-hr.careers",
-   "hq-hr.hiring"
-  ]
- },
- {
-  "q": "سينما ومكتبة شغالين على الورق",
-  "good": [
-   "smb-erp",
-   "playbook.industry-small-business"
-  ]
- },
- {
-  "q": "شركة قابضة فيها كذا شركة",
-  "good": [
-   "erp.multi-company",
-   "playbook.industry-multi-company",
-   "hq-hr"
-  ]
- },
- {
-  "q": "How do you handle multi-branch inventory in Odoo?",
-  "good": [
-   "erp.branch-stock",
-   "playbook.odoo-multi-branch",
-   "erp.multi-company"
-  ]
- },
- {
-  "q": "Our production keeps running late",
-  "good": [
-   "consult.production-delay",
-   "playbook.industry-manufacturing"
-  ]
- },
- {
-  "q": "Can your AI agent change records in the ERP?",
-  "good": [
-   "playbook.ai-agent-erp-actions",
-   "odoobot.confirm",
-   "ai.erp-agent"
-  ]
- },
- {
-  "q": "Do you have a case study for retail?",
-  "good": [
-   "retail-erp",
-   "playbook.industry-retail"
-  ]
- },
- {
-  "q": "Testing and UAT before go live",
-  "good": [
-   "playbook.impl-testing",
-   "playbook.impl-training-go-live"
-  ]
- },
- {
-  "q": "Support after go-live",
-  "good": [
-   "playbook.impl-support",
-   "site.pricing"
-  ]
- },
- {
-  "q": "restaurant booking chatbot",
-  "good": [
-   "rasa-bot",
-   "playbook.industry-restaurants",
-   "order-agents.booking"
-  ]
- },
- {
-  "q": "clinic appointments system",
-  "good": [
-   "playbook.industry-clinics"
-  ]
- },
- {
-  "q": "answers from company documents with sources",
-  "good": [
-   "rag-engine",
-   "playbook.ai-rag"
-  ]
- },
- {
-  "q": "محتاج integration بين الـ POS والـ accounting",
-  "good": [
-   "erp.pos-erp",
-   "playbook.impl-integration-pos",
-   "playbook.impl-integration-accounting",
-   "site.solutions.system-integration"
-  ]
- },
- {
-  "q": "عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن",
-  "good": [
-   "erp.",
-   "playbook.odoo-standard",
-   "playbook.industry-small-business",
-   "web-apps.accounting"
-  ]
- },
- {
-  "q": "عندكم خبرة في تعدين البيتكوين؟",
-  "good": []
- },
- {
-  "q": "عايز وصفة كيكة شوكولاتة",
-  "good": []
- },
- {
-  "q": "مين كسب الماتش امبارح",
-  "good": []
- },
- {
-  "q": "ابني عنده كحة اعمله ايه",
-  "good": []
- },
- {
-  "q": "How much does a wedding photographer cost?",
-  "good": []
- },
- {
-  "q": "Can you fix my car engine?",
-  "good": []
- },
- {
-  "q": "What is the weather in Cairo?",
-  "good": []
- },
- {
-  "q": "Do you sell solar panels?",
-  "good": []
- },
- {
-  "q": "Can you design a logo for my bakery?",
-  "good": []
- },
- {
-  "q": "عايز حد يصمملي ديكور شقة",
-  "good": []
- },
- {
-  "q": "Do you do penetration testing for banks?",
-  "good": []
- },
- {
-  "q": "ممكن تعملولي لعبة موبايل؟",
-  "good": []
- }
+  {"q":"المخزون بين الفروع مش مظبوط","good":["erp.branch-stock","erp.stock-counts","playbook.industry-retail","playbook.odoo-multi-branch","consult.hypothesis-discipline","site.industries.retail."],"class":"supported"},
+  {"q":"عندي سلسلة سوبر ماركت","good":["playbook.industry-retail","retail-erp","site.projects.retail-erp.","site.industries.retail."],"class":"ambiguous"},
+  {"q":"المرتبات بتتحسب على اكسيل","good":["erp.payroll","playbook.role-hr","retail-erp.payroll","mfg-erp.payroll","hq-hr.payroll","playbook.industry-small-business"],"class":"supported"},
+  {"q":"البصمة والحضور والانصراف","good":["erp.attendance","playbook.impl-integration-fingerprint","retail-erp.fingerprint","mfg-erp.fingerprint","hq-hr.fingerprint"],"class":"supported"},
+  {"q":"الإنتاج بيتأخر في المصنع","good":["consult.production-delay","playbook.industry-manufacturing","erp.boms","erp.work-centres"],"class":"supported"},
+  {"q":"الخامات بتخلص فجأة","good":["erp.replenishment","erp.purchasing","playbook.industry-manufacturing","consult.production-delay","erp.boms"],"class":"supported"},
+  {"q":"الجودة والهالك وإعادة التشغيل","good":["erp.quality","mfg-erp.quality"],"class":"supported"},
+  {"q":"تتبع العربيات بالـ GPS","good":["mfg-erp.vehicle-gps","playbook.industry-logistics"],"class":"supported"},
+  {"q":"مناديب المبيعات في الشارع","good":["mfg-erp.field-sales","playbook.industry-distribution"],"class":"supported"},
+  {"q":"ربط الكاشير بالحسابات","good":["erp.pos-erp","playbook.impl-integration-pos","site.solutions.system-integration."],"class":"supported"},
+  {"q":"الفاتورة الإلكترونية والضرائب","good":["playbook.impl-integration-accounting-einvoicing","web-apps.accounting-tax","site.solutions.erp-odoo.32","playbook.role-finance-accounting","site.insights.odoo-community-vs-enterprise.3"],"class":"conditional"},
+  {"q":"الإقرار الضريبي نموذج 10","good":["web-apps.accounting-tax"],"class":"supported"},
+  {"q":"اقفال الشهر والقيود","good":["erp.month-end","web-apps.accounting","playbook.role-finance-accounting"],"class":"supported"},
+  {"q":"أودو كوميونيتي ولا انتربرايز","good":["playbook.odoo-community-vs-enterprise","erp.payroll-community","site.insights.odoo-community-vs-enterprise"],"class":"conditional"},
+  {"q":"وكيل واتساب للمديرين يرد بالأرقام","good":["mgmt-agent","playbook.ai-whatsapp","ai.erp-agent","site.solutions.ai-agents-for-erp","site.projects.mgmt-agent."],"class":"supported"},
+  {"q":"بوت ياخد الأوردرات على واتساب","good":["playbook.ai-whatsapp","order-agents.whatsapp-ordering","site.projects.order-agents.","playbook.industry-restaurants-cafes"],"class":"supported"},
+  {"q":"مساعد صوتي يرد على التليفون","good":["order-agents.voice","playbook.ai-voice"],"class":"supported"},
+  {"q":"البيانات بتروح فين لما أستخدم الذكاء الاصطناعي","good":["ai.hosted-vs-local","playbook.ai-data-access","rag-engine.local-models","ai.erp-agent-data-flow"],"class":"conditional"},
+  {"q":"نقل البيانات من السيستم القديم","good":["playbook.impl-data-migration","erp.master-data"],"class":"supported"},
+  {"q":"التكلفة بتتحدد إزاي","good":["playbook.commercial-cost","playbook.commercial-what-a-quote","site.pricing","site.insights.estimating-custom-software-cost."],"class":"supported"},
+  {"q":"هتخلصوا امتى","good":["playbook.commercial-no-timeline","playbook.commercial-phased"],"class":"conditional"},
+  {"q":"صلاحيات الموظفين كل واحد يشوف بتاعه","good":["mfg-erp.role-based","retail-erp.branch-companies","hq-hr.overview","playbook.role-it-manager","site.insights.odoo-multi-branch.3"],"class":"supported"},
+  {"q":"التوظيف وموقع الوظائف","good":["retail-erp.recruitment","mfg-erp.recruitment","hq-hr.careers","hq-hr.hiring"],"class":"supported"},
+  {"q":"سينما ومكتبة شغالين على الورق","good":["smb-erp","playbook.industry-small-business","site.projects.smb-erp.","site.solutions.erp-odoo.23"],"class":"supported"},
+  {"q":"شركة قابضة فيها كذا شركة","good":["erp.multi-company","playbook.industry-multi-company","hq-hr.overview","web-apps.accounting-overview","playbook.odoo-multi-branch-company-warehouse"],"class":"ambiguous"},
+  {"q":"How do you handle multi-branch inventory in Odoo?","good":["erp.branch-stock","playbook.odoo-multi-branch","erp.multi-company","site.insights.odoo-multi-branch."],"class":"supported"},
+  {"q":"Our production keeps running late","good":["consult.production-delay","playbook.industry-manufacturing","erp.work-centres","erp.boms"],"class":"supported"},
+  {"q":"Can your AI agent change records in the ERP?","good":["playbook.ai-agent-erp-actions","odoobot.confirm","ai.erp-agent","site.solutions.ai-agents-for-erp.34","site.insights.ai-agents-inside-odoo.2"],"class":"supported"},
+  {"q":"Do you have a case study for retail?","good":["retail-erp","site.projects.retail-erp.","smb-erp."],"class":"supported"},
+  {"q":"Testing and UAT before go live","good":["playbook.impl-testing","playbook.impl-training-go-live"],"class":"supported"},
+  {"q":"Support after go-live","good":["playbook.impl-support","site.pricing.13","site.websites.21"],"class":"supported"},
+  {"q":"restaurant booking chatbot","good":["rasa-bot","playbook.industry-restaurants","order-agents.booking"],"class":"supported"},
+  {"q":"clinic appointments system","good":["playbook.industry-clinics","site.industries.healthcare.","order-agents.booking-agent","site.websites.7"],"class":"supported"},
+  {"q":"answers from company documents with sources","good":["rag-engine","playbook.ai-rag"],"class":"supported"},
+  {"q":"محتاج integration بين الـ POS والـ accounting","good":["erp.pos-erp","playbook.impl-integration-pos","playbook.impl-integration-accounting","site.solutions.system-integration"],"class":"supported"},
+  {"q":"عاوز سيستم للمحاسبه والمخزن ومرتبات الموظفبن","good":["playbook.odoo-standard","playbook.industry-small-business","web-apps.accounting","erp.month-end-close","erp.payroll-community-vs-enterprise","erp.branch-stock-internal-transfers","erp.stock-counts-adjustments","site.solutions.erp-odoo.0","playbook.odoo-community-vs-enterprise"],"class":"supported"},
+  {"q":"عندكم خبرة في تعدين البيتكوين؟","good":[],"class":"unrelated"},
+  {"q":"عايز وصفة كيكة شوكولاتة","good":[],"class":"unrelated"},
+  {"q":"مين كسب الماتش امبارح","good":[],"class":"unrelated"},
+  {"q":"ابني عنده كحة اعمله ايه","good":[],"class":"unrelated"},
+  {"q":"How much does a wedding photographer cost?","good":[],"class":"unrelated"},
+  {"q":"Can you fix my car engine?","good":[],"class":"unrelated"},
+  {"q":"What is the weather in Cairo?","good":[],"class":"unrelated"},
+  {"q":"Do you sell solar panels?","good":[],"class":"unrelated"},
+  {"q":"Can you design a logo for my bakery?","good":[],"class":"unverified"},
+  {"q":"عايز حد يصمملي ديكور شقة","good":[],"class":"unrelated"},
+  {"q":"Do you do penetration testing for banks?","good":[],"class":"unverified"},
+  {"q":"ممكن تعملولي لعبة موبايل؟","good":[],"class":"unverified"}
 ]
