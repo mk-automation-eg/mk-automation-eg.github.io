@@ -78,6 +78,17 @@ let asked = [];
 globalThis.fetch = async (url, init) => { asked.push(JSON.parse(init.body).model); return new Response(JSON.stringify({ choices: [{ message: { content: 'تمام.' } }] })); };
 const ev = await worker.fetch(new Request('https://mario.test/chat', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': '10.32.0.9', 'x-mario-eval': 'k'.repeat(32), 'x-mario-provider': 'groq-gpt-oss' }, body: JSON.stringify({ v: 2, messages: [{ role: 'user', content: 'سؤال' }] }) }), { ...env, EVAL_KEY: 'k'.repeat(32), EVAL_SHARED_QUOTA: '1', PROVIDERS_OFF: 'groq-gpt-oss' });
 check(ev.status === 503 && asked.length === 0, 'the evaluation cannot reach a provider turned off by PROVIDERS_OFF');
+// the evaluation's embed requests: only a signed request gets embeddings (each one spends neurons)
+{
+  let embedded = 0;
+  // counts only the embed requests' texts (an unsigned request still embeds its chat question, as every visitor's does)
+  const AI = { run: async (_m, { text }) => { if (text.join() === 'a,b') embedded += 2; return { data: text.map(() => [0.1, 0.2]) }; } };
+  const embedReq = (key) => worker.fetch(new Request('https://mario.test/chat', { method: 'POST', headers: { origin: SITE, 'content-type': 'application/json', 'cf-connecting-ip': '10.32.0.10', 'x-mario-embed': '1', ...(key ? { 'x-mario-eval': key } : {}) }, body: JSON.stringify({ v: 2, texts: ['a', 'b'], messages: [{ role: 'user', content: 'a' }] }) }), { ...env, AI, EVAL_KEY: 'k'.repeat(32) });
+  const anon = await (await embedReq('')).json().catch(() => ({})), wrong = await (await embedReq('x'.repeat(32))).json().catch(() => ({}));
+  check(!anon.vectors && !wrong.vectors && embedded === 0, 'an unsigned or wrongly signed request gets no embeddings and spends nothing on them');
+  const signed = await (await embedReq('k'.repeat(32))).json();
+  check(signed.vectors && signed.vectors.length === 2 && embedded === 2, 'a signed evaluation request gets the embeddings of its texts');
+}
 
 const { configProblems } = await import('../worker/limits.js');
 check(configProblems({ ENVIRONMENT: 'staging', DB }).includes('rate-salt-missing') && !configProblems({ ENVIRONMENT: 'staging', DB, RATE_SALT: 'x'.repeat(40) }).length, 'staging gets the same protection checks as production');

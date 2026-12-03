@@ -4,7 +4,7 @@
 // If none answers, the page says plainly that the AI answers are unavailable and offers the team.
 import { SYSTEM, SYSTEM_LITE } from './persona.js';
 import { addLead, admin } from './leads.js';
-import { retrieve, formatRecords, KB_TEXT } from './rag.js';
+import { retrieve, formatRecords, KB_TEXT, EMBED_MODEL } from './rag.js';
 import { problems, context, leadProblem, leadMissing, cut, notLiveGaps, unsafe, arabizi } from './guard.js';
 import { guardRequest, chatChecks, visitorId, rest, count, latencyBand, spend, cleanUp, state } from './limits.js';
 import { redact, LABELS } from './privacy.js';
@@ -438,6 +438,14 @@ async function handle(request, env, ctx) {
     // available now" as when every provider is down
     const pause = ['ai-budget', 'voice-budget', 'degraded', 'config'].includes(brake.stop);
     return json({ error: pause ? 'unavailable' : 'busy', ...(evaluating ? { debug: { stop: brake.stop, mode: state.mode, problems: brake.problems || [] } } : {}) }, pause ? 503 : 429, ok);
+  }
+  // the evaluation's raw embeddings (tests/collect-vectors.mjs): with the index read from D1, the search is replayed
+  // offline exactly as here, so decision strategies are compared without spending neurons on every try
+  if (evaluating && request.headers.get('x-mario-embed') === '1') {
+    const texts = Array.isArray(body && body.texts) ? body.texts.slice(0, 20).map((t) => String(t).slice(0, 1500)) : [];
+    if (!texts.length || !env.AI) return json({ error: 'nothing to embed' }, 400, ok);
+    const r = await env.AI.run(EMBED_MODEL, { text: texts });
+    return json({ model: EMBED_MODEL, vectors: r.data || r.response }, 200, ok);
   }
   const d1 = brake.d1ms !== undefined ? [{ name: 'd1', n: 1, ms: brake.d1ms }] : [];
   if (voice) {
