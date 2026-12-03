@@ -191,12 +191,14 @@ async function meaningRanking(env, ctx, query, withScores = false) {
 // the records that fit the question: rankings fused by reciprocal rank; the page the visitor is on counts as a hint
 // a question no record answers well ("weak"): the best word score is under WEAK_WORDS (set on the development set,
 // tests/retrieval.mjs: no real question flagged, half the unrelated ones caught, the rest share a word such as "cost")
-// and, when the meaning search ran, the rule below WEAK_MEANING decides instead
+// and, when the meaning search ran, the rule in isWeak decides instead
 export const WEAK_WORDS = 4.0;
-// 3 December 2026, calibrated on staging with bge-m3 on the development and validation sets only (tests/calibrate-weak.mjs):
-// weak when the best meaning similarity is under WEAK_MEANING, or under WEAK_MEANING + 0.05 with weak word evidence;
-// caught 13 of 16 unrelated questions there and flagged 3 of 72 answerable ones (the 0.45 guess caught 1 of 10 on hidden v2)
-export const WEAK_MEANING = 0.475;
+// 3 December 2026, advanced no-answer detection (tests/weak-strategies.mjs): five strategies fitted on the development
+// set and compared on validation from staging's bge-m3 signals. Frozen: conservative abstention, weak only when the
+// meaning similarity is under WEAK_MEANING AND the word evidence (keyword score x coverage) under WEAK_EVIDENCE.
+// Development 11/12 unrelated caught, 0/36 answerable flagged; validation 3/4 and 0/36 (the margin and agreement
+// signals separated less; the combined rule tied and has more parameters)
+export const WEAK_MEANING = 0.527, WEAK_EVIDENCE = 5;
 // 3.2: a middling best score (under WEAK_SCORE) counts as weak too when the best record covers under MIN_COVERAGE of the
 // question's word weight: an unrelated question that shares one word ("cost", "build") with some record. Set on the
 // development and validation sets (12 + 4 unrelated questions: 10 caught; 1 of 36 answerable flagged) before the
@@ -225,12 +227,35 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   const ids = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, 20)
     .map(([i, s]) => [i, s * weight(i) * (1 + titleShare(i))]).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([i]) => i);
   const best = scored.length ? scored[0] : null;
-  const wordsWeak = !best || best[1] < WEAK_WORDS || (best[1] < WEAK_SCORE && coverage(query, best[0]) < MIN_COVERAGE);
-  const m = meaning && meaning.length ? meaning[0][1] / 127 : null;
-  const weak = m === null ? wordsWeak : m < WEAK_MEANING || (wordsWeak && m < WEAK_MEANING + 0.05);
-  // scores: the evidence behind the weak flag, for calibrating its thresholds on staging (records-only requests)
-  const scores = { words: best ? +best[1].toFixed(2) : 0, coverage: best ? +coverage(query, best[0]).toFixed(2) : 0, meaning: meaning && meaning.length ? +(meaning[0][1] / 127).toFixed(3) : null };
+  // scores: the evidence behind the weak flag, also returned by the evaluation's records-only requests for calibration;
+  // the top 10 of each ranking give the margin and the agreement between the two searches
+  const scores = {
+    words: best ? +best[1].toFixed(2) : 0, coverage: best ? +coverage(query, best[0]).toFixed(2) : 0,
+    meaning: meaning && meaning.length ? +(meaning[0][1] / 127).toFixed(3) : null,
+    top: { words: scored.slice(0, 10).map(([i, s]) => [KB.records[i].id, +s.toFixed(2)]), meaning: (meaning || []).slice(0, 10).map(([i, s]) => [KB.records[i].id, +(s / 127).toFixed(3)]) },
+  };
+  const weak = isWeak(signalsOf(scores));
+  if (!opts.signals) delete scores.top;
   return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, scores, ms: Date.now() - started };
+}
+
+// the signals the weak decision can use, from the scores above (pure, so tests/weak-strategies.mjs computes them
+// offline from staging's records-only answers exactly as the Worker does): m the best meaning similarity (null when
+// the meaning search did not run), margin over the second record, overlap of the two top 10s, wc the word evidence
+// (best keyword score x its coverage of the question), and the keyword-only weak rule
+export function signalsOf({ words, coverage: cov, meaning, top = { words: [], meaning: [] } }) {
+  const mt = top.meaning || [], wt = top.words || [];
+  return {
+    m: meaning, margin: mt.length > 1 ? +(mt[0][1] - mt[1][1]).toFixed(3) : 0,
+    overlap: mt.filter(([id]) => wt.some(([w]) => w === id)).length,
+    wc: +(words * cov).toFixed(2),
+    wordsWeak: words < WEAK_WORDS || (words < WEAK_SCORE && cov < MIN_COVERAGE),
+  };
+}
+
+export function isWeak(s) {
+  if (s.m === null) return s.wordsWeak;
+  return s.m < WEAK_MEANING && s.wc < WEAK_EVIDENCE;
 }
 
 const LABEL = {
