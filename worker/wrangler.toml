@@ -50,8 +50,8 @@ name = "mk-mario-staging"
 # Workers AI's free daily neurons belong to the whole account, shared with production. The owner approved (2 December
 # 2026) about 220 neurons for the meaning search on staging (building its index, then one embedding per question), so
 # the binding is on and the Workers AI chat and voice models are off (PROVIDERS_OFF below): no Llama answers here.
-# Off again (2 December 2026, 11:57 UTC): a failed index build was retried on every request and the account's daily
-# neurons ran out. Turn it back on only after the build lock (rag.js) is deployed here and the owner approves:
+# Off: the one-shot meaning measurement ran on 3 December 2026 (06:50 UTC, index built on the first try). Turn on again
+# only with the owner's approval of a neuron amount; Workers AI's daily neurons are shared with production:
 # [env.staging.ai]
 # binding = "AI"
 
