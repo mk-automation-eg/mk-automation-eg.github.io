@@ -104,6 +104,13 @@ check((await r.json()).text === 'من كلاودفلير', 'Groq down should han
 const { transcribe } = await import('../worker/mario.js');
 globalThis.fetch = fakeStt(() => said('ترجمة نانسي قنقر'));
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '', 'Whisper phantom phrases mean nothing was heard');
+// the Arabic prompt is Egyptian speech (a formal one made Whisper answer in formal Arabic); a long piece of it given
+// back means nothing was heard, a short real question that happens to be in it is kept
+let sttForm = null;
+globalThis.fetch = async (url, init) => { sttForm = init.body; return said('أنا عايز سيستم ERP على أودو Odoo للشركة بتاعتي.'); };
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /عايز|بتاعتي/.test(sttForm.get('prompt')), 'the Egyptian prompt is sent, and a long echo of it means nothing was heard');
+globalThis.fetch = async () => said('هو بكام؟');
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'هو بكام؟', 'a short question that is also in the prompt is kept');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');
 check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status === 413, 'recordings over 2 MB must be refused');
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());

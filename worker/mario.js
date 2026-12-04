@@ -102,9 +102,11 @@ export const STT = [
   { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo' },
 ];
 const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mpeg: 'mp3', ogg: 'ogg', wav: 'wav', 'x-m4a': 'm4a', aac: 'm4a' } };
-// words Whisper should spell right, in the language spoken (Groq allows a prompt of up to 224 tokens)
+// words Whisper should spell right, in the language spoken (Groq allows a prompt of up to 224 tokens). Whisper copies
+// the prompt's style: a formal Arabic prompt made it rewrite Egyptian speech as formal Arabic and drop words
+// (production voice turns, 4 December 2026), so the Arabic one is written as an Egyptian visitor speaks, English words included
 const HINTS = {
-  ar: 'محادثة مع إم كي أوتوميشن عن نظام ERP وأودو Odoo والمخزون والفروع والمرتبات والحسابات وواتساب WhatsApp والذكاء الاصطناعي والفواتير الإلكترونية.',
+  ar: 'إزيك يا ماريو، أنا عايز سيستم ERP على أودو Odoo للشركة بتاعتي. عندنا مخزن وفروع ومبيعات وماركتنج، ومحتاجين أبلكيشن وQR ولويالتي للعملاء، والفواتير الإلكترونية والمرتبات والبصمة وواتساب. هو بكام وهياخد قد إيه؟',
   en: 'A conversation with MK Automation about ERP, Odoo, inventory, branches, payroll, accounting, WhatsApp, AI agents and e-invoicing.',
 };
 // what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
@@ -150,7 +152,10 @@ export async function transcribe(env, audio, ext, lang, now = Date.now()) {
     try {
       const text = ((await hear(p, env, audio, ext, lang)) || '').trim();
       // an empty or phantom result is an answer too: the recording held no clear speech, so don't ask the next model
-      return PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
+      // Whisper may also give back part of its own prompt when it hears nothing clear (long parts only: a visitor
+      // may really say "هو بكام")
+      const echo = text.length > 40 && HINTS[lang].includes(text.replace(/[.،,!؟?]+$/, ''));
+      return echo || PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
     } catch (e) {
       if (e.skip) continue;
       const wait = e.status === 429 ? Math.min(3600, e.retryAfter || 60) * 1000 : e.status === 401 || e.status === 403 ? 3600000 : 30000;

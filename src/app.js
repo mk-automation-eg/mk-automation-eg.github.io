@@ -4831,12 +4831,18 @@
     return dots.remove(), We.classList.remove("talk"), text;
   }
   mMic.addEventListener("click", async () => {
-    if (mRec) return void mRec.stop();
+    // a short wait before stopping keeps the last word, which people often say while they press stop
+    if (mRec)
+      return void (
+        mRec.ending || ((mRec.ending = !0), setTimeout(() => mRec && "inactive" !== mRec.state && mRec.stop(), 600))
+      );
     const api = document.getElementById("mario").dataset.api;
     if (!api || mBusy) return;
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: !0 });
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: !0, noiseSuppression: !0, autoGainControl: !0 },
+      });
     } catch (e) {
       return void Xe(mVoice[n].blocked);
     }
@@ -4844,10 +4850,11 @@
         ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((x) =>
           MediaRecorder.isTypeSupported(x),
         ) || "",
-      rec = new MediaRecorder(stream, type ? { mimeType: type } : void 0),
+      rec = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 48e3 }),
       chunks = [],
       t0 = Date.now(),
-      cap = setTimeout(() => "inactive" !== rec.state && rec.stop(), 3e4);
+      // 60 seconds at 48 kb/s is about 360 KB, well inside the 2 MB the server accepts
+      cap = setTimeout(() => "inactive" !== rec.state && rec.stop(), 6e4);
     (mRec = rec),
       (rec.ondataavailable = (e) => {
         e.data && e.data.size && chunks.push(e.data);
@@ -4859,8 +4866,9 @@
         const text = await mHear(api, blob);
         text ? (Xe(text, !0), mAsk(api, text, !0)) : Xe(mVoice[n].unclear);
       }),
+      // "listening" shows once the recorder really records, so the first words are not lost
+      (rec.onstart = () => mMicUi(!0)),
       rec.start(),
-      mMicUi(!0),
       mkTrack("mario-voice");
   });
   const lt = qe.querySelector(".pupils");
