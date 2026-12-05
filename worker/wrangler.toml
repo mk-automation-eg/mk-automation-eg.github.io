@@ -64,7 +64,8 @@ name = "mk-mario-staging"
 # question embeddings and 4 conversations, 2 of them through the model (cap 1,200 neurons), then off again. On once more
 # 4 December 2026 (production readiness) for 11 conversations, 9 through the model (cap 2,500 neurons, 2,161
 # used) and a rollback drill, then off again. On 5 December 2026 (owner: use the day's allowance) for the Dev6
-# embeddings and 14 Llama conversations, then off again:
+# embeddings and 14 Llama conversations, then off again. On 5 December 2026 (closure) for the dev8 and frozen Dev7 embeddings and at most 6 Llama
+# conversations (cap 1,500 neurons; used about 1,847, over the cap: 8 Llama requests), then off again:
 # [env.staging.ai]
 # binding = "AI"
 

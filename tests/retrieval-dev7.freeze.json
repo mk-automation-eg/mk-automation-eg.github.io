@@ -1,0 +1,40 @@
+{
+ "file": "tests/retrieval-dev7.json",
+ "sha256": "1ad9d3b5225fa359d2afd3dfc797c8557120c06d07b9bac39d9b6381accc4493",
+ "created": "2026-12-05T11:24:08.221Z",
+ "items": 80,
+ "answerable": 54,
+ "author": "separate reviewer, from the knowledge records only (no code, no other sets, no search runs)",
+ "rule": "evaluated once, after the candidate is frozen; never tuned against",
+ "counts": {
+  "class": {
+   "project": 20,
+   "compare": 4,
+   "project-unrecorded": 6,
+   "service": 12,
+   "not-offered": 8,
+   "unanswerable-commercial": 10,
+   "know-how": 10,
+   "out-of-domain": 10
+  },
+  "lang": {
+   "egyptian": 30,
+   "english": 20,
+   "arabizi": 10,
+   "mixed": 10,
+   "msa": 10
+  },
+  "project": {
+   "retail-erp": 5,
+   "mfg-erp": 5,
+   "hq-hr": 4,
+   "web-apps": 4,
+   "mgmt-agent": 1,
+   "order-agents": 3,
+   "smb-erp": 2,
+   "odoobot": 1,
+   "rag-engine": 1,
+   "none": 54
+  }
+ }
+}

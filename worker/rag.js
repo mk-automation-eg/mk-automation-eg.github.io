@@ -5,7 +5,7 @@
 // The embeddings are computed once per knowledge-base version and kept in D1, so a cold Worker loads them in one query.
 import KB from './kb.js';
 import { capabilitiesIn } from './capabilities.js';
-import { missingDetails } from './projects.js';
+import { missingDetails, projectsNamed, projectOfRecord } from './projects.js';
 import { answerGaps } from './answerability.js';
 
 export const EMBED_MODEL = '@cf/baai/bge-m3';
@@ -44,6 +44,13 @@ const GLOSSARY = [
   ['retail|grocery|supermarket chain', 'supermarket retail chain'], ['case stud|portfolio|have you (?:built|done|delivered)|examples? of your work', 'project delivered overview'], ['تدريب', 'training'], ['دعم|صيانه', 'support maintenance'],
   ['امان|صلاحيات|خصوصيه', 'security permissions access'], ['مشروع|مشاريع|عملتوا|سابقه', 'case study project delivered'],
   ['مده|امتي|هتخلص|هتسلم', 'timeline phases milestones'], ['اختبار|اختبارات|تيست', 'tests testing quality'],
+  // HR and accounting words from the project development set (dev8, 5 December 2026)
+  ['قسيمه|قسائم|كشف مرتب', 'payslip payslips'], ['تامينات|تامين اجتماعي', 'insurance social'], ['اجازه|اجازات|اذونات', 'leave holidays'], ['سلف|سلفه', 'advances'],
+  ['جزاء|جزاءات|خصومات', 'deductions penalties violations'], ['نهايه الخدمه|نهايه خدمه', 'end-of-service settlement'], ['تذكير|تذكيرات|متاخر', 'reminders overdue'], ['نموذج|اقرار', 'form return withholding'], ['مستندات|وثائق', 'documents'],
+  // service words from the genuine dev2 ranking misses (5 December 2026 adjudication; site, store, contact, demo)
+  ['متجر|سله|عند الاستلام', 'online store cart'], ['جوجل|سيرش|بيزنس بروفايل', 'google search business profile'], ['تسلمونا|تسليم|وقت التشغيل', 'go-live handover launch'],
+  ['تدربوا الموديل|تدريب الموديل|يتدرب علي', 'training data privacy model'], ['قائمه اسعار|اسعار ثابته|منشوره', 'pricing published price'], ['ديمو|ديموهات', 'demo demos'],
+  ['انتو فين|مكانكم|عنوانكم|مقركم', 'about location address'], ['اكلمكم|اكلمك|نتواصل|رقمكم', 'contact call whatsapp'], ['تقييم الاداء|تقييم اداء', 'performance appraisal evaluation'],
 ].map(([ar, en]) => [new RegExp(ar), en]);
 const STOP = new Set('the a an and or of to in on for with is are be this that it as at by from we you your our can will what how do does من في علي عن الي مع ده دي انا انت احنا هو هي اللي ايه ازاي عايز عاوز عندي عندنا ممكن بس كده يعني لو و'.split(' '));
 // Arabic loses its article and English its plural, so "العربيات" and "vehicles" meet "vehicle"
@@ -233,7 +240,13 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   // class and the question's intent, so a generic status record no longer outranks the implementation or solution
   // record that answers a "how" question.
   const intent = intentOf(query);
-  const weight = (i) => {
+  // project identity (5 December 2026, closure): a question about one delivered project lowers the other projects'
+  // records, so their facts never come first; two projects named is a comparison and nothing changes
+  const asked = projectsNamed(query);
+  const one = asked.length === 1 ? asked[0] : '';
+  const otherProject = (i) => Boolean(one && RECORD_PROJECT[i] && RECORD_PROJECT[i] !== one);
+  const weight = (i) => (one && RECORD_PROJECT[i] ? (RECORD_PROJECT[i] === one ? PROJECT_BOOST : OTHER_PROJECT_WEIGHT) : 1) * classWeight(i);
+  const classWeight = (i) => {
     const k = evidenceClass(KB.records[i]);
     if (k === 'CAPABILITY_STATUS') return decisive.includes(i) ? 2 : exact.has(i) ? (intent.availability && !intent.how ? 1.5 : 1) : 0.8;
     // a published page section is not reviewed evidence, whatever its class (owner-confirmed and verified records first)
@@ -251,7 +264,7 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   // each search's first record keeps a place in the top 7, in the last places: fusion alone dropped a record one search
   // ranked first and the other missed (dev2, 4 December 2026: 4 of 20 misses were first in one search)
   let slot = TOP - 1;
-  for (const i of [byMeaning?.[0], byWords[0]]) if (i !== undefined && !ids.includes(i) && ids.length === TOP && !decisive.includes(ids[slot])) ids[slot--] = i;
+  for (const i of [byMeaning?.[0], byWords[0]]) if (i !== undefined && !otherProject(i) && !ids.includes(i) && ids.length === TOP && !decisive.includes(ids[slot])) ids[slot--] = i;
   // a named, offered service keeps its status record in view (its conditions, such as "compatibility is verified
   // first"), in the last place when the evidence did not already bring it
   const status = [...exact].find((i) => !ids.includes(i));
@@ -315,6 +328,11 @@ const HOW = /\bhow\b|\bwhat steps\b|\bworkflow\b|\bintegrat\w*|\bconnect\w*|\bse
 const AVAILABLE = /\bdo you\b|\bcan you\b|\bdo you (?:offer|provide|sell)\b|\boffer\b|\bprovide\b|\bare you\b|\bwe need\b|\bwe(?: are|'re) looking for\b|محتاجين|عايزين|عاوزين|بتعملوا|بتقدموا|بتبيعوا|بتوفروا|بتدوا|ممكن تعملوا|تقدروا|ينفع تعملوا|هل تقدمون|هل توفرون|هل تبيعون|لديكم|عندكم|momken|bt3mlo|bete3melo|te3melo|3andoko/i;
 export const intentOf = (q) => ({ how: HOW.test(q), availability: AVAILABLE.test(q) });
 
+// each record's delivered project ('' for general records), and the ranking factors for a question naming one project.
+// Set on the development sets (development, validation, dev2, dev3, the project development set dev8); Dev6 only
+// reproduces its three historical failures and is not used to choose them.
+const RECORD_PROJECT = KB.records.map(projectOfRecord);
+export const PROJECT_BOOST = 1.3, OTHER_PROJECT_WEIGHT = 0.5;
 // the catalog entries that have a record of their own (owner decisions and UNKNOWN entries)
 const CAP_RECORD = new Map(KB.records.map((r, i) => [r.id, i]).filter(([id]) => id.startsWith('capability.')).map(([id, i]) => [id.slice(11), i]));
 // a name written with a capital in the question (not its first word) that appears in no record, nor anything one letter

@@ -2,7 +2,7 @@
 // secrets (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY). Providers are tried in order; one that is out of quota,
 // over its own daily cap, down or slow is skipped for a while and the next one answers, all within one time budget.
 // If none answers, the page says plainly that the AI answers are unavailable and offers the team.
-import { SYSTEM, SYSTEM_LITE } from './persona.js';
+import { SYSTEM, SYSTEM_LITE, SYSTEM_MICRO } from './persona.js';
 import { addLead, admin } from './leads.js';
 import { retrieve, formatRecords, KB_TEXT, EMBED_MODEL } from './rag.js';
 import { problems, context, leadProblem, leadMissing, cut, fallback, FIXED, notLiveGaps, unsafe, arabizi, approvedAnswer, detailAnswer, detailRule, oneQuestion } from './guard.js';
@@ -35,9 +35,9 @@ export const PROVIDERS = [
   // the other fallbacks take a shorter prompt (size) to stay inside their free limits. Providers retire models: when
   // one answers 404, list the current ones (Groq's /openai/v1/models, `npx wrangler ai models list`, OpenRouter's /api/v1/models).
   // The reasoning models get more tokens, since their thinking is counted in max_tokens.
-  { name: 'groq-gpt-oss', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'GROQ_API_KEY'), size: 'lite', extra: { reasoning_effort: 'low', max_tokens: 1500 }, privacy: GROQ },
-  { name: 'groq-qwen', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'qwen/qwen3.8-27b', 'GROQ_API_KEY'), size: 'lite', extra: { reasoning_format: 'hidden', max_tokens: 1500 }, privacy: GROQ },
-  { name: 'openrouter', ...OPENAI_STYLE('https://openrouter.ai/api/v1/chat/completions', 'google/gemma-4-31b-it:free', 'OPENROUTER_API_KEY'), size: 'lite', privacy: OPENROUTER_FREE },
+  { name: 'groq-gpt-oss', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_effort: 'low', max_tokens: 1000 }, privacy: GROQ },
+  { name: 'groq-qwen', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'qwen/qwen3.8-27b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_format: 'hidden', max_tokens: 1000 }, privacy: GROQ },
+  { name: 'openrouter', ...OPENAI_STYLE('https://openrouter.ai/api/v1/chat/completions', 'google/gemma-4-31b-it:free', 'OPENROUTER_API_KEY'), size: 'lite', dailyQuota: true, privacy: OPENROUTER_FREE },
   // last: its free daily allowance (neurons) also pays for the meaning search, which matters more
   { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-4-scout-17b-16e-instruct', size: 'lite', privacy: WORKERS_AI },
 ];
@@ -96,7 +96,11 @@ function cleanMessages(input) {
 
 // the model sees its instructions, the knowledge records found for this question, and the conversation; a fallback
 // model gets the same rules with the shorter fact list, fewer records and the recent turns
-const SIZES = { full: { system: SYSTEM, records: 7, turns: 20 }, lite: { system: SYSTEM_LITE, records: 4, turns: 12 } };
+const SIZES = { full: { system: SYSTEM, records: 7, turns: 20 }, lite: { system: SYSTEM_LITE, records: 4, turns: 12 }, micro: { system: SYSTEM_MICRO, records: 2, turns: 4 } };
+// tokens a request may take, counted before it is sent and on the high side (Latin script about 4 characters a token,
+// Arabic and other scripts about 2): a request over a provider's per-minute limit (tpm, the reply's max_tokens included)
+// is not sent, so it costs no round trip and no rest (Groq answered 413 to every request before, 5 December 2026)
+export const tokensOf = (all) => Math.ceil(all.reduce((n, m) => { const t = String(m.content || ''); let latin = 0; for (let k = 0; k < t.length; k++) if (t.charCodeAt(k) < 128) latin++; return n + latin / 4 + (t.length - latin) / 2 + 4; }, 0));
 export function prepare(messages, records = [], size = 'full', weak = false) {
   const S = SIZES[size] || SIZES.full;
   const knowledge = formatRecords(records.slice(0, S.records));
@@ -210,9 +214,11 @@ export async function reply(env, messages, now = Date.now(), records = [], follo
     if (left < LIMITS.minTryMs) { errors.push('chain: out of time'); events.push('chain:out-of-time'); break; }
     if (!keyFor(env, p, opts.evaluating)) { errors.push(`${p.name}: skipped, no key`); continue; }
     if (!opts.evaluating && !(await spend(env, p.name, now))) { errors.push(`${p.name}: daily cap reached`); events.push(`cap:${p.name}`); continue; }
+    const sending = [...prepare(messages, records, p.size, opts.weak), ...followUp];
+    if (p.tpm && tokensOf(sending) + ((p.extra && p.extra.max_tokens) || LIMITS.maxTokens) > p.tpm) { errors.push(`${p.name}: too large for its token limit, not sent`); events.push(`fail:${p.name}:context`); continue; }
     const started = Date.now();
     try {
-      const { text, usage } = await ask(p, env, [...prepare(messages, records, p.size, opts.weak), ...followUp], opts, Math.min(LIMITS.timeoutMs, left));
+      const { text, usage } = await ask(p, env, sending, opts, Math.min(LIMITS.timeoutMs, left));
       if (typeof text !== 'string' || !text.trim()) throw Object.assign(new Error('empty'), { kind: 'empty' });
       if (unsafe(text)) throw Object.assign(new Error('unsafe'), { kind: 'unsafe' });
       failures.delete(p.name);
@@ -220,7 +226,9 @@ export async function reply(env, messages, now = Date.now(), records = [], follo
     } catch (e) {
       if (e.skip) { errors.push(`${p.name}: skipped, ${e.message}`); continue; }
       const kind = failureKind(e), fails = (failures.get(p.name) || 0) + 1;
-      const wait = restFor(kind, fails, e.retryAfter);
+      // a free daily quota that ran out (OpenRouter: 50 requests a day) comes back at 00:00 UTC, not in a minute: the
+      // provider rests until then, so every later visitor does not wait for the same refusal (5 December 2026)
+      const wait = kind === 'quota' && p.dailyQuota ? Math.max(60e3, Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate() + 1) - now) : restFor(kind, fails, e.retryAfter);
       errors.push(`${p.name}: ${kind}${e.status ? ' ' + e.status : ''}`);
       events.push(`fail:${p.name}:${kind}`);
       if (wait) {

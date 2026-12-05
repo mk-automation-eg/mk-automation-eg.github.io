@@ -139,3 +139,10 @@ ${FACTS}`;
 const keep = (title) => (FACTS.split(/\n(?=## )/).find((s) => s.startsWith(title)) || '').trim();
 const SHORT_FACTS = [FACTS.split(/\n(?=## )/)[0].trim(), keep('## Solutions'), keep('## Live demos')].join('\n\n');
 export const SYSTEM_LITE = `${HOW}\n\n${CATALOG}\n\n${CASES}\n\nCORE FACTS ABOUT MK AUTOMATION\n${SHORT_FACTS}`;
+// Groq's free tier caps tokens per minute (6,000 to 8,000, the reply's max_tokens included), so the lite prompt (about
+// 9,000 tokens) never fit and both Groq models failed on every request (5 December 2026). The micro prompt keeps every
+// rule section word for word (voice, how you work, truth rules, showing things, taking a request, security), the
+// catalog and the project history; it drops the coaching sections, the examples, the case-study list (the retrieved
+// records carry a project's evidence) and the fact list. About 5,400 tokens.
+const COACHING = /^(?:BUSINESS VALUE FIRST|READ THE VISITOR|EXAMPLES)\b/;
+export const SYSTEM_MICRO = `${HOW.split(/\n\n(?=[A-Z][A-Z ,()'’/-]{4,}(?: \(.*\))?\n)/).filter((x) => !COACHING.test(x)).join('\n\n')}\n\n${CATALOG}`;

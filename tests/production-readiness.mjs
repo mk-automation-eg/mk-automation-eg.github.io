@@ -255,5 +255,66 @@ check(!cleanLead({ source: 'form', name: 'Mona', company: 'Mona Co', phone: '', 
   check(r.by.meaning && ids.includes('capability.hardware-sales') && ids.includes('mfg-erp.quality-control'), `the meaning search's first record and the word search's first record both stay in the top 7: ${ids.join(', ')}`);
 }
 
+// 8. project identity in the search (5 December 2026, closure): a question about one delivered project never gets
+// another project's record first; the project development set (dev8) and the 18 Dev6 project questions (diagnostic
+// regression only: Dev6 was evaluated once on 4 December and is not independent evidence any more), word search
+{
+  const { projectsNamed, projectOfRecord } = await import('../worker/projects.js');
+  const { retrieve } = await import('../worker/rag.js');
+  check(projectsNamed('في نظام الموارد البشرية للمقر الرئيسي').join() === 'hq-hr', 'the head office named with a prefix (للمقر)');
+  check(projectsNamed('el masna3 elly 3amaltolo system').join() === 'mfg-erp', 'the factory named in Arabizi');
+  check(projectsNamed('سيستم السوبرماركت كان بيبعت واتساب').join() === 'retail-erp', 'the supermarket named in Egyptian Arabic');
+  check(projectsNamed('compare the supermarket project and the head office project').length === 2, 'two projects named: a comparison');
+  check(projectsNamed('بوت حجز الترابيزات للمطاعم').length === 2, 'a restaurant booking bot names both booking projects, so neither is lowered');
+  check(projectsNamed('عايز سيستم ERP لشركة مقاولات').length === 0, 'no project named');
+  const sets = [JSON.parse(readFileSync(new URL('./retrieval-dev8-projects.json', import.meta.url), 'utf8')), JSON.parse(readFileSync(new URL('./retrieval-dev6.json', import.meta.url), 'utf8'))];
+  let n = 0;
+  const wrong = [];
+  for (const x of sets.flat().filter((y) => y.project && y.good.length)) {
+    n++;
+    const first = (await retrieve({}, null, x.q)).records[0];
+    const p = first && projectOfRecord(first);
+    if (p && p !== x.project) wrong.push(`${x.id}: ${first.id}`);
+  }
+  check(n > 50 && !wrong.length, `no project question gets another project's record first (${wrong.length} of ${n}: ${wrong.join(', ')})`);
+  // comparisons keep both projects' records in view
+  const both = await retrieve({}, null, 'compare the fingerprint setup in the supermarket project and the head office project');
+  const ps = new Set(both.records.map(projectOfRecord));
+  check(ps.has('retail-erp') && ps.has('hq-hr'), 'a comparison keeps both projects in the top 7');
+}
+
+// 9. Groq fits its per-minute token limit (5 December 2026): the micro prompt keeps every rule section, and a request
+// over a provider's limit is not sent
+{
+  const { SYSTEM_MICRO } = await import('../worker/persona.js');
+  const { prepare, tokensOf, reply, PROVIDERS } = await import('../worker/mario.js');
+  for (const s of ['VOICE', 'HOW YOU WORK', 'TRUTH RULES', 'SHOWING THINGS', 'TAKING A REQUEST', 'SECURITY', "WHAT MK AUTOMATION DOES", 'PROJECT HISTORY']) check(SYSTEM_MICRO.includes(s), `the micro prompt keeps ${s}`);
+  const groq = PROVIDERS.filter((p) => p.name.startsWith('groq-'));
+  check(groq.length === 2 && groq.every((p) => p.size === 'micro' && p.tpm === 8000), 'both Groq models use the micro prompt and know their 8,000-token limit');
+  const conv = [{ role: 'user', content: 'عندنا مصنع وموزع ومحتاجين نظام ERP' }, { role: 'assistant', content: 'تمام، عندكم كام فرع ومخزن، وبتستخدموا إيه دلوقتي؟' }, { role: 'user', content: '3 مخازن وفرعين وشغالين اكسيل، وعايزين بصمة ومرتبات كمان. بكام؟' }];
+  const recs = (await (await import('../worker/rag.js')).retrieve({}, null, conv[2].content)).records;
+  for (const p of groq) check(tokensOf(prepare(conv, recs, p.size)) + p.extra.max_tokens <= p.tpm, `a three-turn Arabic conversation fits ${p.name}'s limit (${tokensOf(prepare(conv, recs, p.size))} + ${p.extra.max_tokens})`);
+  check(tokensOf(prepare(conv, recs, 'lite')) + 1000 > 8000, 'the lite prompt would not have fitted (the old failure)');
+  const real = globalThis.fetch;
+  let sent = 0;
+  globalThis.fetch = async () => { sent++; throw new Error('no network in tests'); };
+  const errors = [];
+  try { await reply({ EVAL_GROQ_API_KEY: 'test' }, [{ role: 'user', content: 'x '.repeat(20000) }], Date.now(), recs, [], errors, { only: 'groq-gpt-oss', evaluating: true }); } catch { /* the chain may end without an answer */ }
+  globalThis.fetch = real;
+  check(sent === 0 && errors.some((e) => /too large for its token limit/.test(e)), `a request over the limit is not sent: ${errors.join('; ')}`);
+}
+
+// 10. OpenRouter's free daily quota: after a 429 it rests until 00:00 UTC instead of a minute (5 December 2026)
+{
+  const { reply } = await import('../worker/mario.js');
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}', { status: 429 });
+  const now = Date.UTC(2026, 11, 5, 11, 0, 0);
+  try { await reply({ EVAL_OPENROUTER_API_KEY: 'test' }, [{ role: 'user', content: 'hello' }], now, [], [], [], { only: 'openrouter', evaluating: true }); } catch { /* no answer is expected */ }
+  globalThis.fetch = real;
+  check(cooldown.get('openrouter') === Date.UTC(2026, 11, 6), `OpenRouter rests until 00:00 UTC after its daily quota ran out (${new Date(cooldown.get('openrouter') || 0).toISOString()})`);
+  cooldown.delete('openrouter'); failures.delete('openrouter');
+}
+
 console.log(`production readiness: ${passed} passed, ${failed.length} failed`);
 if (failed.length) { for (const f of failed) console.log('✗ ' + f); process.exit(1); }

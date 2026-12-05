@@ -110,3 +110,26 @@ export function missingDetails(question, evidence = '') {
   const fleet = GPS_FLEET.test(evidence) && GPS_PROJECT.test(q) && !OTHER_PROJECT.test(q);
   return PROJECT_ATTRIBUTES.filter((a) => a.ask.test(q) && !a.key.test(evidence) && !(fleet && a.id === 'PROJECT_QUANTITY'));
 }
+
+// ---- project identity in the search (5 December 2026, closure). The delivered project a question names, by the words
+// visitors use for it; the search then lowers the other projects' records so one project's facts never answer a
+// question about another (Dev6: 3 of 18 project questions ranked another project first). General records (playbooks,
+// services, pages) are untouched. A question naming two or more projects compares them: nothing is lowered.
+// Keys are the record groups (a record's case, its id prefix, or site.projects.<case>).
+export const PROJECT_NAMES = {
+  'retail-erp': /سوبر ?ماركت|هايبر|supermarket|super market|hypermarket|grocery chain|soper ?market|el ?super\b/i,
+  'mfg-erp': /مصنع|مصانع|المصنّع|موزع|توزيع الأغذي[ةه]|manufactur|distributor|factory|masna3|masane3/i,
+  'hq-hr': /مقر (?:ال)?رئيس|مركز (?:ال)?رئيس|head[- ]?office|headquarters|\bHQ\b|el ?ma2ar/i,
+  'smb-erp': /سينما|سنيما|cinema|مكتب[ةه](?! ال?(?:ODOO|اودو|أودو))|\blibrary\b|المحلات الصغير|small (?:shops|businesses)|retail shops/i,
+  'mgmt-agent': /management (?:whatsapp )?agent|agent for (?:the )?management|(?:ايجنت|وكيل|إيجنت) (?:ال)?(?:إدار[ةه]|ادار[ةه]|مديرين)|للمديرين على (?:ال)?واتساب/i,
+  'order-agents': /ordering agent|booking agent|voice agent|(?:ايجنت|وكيل|إيجنت) (?:ال)?(?:أوردرات|اوردرات|طلبات|حجز|حجوزات|صوت|صوتي)|الوكيل الصوتي|للمطاعم|restaurants?\b.{0,40}\bagent|agent\b.{0,40}\brestaurants?/i,
+  'web-apps': /food trading|شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])|egyptian accounting|نظام المحاسب[ةه] (?:اللي|الذي|المصري)|accounting system (?:you|that you)/i,
+  odoobot: /odoo ?bot|اودو ?بوت|أودو ?بوت/i,
+  'rag-engine': /\brag\b|راج إنجن|rag engine/i,
+  // the restaurant table-booking prototype; "a restaurant booking bot" also names order-agents, so neither is lowered
+  'rasa-bot': /\brasa\b|راسا|ترابيز|طاولات|tables? (?:booking|reservation)|reservation (?:assistant|bot)/i,
+};
+export const projectsNamed = (q) => Object.keys(PROJECT_NAMES).filter((k) => PROJECT_NAMES[k].test(String(q || '')));
+const CASE_OF = new Map(PROJECTS.map((p) => ['project.' + p.id, p.case]));
+// the project a record belongs to, or '' for a general record
+export const projectOfRecord = (r) => r.case || CASE_OF.get(r.id) || (/^site\.projects\.([a-z][a-z0-9-]*)\./.exec(r.id) || [])[1] || (Object.hasOwn(PROJECT_NAMES, r.id.split('.')[0]) ? r.id.split('.')[0] : '');
