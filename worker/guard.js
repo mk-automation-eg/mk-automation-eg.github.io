@@ -506,7 +506,7 @@ export function detailText(details, lang) {
 // the instruction for this turn when the visitor asks a past project's detail that the retrieved records do not hold
 export function detailRule(question, evidence) {
   const d = missingDetails(question, evidence);
-  return d.length ? `The visitor asks for the ${d.map((x) => x.en).join(' and the ')} of a past project, and the project records here do not give it: say plainly that this detail is not in the project information available and that the team can confirm it; describe only what the records say, and never estimate, guess or name one.` : '';
+  return d.length ? `The visitor asks for the ${d.map((x) => x.en).join(' and the ')} of a past project, and the project records here do not give it: say simply that the team will confirm that detail with them; describe only what the records say, and never estimate, guess or name one.` : '';
 }
 
 // approved answers (4 December 2026, stabilization) for two questions whose model answers read badly in review (an awkward "مبيعتش",

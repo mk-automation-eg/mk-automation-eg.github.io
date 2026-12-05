@@ -120,11 +120,13 @@ check((await r.json()).text === 'من كلاودفلير', 'Groq down should han
 const { transcribe } = await import('../worker/mario.js');
 globalThis.fetch = fakeStt(() => said('ترجمة نانسي قنقر'));
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '', 'Whisper phantom phrases mean nothing was heard');
-// the Arabic prompt is Egyptian speech (a formal one made Whisper answer in formal Arabic); a long piece of it given
-// back means nothing was heard, a short real question that happens to be in it is kept
+// the prompt holds only the names Whisper should spell (a sample request in it was copied into what visitors said,
+// 5 December 2026); the prompt given back means nothing was heard, and a visitor's own words are kept as said
 let sttForm = null;
-globalThis.fetch = async (url, init) => { sttForm = init.body; return said('أنا عايز سيستم ERP على أودو Odoo للشركة بتاعتي.'); };
-check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /عايز|بتاعتي/.test(sttForm.get('prompt')), 'the Egyptian prompt is sent, and a long echo of it means nothing was heard');
+globalThis.fetch = async (url, init) => { sttForm = init.body; return said('ماريو، إم كي أوتوميشن، أودو Odoo، ERP، واتساب WhatsApp.'); };
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /أودو/.test(sttForm.get('prompt')) && !/عايز|بكام|مخزن|فروع/.test(sttForm.get('prompt')), 'the prompt is names only, and an echo of it means nothing was heard');
+globalThis.fetch = async () => said('عندي محل ملابس وعايز أعرف المبيعات كل يوم');
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'عندي محل ملابس وعايز أعرف المبيعات كل يوم', "a visitor's own sentence is kept as said");
 globalThis.fetch = async () => said('هو بكام؟');
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'هو بكام؟', 'a short question that is also in the prompt is kept');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');

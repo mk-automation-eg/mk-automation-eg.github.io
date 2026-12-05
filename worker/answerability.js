@@ -94,7 +94,7 @@ export function gapRule(gaps) {
   const parts = [];
   const kinds = gaps.filter((g) => g.id !== 'OUTSIDE').map((g) => g.en);
   const named = gaps.filter((g) => g.id === 'OUTSIDE').map((g) => g.name);
-  if (kinds.length) parts.push(`The visitor asks for the ${kinds.join(' and the ')}, and no record here gives it: answer what the records do say, then say plainly that this is not confirmed in the information available and that the team confirms it after reviewing the requirements (a price or a duration is set in the quote after that review); never estimate, guess or give one`);
-  if (named.length) parts.push(`No record here mentions ${named.join(', ')}: do not say MK Automation has done or can do it, and do not say it cannot; say it is not confirmed in the information available and the team can check its feasibility`);
+  if (kinds.length) parts.push(`The visitor asks for the ${kinds.join(' and the ')}, and no record here gives it: answer what the records do say, then say simply that the team confirms it with them after reviewing the requirements (a price or a duration is set in the quote after that review); never estimate, guess or give one`);
+  if (named.length) parts.push(`No record here mentions ${named.join(', ')}: do not say MK Automation has done or can do it, and do not say it cannot; say simply that the team will check it with them`);
   return parts.join('. ') + '.';
 }

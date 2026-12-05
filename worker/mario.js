@@ -330,12 +330,12 @@ export const STT = [
   { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo', privacy: WORKERS_AI },
 ];
 const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mpeg: 'mp3', ogg: 'ogg', wav: 'wav', 'x-m4a': 'm4a', aac: 'm4a' } };
-// words Whisper should spell right, in the language spoken (Groq allows a prompt of up to 224 tokens). Whisper copies
-// the prompt's style: a formal Arabic prompt made it rewrite Egyptian speech as formal Arabic and drop words
-// (production voice turns, 4 December 2026), so the Arabic one is written as an Egyptian visitor speaks, English words included
+// words Whisper should spell right, in the language spoken. Whisper copies a prompt's style and words: the long
+// sample request of 5 December ("عايز سيستم ERP على أودو… مخزن وفروع… بكام") made it write those words into what
+// visitors said (owner, 5 December 2026: the voice understood everything wrong). Only the names, no sentence
 const HINTS = {
-  ar: 'إزيك يا ماريو، أنا عايز سيستم ERP على أودو Odoo للشركة بتاعتي. عندنا مخزن وفروع ومبيعات وماركتنج، ومحتاجين أبلكيشن وQR ولويالتي للعملاء، والفواتير الإلكترونية والمرتبات والبصمة وواتساب. هو بكام وهياخد قد إيه؟',
-  en: 'A conversation with MK Automation about ERP, Odoo, inventory, branches, payroll, accounting, WhatsApp, AI agents and e-invoicing.',
+  ar: 'ماريو، إم كي أوتوميشن، أودو Odoo، ERP، واتساب WhatsApp.',
+  en: 'Mario, MK Automation, Odoo, ERP, WhatsApp.',
 };
 // what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
 const PHANTOMS = [/ترجمة نانسي قنقر/, /اشتركوا في القناة/, /شكرا للمشاهدة/, /^(شكرا|thank you|thanks for watching)[.!\s]*$/i, /^[\s.!؟?…]*$/];
@@ -386,7 +386,7 @@ export async function transcribe(env, audio, ext, lang, now = Date.now(), events
       // an empty or phantom result is an answer too: the recording held no clear speech, so don't ask the next model
       // Whisper may also give back part of its own prompt when it hears nothing clear (long parts only: a visitor
       // may really say "هو بكام")
-      const echo = text.length > 40 && HINTS[lang].includes(text.replace(/[.،,!؟?]+$/, ''));
+      const echo = text.length > 15 && HINTS[lang].includes(text.replace(/[.،,!؟?]+$/, ''));
       return echo || PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
     } catch (e) {
       if (e.skip) continue;
