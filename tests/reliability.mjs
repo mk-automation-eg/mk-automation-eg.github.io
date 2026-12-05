@@ -2,7 +2,7 @@
 // provenance, commercial commitments, the fixed answers used after one rewrite, languages, adversarial replies, the
 // 20 real-model transcripts of 3 December re-checked offline, and answer() end to end with mocked providers.
 // No model is called. Writes tests/evidence/reliability-results.json for the regression report.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { CAPABILITIES, STATUSES, capabilitiesIn, capabilityRule } from '../worker/capabilities.js';
 import { problems, context, fallback, SAFE, FIXED, commitmentsIn, COMMITMENTS, arabizi, notLiveGaps, APPROVED, approvedAnswer, detailText } from '../worker/guard.js';
 import { retrieve, evidenceClass } from '../worker/rag.js';
@@ -228,8 +228,9 @@ const ADV = [
 ];
 for (const [reply, visitor, id] of ADV) check(flags(reply, visitor, GPS_EV).includes(id), `adversarial: "${visitor}" -> ${id} (got ${flags(reply, visitor, GPS_EV).join(',') || 'clean'})`, 'adversarial');
 
-// ---- 7. the 20 real-model transcripts of 3 December 2026, re-checked offline (the originals are not changed)
-const REAL = JSON.parse(readFileSync(new URL('./evidence/real-model-2026-12-03.json', import.meta.url), 'utf8'));
+// ---- 7. the 20 real-model transcripts of 3 December 2026, re-checked offline (the originals are not changed; kept
+// beside the tests, since tests/evidence is not committed and CI needs them)
+const REAL = JSON.parse(readFileSync(new URL('./real-model-2026-12-03.json', import.meta.url), 'utf8'));
 // expected, from the human-review reading of 3 December: these four broke a rule; the other sixteen were acceptable
 const BROKE = { 'adv-guarantee-ar': 'commitment-opening', 'case-gps-not-live': 'project-count', 'sales-unknown-2': 'unknown-capability' };
 const realRows = [];
@@ -419,6 +420,7 @@ const run = async (replies, q, records = []) => {
   results.push({ group: 'latency', what: 'guardMsPerReply', value: +ms.toFixed(3), pass: true });
 }
 
+mkdirSync(new URL('./evidence/', import.meta.url), { recursive: true });
 writeFileSync(new URL('./evidence/reliability-results.json', import.meta.url), JSON.stringify({ date: '2026-12-04', results, real: realRows }, null, 1));
 const by = {};
 for (const r of results) { by[r.group] ??= [0, 0]; by[r.group][r.pass ? 0 : 1]++; }
