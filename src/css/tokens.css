@@ -247,4 +247,17 @@
   --p-ffe3cf: #ffe3cf;
   --p-fff7fa: #fff7fa;
   --p-fff8f1: #fff8f1;
+  /* our delivered Odoo 19 screens and WhatsApp's own colours, sampled from the real systems */
+  --p-71639e: #71639e;
+  --p-5b4a86: #5b4a86;
+  --p-eee6f5: #eee6f5;
+  --p-f8f9fb: #f8f9fb;
+  --p-e3e5e8: #e3e5e8;
+  --p-1e1f23: #1e1f23;
+  --p-6c6f76: #6c6f76;
+  --p-c6831b: #c6831b;
+  --p-2e6b45: #2e6b45;
+  --p-e3efe6: #e3efe6;
+  --p-008069: #008069;
+  --p-53bdeb: #53bdeb;
 }

@@ -1630,3 +1630,105 @@ html[lang="ar"] .s-hero h1 {
     height: 44px;
   }
 }
+
+/* hero mockups drawn the way our delivered Odoo 19 systems and WhatsApp look */
+.s-hero .erp {
+  background: var(--p-f8f9fb);
+  color: var(--p-1e1f23);
+}
+.erp-bar {
+  gap: 16px;
+  height: 40px;
+  background: var(--p-71639e);
+  font-size: 13px;
+}
+.erp-bar b {
+  font-size: 14.5px;
+}
+.erp-bar span:last-child::before {
+  content: none;
+}
+.erp-bar span {
+  opacity: 0.92;
+}
+.erp-apps {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.erp-cp {
+  margin-inline-start: calc(var(--erp-off) - 14px);
+  padding: 10px 14px 0;
+  font: 700 16px/1.3 var(--f-body);
+}
+.erp-kpis div {
+  background: var(--c-white);
+  border: 1px solid var(--p-e3e5e8);
+  border-inline-start: 3px solid var(--p-2e6b45);
+}
+.erp-kpis .warn {
+  background: var(--c-white);
+  border-color: var(--p-e3e5e8);
+  border-inline-start-color: var(--p-c6831b);
+}
+.erp-kpis .warn b {
+  color: var(--p-c6831b);
+}
+.erp-t {
+  background: var(--c-white);
+  border: 1px solid var(--p-e3e5e8);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.erp-t th {
+  color: var(--p-6c6f76);
+}
+.st.dn {
+  background: var(--p-e3efe6);
+  color: var(--p-2e6b45);
+}
+.st.rd {
+  background: var(--p-eee6f5);
+  color: var(--p-71639e);
+}
+.s-hero .dash {
+  background: var(--c-white);
+  border: 1px solid var(--p-e3e5e8);
+  color: var(--p-1e1f23);
+}
+.s-hero .dash-k > div {
+  padding: 7px 8px;
+  border: 1px solid var(--p-e3e5e8);
+  border-radius: 10px;
+}
+.s-hero .dash-k small {
+  color: var(--p-6c6f76);
+}
+.s-hero .dash-k .lead {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--p-5b4a86), var(--p-71639e));
+  color: var(--c-white);
+}
+.s-hero .dash-k .lead small {
+  color: color-mix(in srgb, var(--c-white) 82%, transparent);
+}
+.s-hero .dash-flow span {
+  background: var(--p-eee6f5);
+  color: var(--p-71639e);
+}
+.s-hero .dash-flow i {
+  background: var(--p-71639e);
+}
+.s-hero .dash-live {
+  background: var(--p-2e6b45);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-2e6b45) 18%, transparent);
+}
+.wb.me::after {
+  content: "✓✓";
+  margin-inline-start: 6px;
+  font-size: 10.5px;
+  letter-spacing: -2px;
+  color: var(--p-53bdeb);
+}

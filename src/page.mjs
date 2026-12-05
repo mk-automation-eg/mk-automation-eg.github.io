@@ -71,7 +71,8 @@ ${header(s, '/')}
       <div class="scene" id="scene" data-sample>
         <div class="rig" id="rig">
           <div class="erp" aria-hidden="true">
-            <div class="erp-bar"><span class="wdots"><i></i><i></i><i></i></span><b>${c.mock.app}</b><span>${c.mock.crumb}</span></div>
+            <div class="erp-bar"><svg class="erp-apps" viewBox="0 0 14 14"><path d="M1 1h3v3H1zM5.5 1h3v3h-3zM10 1h3v3h-3zM1 5.5h3v3H1zM5.5 5.5h3v3h-3zM10 5.5h3v3h-3zM1 10h3v3H1zM5.5 10h3v3h-3zM10 10h3v3h-3z"/></svg><b>${c.mock.app}</b>${c.mock.menu.map((m) => `<span>${m}</span>`).join('')}</div>
+            <div class="erp-cp">${c.mock.crumb}</div>
             <div class="erp-kpis"><div><small>${c.mock.k2}</small><b><bdi dir="ltr">+6%</bdi></b></div><div class="warn"><small>${c.mock.k3}</small><b>${c.mock.v3}</b></div></div>
             <table class="erp-t">
               <thead><tr><th>${c.mock.to}</th><th>${c.mock.prod}</th><th class="num">${c.mock.qty}</th><th>${c.mock.status}</th></tr></thead>
@@ -83,7 +84,7 @@ ${header(s, '/')}
           </div>
           <div class="dash" aria-hidden="true">
             <div class="dash-h"><b>${c.mock.dash}</b><span class="dash-live"></span></div>
-            <div class="dash-k">${c.mock.dashK.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+            <div class="dash-k">${c.mock.dashK.map(([k, v], i) => `<div${i ? '' : ' class="lead"'}><small>${k}</small><b>${v}</b></div>`).join('')}</div>
             <div class="dash-flow">${c.mock.flow.map((x) => `<span>${x}</span>`).join('<i></i>')}</div>
           </div>
           <div class="phone">

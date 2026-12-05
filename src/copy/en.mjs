@@ -12,6 +12,7 @@ export default {
   mock: {
     app: 'Inventory',
     crumb: 'Transfers',
+    menu: ['Operations', 'Products'],
     k2: 'This week',
     k3: 'Running low',
     v3: 'Water, Branch 4',

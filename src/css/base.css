@@ -2573,7 +2573,7 @@ html[lang="ar"]
   --sky-t: #e3f4fb;
   --teal-t: #e0f5f2;
   --sun-t: #fff2dc;
-  --wa: #0f7a6d;
+  --wa: var(--p-008069);
   --wa-bg: #efeae2;
   --wa-me: #d9fdd3;
   --f-head: "Alexandria", "IBM Plex Sans", system-ui, sans-serif;
