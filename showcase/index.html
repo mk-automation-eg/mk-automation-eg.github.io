@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<title>AR Corporates Systems</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --g0:#0b0f0a; --g1:#0f130d; --g2:#151c12; --g3:#1a2416; --g4:#22301c;
+  --emerald:#0f3d2e; --emerald-hi:#1f5a43; --leaf:#578740; --leaf-hi:#70a654; --mint:#a6d48a; --mint-hi:#c8efad;
+  --gold:#c9a55c; --gold-hi:#e2c58a; --cream:#f3e7c9;
+  --ink:#eef1ea; --muted:#a3ab9c; --dim:#6f7868;
+  --line:rgba(166,212,138,.14); --line2:rgba(166,212,138,.26);
+  --glass:rgba(26,36,22,.62); --glass2:rgba(15,19,13,.78);
+  --red:#e0675e; --amber:#e9b04f; --ok:#7fcf6a;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --pad:max(28px,env(safe-area-inset-left),env(safe-area-inset-right));
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--g1);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;letter-spacing:-.025em;line-height:1.08;font-weight:800}
+p{margin:0}
+.bgfx{position:fixed;inset:0;background:
+  radial-gradient(60% 55% at 78% 30%,rgba(87,135,64,.22),transparent 70%),
+  radial-gradient(50% 50% at 10% 90%,rgba(15,61,46,.55),transparent 70%),
+  radial-gradient(40% 40% at 50% 0%,rgba(201,165,92,.08),transparent 70%),
+  linear-gradient(160deg,var(--g3),var(--g1) 55%,var(--g0));}
+.grain{position:fixed;inset:0;opacity:.05;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1px);background-size:3px 3px}
+
+/* deck */
+.deck{position:fixed;inset:0;perspective:1800px;perspective-origin:50% 45%}
+.slide{position:absolute;inset:0;padding:clamp(70px,9vh,110px) var(--pad) clamp(70px,10vh,100px);display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateZ(-420px) rotateY(-10deg);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),visibility 0s 1s;overflow:hidden}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .8s cubic-bezier(.2,.7,.2,1) .12s,transform 1s cubic-bezier(.2,.7,.2,1) .05s,visibility 0s}
+.slide.past{transform:translateZ(520px) rotateY(8deg);opacity:0}
+.inner{width:min(1320px,100%);margin:0 auto;position:relative}
+@media (max-width:820px),(max-height:560px){.slide{overflow-y:auto;justify-content:flex-start}}
+
+.kick{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.kick b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(201,165,92,.45);letter-spacing:0;color:var(--cream);font-size:12px}
+.h1{font-size:clamp(40px,5.4vw,80px)}
+.h2{font-size:clamp(30px,3.6vw,54px)}
+.lead{font-size:clamp(16px,1.35vw,20px);color:var(--muted);max-width:760px;margin-top:16px}
+.hl{color:var(--mint)}
+.gold{color:var(--gold-hi)}
+.row{display:grid;gap:clamp(20px,3vw,48px);align-items:center}
+.r2{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.r2b{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+@media (max-width:980px){.r2,.r2b{grid-template-columns:1fr}}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);font-size:12.5px;color:var(--muted);background:var(--glass2)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+
+/* chrome */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:16px var(--pad);pointer-events:none}
+.topbar .brand{display:flex;align-items:center;gap:12px;pointer-events:auto}
+.topbar .brand img{height:48px;width:auto}
+.topbar .brand span{font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;border-left:1px solid var(--line2);padding-left:12px}
+.topbar .tools{display:flex;gap:8px;pointer-events:auto}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--glass2);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.ib:hover{border-color:var(--mint);color:var(--mint)}
+.ib svg{width:18px;height:18px}
+.navbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:16px;padding:14px var(--pad) max(14px,env(safe-area-inset-bottom));pointer-events:none}
+.navbar>*{pointer-events:auto}
+.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:62px}
+.count b{color:var(--ink)}
+.dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;background:var(--line2);cursor:pointer;padding:0;transition:.3s}
+.dots button.on{background:var(--mint);width:26px;border-radius:6px}
+.dots button:hover{background:var(--leaf-hi)}
+.title-now{font-size:13px;color:var(--muted);min-width:180px;text-align:right}
+@media (max-width:700px){.title-now{display:none}.dots{display:none}.navbar{justify-content:space-between}}
+.prog{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--leaf),var(--mint),var(--gold));z-index:31;transition:width .6s}
+.hint{position:fixed;right:var(--pad);bottom:62px;z-index:29;font-size:12px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.hint kbd{font:600 11px var(--font);border:1px solid var(--line2);border-radius:5px;padding:2px 6px;color:var(--muted)}
+@media (max-width:700px){.hint{display:none}}
+
+/* cover: the group's world */
+.cover{padding-top:clamp(84px,11vh,120px)}
+.cover .row{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+@media (max-width:980px){.cover .row{grid-template-columns:1fr}}
+.world{position:relative;aspect-ratio:1/1;width:min(100%,640px);margin:0 auto;display:grid;place-items:center}
+.world canvas{width:72%;height:72%}
+.orbit{position:absolute;left:50%;top:50%;width:0;height:0;animation:spin 70s linear infinite}
+.plate{--w:clamp(78px,9.5vw,132px);--h:calc(var(--w)*.5);position:absolute;width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);
+  transform:rotate(var(--a)) translate(var(--r,min(25vw,290px))) rotate(calc(-1*var(--a)))}
+@media (max-width:980px){.plate{--r:min(36vw,270px)}}
+.plate a,.plate div.pl{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:14px;background:rgba(21,28,18,.82);border:1px solid var(--line2);
+  box-shadow:0 10px 28px rgba(0,0,0,.45);animation:unspin 70s linear infinite;transition:border-color .2s,box-shadow .2s;cursor:pointer}
+.plate a:hover,.plate div.pl:hover{border-color:var(--mint);box-shadow:0 0 0 3px rgba(166,212,138,.18),0 10px 28px rgba(0,0,0,.45)}
+.plate img{max-width:calc(78% * var(--s,1));max-height:calc(70% * var(--s,1))}
+.world:hover .orbit,.world:hover .plate a,.world:hover .plate div.pl{animation-play-state:paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes unspin{to{transform:rotate(-360deg)}}
+.cover .stats{display:grid;grid-template-columns:repeat(3,auto);gap:30px;margin-top:38px;justify-content:start}
+.cover .stats b{display:block;font-size:clamp(28px,2.8vw,40px);font-weight:800;letter-spacing:-.03em}
+.cover .stats span{font-size:13px;color:var(--muted)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;color:#0b1408;background:linear-gradient(120deg,var(--mint),var(--leaf-hi))}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:var(--glass2);border-color:var(--line2);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--mint)}
+.btn.gold{background:linear-gradient(120deg,var(--gold-hi),var(--gold));color:#1b1407}
+.btn.sm{padding:9px 14px;font-size:13.5px;border-radius:10px}
+
+/* companies */
+.cos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+@media (max-width:1000px){.cos{grid-template-columns:repeat(2,1fr)}}
+.co{position:relative;padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:.3s;display:flex;flex-direction:column;gap:10px;min-height:170px;cursor:pointer}
+.co:hover{transform:translateY(-5px);border-color:var(--mint)}
+.co .lg{height:56px;display:flex;align-items:center}
+.co .lg img{max-height:56px;max-width:170px}
+.co small{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.co p{font-size:13.5px;color:var(--muted)}
+.co .go{position:absolute;top:14px;right:14px;font-size:12px;color:var(--mint);opacity:.0;transition:.2s}
+.co:hover .go{opacity:1}
+.co.wide{grid-column:span 1;background:linear-gradient(150deg,rgba(87,135,64,.22),rgba(15,61,46,.35));border-color:rgba(166,212,138,.3);justify-content:center}
+.co.wide b{font-size:44px;letter-spacing:-.03em;line-height:1}
+
+/* before/after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:34px}
+@media (max-width:860px){.ba{grid-template-columns:1fr}}
+.ba .col{padding:26px;border-radius:20px}
+.ba .before{background:rgba(40,24,20,.5);border:1px solid rgba(224,103,94,.22)}
+.ba .after{background:linear-gradient(150deg,rgba(87,135,64,.2),rgba(15,61,46,.4));border:1px solid rgba(166,212,138,.32)}
+.ba h3{font-size:14px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:16px}
+.ba .before h3{color:#f0a097}.ba .after h3{color:var(--mint)}
+.ba ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15.5px}
+.ba li{display:flex;gap:12px}
+.ba .before li:before{content:"✕";color:var(--red);font-weight:700}
+.ba .after li:before{content:"✓";color:var(--mint);font-weight:700}
+
+/* flow */
+.flow{margin-top:26px;padding:20px;border-radius:22px}
+.flow svg{width:100%;height:auto;display:block}
+.fnode{cursor:pointer}
+.fnode rect{fill:#121a10;stroke:rgba(166,212,138,.3);transition:.25s}
+.fnode:hover rect,.fnode.lit rect{stroke:var(--mint);fill:#18240f}
+.fnode text{fill:var(--ink);font:600 13px var(--font)}
+.fnode .s{fill:var(--muted);font:400 11px var(--font)}
+.wire{fill:none;stroke:rgba(166,212,138,.18);stroke-width:1.5;transition:.3s}
+.wire.lit{stroke:rgba(166,212,138,.6)}
+.pulse{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:10 190;animation:run 3s linear infinite}
+@keyframes run{to{stroke-dashoffset:-200}}
+.flow-note{margin-top:12px;color:var(--muted);font-size:14px;min-height:22px}
+.flow-note b{color:var(--mint)}
+
+/* screen frame */
+.frame{position:relative;border-radius:14px;overflow:hidden;background:#0d120b;border:1px solid var(--line2);box-shadow:0 40px 100px -30px rgba(0,0,0,.85),0 0 70px -25px rgba(112,166,84,.4);
+  transform:rotateX(14deg) rotateY(-14deg) scale(.94);transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .25s,box-shadow .3s;cursor:zoom-in}
+.slide.on .frame{transform:rotateX(0) rotateY(0) scale(1)}
+.frame.rv{transform:rotateX(14deg) rotateY(14deg) scale(.94)}
+.frame:hover{box-shadow:0 40px 100px -30px rgba(0,0,0,.85),0 0 0 2px var(--mint)}
+.frame .bar{height:32px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#141c11;border-bottom:1px solid var(--line)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:#2c3a26}
+.frame .bar span{margin-left:8px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame img{width:100%;height:auto}
+.frame .enter{position:absolute;right:14px;bottom:14px;padding:9px 14px;border-radius:10px;background:rgba(11,15,10,.88);border:1px solid var(--mint);color:var(--mint);font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;opacity:.92}
+.frame:hover .enter{opacity:1;background:var(--mint);color:#0b1408}
+.cap{margin-top:10px;font-size:12px;color:var(--dim)}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+.fact{padding:16px 18px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.fact b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--cream)}
+.fact span{font-size:13px;color:var(--muted)}
+.bullets{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:15.5px;color:#d7ddd2}
+.bullets li{display:flex;gap:12px}
+.bullets li:before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--mint);margin-top:9px}
+
+/* demo widgets */
+.demo{padding:20px;border-radius:20px}
+.demo h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.demo h3 .tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#0b1408;background:var(--gold);padding:3px 7px;border-radius:5px}
+.demo .sub{font-size:12.5px;color:var(--dim);margin-bottom:14px}
+label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:5px}
+select,input[type=number],input[type=text],input[type=time]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0e140c;color:var(--ink);font:500 14px var(--font)}
+select:focus,input:focus{outline:2px solid var(--leaf-hi);outline-offset:1px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-weight:600;color:var(--dim);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.tbl td{padding:8px;border-bottom:1px solid rgba(166,212,138,.07)}
+.tbl tr.new td{animation:flash 1.6s}
+@keyframes flash{0%{background:rgba(166,212,138,.28)}100%{background:transparent}}
+.st{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600}
+.st.ok{background:rgba(127,207,106,.15);color:var(--ok)}.st.late{background:rgba(233,176,79,.15);color:var(--amber)}.st.bad{background:rgba(224,103,94,.15);color:var(--red)}
+
+/* fingerprint device */
+.fp{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start}
+@media (max-width:700px){.fp{grid-template-columns:1fr}}
+.device{background:linear-gradient(180deg,#1d221c,#0d100c);border:1px solid #2d3529;border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 40px rgba(0,0,0,.5)}
+.device .scr{background:#061006;border-radius:10px;height:104px;padding:10px;font:600 12px/1.4 ui-monospace,Menlo,monospace;color:#8fe07a;border:1px solid #1e2b1b;overflow:hidden}
+.device .scr .big{font-size:22px;color:#c8efad}
+.device .pad{margin:16px auto 6px;width:84px;height:100px;border-radius:40px;background:radial-gradient(circle at 50% 40%,#2b3427,#121611);border:2px solid #34402f;display:grid;place-items:center;cursor:pointer;position:relative;transition:.2s}
+.device .pad:hover{border-color:var(--mint)}
+.device .pad svg{width:54px;height:54px;opacity:.75}
+.device .pad.scan:after{content:"";position:absolute;left:8px;right:8px;height:3px;background:var(--mint);box-shadow:0 0 12px var(--mint);border-radius:3px;animation:scan 1s ease-in-out 2}
+@keyframes scan{0%{top:10px}50%{top:84px}100%{top:10px}}
+.device small{display:block;text-align:center;font-size:10.5px;color:var(--dim);letter-spacing:.12em}
+.pipe{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin:12px 0;flex-wrap:wrap}
+.pipe span{padding:5px 9px;border-radius:7px;border:1px solid var(--line);transition:.3s}
+.pipe span.lit{border-color:var(--mint);color:var(--mint);background:rgba(166,212,138,.08)}
+.pay{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(15,61,46,.45);border:1px solid rgba(166,212,138,.25);font-size:13.5px}
+.pay b{font-size:18px;color:var(--cream)}
+
+/* review board */
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kb .colm{background:rgba(10,14,9,.6);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:150px}
+.kb .colm h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+.card{background:#141c11;border:1px solid var(--line2);border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:8px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.card b{display:block;font-size:13px}
+.card .meta{color:var(--dim);font-size:11.5px;margin-top:4px}
+.card button{margin-top:8px;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--mint);background:transparent;color:var(--mint);cursor:pointer}
+.card button:hover{background:var(--mint);color:#0b1408}
+.var{margin-top:10px;padding:12px;border-radius:12px;font-size:14px;display:none}
+.var.show{display:block}
+.var.bad{background:rgba(224,103,94,.12);border:1px solid rgba(224,103,94,.35);color:#f3b3ab}
+.var.ok{background:rgba(127,207,106,.1);border:1px solid rgba(127,207,106,.3);color:var(--ok)}
+
+/* detectors */
+.dets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+.det{padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.det b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+
+/* basket */
+.bgraph{width:100%;aspect-ratio:1.25/1}
+.bgraph svg{width:100%;height:100%}
+.bn{cursor:pointer}
+.bn circle.c{transition:.25s}
+.edge{transition:.3s}
+.bact{margin-top:10px;padding:14px;border-radius:14px;background:rgba(15,61,46,.45);border:1px solid rgba(166,212,138,.25);font-size:14px;min-height:96px}
+.bact b{color:var(--mint)}
+
+/* brief */
+.phone{width:min(360px,100%);margin:0 auto;border-radius:34px;padding:14px;background:#090c08;border:1px solid #2a3426;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.phone .scr2{border-radius:24px;background:linear-gradient(180deg,#152012,#0c110b);padding:16px;min-height:430px}
+.phone .clock{text-align:center;font-size:44px;font-weight:300;letter-spacing:-.02em}
+.phone .date{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.note{background:rgba(238,241,234,.08);border:1px solid rgba(238,241,234,.1);border-radius:16px;padding:12px;font-size:13px;margin-bottom:8px;animation:pop .5s}
+.note .t{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.note .t b{color:var(--ink);font-weight:600}
+
+/* simsim kpis */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.kpi{padding:14px;border-radius:14px;background:#f6f3ec;color:#2a2a2a;cursor:help;transition:.2s;border:2px solid transparent}
+.kpi:hover,.kpi.on{border-color:#ac1e23}
+.kpi span{font-size:11.5px;color:#6b6b6b}
+.kpi b{display:block;font-size:24px;font-weight:800;color:#4a0b0f}
+.bubble{margin-top:12px;padding:14px;border-radius:16px;background:#fffbf6;color:#2a2a2a;font-size:13.5px;border:1px solid #f1d9b5;display:flex;gap:12px;min-height:110px}
+.bubble .chef{flex:none;width:46px;height:46px;border-radius:12px;background:#ac1e23;display:grid;place-items:center;font-size:24px}
+.bubble ol{margin:6px 0 0;padding-left:18px}
+.bubble b{color:#ac1e23}
+
+/* quality */
+.qres{margin-top:12px;padding:14px;border-radius:14px;font-size:14px}
+.qrow{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+
+/* accounting */
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media (max-width:860px){.acc{grid-template-columns:1fr}}
+.acc .col{padding:20px;border-radius:18px}
+.acc .ent{background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.acc .ours{background:linear-gradient(150deg,rgba(87,135,64,.22),rgba(15,61,46,.4));border:1px solid rgba(166,212,138,.35)}
+.acc h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.acc h3 small{font-size:12px;color:var(--muted);font-weight:500}
+.acc ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
+.acc li{display:flex;gap:10px}
+.acc .ent li:before{content:"–";color:var(--dim)}
+.acc .ours li:before{content:"✓";color:var(--mint);font-weight:700}
+.f10{margin-top:10px;font-size:13px}
+.f10 .ln{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.f10 .ln.tot{font-weight:700;color:var(--cream);border-bottom:0}
+.f10 .ln b{font-variant-numeric:tabular-nums}
+
+/* security */
+.secg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+@media (max-width:980px){.secg{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.secg{grid-template-columns:1fr}}
+.secg div{padding:20px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.secg h3{font-size:16.5px;display:flex;gap:10px;align-items:center}
+.secg h3 svg{width:20px;height:20px;color:var(--mint);flex:none}
+.secg p{font-size:13.5px;color:var(--muted);margin-top:8px}
+
+/* web */
+.webs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
+@media (max-width:900px){.webs{grid-template-columns:1fr}}
+.web{border-radius:16px;overflow:hidden;background:var(--glass);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:.3s;display:block}
+.web:hover{transform:translateY(-5px);border-color:var(--mint)}
+.web .im{aspect-ratio:16/9;overflow:hidden;background:#0d120b}
+.web .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.web .tx{padding:14px 16px}
+.web .tx b{font-size:15.5px}
+.web .tx small{display:block;color:var(--mint);font-size:12px;margin-top:2px}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media (max-width:900px){.links{grid-template-columns:1fr 1fr}}
+.lk{padding:12px 14px;border-radius:12px;background:var(--glass2);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:600;transition:.2s}
+.lk:hover{border-color:var(--mint)}
+.lk small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;word-break:break-all}
+
+/* compare */
+.cmp{margin-top:26px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--glass)}
+.cmp .r{display:grid;grid-template-columns:1fr 1.1fr 1.6fr;border-top:1px solid var(--line);font-size:14px}
+.cmp .r:first-child{border-top:0;background:rgba(0,0,0,.25);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.cmp .r>div{padding:11px 16px}
+.cmp .r>div:first-child{font-weight:600}
+.cmp .r>div:nth-child(2){color:var(--dim)}
+.cmp .r:not(:first-child)>div:nth-child(3):before{content:"✓  ";color:var(--mint);font-weight:700}
+@media (max-width:760px){.cmp .r{grid-template-columns:1fr}.cmp .r>div{padding:4px 16px}.cmp .r>div:first-child{padding-top:12px}.cmp .r>div:last-child{padding-bottom:12px}.cmp .r:first-child{display:none}}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+@media (max-width:900px){.nums{grid-template-columns:1fr 1fr}}
+.num{padding:24px 20px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
+.num b{display:block;font-size:clamp(34px,3.8vw,56px);font-weight:800;letter-spacing:-.04em;color:var(--cream);line-height:1}
+.num span{display:block;color:var(--muted);font-size:13.5px;margin-top:10px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(5,8,5,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;padding:max(16px,env(safe-area-inset-top)) var(--pad) max(16px,env(safe-area-inset-bottom))}
+.viewer{perspective:2000px}
+.viewer.open{display:flex}
+.viewer.open .vwin{animation:vin .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes vin{from{opacity:0;transform:rotateX(18deg) translateZ(-300px) scale(.9)}}
+.vwin{flex:1;display:grid;grid-template-rows:auto 1fr;border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:#0c110a;box-shadow:0 40px 120px rgba(0,0,0,.7);min-height:0}
+.vtop{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#141c11;border-bottom:1px solid var(--line)}
+.vtop .dots3{display:flex;gap:7px}
+.vtop .dots3 i{width:11px;height:11px;border-radius:50%;background:#2c3a26}
+.vtop .dots3 i:first-child{background:#c9574e;cursor:pointer}
+.vurl{flex:1;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;background:#0b1009;border:1px solid var(--line);font-size:13px;color:var(--muted);min-width:0}
+.vurl svg{width:13px;height:13px;color:var(--mint);flex:none}
+.vurl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbody{display:grid;grid-template-columns:220px 1fr;min-height:0}
+@media (max-width:800px){.vbody{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+.vside{border-right:1px solid var(--line);padding:12px;overflow:auto;background:#0f150d}
+.vside h5{margin:6px 6px 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.vside button{display:flex;width:100%;text-align:left;padding:9px 10px;border-radius:9px;border:0;background:transparent;font-size:13.5px;color:var(--muted);cursor:pointer;gap:8px;align-items:center}
+.vside button:hover{background:rgba(166,212,138,.07);color:var(--ink)}
+.vside button.on{background:rgba(166,212,138,.14);color:var(--mint);font-weight:600}
+@media (max-width:800px){.vside{display:flex;overflow-x:auto;gap:4px;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.vside h5{display:none}.vside button{white-space:nowrap;width:auto}}
+.vstage{position:relative;overflow:auto;background:#f0f0f0}
+.vstage{perspective:2200px}
+.vimg{position:relative;width:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.vimg.flipL{animation:flipL .55s cubic-bezier(.2,.7,.2,1)}
+.vimg.flipR{animation:flipR .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes flipL{from{transform:rotateY(18deg) translateZ(-160px) translateX(-6%);opacity:.3}}
+@keyframes flipR{from{transform:rotateY(-18deg) translateZ(-160px) translateX(6%);opacity:.3}}
+.vframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.vstage.site{background:#fff;overflow:hidden}
+.vopen{margin-left:auto;white-space:nowrap}
+@media (max-width:600px){.vopen span{display:none}}
+.vimg img{width:100%;height:auto;transition:opacity .25s}
+.vimg.fade img{opacity:.25}
+.hot{position:absolute;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.2s}
+.hot:hover{border-color:#578740;background:rgba(87,135,64,.12)}
+.vstage.reveal .hot{animation:glow 1.3s ease-in-out 2}
+@keyframes glow{50%{border-color:rgba(87,135,64,.9);background:rgba(87,135,64,.14);box-shadow:0 0 0 6px rgba(87,135,64,.22)}}
+.vtip{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border-radius:99px;background:rgba(11,15,10,.9);color:var(--ink);font-size:12.5px;border:1px solid var(--line2);pointer-events:none;white-space:nowrap;position:sticky;display:inline-block;margin:0 auto}
+.vfoot{position:sticky;bottom:0;display:flex;justify-content:center;padding:10px;pointer-events:none}
+.vfoot span{pointer-events:auto;padding:8px 14px;border-radius:99px;background:rgba(11,15,10,.9);color:var(--ink);font-size:12.5px;border:1px solid var(--line2)}
+.vfoot b{color:var(--mint)}
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.on,.frame{transition:opacity .2s!important;transform:none!important}
+  .orbit,.plate a,.plate div.pl,.pulse{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div><div class="grain"></div>
+
+<header class="topbar">
+  <div class="brand"><img src="brand/logo-white.svg" alt="AR Corporates"><span>Group systems</span></div>
+  <div class="tools">
+    <button class="ib" id="fsBtn" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<main class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide cover" data-title="AR Corporates">
+  <div class="inner row">
+    <div>
+      <span class="pill"><i></i>Running live across the group · Egypt &amp; UAE</span>
+      <h1 class="h1" style="margin-top:22px;font-size:clamp(36px,4.6vw,70px)">One group.<br>One system.<br><span class="hl">Built to run a real business.</span></h1>
+      <p class="lead">The ERP, agents and websites behind AR Corporates: retail, food manufacturing, trading, feed, investment and accounting, on one platform that watches the money and tells management what to do next.</p>
+      <div class="stats">
+        <div><b>200+</b><span>employees on the system</span></div>
+        <div><b>7</b><span>companies in the group</span></div>
+        <div><b>15,000+</b><span>automated tests</span></div>
+      </div>
+      <div class="cta"><button class="btn" data-go="next">Enter the system →</button><button class="btn ghost" data-viewer="sales">Grand Hyper screens</button><a class="btn ghost" href="https://samantaeg.com/" target="_blank" rel="noopener">Samanta website</a><a class="btn ghost" href="https://granour.com/ar/" target="_blank" rel="noopener">Granour website</a><a class="btn ghost" href="https://careers.samantaeg.com/" target="_blank" rel="noopener">Samanta careers</a></div>
+    </div>
+    <div class="world" id="world" aria-label="The group's companies around the world">
+      <canvas id="globe"></canvas>
+      <div class="orbit">
+        <div class="plate" style="--a:-90deg"><a href="https://samantaeg.com/" target="_blank" rel="noopener" title="Samanta website"><img src="brand/samanta-dark.svg" alt="Samanta"></a></div>
+        <div class="plate" style="--a:-38.6deg"><div class="pl" data-info="khayrat" title="Khayrat Baldna"><img src="brand/khayrat-dark.svg" alt="Khayrat Baldna"></div></div>
+        <div class="plate" style="--a:12.9deg"><div class="pl" data-viewer="sales" title="Grand Hyper system"><img src="brand/grandhyper-dark.svg" alt="Grand Hyper"></div></div>
+        <div class="plate" style="--a:64.3deg;--s:1.25"><div class="pl" data-info="energy" title="Energy"><img src="brand/energy-dark.svg" alt="Energy"></div></div>
+        <div class="plate" style="--a:115.7deg;--s:.85"><div class="pl" data-viewer="yusr" title="Al-Yusr Group accounting"><img src="brand/ag-dark.svg" alt="Al-Yusr Group"></div></div>
+        <div class="plate" style="--a:167.1deg;--s:.9"><div class="pl" data-info="bashayer" title="Bashayer"><img src="brand/bashayer-dark.svg" alt="Bashayer"></div></div>
+        <div class="plate" style="--a:218.6deg;--s:1.1"><a href="https://granour.com/ar/" target="_blank" rel="noopener" title="Granour website"><img src="brand/granour-dark.svg" alt="Granour"></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 THE GROUP -->
+<section class="slide" data-title="The group">
+  <div class="inner">
+    <p class="kick"><b>01</b>The group</p>
+    <h2 class="h2">Seven companies. <span class="hl">One way of working.</span></h2>
+    <p class="lead">Different industries, different books, different websites. Underneath, one platform, one set of numbers, one owner's view. Tap a company.</p>
+    <div class="cos">
+      <a class="co" href="https://samantaeg.com/" target="_blank" rel="noopener"><span class="go">samantaeg.com ↗</span><div class="lg"><img src="brand/samanta-dark.svg" alt="Samanta"></div><small>Food &amp; beverage</small><p>Pasta and frozen fries. Three factories, quality, fleet, field sales, HR. Careers site: careers.samantaeg.com</p></a>
+      <div class="co" data-viewer="sales"><span class="go">Open system →</span><div class="lg"><img src="brand/grandhyper-dark.svg" alt="Grand Hyper"></div><small>Hypermarket retail</small><p>Multi-branch chain. Smart Sales, loss detection, attendance, payroll.</p></div>
+      <a class="co" href="https://granour.com/ar/" target="_blank" rel="noopener"><span class="go">Website ↗</span><div class="lg"><img src="brand/granour-dark.svg" alt="Granour"></div><small>Food trading · Dubai</small><p>Grain import and food distribution from Jebel Ali.</p></a>
+      <div class="co" data-viewer="yusr"><span class="go">Open system →</span><div class="lg"><img src="brand/ag-dark.svg" alt="Al-Yusr Group"></div><small>Group investment</small><p>Group accounting on our Community accounting suite.</p></div>
+      <div class="co"><div class="lg"><img src="brand/khayrat-dark.svg" alt="Khayrat Baldna"></div><small>Khayrat Baldna</small><p>Member of the group, on the same platform and login.</p></div>
+      <div class="co"><div class="lg"><img src="brand/energy-dark.svg" alt="Energy"></div><small>Feed &amp; fertilizers</small><p>Advanced feed and fertilizers.</p></div>
+      <div class="co"><div class="lg"><img src="brand/bashayer-dark.svg" alt="Bashayer"></div><small>Animal feed</small><p>Bashayer for feeds.</p></div>
+      <div class="co wide"><b>200+</b><p>employees whose attendance, pay and work run through the system every day.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 BEFORE / AFTER -->
+<section class="slide" data-title="Before and after">
+  <div class="inner">
+    <p class="kick"><b>02</b>Why we built it</p>
+    <h2 class="h2">A growing group can't run on <span class="gold">Excel and trust.</span></h2>
+    <div class="ba">
+      <div class="col before"><h3>Before</h3><ul>
+        <li>Sales locked inside the POS, reports pasted into Excel days later</li>
+        <li>Shortages discovered at stock-take, with no shift and no name</li>
+        <li>Attendance typed by hand, payroll disputes after payday</li>
+        <li>Each company on different tools, no single owner's view</li>
+        <li>Full accounting needed an expensive per-user licence</li>
+      </ul></div>
+      <div class="col after"><h3>After</h3><ul>
+        <li>Every sale line live, every number drills to its invoice</li>
+        <li>Cash, returns and discounts watched per shift and cashier</li>
+        <li>Fingerprints flow in by themselves, payroll closes in seconds</li>
+        <li>One platform for all companies, one login, one owner's view</li>
+        <li>Enterprise-grade accounting on Community, at a fraction of the cost</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 FLOW -->
+<section class="slide" data-title="Inside the system">
+  <div class="inner">
+    <p class="kick"><b>03</b>Inside the system</p>
+    <h2 class="h2">From a finger and a till <span class="hl">to a decision.</span></h2>
+    <p class="lead">Real machines feed the ERP through our own agents. Tap any box to follow its path.</p>
+    <div class="flow glass">
+      <svg viewBox="0 0 1100 400" id="flowsvg" role="img" aria-label="Data flow from machines to decisions">
+        <defs><radialGradient id="cg"><stop offset="0" stop-color="#578740" stop-opacity=".5"/><stop offset="1" stop-color="#578740" stop-opacity="0"/></radialGradient></defs>
+        <g>
+          <path class="wire" data-k="fp" d="M200 60 C300 60 300 200 420 200"/>
+          <path class="wire" data-k="pos" d="M200 200 C300 200 300 200 420 200"/>
+          <path class="wire" data-k="mkt" d="M200 340 C300 340 300 200 420 200"/>
+          <path class="wire" data-k="brief" d="M680 200 C780 200 800 50 900 50"/>
+          <path class="wire" data-k="det" d="M680 200 C780 200 800 150 900 150"/>
+          <path class="wire" data-k="zaki" d="M680 200 C780 200 800 250 900 250"/>
+          <path class="wire" data-k="pay" d="M680 200 C780 200 800 350 900 350"/>
+          <path class="pulse" stroke="#a6d48a" d="M200 60 C300 60 300 200 420 200"/>
+          <path class="pulse" stroke="#c9a55c" style="animation-delay:-1s" d="M200 200 C300 200 300 200 420 200"/>
+          <path class="pulse" stroke="#70a654" style="animation-delay:-2s" d="M200 340 C300 340 300 200 420 200"/>
+          <path class="pulse" stroke="#e2c58a" style="animation-delay:-.5s" d="M680 200 C780 200 800 50 900 50"/>
+          <path class="pulse" stroke="#e0675e" style="animation-delay:-1.5s" d="M680 200 C780 200 800 150 900 150"/>
+          <path class="pulse" stroke="#a6d48a" style="animation-delay:-2.3s" d="M680 200 C780 200 800 250 900 250"/>
+          <path class="pulse" stroke="#c9a55c" style="animation-delay:-.9s" d="M680 200 C780 200 800 350 900 350"/>
+        </g>
+        <g class="fnode" data-k="fp"><rect x="20" y="30" width="180" height="60" rx="12"/><text x="38" y="56">Fingerprint devices</text><text class="s" x="38" y="76">branches &amp; factories</text></g>
+        <g class="fnode" data-k="pos"><rect x="20" y="170" width="180" height="60" rx="12"/><text x="38" y="196">True5 POS tills</text><text class="s" x="38" y="216">every invoice line</text></g>
+        <g class="fnode" data-k="mkt"><rect x="20" y="310" width="180" height="60" rx="12"/><text x="38" y="336">Market prices</text><text class="s" x="38" y="356">5 big retailers</text></g>
+        <circle cx="550" cy="200" r="150" fill="url(#cg)"/>
+        <g class="fnode" data-k="core"><rect x="420" y="140" width="260" height="120" rx="18" style="stroke:#c9a55c"/><text x="446" y="180" style="font-size:18px">Odoo + our modules</text><text class="s" x="446" y="204">rules · approvals · audit trail</text><text class="s" x="446" y="224">HR · payroll · sales · stock · quality · accounts</text></g>
+        <g class="fnode" data-k="brief"><rect x="900" y="20" width="180" height="60" rx="12"/><text x="918" y="46">Daily brief</text><text class="s" x="918" y="66">only what changed</text></g>
+        <g class="fnode" data-k="det"><rect x="900" y="120" width="180" height="60" rx="12"/><text x="918" y="146">Detection alerts</text><text class="s" x="918" y="166">cash · returns · discounts</text></g>
+        <g class="fnode" data-k="zaki"><rect x="900" y="220" width="180" height="60" rx="12"/><text x="918" y="246">Zaki's actions</text><text class="s" x="918" y="266">reorder · offers · placement</text></g>
+        <g class="fnode" data-k="pay"><rect x="900" y="320" width="180" height="60" rx="12"/><text x="918" y="346">Payroll</text><text class="s" x="918" y="366">from real punches</text></g>
+      </svg>
+      <p class="flow-note" id="flownote">Tap a box.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 FINGERPRINT DEMO -->
+<section class="slide" data-title="Fingerprint to payroll">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>04</b>Fingerprint agent</p>
+      <h2 class="h2">A finger on a device. <span class="hl">A correct salary.</span></h2>
+      <p class="lead">Our agent sits next to the ZKTeco devices in each branch and factory, pulls every punch every 15 minutes, with no VPN and no open ports, and the system turns it into attendance, lateness and pay.</p>
+      <ul class="bullets"><li>Worst case ~30 minutes from finger to record</li><li>Silent devices and odd punches reported automatically</li><li>Payroll "confirm all": from ~15 minutes to 44 seconds</li></ul>
+      <div class="cta"><button class="btn ghost sm" data-viewer="hr" data-page="punches">Open attendance in the system →</button></div>
+    </div>
+    <div class="demo glass">
+      <h3><span class="tag">Try it</span>Punch in and watch it reach payroll</h3>
+      <p class="sub">Simulation of the real flow · employee codes, no real names</p>
+      <div class="fp">
+        <div class="device">
+          <div class="scr" id="fpScr"><div>BRANCH 03 · K40</div><div class="big" id="fpClock">08:52</div><div id="fpMsg">Place finger</div></div>
+          <div class="pad" id="fpPad" role="button" tabindex="0" aria-label="Scan finger"><svg viewBox="0 0 24 24" fill="none" stroke="#a6d48a" stroke-width="1.2"><path d="M12 3a8 8 0 0 0-8 8v2M20 13v-2a8 8 0 0 0-12-6.9"/><path d="M12 7a4 4 0 0 0-4 4v3c0 2-.5 4-1.5 5.5M16 11v3c0 3-1 5.5-2.5 7"/><path d="M12 11v3c0 2.5-.7 4.7-2 6.5"/></svg></div>
+          <small>TAP TO SCAN</small>
+        </div>
+        <div>
+          <div class="fgrid">
+            <div><label for="fpEmp">Employee</label><select id="fpEmp"><option value="1024|Cashier">#1024 · Cashier</option><option value="1187|Storekeeper">#1187 · Storekeeper</option><option value="2051|Sales rep">#2051 · Sales rep</option><option value="3310|Machine operator">#3310 · Operator</option></select></div>
+            <div><label for="fpTime">Punch time</label><input type="time" id="fpTime" value="08:52"></div>
+          </div>
+          <div class="pipe"><span data-p="0">Device</span>→<span data-p="1">Agent</span>→<span data-p="2">HTTPS</span>→<span data-p="3">Attendance</span>→<span data-p="4">Payroll</span></div>
+          <table class="tbl"><thead><tr><th>Emp.</th><th>In</th><th>Status</th></tr></thead><tbody id="fpRows"><tr><td>#0981</td><td>08:47</td><td><span class="st ok">On time</span></td></tr></tbody></table>
+          <div class="pay"><div>Lateness this month<br><span style="color:var(--dim);font-size:12px">shift starts 09:00 · 15 min grace</span></div><div style="text-align:right"><b id="fpLate">0 min</b><br><span id="fpDed" style="font-size:12px;color:var(--muted)">no deduction</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 AGENTS -->
+<section class="slide" data-title="Our agents">
+  <div class="inner">
+    <p class="kick"><b>05</b>Agents</p>
+    <h2 class="h2">Software that sits next to the machines <span class="hl">and keeps the ERP honest.</span></h2>
+    <div class="row" style="grid-template-columns:repeat(3,1fr);margin-top:30px;align-items:stretch" id="agentsRow">
+      <div class="demo glass"><h3>Fingerprint agent</h3><p class="sub">ZKTeco → branch PC → ERP</p><div class="frame" data-viewer="hr" data-page="devices"><div class="bar"><i></i><i></i><i></i><span>Biometric devices</span></div><img src="img/devices.jpg" alt="Biometric devices screen"><span class="enter">Enter ↗</span></div><ul class="bullets"><li>Every 15 min, no VPN</li><li>Device health and silent alerts</li></ul></div>
+      <div class="demo glass"><h3>True5 sales agent</h3><p class="sub">POS tills → read-only mirror → Smart Sales</p><div class="frame" data-viewer="sales" data-page="owner"><div class="bar"><i></i><i></i><i></i><span>Smart Sales</span></div><img src="img/owner.jpg" alt="Smart Sales owner board"><span class="enter">Enter ↗</span></div><ul class="bullets"><li>~1.2M sale lines a year, ~9,700 items</li><li>Never writes to the POS</li></ul></div>
+      <div class="demo glass"><h3>Market price agent</h3><p class="sub">5 big retailers → price match → market page</p><div class="frame" data-viewer="sales" data-page="market"><div class="bar"><i></i><i></i><i></i><span>Competitor prices</span></div><img src="img/market.jpg" alt="Competitor prices screen"><span class="enter">Enter ↗</span></div><ul class="bullets"><li>Our price vs. the market, item by item</li><li>Feeds offers and pricing</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 SMART SALES -->
+<section class="slide" data-title="Smart Sales">
+  <div class="inner row r2">
+    <div>
+      <p class="kick"><b>06</b>Sales intelligence</p>
+      <h2 class="h2">The owner sees the <span class="hl">whole business</span> on one screen.</h2>
+      <p class="lead">25 live pages built on the POS data. Like-for-like growth, margin, returns, discounts, stock and profit. Every number opens the invoice lines behind it.</p>
+      <div class="facts"><div class="fact"><b>~1.2M</b><span>sale lines a year</span></div><div class="fact"><b>~9,700</b><span>items tracked</span></div><div class="fact"><b>25</b><span>live pages</span></div><div class="fact"><b>1 click</b><span>Excel or weekly report</span></div></div>
+    </div>
+    <div>
+      <div class="frame" data-viewer="sales" data-page="owner"><div class="bar"><i></i><i></i><i></i><span>Grand Hyper · Smart Sales · Owner board</span></div><img src="img/owner.jpg" alt="Owner board"><span class="enter">Click to enter the system ↗</span></div>
+      <p class="cap">Real screen · demo data · click it and move between the tabs</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 DETECTION -->
+<section class="slide" data-title="Theft detection">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>07</b>Theft &amp; leakage</p>
+      <h2 class="h2">If money leaks, <span class="hl">the system notices first.</span></h2>
+      <div class="dets">
+        <div class="det"><b>Cash vs. till</b>Counted cash at shift close against the system, per cashier.</div>
+        <div class="det"><b>Returns pattern</b>Returns clustering on one cashier, item or hour.</div>
+        <div class="det"><b>Cashier discounts</b>Discount share against the branch average.</div>
+        <div class="det"><b>Odd values</b>Below-cost sales, impossible prices, missing cost.</div>
+      </div>
+      <div class="cta"><button class="btn ghost sm" data-viewer="sales" data-page="variance">Open cash &amp; stock variance →</button><button class="btn ghost sm" data-viewer="sales" data-page="review">Open the review board →</button></div>
+    </div>
+    <div class="demo glass">
+      <h3><span class="tag">Try it</span>Close a shift</h3>
+      <p class="sub">The till says what should be in the drawer. Count it.</p>
+      <div class="fgrid">
+        <div><label>Till total (system)</label><input type="text" id="shSys" value="48,250 EGP" readonly></div>
+        <div><label for="shCash">Cash counted</label><input type="number" id="shCash" value="46620"></div>
+      </div>
+      <div class="cta" style="margin-top:12px"><button class="btn sm" id="shBtn">Close shift</button></div>
+      <div class="var" id="shVar"></div>
+      <div class="kb">
+        <div class="colm" id="kb0"><h4>Needs review <span id="kc0">0</span></h4></div>
+        <div class="colm" id="kb1"><h4>Reviewed <span id="kc1">0</span></h4></div>
+        <div class="colm" id="kb2"><h4>Closed <span id="kc2">0</span></h4></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 BASKET -->
+<section class="slide" data-title="What sells with what">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>08</b>Basket actions</p>
+      <h2 class="h2">Sales grow because <span class="hl">the system says what to do.</span></h2>
+      <p class="lead">It reads which items leave the store together and turns it into shelf, offer and order actions. Tap an item.</p>
+      <div class="bact" id="bact">Tap a product to see what sells with it, and what to do about it.</div>
+      <div class="cta"><button class="btn ghost sm" data-viewer="sales" data-page="basket">Open the real basket page →</button></div>
+    </div>
+    <div class="bgraph"><svg id="bsvg" viewBox="0 0 600 480" aria-label="Products bought together"></svg></div>
+  </div>
+</section>
+
+<!-- 10 BRIEF + ZAKI -->
+<section class="slide" data-title="Daily brief and Zaki">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>09</b>Daily brief · Zaki</p>
+      <h2 class="h2">Management doesn't search. <span class="hl">The news comes to them.</span></h2>
+      <p class="lead">Every day at 12:00 the system writes a short brief with only the exceptions. Zaki, the smart advisor, turns the numbers into decisions using rules written with the owner. The data never leaves the company's server.</p>
+      <div class="cta"><button class="btn sm" id="briefBtn">Send today's brief</button><button class="btn ghost sm" data-viewer="sales" data-page="zaki">Open Zaki →</button></div>
+    </div>
+    <div class="phone"><div class="scr2" id="briefScr"><div class="clock" id="bClock">11:59</div><div class="date">Daily brief · every day at 12:00</div><div id="bList"></div></div></div>
+  </div>
+</section>
+
+<!-- 11 SIMSIM -->
+<section class="slide" data-title="Simsim">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>10</b>Simsim · Samanta</p>
+      <h2 class="h2">A system that <span class="hl">explains itself.</span></h2>
+      <p class="lead">Simsim is a friendly chef inside Samanta's system. Rest on any number and he explains how it is counted, step by step, then opens the exact records behind it. New staff learn without training sessions, and HR stops answering "why is my number this?".</p>
+      <div class="cta"><button class="btn ghost sm" data-viewer="samanta" data-page="home">Open Samanta's home →</button></div>
+    </div>
+    <div class="demo" style="background:#fffbf6;border-radius:20px;padding:18px;color:#2a2a2a">
+      <h3 style="color:#4a0b0f"><span class="tag">Try it</span>Rest on a number</h3>
+      <p class="sub" style="color:#8a7d6b">Like the real home screen · demo figures</p>
+      <div class="kpis">
+        <div class="kpi" data-k="0"><span>Present today</span><b>64</b></div>
+        <div class="kpi" data-k="1"><span>Late</span><b>5</b></div>
+        <div class="kpi" data-k="2"><span>Leave balance</span><b>14.5</b></div>
+      </div>
+      <div class="bubble" id="simsim"><div class="chef">👨‍🍳</div><div><b>Simsim</b><br>Rest on any figure and I'll tell you how it is counted.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 SAMANTA -->
+<section class="slide" data-title="Samanta manufacturing">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>11</b>Samanta · food manufacturing</p>
+      <h2 class="h2">Not just HR. <span class="hl">A factory, a fleet and a sales force.</span></h2>
+      <ul class="bullets">
+        <li>Production in tons across three factories, with bills of materials</li>
+        <li>Quality spec of 43 checks: defects, sizes, moisture, frying conditions</li>
+        <li>Batch checks, first-expiry-first-out, barcode traceability</li>
+        <li>Sales reps: GPS-verified visits, targets, commissions, credit limits</li>
+        <li>Fleet tracking: routes, stops and alerts</li>
+      </ul>
+      <div class="cta"><a class="btn gold sm" href="https://samantaeg.com/" target="_blank" rel="noopener">Open Samanta's website ↗</a><a class="btn ghost sm" href="https://careers.samantaeg.com/" target="_blank" rel="noopener">Samanta careers ↗</a><button class="btn ghost sm" data-viewer="samanta" data-page="quality">Enter Samanta's ERP →</button></div>
+    </div>
+    <div class="demo glass">
+      <h3><span class="tag">Try it</span>Check a batch of fries</h3>
+      <p class="sub">Limits as set in the quality spec (example values)</p>
+      <div class="fgrid">
+        <div><label for="qM">Moisture %</label><input type="number" id="qM" value="68" step="0.5"></div>
+        <div><label for="qD">Major defects %</label><input type="number" id="qD" value="2" step="0.5"></div>
+        <div><label for="qL">Strip length (cm)</label><input type="number" id="qL" value="6.5" step="0.1"></div>
+        <div><label for="qC">Fry colour (1–5)</label><input type="number" id="qC" value="2" min="1" max="5"></div>
+      </div>
+      <div class="cta" style="margin-top:12px"><button class="btn sm" id="qBtn">Run batch check</button></div>
+      <div id="qOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ACCOUNTING -->
+<section class="slide" data-title="Community accounting">
+  <div class="inner row r2b">
+    <div>
+      <p class="kick"><b>12</b>Accounting · Al-Yusr</p>
+      <h2 class="h2">Enterprise-grade accounting, <span class="hl">on Community.</span></h2>
+      <p class="lead">Odoo's full accounting comes with Enterprise, licensed per user every year. We built our own on Community, so more clients can afford it and we can roll it out widely.</p>
+      <div class="acc">
+        <div class="col ent"><h3>Odoo Enterprise <small>per-user yearly licence</small></h3><ul><li>Full accounting menus and reports</li><li>Cost grows with every user</li><li>Paid again every year</li></ul></div>
+        <div class="col ours"><h3>Ours on Community <small>no per-user licence</small></h3><ul><li>Balance sheet, P&amp;L, trial balance, ledgers</li><li>Egyptian VAT (form 10) and withholding (form 41)</li><li>Group chart of accounts, bank details</li><li>Accountants locked to their fiscal years</li></ul></div>
+      </div>
+    </div>
+    <div class="demo glass">
+      <h3><span class="tag">Try it</span>Post an invoice, watch form 10 update</h3>
+      <p class="sub">Egyptian VAT at 14%</p>
+      <div class="fgrid"><div><label for="invAmt">Invoice amount (before VAT)</label><input type="number" id="invAmt" value="120000"></div><div><label for="invType">Type</label><select id="invType"><option value="s">Customer invoice</option><option value="p">Vendor bill</option></select></div></div>
+      <div class="cta" style="margin-top:12px"><button class="btn sm" id="invBtn">Post</button><button class="btn ghost sm" data-viewer="yusr" data-page="form10">Open the real form 10 →</button></div>
+      <div class="f10" id="f10"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 SECURITY -->
+<section class="slide" data-title="Security">
+  <div class="inner">
+    <p class="kick"><b>13</b>Security &amp; control</p>
+    <h2 class="h2">Built for a group where <span class="hl">not everyone sees everything.</span></h2>
+    <div class="secg">
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Role-based by design</h3><p>Marketing sees sales, never cost or margin. Hidden data is removed on the server, not just hidden on screen.</p></div>
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Read-only to the POS</h3><p>The sales agent reads the tills and can never change a transaction.</p></div>
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/><circle cx="12" cy="12" r="9"/></svg>Data stays home</h3><p>Zaki runs on the company's own server. No sales data goes to outside AI services.</p></div>
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 16l3-9 3 6 2-3 2 6"/></svg>Every step signed</h3><p>Reviews, approvals and payroll changes record who did what, and when.</p></div>
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>Scanned on every change</h3><p>Security scans (Semgrep, pip-audit, gitleaks) and thousands of tests run before anything ships.</p></div>
+      <div><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg>Companies kept apart</h3><p>Each company keeps its own data, users and books inside one platform.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 WEBSITES -->
+<section class="slide" data-title="Websites">
+  <div class="inner">
+    <p class="kick"><b>14</b>Websites &amp; portals</p>
+    <h2 class="h2">A website for every company, <span class="hl">wired to the same back office.</span></h2>
+    <div class="webs">
+      <a class="web" href="https://granour.com/ar/" target="_blank" rel="noopener"><div class="im"><img src="img/granour.jpg" alt="Granour website"></div><div class="tx"><b>Granour Trading</b><small>granour.com ↗</small></div></a>
+      <a class="web" href="https://samantaeg.com/" target="_blank" rel="noopener"><div class="im" style="display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#6b1116,#2a0709)"><img src="brand/samanta-dark.svg" alt="Samanta" style="width:55%;height:auto;object-fit:contain"></div><div class="tx"><b>Samanta</b><small>samantaeg.com ↗</small></div></a>
+      <a class="web" href="https://careers.samantaeg.com/" target="_blank" rel="noopener"><div class="im"><img src="img/samhome.jpg" alt="Samanta system"></div><div class="tx"><b>Samanta careers</b><small>careers.samantaeg.com ↗ · apply online</small></div></a>
+    </div>
+    <div class="links">
+      <a class="lk" href="https://erp.samantaeg.com" target="_blank" rel="noopener">Samanta ERP<small>erp.samantaeg.com</small></a>
+      <a class="lk" href="https://operation.ar-corporates.com/" target="_blank" rel="noopener">Operation · group HR<small>operation.ar-corporates.com</small></a>
+      <a class="lk" href="https://alyusr-group.ar-corporates.com/web/login" target="_blank" rel="noopener">Al-Yusr accounting<small>alyusr-group.ar-corporates.com</small></a>
+      <a class="lk" href="https://hr.grandhyper.shop/" target="_blank" rel="noopener">Grand Hyper HR<small>hr.grandhyper.shop</small></a>
+    </div>
+  </div>
+</section>
+
+<!-- 16 COMPARE -->
+<section class="slide" data-title="Plain Odoo vs ours">
+  <div class="inner">
+    <p class="kick"><b>15</b>Plain Odoo vs. ours</p>
+    <h2 class="h2">Same foundation. <span class="hl">A different system on top.</span></h2>
+    <div class="cmp">
+      <div class="r"><div>Area</div><div>Plain Odoo</div><div>What we built</div></div>
+      <div class="r"><div>Attendance</div><div>Manual or CSV import</div><div>Live fingerprint agent, branch rules, review queue</div></div>
+      <div class="r"><div>Payroll</div><div>Generic</div><div>Egyptian law, insurance, penalties, loans; closes from punches</div></div>
+      <div class="r"><div>Sales</div><div>Standard reports</div><div>25-page Smart Sales from the POS, drill to the line</div></div>
+      <div class="r"><div>Loss &amp; theft</div><div>Not covered</div><div>Cash, returns, discount and odd-value detectors, signed board</div></div>
+      <div class="r"><div>Advice</div><div>Not covered</div><div>Zaki, basket placement, reorder, forecast, daily brief</div></div>
+      <div class="r"><div>Manufacturing</div><div>Generic units</div><div>Tons, 3 factories, 43-check quality spec, FEFO</div></div>
+      <div class="r"><div>Field &amp; fleet</div><div>Not covered</div><div>GPS visits, targets, commissions, vehicle tracking</div></div>
+      <div class="r"><div>Accounting</div><div>Full suite only in Enterprise</div><div>Full reports and Egyptian tax forms on Community</div></div>
+      <div class="r"><div>Ease of use</div><div>Standard UI</div><div>Arabic-first, Simsim and Zaki guiding every screen</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 NUMBERS -->
+<section class="slide" data-title="Engineering">
+  <div class="inner">
+    <p class="kick"><b>16</b>Engineering</p>
+    <h2 class="h2">Built like a product, <span class="hl">not a one-off project.</span></h2>
+    <div class="nums">
+      <div class="num"><b>15,000+</b><span>automated tests across the systems</span></div>
+      <div class="num"><b>31</b><span>custom modules in the two largest ERPs</span></div>
+      <div class="num"><b>94</b><span>pull requests merged, each reviewed and tested</span></div>
+      <div class="num"><b>44s</b><span>payroll confirm-all, down from ~15 min</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 CLOSE -->
+<section class="slide" data-title="Next">
+  <div class="inner" style="text-align:center">
+    <img src="brand/logo-white.svg" alt="" style="height:110px;width:auto;margin:0 auto 28px">
+    <h2 class="h1" style="max-width:1000px;margin:0 auto">Proven inside the group.<br><span class="hl">Ready for the market.</span></h2>
+    <p class="lead" style="margin:22px auto 0">HR &amp; payroll for Egyptian companies, Smart Sales for retail, and Community accounting at a price mid-size companies can say yes to.</p>
+    <div class="cta" style="justify-content:center"><button class="btn" data-go="0">Back to the start</button></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar">
+  <button class="ib" id="prevBtn" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="count" id="count"><b>1</b> / 18</div>
+  <div class="dots" id="dots"></div>
+  <div class="title-now" id="titleNow"></div>
+  <button class="ib" id="nextBtn" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+</nav>
+<div class="hint"><kbd>←</kbd><kbd>→</kbd> move · <kbd>F</kbd> full screen</div>
+<div class="prog" id="prog"></div>
+
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="System viewer">
+  <div class="vwin">
+    <div class="vtop">
+      <div class="dots3"><i id="vClose2" title="Close"></i><i></i><i></i></div>
+      <div class="vurl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="vUrl"></span></div>
+      <a class="btn ghost sm vopen" id="vOpen" href="#" target="_blank" rel="noopener" style="display:none">↗ <span>Open in new tab</span></a>
+      <button class="ib" id="vClose" aria-label="Close system viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="vbody">
+      <div class="vside" id="vSide"></div>
+      <div class="vstage" id="vStage"><div class="vimg" id="vImg"><img id="vPic" alt=""></div><div class="vfoot"><span id="vFoot"></span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- deck ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+let cur=0;
+slides.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Slide '+(i+1)+': '+s.dataset.title);b.onclick=()=>go(i);dots.appendChild(b)});
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('past',k<i)});
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  cur=i;
+  document.getElementById('count').innerHTML='<b>'+(i+1)+'</b> / '+slides.length;
+  document.getElementById('titleNow').textContent=slides[i].dataset.title;
+  document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+  slides[i].scrollTop=0;
+}
+document.getElementById('prevBtn').onclick=()=>go(cur-1);
+document.getElementById('nextBtn').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;go(v==='next'?cur+1:+v)});
+addEventListener('keydown',e=>{
+  if(viewerOpen){if(e.key==='Escape')closeViewer();if(e.key==='ArrowRight'||e.key==='ArrowLeft')stepViewer(e.key==='ArrowRight'?1:-1);return}
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='f'||e.key==='F')fs();
+});
+let tx=null,ty=null;
+addEventListener('touchstart',e=>{if(viewerOpen)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null},{passive:true});
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+document.getElementById('fsBtn').onclick=fs;
+const start=parseInt((location.hash||'#1').slice(1),10);go(isNaN(start)?0:start-1);
+
+/* ---------- globe (the group's login world) ---------- */
+(function(){
+  const canvas=document.getElementById('globe');const ctx=canvas.getContext('2d');
+  const rad=Math.PI/180,CAIRO=[30.04,31.24];
+  const DEST=[[24.71,46.68],[25.2,55.27],[51.5,-0.12],[48.86,2.35],[55.75,37.6],[41.0,28.98],[6.5,3.4],[-1.29,36.82],[-26.2,28.05],[19.07,72.88],[39.9,116.4],[1.35,103.8],[40.7,-74.0],[-23.55,-46.63],[35.68,139.7]];
+  const N=48,LAND='166,212,138',LINE='226,247,212';
+  const ease=t=>1-Math.pow(1-t,3),cl=x=>x<0?0:x>1?1:x;
+  const vec=(la,lo)=>{la*=rad;lo*=rad;return[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)]};
+  const slerp=(a,b,t)=>{const d=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))),s=Math.sin(d),k0=Math.sin((1-t)*d)/s,k1=Math.sin(t*d)/s;return[a[0]*k0+b[0]*k1,a[1]*k0+b[1]*k1,a[2]*k0+b[2]*k1]};
+  const home=vec(...CAIRO);
+  const arcs=DEST.map(d=>{const to=vec(...d),ang=Math.acos(home[0]*to[0]+home[1]*to[1]+home[2]*to[2]),h=.06+.3*ang/Math.PI,p=[];for(let k=0;k<=N;k++){const t=k/N,q=slerp(home,to,t),l=1+h*Math.sin(Math.PI*t);p.push([q[0]*l,q[1]*l,q[2]*l])}return p});
+  let land=null,size=0,t0=performance.now(),raf=0,last=0;
+  function resize(){const r=canvas.getBoundingClientRect();const s=Math.round(r.width);if(!s)return;const dpr=Math.min(devicePixelRatio||1,2);size=s;canvas.width=canvas.height=Math.round(s*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  function draw(now){
+    if(!size)resize();if(!size)return;
+    const t=reduce?30:(now-t0)/1000,S=size,R=S*.46,cx=S/2,cy=S/2,base=S/520;
+    const c=(CAIRO[1]-360*(1-ease(cl(t/2.2)))+(t>2.2?16*Math.sin((t-2.2)/6):0))*rad,tl=22*rad,cc=Math.cos(c),sc=Math.sin(c),ct=Math.cos(tl),st=Math.sin(tl);
+    const rot=p=>{const x=p[0]*cc-p[2]*sc,z=p[0]*sc+p[2]*cc;return[x,p[1]*ct-z*st,p[1]*st+z*ct]};
+    ctx.clearRect(0,0,S,S);ctx.globalAlpha=ease(cl(t/.7));
+    const g=ctx.createRadialGradient(cx-R*.3,cy-R*.35,R*.1,cx,cy,R*1.3);g.addColorStop(0,'rgba('+LAND+',.16)');g.addColorStop(.78,'rgba('+LAND+',.03)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.3,0,7);ctx.fill();
+    ctx.strokeStyle='rgba('+LAND+',.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
+    const fade=ctx.globalAlpha;ctx.fillStyle='rgb('+LAND+')';
+    for(let i=0;i<land.length;i+=3){const x=land[i]*cc-land[i+2]*sc,z=land[i]*sc+land[i+2]*cc,z2=land[i+1]*st+z*ct;if(z2<0)continue;const y=land[i+1]*ct-z*st,dep=.3+.7*z2,d=(1.7+1.5*dep)*base;ctx.globalAlpha=fade*dep;ctx.fillRect(cx+x*R-d/2,cy-y*R-d/2,d,d)}
+    ctx.globalAlpha=fade;
+    if(t>2.3){ctx.lineCap='round';
+      for(let a=0;a<arcs.length;a++){const b=2.3+a*.09,pr=ease(cl((t-b)/1.2)),n=Math.round(pr*N);if(n<1)continue;const pts=arcs[a].map(rot);
+        ctx.strokeStyle='rgba('+LINE+',.75)';ctx.lineWidth=1.5*base;ctx.beginPath();let pen=false;
+        for(let k=0;k<=n;k++){const p=pts[k];if(!(p[2]>0||p[0]*p[0]+p[1]*p[1]>1)){pen=false;continue}if(pen)ctx.lineTo(cx+p[0]*R,cy-p[1]*R);else{ctx.moveTo(cx+p[0]*R,cy-p[1]*R);pen=true}}
+        ctx.stroke();
+        if(pr>=1){const e=pts[N];if(e[2]>0){ctx.fillStyle='rgb('+LINE+')';ctx.beginPath();ctx.arc(cx+e[0]*R,cy-e[1]*R,1.9*base,0,7);ctx.fill()}
+          const q=pts[Math.floor(((Math.max(0,t-b-1.2)/3.4+a*.29)%1)*N)];if(q[2]>0||q[0]*q[0]+q[1]*q[1]>1){const qx=cx+q[0]*R,qy=cy-q[1]*R;ctx.fillStyle='rgba('+LINE+',.25)';ctx.beginPath();ctx.arc(qx,qy,5*base,0,7);ctx.fill();ctx.fillStyle='rgb('+LINE+')';ctx.beginPath();ctx.arc(qx,qy,2.2*base,0,7);ctx.fill()}}}}
+    if(t>1.8){const e=rot(home);if(e[2]>0){const ex=cx+e[0]*R,ey=cy-e[1]*R,k3=ease(cl((t-1.8)/.5)),pu=((t-1.8)%2.2)/2.2;
+      ctx.strokeStyle='rgba('+LINE+','+(.65*(1-pu)).toFixed(2)+')';ctx.lineWidth=1.6*base;ctx.beginPath();ctx.arc(ex,ey,(6+24*pu)*base,0,7);ctx.stroke();
+      ctx.fillStyle='#c8efad';ctx.beginPath();ctx.arc(ex,ey,5*base*k3,0,7);ctx.fill();ctx.fillStyle='#12150f';ctx.beginPath();ctx.arc(ex,ey,2*base*k3,0,7);ctx.fill();
+      ctx.globalAlpha=k3;ctx.font='700 '+Math.max(13,13*S/520).toFixed(1)+'px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(15,19,13,.85)';ctx.strokeText('Egypt',ex,ey-13*base);ctx.fillStyle='#e9f5df';ctx.fillText('Egypt',ex,ey-13*base)}}
+    ctx.globalAlpha=1;
+  }
+  function loop(now){raf=0;if(document.hidden||!slides[0].classList.contains('on')){raf=setTimeout(()=>requestAnimationFrame(loop),400);return}
+    const settled=(now-t0)/1000>4.5;if(!settled||now-last>=40){last=now;draw(now)}raf=requestAnimationFrame(loop)}
+  addEventListener('resize',()=>{size=0;resize();if(land)draw(performance.now())});
+  fetch('brand/land.json').then(r=>r.json()).then(pts=>{land=new Float32Array(pts.length/2*3);for(let i=0,j=0;i<pts.length;i+=2,j+=3){const v=vec(pts[i],pts[i+1]);land[j]=v[0];land[j+1]=v[1];land[j+2]=v[2]}
+    resize();t0=performance.now();if(reduce)draw(performance.now());else requestAnimationFrame(loop)}).catch(()=>{});
+})();
+
+/* ---------- company info ---------- */
+document.addEventListener('click',e=>{const p=e.target.closest('[data-info]');if(!p)return;go(1)});
+
+/* ---------- flow ---------- */
+(function(){
+  const notes={fp:'<b>Fingerprint devices</b> → our agent pulls every 15 min → attendance → <b>payroll</b> and the <b>daily brief</b>.',
+    pos:'<b>True5 tills</b> → read-only mirror → Smart Sales → <b>detection alerts</b> and <b>Zaki\'s actions</b>.',
+    mkt:'<b>Market prices</b> from 5 retailers → matched to our items → <b>Zaki\'s</b> pricing and offer advice.',
+    core:'<b>Odoo + our modules</b>: rules, approvals and an audit trail on everything that comes in.',
+    brief:'The <b>daily brief</b> pulls from attendance and sales: only what changed today.',
+    det:'<b>Detection alerts</b> come from the till data: cash, returns, discounts, odd values.',
+    zaki:'<b>Zaki</b> reads sales, stock and market prices, and says what to reorder, offer or move.',
+    pay:'<b>Payroll</b> is built from real punches: lateness, absence, overtime, then pay.'};
+  const paths={fp:['fp','pay','brief'],pos:['pos','det','zaki'],mkt:['mkt','zaki'],core:['fp','pos','mkt','brief','det','zaki','pay'],brief:['fp','pos','brief'],det:['pos','det'],zaki:['pos','mkt','zaki'],pay:['fp','pay']};
+  const svg=document.getElementById('flowsvg');
+  svg.querySelectorAll('.fnode').forEach(n=>n.addEventListener('click',()=>{const k=n.dataset.k,lit=paths[k];
+    svg.querySelectorAll('.wire').forEach(w=>w.classList.toggle('lit',lit.includes(w.dataset.k)));
+    svg.querySelectorAll('.fnode').forEach(m=>m.classList.toggle('lit',lit.includes(m.dataset.k)||m.dataset.k==='core'||m===n));
+    document.getElementById('flownote').innerHTML=notes[k]}));
+})();
+
+/* ---------- fingerprint demo ---------- */
+(function(){
+  const pad=document.getElementById('fpPad'),time=document.getElementById('fpTime'),emp=document.getElementById('fpEmp');
+  const clock=document.getElementById('fpClock'),msg=document.getElementById('fpMsg'),rows=document.getElementById('fpRows');
+  const steps=[...document.querySelectorAll('.pipe span')];let lateTotal=0,busy=false;
+  time.addEventListener('input',()=>clock.textContent=time.value||'--:--');
+  function scan(){if(busy)return;busy=true;const [code]=emp.value.split('|');const tv=time.value||'08:52';
+    pad.classList.add('scan');msg.textContent='Scanning…';steps.forEach(s=>s.classList.remove('lit'));
+    setTimeout(()=>{msg.textContent='✓ Verified #'+code},900);
+    steps.forEach((s,i)=>setTimeout(()=>s.classList.add('lit'),900+i*380));
+    setTimeout(()=>{const [h,m]=tv.split(':').map(Number),mins=h*60+m-540;let st='<span class="st ok">On time</span>';
+      if(mins>15){st='<span class="st late">Late '+mins+' min</span>';lateTotal+=mins}
+      else if(mins>0){st='<span class="st ok">Grace '+mins+' min</span>'}
+      const tr=document.createElement('tr');tr.className='new';tr.innerHTML='<td>#'+code+'</td><td>'+tv+'</td><td>'+st+'</td>';rows.prepend(tr);
+      while(rows.children.length>4)rows.lastChild.remove();
+      document.getElementById('fpLate').textContent=lateTotal+' min';
+      document.getElementById('fpDed').textContent=lateTotal?('deduction per policy · traced to '+rows.children.length+' punches'):'no deduction';
+      pad.classList.remove('scan');msg.textContent='Place finger';busy=false},900+steps.length*380);
+  }
+  pad.addEventListener('click',scan);pad.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();scan()}});
+})();
+
+/* ---------- shift close + review board ---------- */
+(function(){
+  const sys=48250,btn=document.getElementById('shBtn'),out=document.getElementById('shVar');let n=0;
+  const cols=[0,1,2].map(i=>document.getElementById('kb'+i));
+  const roles=['Branch manager','Internal audit','Finance'];
+  function counts(){cols.forEach((c,i)=>document.getElementById('kc'+i).textContent=c.querySelectorAll('.card').length)}
+  function stamp(){const d=new Date();return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+  function addCard(gap){n++;const c=document.createElement('div');c.className='card';
+    c.innerHTML='<b>Cash short '+gap.toLocaleString('en-US')+' EGP</b>Branch 03 · Evening shift · Cashier #1024<div class="meta">Flagged by system · '+stamp()+'</div><button>Mark reviewed</button>';
+    c.querySelector('button').onclick=function step(){const col=+c.parentElement.id.slice(2);if(col>=2)return;
+      const who=roles[col];cols[col+1].appendChild(c);c.querySelector('.meta').insertAdjacentHTML('beforeend','<br>'+(col?'Closed':'Reviewed')+' by '+who+' · '+stamp());
+      const b=c.querySelector('button');if(col+1>=2)b.remove();else b.textContent='Close';counts()};
+    cols[0].appendChild(c);counts()}
+  btn.onclick=()=>{const cash=+document.getElementById('shCash').value||0,gap=sys-cash;out.className='var show '+(Math.abs(gap)>50?'bad':'ok');
+    if(gap>50){out.innerHTML='Shortage of <b>'+gap.toLocaleString('en-US')+' EGP</b>. Sent to the review board with branch, shift and cashier.';addCard(gap)}
+    else if(gap<-50){out.innerHTML='Surplus of <b>'+(-gap).toLocaleString('en-US')+' EGP</b>. Also flagged: a surplus can hide a missed sale.';out.className='var show bad';addCard(gap)}
+    else out.innerHTML='Drawer matches the till. Shift closed clean.'};
+})();
+
+/* ---------- basket ---------- */
+(function(){
+  const svg=document.getElementById('bsvg');
+  const N=[['Pasta',300,240,40,'#e2c58a'],['Tomato sauce',140,120,28,'#e0675e'],['Cheese',460,110,26,'#f0d58a'],['Cooking oil',130,370,28,'#a6d48a'],['Frozen fries',470,370,32,'#70a654'],['Ketchup',560,240,22,'#e69a8f'],['Rice',40,245,22,'#c9a55c'],['Bread',300,440,22,'#d8c39a'],['Soft drinks',300,40,24,'#8fc7d8']];
+  const E=[[0,1,5],[0,2,4],[4,3,4],[4,5,4],[0,6,2],[3,6,3],[4,8,3],[0,8,2],[1,7,2],[2,7,2],[4,7,2]];
+  const act={0:'<b>Pasta</b> sells most with tomato sauce and cheese. <b>Place</b> sauces at the pasta aisle end; <b>bundle</b> pasta + sauce; when sauce runs low, pasta slows too, so <b>reorder both</b>.',
+    1:'<b>Tomato sauce</b> rides on pasta and bread. Put it where pasta is, not with canned goods.',
+    2:'<b>Cheese</b> goes with pasta and bread. A pasta-night offer lifts all three.',
+    3:'<b>Cooking oil</b> pairs with fries and rice. Place oil next to the frozen section.',
+    4:'<b>Frozen fries</b> pull oil, ketchup and soft drinks. A <b>fries + ketchup</b> offer is backed by real baskets.',
+    5:'<b>Ketchup</b> follows fries. Keep it in reach of the freezers.',
+    6:'<b>Rice</b> pairs with oil and pasta: a staples shelf works better than spreading them.',
+    7:'<b>Bread</b> joins sauce, cheese and fries: a breakfast/dinner corner.',
+    8:'<b>Soft drinks</b> join fries and pasta: chillers near the freezers sell more.'};
+  let g='';E.forEach(([a,b,w])=>{g+=`<line class="edge" data-a="${a}" data-b="${b}" x1="${N[a][1]}" y1="${N[a][2]}" x2="${N[b][1]}" y2="${N[b][2]}" stroke="rgba(166,212,138,.28)" stroke-width="${w}" stroke-linecap="round"/>`});
+  N.forEach(([t,x,y,r,c],i)=>{g+=`<g class="bn" data-i="${i}" tabindex="0" role="button" aria-label="${t}"><circle cx="${x}" cy="${y}" r="${r+12}" fill="${c}" opacity=".1"/><circle class="c" cx="${x}" cy="${y}" r="${r}" fill="#121a10" stroke="${c}" stroke-width="2.5"/><text x="${x}" y="${y+r+20}" fill="#eef1ea" font-size="15" font-family="Inter" text-anchor="middle" font-weight="600">${t}</text></g>`});
+  g+='<text x="300" y="478" fill="#6f7868" font-size="12" text-anchor="middle">Example items · thicker line = bought together more often</text>';
+  svg.innerHTML=g;
+  function pick(i){svg.querySelectorAll('.edge').forEach(e=>{const on=+e.dataset.a===i||+e.dataset.b===i;e.setAttribute('stroke',on?'#a6d48a':'rgba(166,212,138,.12)')});
+    svg.querySelectorAll('.bn').forEach(b=>{const j=+b.dataset.i,link=j===i||E.some(([a,c])=>(a===i&&c===j)||(c===i&&a===j));b.style.opacity=link?1:.35});
+    document.getElementById('bact').innerHTML=act[i]}
+  svg.querySelectorAll('.bn').forEach(b=>{b.addEventListener('click',()=>pick(+b.dataset.i));b.addEventListener('keydown',e=>{if(e.key==='Enter')pick(+b.dataset.i)})});
+})();
+
+/* ---------- daily brief ---------- */
+(function(){
+  const items=[['Attendance','Punches at Branch 05 fell below 60% of a normal day. Device or attendance problem?'],
+    ['Attendance','An employee scanned at a branch they don\'t belong to.'],
+    ['Devices','A fingerprint terminal has been silent for 24 hours.'],
+    ['Sales','Sales +6.6% vs. the same days last month; returns steady at 1.8%.'],
+    ['Zaki','Item × branch sells ~1,865 a day after its offer: order the full quantity.']];
+  const list=document.getElementById('bList'),clk=document.getElementById('bClock');
+  document.getElementById('briefBtn').onclick=()=>{list.innerHTML='';clk.textContent='12:00';
+    items.forEach((it,i)=>setTimeout(()=>{const d=document.createElement('div');d.className='note';d.innerHTML='<div class="t"><b>'+it[0]+'</b><span>now</span></div>'+it[1];list.appendChild(d)},300+i*450))};
+})();
+
+/* ---------- simsim ---------- */
+(function(){
+  const say=[['Present today','<ol><li>Everyone with a punch today on a working day</li><li>Minus those on approved leave or mission</li><li>Counted per branch, then added up</li></ol>Want the 64 names? I\'ll open them.'],
+    ['Late','<ol><li>First punch after the shift start + 15 min grace</li><li>Only working days, not leave or mission</li><li>Each one links to the punch that caused it</li></ol>5 people today. Shall I open them?'],
+    ['Leave balance','<ol><li>Annual entitlement by law and years of service</li><li>Plus carried-over days, minus approved leave</li><li>Adjustments signed by HR</li></ol>Your 14.5 days, line by line.']];
+  const b=document.getElementById('simsim');
+  document.querySelectorAll('.kpi').forEach(k=>{const f=()=>{document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('on'));k.classList.add('on');const s=say[+k.dataset.k];
+    b.innerHTML='<div class="chef">👨‍🍳</div><div><b>'+s[0]+': how it\'s counted</b>'+s[1]+'</div>'};k.addEventListener('mouseenter',f);k.addEventListener('click',f)});
+})();
+
+/* ---------- quality ---------- */
+(function(){
+  document.getElementById('qBtn').onclick=()=>{const v=id=>+document.getElementById(id).value;
+    const chk=[['Moisture',v('qM'),'≤ 70 %',x=>x<=70],['Major defects',v('qD'),'≤ 3 %',x=>x<=3],['Strip length',v('qL'),'≥ 6 cm',x=>x>=6],['Fry colour',v('qC'),'≤ 3',x=>x<=3]];
+    const ok=chk.every(c=>c[3](c[1]));
+    document.getElementById('qOut').innerHTML='<div class="qres glass" style="margin-top:12px">'+chk.map(c=>'<div class="qrow"><span>'+c[0]+' <span style="color:var(--dim)">('+c[2]+')</span></span><span class="st '+(c[3](c[1])?'ok':'bad')+'">'+c[1]+'</span></div>').join('')+
+      '<div style="margin-top:10px;font-weight:700;color:'+(ok?'var(--ok)':'var(--red)')+'">'+(ok?'✓ Batch released · enters stock first-expiry-first-out':'✕ Batch on hold · quality issue opened for the factory')+'</div></div>'};
+})();
+
+/* ---------- accounting ---------- */
+(function(){
+  let out=1574370,inp=124235;
+  const f=n=>Math.round(n).toLocaleString('en-US');
+  function render(hl){const oV=out*.14,iV=inp*.14;
+    document.getElementById('f10').innerHTML='<div class="ln"><span>Output VAT (sales) · base '+f(out)+'</span><b'+(hl==='s'?' style="color:var(--mint)"':'')+'>'+f(oV)+'</b></div><div class="ln"><span>Input VAT (purchases) · base '+f(inp)+'</span><b'+(hl==='p'?' style="color:var(--mint)"':'')+'>'+f(iV)+'</b></div><div class="ln tot"><span>VAT payable for the period</span><b>'+f(oV-iV)+' EGP</b></div>'}
+  render();
+  document.getElementById('invBtn').onclick=()=>{const a=+document.getElementById('invAmt').value||0,t=document.getElementById('invType').value;if(t==='s')out+=a;else inp+=a;render(t)};
+})();
+
+/* ---------- system viewer ---------- */
+const NAV=[[11.4,13.6,'owner'],[15,18.2,'basket'],[23.6,26.4,'profit'],[27.8,30.9,'reorder'],[32.1,38.3,'variance'],[39.6,44.7,'review'],[53.2,59.2,'market']];
+const navHot=NAV.map(([a,b,p])=>({x:a,y:0,w:b-a,h:5,to:p}));
+const zakiHot={x:92,y:86,w:6,h:10,to:'zaki'};
+const subTabs=[{x:3.7,y:22.5,w:8,h:3.6,to:'returns'},{x:13.7,y:22.5,w:10.4,h:3.6,to:'discounts'},{x:25.3,y:22.5,w:10.2,h:3.6,to:'variance'},{x:36.6,y:22.5,w:11,h:3.6,to:'forecast'}];
+const V={
+  sales:{url:'hr.grandhyper.shop/odoo/smart-sales',title:'Grand Hyper · Smart Sales',pages:[
+    ['owner','Owner board','v/gs-owner.jpg',[...navHot,zakiHot,{x:12.5,y:27.5,w:7,h:4.5,to:'zaki'}]],
+    ['zaki','Zaki · advisor','v/gs-zaki.jpg',[...navHot]],
+    ['basket','Basket','v/gs-basket.jpg',[...navHot,zakiHot]],
+    ['variance','Cash & stock variance','v/gs-variance.jpg',[...navHot,...subTabs,zakiHot,{x:4.3,y:29.5,w:12.5,h:3.6,to:'odd'}]],
+    ['odd','Odd values','v/gs-odd.jpg',[...navHot,...subTabs,zakiHot]],
+    ['returns','Cashiers & returns','v/gs-returns.jpg',[...navHot,...subTabs,zakiHot]],
+    ['discounts','Discounts & offers','v/gs-discounts.jpg',[...navHot,...subTabs,zakiHot]],
+    ['forecast','Forecast & early warning','v/gs-forecast.jpg',[...navHot,...subTabs,zakiHot]],
+    ['profit','Profit','v/gs-profit.jpg',[...navHot,zakiHot]],
+    ['receipts','Receipts','v/gs-receipts.jpg',[...navHot,zakiHot]],
+    ['reorder','Reorder','v/gs-reorder.jpg',[...navHot,zakiHot]],
+    ['market','Competitor prices','v/gs-market.jpg',[...navHot]],
+    ['review','Review board','v/gs-review.jpg',[...navHot]]]},
+  hr:{url:'hr.grandhyper.shop/odoo/attendance',title:'Grand Hyper · HR & attendance',pages:[
+    ['dash','HR dashboard','v/gh-dash.jpg',[]],
+    ['punches','Fingerprint punches','v/gh-punches.jpg',[]],
+    ['devices','Biometric devices','v/gh-devices.jpg',[]],
+    ['brief','Daily brief','v/gh-brief.jpg',[]],
+    ['analytics','Punch analytics','v/gh-analytics.jpg',[]]]},
+  samanta:{url:'erp.samantaeg.com/odoo',title:'Samanta ERP',pages:[
+    ['home','Home · Simsim','v/sm-home.jpg',[]],
+    ['dash','Today at a glance','v/sm-dash.jpg',[]],
+    ['bom','Bills of materials','v/sm-bom.jpg',[]],
+    ['quality','Quality spec','v/sm-quality.jpg',[]],
+    ['batch','Batch check','v/sm-batch.jpg',[]],
+    ['reports','HR reports','v/sm-reports.jpg',[]],
+    ['activity','System usage','v/sm-activity.jpg',[]]]},
+  yusr:{url:'alyusr-group.ar-corporates.com/odoo/accounting',title:'Al-Yusr Group · Accounting',pages:[
+    ['coa','Chart of accounts','v/ay-coa.jpg',[]],
+    ['tb','Trial balance','v/ay-tb.jpg',[]],
+    ['form10','VAT return · form 10','v/ay-form10.jpg',[]],
+    ['bs','Balance sheet','v/ay-bs.jpg',[]],
+    ['inv','Invoices','v/ay-inv.jpg',[]]]}
+};
+const vw=document.getElementById('viewer'),vSide=document.getElementById('vSide'),vStage=document.getElementById('vStage');let vImg=document.getElementById('vImg'),vPic=document.getElementById('vPic');
+let viewerOpen=false,vSys=null,vIdx=0,lastFocus=null;
+function openViewer(sys,page){const S=V[sys];if(!S)return;vSys=sys;lastFocus=document.activeElement;
+  vSide.innerHTML='<h5>'+S.title+'</h5>'+S.pages.map((p,i)=>'<button data-i="'+i+'">'+p[1]+'</button>').join('');
+  vSide.querySelectorAll('button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  vw.classList.add('open');viewerOpen=true;vIdx=-1;const i=Math.max(0,S.pages.findIndex(p=>p[0]===page||p[2]===page));show(i,true);document.getElementById('vClose').focus()}
+function show(i,first){const S=V[vSys];const dir=i>vIdx?'flipR':'flipL';i=(i+S.pages.length)%S.pages.length;vIdx=i;const p=S.pages[i];
+  if(S.site){vStage.classList.add('site');vStage.innerHTML='<iframe class="vframe" src="'+p[2]+'" title="'+p[1]+'" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="vfoot" style="position:absolute;left:0;right:0;bottom:0"><span>Live website · if it stays blank, the site blocks embedding: use <b>Open in new tab</b></span></div>';
+    vSide.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));document.getElementById('vUrl').textContent=p[2].replace(/^https?:\/\//,'');
+    const o=document.getElementById('vOpen');o.href=p[2];o.style.display='';return}
+  document.getElementById('vOpen').style.display='none';
+  if(vStage.classList.contains('site')){vStage.classList.remove('site');vStage.innerHTML='<div class="vimg" id="vImg"><img id="vPic" alt=""></div><div class="vfoot"><span id="vFoot"></span></div>';vImg=document.getElementById('vImg');vPic=document.getElementById('vPic')}
+  if(!first&&!reduce){vImg.classList.remove('flipL','flipR');void vImg.offsetWidth;vImg.classList.add(dir)}
+  vImg.classList.add('fade');const im=new Image();im.onload=()=>{vPic.src=p[2];vPic.alt=p[1];vImg.classList.remove('fade')};im.src=p[2];
+  vImg.querySelectorAll('.hot').forEach(h=>h.remove());
+  p[3].forEach(h=>{const tgt=S.pages.findIndex(q=>q[0]===h.to);if(tgt<0||tgt===i)return;const d=document.createElement('div');d.className='hot';d.title='Open '+S.pages[tgt][1];
+    Object.assign(d.style,{left:h.x+'%',top:h.y+'%',width:h.w+'%',height:h.h+'%'});d.onclick=()=>show(tgt);vImg.appendChild(d)});
+  vSide.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  document.getElementById('vUrl').textContent=S.url+'/'+p[0];
+  const hasHot=p[3].length>0;
+  document.getElementById('vFoot').innerHTML=hasHot?'Click the tabs <b>inside the screen</b>, or use the menu · <b>←</b> <b>→</b>':'Use the menu or <b>←</b> <b>→</b> to move · real screen, demo data';
+  vStage.scrollTop=0;
+  if(hasHot){vStage.classList.remove('reveal');void vStage.offsetWidth;vStage.classList.add('reveal')}}
+function stepViewer(d){show(vIdx+d)}
+if(!reduce&&matchMedia('(hover:hover)').matches){vStage.addEventListener('mousemove',e=>{if(!vImg||vStage.classList.contains('site'))return;const r=vStage.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;vImg.style.transform='rotateY('+(px*5).toFixed(2)+'deg) rotateX('+(-py*4).toFixed(2)+'deg)'});vStage.addEventListener('mouseleave',()=>{if(vImg)vImg.style.transform=''})}
+function closeViewer(){vw.classList.remove('open');viewerOpen=false;const fr=vStage.querySelector('iframe');if(fr)fr.src='about:blank';if(lastFocus)lastFocus.focus()}
+document.getElementById('vClose').onclick=closeViewer;document.getElementById('vClose2').onclick=closeViewer;
+vw.addEventListener('click',e=>{if(e.target===vw)closeViewer()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-viewer]');if(!t)return;e.preventDefault();openViewer(t.dataset.viewer,t.dataset.page)});
+})();
+</script>
+</body>
+</html>
