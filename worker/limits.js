@@ -52,7 +52,37 @@ async function hmac(secret, text) {
   return hex(await crypto.subtle.sign('HMAC', await keys.get(secret), new TextEncoder().encode(text))).slice(0, 32);
 }
 const salt = (env) => env.RATE_SALT || 'local-development-only';
-export const visitorId = (env, ip, now) => hmac(salt(env), `visitor|${day(now)}|${ip}`);
+export const visitorId = (env, ip, now) => hmac(salt(env), `visitor|${day(now)}|${ipKey(ip)}`);
+// an IPv6 visitor is keyed on the /64 network: one connection holds a whole /64, so rotating addresses is not a new visitor
+export function ipKey(ip) {
+  const s = String(ip || '');
+  if (!s.includes(':')) return s;
+  const [head, tail = ''] = s.toLowerCase().split('::');
+  const a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const full = s.includes('::') ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a;
+  return full.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+// a visitor's body read up to max bytes, counted as it streams: a chunked body has no Content-Length to trust.
+// Returns the bytes, or null when the body is too large.
+export async function readCapped(request, max) {
+  if (Number(request.headers.get('content-length') || 0) > max) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader(), parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { reader.cancel().catch(() => {}); return null; }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.byteLength; }
+  return out;
+}
+export const parseJson = (bytes) => JSON.parse(new TextDecoder().decode(bytes));
+
 // a contact (mobile or email) as a keyed hash, for spotting the same request twice without keeping a second copy of it
 export const contactId = (env, contact) => hmac(salt(env), `contact|${contact}`);
 
@@ -66,14 +96,18 @@ const STATE = 'SELECT name, until, kind, fails FROM provider_state WHERE until >
 // adds one to each counter, reads which providers are resting, and says which brake (if any) the request hits.
 // checks: [[key, ttlMs, limit, name]]. Every request counts, refused ones too, so retrying in a loop does not help.
 // The batch runs as one transaction in D1.
+// The site-wide budgets ("...-budget") count only requests that passed the visitor's own brakes: one address looping
+// refused requests must not use up the day for everyone (security review, 4 December 2026).
 export async function take(env, checks, now) {
   const started = Date.now();
-  const res = await env.DB.batch([
-    ...checks.map(([k, ttl]) => env.DB.prepare(UPSERT).bind(k, now + ttl)),
-    env.DB.prepare(STATE).bind(now),
-  ]);
-  const over = checks.find(([, , limit], i) => ((res[i].results || [])[0] || {}).n > limit);
-  return { over: over ? over[3] : '', resting: res[checks.length].results || [], ms: Date.now() - started };
+  const own = checks.filter((c) => !c[3].endsWith('-budget')), shared = checks.filter((c) => c[3].endsWith('-budget'));
+  const run = async (list, withState) => {
+    const res = await env.DB.batch([...list.map(([k, ttl]) => env.DB.prepare(UPSERT).bind(k, now + ttl)), ...(withState ? [env.DB.prepare(STATE).bind(now)] : [])]);
+    return { over: list.find(([, , limit], i) => ((res[i].results || [])[0] || {}).n > limit), resting: withState ? res[list.length].results || [] : [] };
+  };
+  const first = await run(own.length ? own : shared, true);
+  const over = first.over || (own.length && shared.length ? (await run(shared, false)).over : null);
+  return { over: over ? over[3] : '', resting: first.resting, ms: Date.now() - started };
 }
 
 // the brakes for one request, with the operating mode: '' to go ahead, or the reason to refuse
@@ -194,5 +228,9 @@ export async function cleanUp(env, now = Date.now()) {
     ] : []),
   ]);
   const changed = (i) => (res[i] && res[i].meta && res[i].meta.changes) || 0;
+  // the Sales Intelligence rows of those requests (migration 0004), already orphaned once their request is gone
+  if (keepLeads) {
+    try { await env.DB.batch(['lead_intel', 'lead_activity', 'lead_audit'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE lead_id NOT IN (SELECT id FROM leads)`))); } catch { /* tables not created */ }
+  }
   return { chats: changed(0), counters: changed(1), events: changed(2), leads: keepLeads ? changed(7) : 0 };
 }

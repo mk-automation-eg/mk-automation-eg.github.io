@@ -14,7 +14,7 @@ const store = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { model:
 // the text exactly as the Worker embeds it (rag.js: the question, cut at 1500 characters)
 const texts = [...new Set([
   ...['./retrieval-dev.json', './retrieval-validation.json', './retrieval-hidden.json', './retrieval-dev2.json'].flatMap((f) => load(f).map((x) => x.q)),
-  ...CAPABILITIES.map((c) => c.text),
+  ...CAPABILITIES.map((c) => c.description),
 ].map((t) => t.slice(0, 1500)))].filter((t) => !store.vectors[t]);
 console.log(`${texts.length} texts to embed`);
 for (let i = 0; i < texts.length; i += 20) {

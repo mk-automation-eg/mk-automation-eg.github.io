@@ -38,7 +38,7 @@ export default {
     flow: ['POS', 'ERP', 'WhatsApp'],
   },
   stats: [
-    ['{{m.systems}}', 'systems delivered to clients'],
+    ['{{m.projects}}', 'projects delivered to clients'],
     ['{{m.demos}}', 'live demos you can try'],
     ['{{m.odooVersions}}', 'Odoo versions we work with'],
     ['{{m.testsAll}}+', 'automated tests across our projects'],

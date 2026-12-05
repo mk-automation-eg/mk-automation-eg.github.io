@@ -120,6 +120,13 @@ check((await r.json()).text === 'من كلاودفلير', 'Groq down should han
 const { transcribe } = await import('../worker/mario.js');
 globalThis.fetch = fakeStt(() => said('ترجمة نانسي قنقر'));
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '', 'Whisper phantom phrases mean nothing was heard');
+// the Arabic prompt is Egyptian speech (a formal one made Whisper answer in formal Arabic); a long piece of it given
+// back means nothing was heard, a short real question that happens to be in it is kept
+let sttForm = null;
+globalThis.fetch = async (url, init) => { sttForm = init.body; return said('أنا عايز سيستم ERP على أودو Odoo للشركة بتاعتي.'); };
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /عايز|بتاعتي/.test(sttForm.get('prompt')), 'the Egyptian prompt is sent, and a long echo of it means nothing was heard');
+globalThis.fetch = async () => said('هو بكام؟');
+check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'هو بكام؟', 'a short question that is also in the prompt is kept');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');
 check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status === 413, 'recordings over 2 MB must be refused');
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());
@@ -150,6 +157,8 @@ const fakeDB = {
         if (sql.startsWith('INSERT')) failRows.push({ ip: st.args[0], at: st.args[1] });
         if (sql.startsWith('DELETE FROM login_fails WHERE ip')) failRows.splice(0, failRows.length, ...failRows.filter((x) => x.ip !== st.args[0]));
         if (sql.startsWith('DELETE FROM login_fails WHERE at')) failRows.splice(0, failRows.length, ...failRows.filter((x) => x.at >= st.args[0]));
+        // a SELECT inside a batch returns its rows, as D1 does
+        if (sql.startsWith('SELECT')) return { results: [{ n: failRows.filter((x) => x.ip === st.args[0] && x.at > st.args[1]).length }] };
         return {};
       };
       st.first = async () => ({ n: failRows.filter((x) => x.ip === st.args[0] && x.at > st.args[1]).length });
@@ -277,16 +286,26 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   globalThis.fetch = fakeFetch(() => answer(++n === 1 ? 'Yes, we have built field-sales tracking with visits and commissions for a distributor.' : 'We built field-sales tracking for a distributor; it ran in production in an earlier phase and was later taken out, so it is not running today.'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Have you built sales reps tracking?' }], lang: 'en', v: 2 }), env())).json();
   check(n === 2 && /ran in production/.test(body.reply) && /not running today/.test(body.reply), 'a part taken out of production is told as history and current status after a rewrite');
-  // "not running yet" says it never ran: rewritten once, then cut, and the visitor still learns what is true
+  // "not running yet" says it never ran: rewritten once, then cut, and the visitor still learns what is true. The
+  // questions ask about a feature too, so they reach the model: a plain "did you build GPS tracking?" now gets the
+  // approved answer (guard.js APPROVED, 4 December 2026 stabilization), checked right after.
   cd.clear();
   n = 0;
   globalThis.fetch = fakeFetch(() => (++n, answer('Yes, we built vehicle GPS tracking for a manufacturer, but it is not running yet.')));
-  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Did you build GPS tracking?' }], lang: 'en', v: 2 }), env())).json();
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'Did you build GPS tracking with route optimisation?' }], lang: 'en', v: 2 }), env())).json();
   check(n === 2 && !/not running yet/.test(body.reply) && /ran in production in an earlier phase/.test(body.reply), 'a delivered part called not live yet is cut and replaced by its real history');
   cd.clear();
   globalThis.fetch = fakeFetch(() => answer('عملنا تتبع العربيات بالـ GPS لمصنع وموزع.\nSHOW: /projects/mfg-erp/'));
-  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات؟' }], lang: 'ar', v: 2 }), env())).json();
+  body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات بيحسب أقصر طريق؟' }], lang: 'ar', v: 2 }), env())).json();
   check(body.reply.includes('مش شغال النهارده') && /\nSHOW: \/projects\/mfg-erp\/$/.test(body.reply), 'the note is added when the model insists, and the page lines stay last');
+  // the plain questions: the approved answer, its history told, and no model call
+  for (const [content, lang, said] of [['Did you build GPS tracking?', 'en', /ran in production in an earlier phase and is not running today/], ['عملتوا تتبع عربيات؟', 'ar', /اشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده/]]) {
+    cd.clear();
+    n = 0;
+    globalThis.fetch = fakeFetch(() => (++n, answer('should not be asked')));
+    body = await (await worker.fetch(post({ messages: [{ role: 'user', content }], lang, v: 2 }), env())).json();
+    check(n === 0 && said.test(body.reply), `a plain GPS question (${lang}) gets the approved answer with its history, no model call`);
+  }
   // the knowledge records found for the question reach the model; the eval key opens the debug view only when it matches
   cd.clear();
   let sys = '';

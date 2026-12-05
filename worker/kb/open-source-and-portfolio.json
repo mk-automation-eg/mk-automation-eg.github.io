@@ -377,20 +377,17 @@
     "id": "order-agents.voice-agent",
     "case": "order-agents",
     "status": "DELIVERED_OWNER_CONFIRMED",
-    "title": "Voice agent for customer calls",
-    "text": "A phone agent that answers customer calls and handles common requests while the caller is on the line. Speech is turned into text as the caller talks; the model works out what the caller needs and asks for anything missing, such as an order number. It looks the order up in the business's own system during the call and reads the answer back in spoken Arabic in the Egyptian dialect. Every call is logged with its topic and result, and anything the agent cannot handle is passed to a person. A public demo replays one sample call as a transcript, with the lookup the agent makes and the call log row it writes; it has no audio. A business gets routine calls, such as order status, answered without tying up staff, while a person stays available. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
+    "title": "Voice agent for customer communication",
+    "text": "A voice-based conversational agent that communicates with a business's customers by voice: the customer speaks, the agent understands and answers by speech. That is its confirmed scope (owner-confirmed, 3 December 2026); it is not described as taking orders, looking orders up or managing orders, and no other function is documented. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented. The phone demo on the site uses sample data to illustrate a voice conversation; it is not this project.",
     "claims": [
       "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
-      "We can build a voice agent that answers calls, understands the request and looks up orders in the business's system during the call.",
-      "It asks for missing details such as an order number.",
-      "Every call is logged with its topic and result.",
-      "Calls it cannot handle are passed to a person.",
-      "A demo replays a sample call as a transcript."
+      "It is a voice-based agent that communicates with customers by voice."
     ],
     "not_claims": [
+      "Do not say it takes orders by phone, records orders, looks orders up or manages orders; its confirmed scope is voice communication with customers.",
+      "Do not add any other function; none is documented.",
       "Do not quote call volumes, resolution rates or savings; none are published.",
       "Do not name a telephony provider or speech engine; none is documented.",
-      "Do not cite code or test results for this agent; none are public.",
       "Do not call it a prototype, a demo only or an idea: it reached production.",
       "Do not say it is running today; its current status is not documented.",
       "Do not name the client, the company or the employer."

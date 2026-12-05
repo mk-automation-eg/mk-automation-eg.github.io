@@ -12,7 +12,7 @@ const env = replayEnv(process.env.INDEX, VEC);
 const store = JSON.parse(readFileSync(VEC, 'utf8')).vectors;
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-const caps = CAPABILITIES.map((c) => ({ ...c, v: unit(store[c.text]) }));
+const caps = CAPABILITIES.map((c) => ({ ...c, v: unit(store[c.description]) }));
 const load = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
 const dev2 = load('./retrieval-dev2.json');
 const SETS = {

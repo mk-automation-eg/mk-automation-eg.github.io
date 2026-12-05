@@ -1,10 +1,10 @@
 // Leads: the contact form saves each confirmed inquiry here (D1 database, binding DB), and the owner works them on
 // the admin page. Only the site may add a lead; only a signed-in admin (access.js) may read, update or delete one.
-import { adminEmail } from './access.js';
+import { adminEmail, roleOf } from './access.js';
 import { passwordUser, login, loginPage, logout } from './password.js';
 import { adminPage } from './admin-page.js';
 import { visits } from './visits.js';
-import { take, leadChecks, count, health, retentionDays, contactId, day } from './limits.js';
+import { take, leadChecks, count, health, retentionDays, contactId, day, readCapped, parseJson } from './limits.js';
 
 const STATUSES = ['new', 'contacted', 'proposal', 'won', 'lost'];
 const FIELDS = { name: [2, 120], company: [2, 160], phone: [0, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
@@ -23,7 +23,11 @@ export function cleanLead(input) {
     if (s.length < min || s.length > max) return null;
     out[k] = s;
   }
-  if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(out.email)) return null;
+  // no "?", "&", "#" or "%": the address becomes a mailto: link on the admin page, where "?bcc=" would add a recipient
+  if (out.email && !/^[^\s@?&#%]+@[^\s@?&#%/]+\.[A-Za-z]{2,}$/.test(out.email)) return null;
+  // the server's own assessment lines are written below; the visitor's text may not pretend to be one ("Mario chat
+  // <id>" stays: the site's own page sends it to link the conversation)
+  if (out.details) out.details = out.details.split('\n').filter((l) => !/^\s*(?:Qualification|Discovery|Solution confidence)\s*:/i.test(l)).join('\n');
   const digits = out.phone.replace(/\D/g, '').length;
   if (digits < 8 && !(digits === 0 && out.email)) return null;
   return out;
@@ -31,7 +35,7 @@ export function cleanLead(input) {
 
 // how ready a request from Mario is, from the brief he wrote ("Industry: ...", "Challenge: ..."), with the reasons:
 // a phone number alone never makes a request high-intent
-const DECIDER = /owner|founder|ceo|c[ft]o|general manager|managing|director|partner|head of|manager|صاحب|مالك|مؤسس|مدير|شريك|رئيس/i;
+export const DECIDER = /owner|founder|ceo|c[ft]o|general manager|managing|director|partner|head of|manager|صاحب|مالك|مؤسس|مدير|شريك|رئيس/i;
 export function qualify(text) {
   const f = (k) => ((new RegExp(`^${k}:[ \t]*(.+)$`, 'mi').exec(text || '') || [])[1] || '').trim();
   const v = { industry: f('Industry'), challenge: f('Challenge'), impact: f('Business impact'), systems: f('Current systems'), timeline: f('Timeline'), role: f('Role'), stage: f('Stage') };
@@ -90,9 +94,10 @@ const sameContact = (a, b) => {
 export async function addLead(request, env, cors, opts = {}) {
   if (!env.DB) return reply({ error: 'no database' }, 503, cors);
   const now = opts.now || Date.now(), later = opts.later || ((p) => p);
-  if (Number(request.headers.get('content-length') || 0) > 16000) return reply({ error: 'too large' }, 413, cors);
+  const bytes = await readCapped(request, 16000);
+  if (!bytes) return reply({ error: 'too large' }, 413, cors);
   let body;
-  try { body = await request.json(); } catch { return reply({ error: 'bad request' }, 400, cors); }
+  try { body = parseJson(bytes); } catch { return reply({ error: 'bad request' }, 400, cors); }
   const lead = cleanLead(body);
   if (!lead) { later(count(env, ['lead:invalid'])); return reply({ error: 'bad request' }, 400, cors); }
   if (opts.id) {
@@ -153,6 +158,10 @@ export async function forget(env, contact) {
     env.DB.prepare('INSERT INTO deletions (at, leads, conversations, external) VALUES (?, ?, ?, ?)').bind(new Date().toISOString(), mine.length, convs.size, external || null),
   ];
   await env.DB.batch(stmts);
+  // the Sales Intelligence rows (summary corrections, notes, change log) exist once migration 0004 ran
+  if (mine.length) {
+    try { await env.DB.batch(mine.flatMap((l) => ['lead_intel', 'lead_activity', 'lead_audit'].map((t) => env.DB.prepare(`DELETE FROM ${t} WHERE lead_id = ?`).bind(l.id)))); } catch { /* tables not created */ }
+  }
   return { leads: mine.length, conversations: convs.size, external: external ? [external] : [] };
 }
 
@@ -161,22 +170,38 @@ export async function forget(env, contact) {
 export const STAGES = ['new', 'attempted', 'contacted', 'qualified', 'meeting', 'proposal', 'won', 'lost', 'not-fit'];
 const LEGACY = { new: 'new', attempted: 'new', contacted: 'contacted', qualified: 'contacted', meeting: 'contacted', proposal: 'proposal', won: 'won', lost: 'lost', 'not-fit': 'lost' };
 export const LOST_REASONS = ['price', 'timing', 'no-response', 'competitor', 'not-a-fit', 'no-budget', 'other'];
-async function setProgress(env, id, body) {
+async function setProgress(env, id, body, actor = '') {
   if (!STAGES.includes(body.stage)) return 'bad stage';
+  const exists = await env.DB.prepare('SELECT id FROM leads WHERE id = ?').bind(id).all();
+  if (!(exists.results || []).length) return 'not found';
   const text = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null);
   const lost = ['lost', 'not-fit'].includes(body.stage) ? (LOST_REASONS.includes(body.lost_reason) ? body.lost_reason : 'other') : null;
   const nextAt = typeof body.next_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.next_at) ? body.next_at : null;
   const now = new Date().toISOString();
-  const { results } = await env.DB.prepare('SELECT stage FROM lead_progress WHERE lead_id = ?').bind(id).all();
-  const before = (results || [])[0] ? results[0].stage : 'new';
+  const { results } = await env.DB.prepare('SELECT * FROM lead_progress WHERE lead_id = ?').bind(id).all();
+  const old = (results || [])[0] || null;
+  const before = old ? old.stage : 'new';
+  const row = { stage: body.stage, assigned: text(body.assigned, 60), next_action: text(body.next_action, 200), next_at: nextAt, lost_reason: lost };
   await env.DB.batch([
     env.DB.prepare('INSERT OR REPLACE INTO lead_progress (lead_id, stage, assigned, next_action, next_at, lost_reason, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, body.stage, text(body.assigned, 60), text(body.next_action, 200), nextAt, lost, now),
+      .bind(id, row.stage, row.assigned, row.next_action, row.next_at, row.lost_reason, now),
     ...(before !== body.stage ? [env.DB.prepare('INSERT INTO lead_history (lead_id, at, stage) VALUES (?, ?, ?)').bind(id, now, body.stage)] : []),
     env.DB.prepare('UPDATE leads SET status = ? WHERE id = ?').bind(LEGACY[body.stage], id),
   ]);
+  if (env.SALES_INTEL === '1') await logChange(env, async (m) => m.progressAudit(env, id, old || { stage: 'new' }, row, actor, now));
   return '';
 }
+// the change is saved first; a change log that cannot be written (tables missing, D1 hiccup) is counted, never undoes it
+async function logChange(env, make) {
+  try {
+    const stmts = await make(await import('./intel.js'));
+    if (stmts.length) await env.DB.batch(stmts);
+    (await import('./intel.js')).clearCache();
+  } catch { await count(env, ['intel:audit-failed']).catch(() => {}); }
+}
+// what a sales user may open: the page, the requests and their follow-up, and the Sales Intelligence Center
+const SALES_OK = (method, path) => (method === 'GET' && /^\/admin\/?$/.test(path)) || (method === 'GET' && path === '/admin/api/leads')
+  || (method === 'POST' && /^\/admin\/api\/leads\/\d+(\/progress)?$/.test(path)) || path.startsWith('/admin/api/intel/');
 
 // /admin and /admin/api/...: every request must carry a valid sign-in, either Cloudflare Access (access.js) or the
 // password session (password.js); changes must also come from the admin page itself (same origin plus a custom
@@ -190,9 +215,14 @@ export async function admin(request, env, url) {
     if (isPage && env.ADMIN_PASSWORD) return new Response(null, { status: 303, headers: { location: '/admin/login', 'cache-control': 'no-store' } });
     return new Response('Not allowed', { status: 403, headers: { 'cache-control': 'no-store' } });
   }
+  const role = roleOf(env, email), intelOn = env.SALES_INTEL === '1';
+  if (!role || (role === 'sales' && !SALES_OK(request.method, url.pathname))) {
+    if (role && env.DB) await count(env, ['admin:denied']).catch(() => {});
+    return reply({ error: 'forbidden' }, 403);
+  }
   if (url.pathname === '/admin' || url.pathname === '/admin/') {
     const nonce = crypto.randomUUID().replace(/-/g, '');
-    return new Response(adminPage(nonce, env.GOATCOUNTER_SITE ? `https://${env.GOATCOUNTER_SITE}.goatcounter.com` : '', email === 'owner', retentionDays(env)), {
+    return new Response(adminPage(nonce, env.GOATCOUNTER_SITE ? `https://${env.GOATCOUNTER_SITE}.goatcounter.com` : '', email === 'owner', retentionDays(env), { role, intel: intelOn }), {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
@@ -208,6 +238,11 @@ export async function admin(request, env, url) {
   }
   if (!env.DB) return reply({ error: 'no database' }, 503);
   const fromAdminPage = request.headers.get('x-mk-admin') === '1' && request.headers.get('origin') === url.origin;
+  if (url.pathname.startsWith('/admin/api/intel/')) {
+    if (!intelOn) return reply({ error: 'not found' }, 404);
+    const { intel } = await import('./intel.js');
+    return intel(request, env, url, { email, role, fromAdminPage });
+  }
   if (url.pathname === '/admin/api/health' && request.method === 'GET') {
     try {
       // which providers the privacy switches leave on, and why the others are off, for the health view
@@ -228,8 +263,8 @@ export async function admin(request, env, url) {
     if (!fromAdminPage) return reply({ error: 'forbidden' }, 403);
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'bad request' }, 400); }
-    const bad = await setProgress(env, Number(progress[1]), body || {});
-    return bad ? reply({ error: bad }, 400) : reply({ ok: true }, 200);
+    const bad = await setProgress(env, Number(progress[1]), body || {}, email);
+    return bad ? reply({ error: bad }, bad === 'not found' ? 404 : 400) : reply({ ok: true }, 200);
   }
   if (url.pathname === '/admin/api/deletions' && request.method === 'GET') {
     const { results } = await env.DB.prepare('SELECT id, at, leads, conversations, external, external_done_at FROM deletions ORDER BY at DESC LIMIT 100').all();
@@ -271,13 +306,22 @@ export async function admin(request, env, url) {
     const id = Number(m[1]);
     if (m[2]) {
       await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(id).run();
+      // its follow-up (stage, owner, next action, history) and, when those tables exist, the intel rows go with it
+      for (const t of ['lead_progress', 'lead_history', 'lead_intel', 'lead_activity', 'lead_audit']) {
+        try { await env.DB.prepare(`DELETE FROM ${t} WHERE lead_id = ?`).bind(id).run(); } catch { /* table not created on this database */ }
+      }
       return reply({ ok: true }, 200);
     }
     let body;
     try { body = await request.json(); } catch { return reply({ error: 'bad request' }, 400); }
     const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) : null;
     if (!STATUSES.includes(body.status)) return reply({ error: 'bad status' }, 400);
+    const was = intelOn ? ((await env.DB.prepare('SELECT status, note FROM leads WHERE id = ?').bind(id).all()).results || [])[0] : null;
     await env.DB.prepare('UPDATE leads SET status = ?, note = ? WHERE id = ?').bind(body.status, note, id).run();
+    if (was && (was.note || null) !== (note || null)) {
+      const at = new Date().toISOString();
+      await logChange(env, async () => [env.DB.prepare('INSERT INTO lead_audit (lead_id, at, actor, action, field, before, after) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, at, email, 'note', 'note', was.note || null, note || null)]);
+    }
     return reply({ ok: true }, 200);
   }
   return reply({ error: 'not found' }, 404);

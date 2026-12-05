@@ -2,10 +2,10 @@
 // the value (an { en, ar } value is picked by page language). An unknown key fails the build.
 // Change a number here, rebuild, and it changes everywhere. Each entry says exactly what it measures.
 export default {
-  erps: {
+  projects: {
     value: '25',
-    def: 'ERP systems delivered by the founder, Marwan Khater, across all clients and sizes (company-wide ERPs and systems for smaller businesses).',
-    source: 'Confirmed by the founder on 2026-11-30.',
+    def: 'Completed projects delivered to clients, of every kind (ERP systems, websites, mobile apps, AI agents and integrations), by the MK Automation team under the founder’s lead. Replaces the earlier "25 ERP systems" and "25+ systems" figures.',
+    source: 'Confirmed by the owner on 2026-12-03.',
   },
   tests: {
     value: '6,400',
@@ -15,11 +15,6 @@ export default {
   testsAll: { value: '15,000', def: 'Automated tests across all the projects delivered under the founder’s lead, combined. It includes the two largest ERPs, which carry the tests figure (testsRetail + testsMfg).', source: 'Confirmed by the owner on 2026-12-01 (more than 15,000).' },
   testsRetail: { value: '4,000', def: 'Automated tests in the Odoo 19 ERP for the supermarket chain.', source: 'Portfolio.' },
   testsMfg: { value: '2,400', def: 'Automated tests in the Odoo 19 ERP for the manufacturer and distributor.', source: 'Portfolio.' },
-  systems: {
-    value: '25+',
-    def: 'Systems delivered to clients under the founder’s lead: more than 25 in total, ERP systems and other business systems.',
-    source: 'Confirmed by the owner on 2026-12-01.',
-  },
   liveCases: { value: '6', def: 'Case studies on the site whose status is "Reached production" (client systems that went live at least once, confirmed by the owner). Open-source projects and prototypes are not counted.', source: 'Counted from site copy projects[].status.' },
   demos: { value: '13', def: 'Interactive demos in the home page demo lab (one per tab in src/app.js).', source: 'Counted from the site.' },
   odooVersions: { value: { en: '16-20', ar: '16-20' }, def: 'Odoo versions the team works with.', source: 'Founder experience: Odoo 16 (OdooBot), Odoo 19 (both large ERPs) and Odoo 20 (an accounting project), confirmed by the owner on 2026-12-01.' },

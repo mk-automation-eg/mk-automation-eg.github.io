@@ -1,7 +1,9 @@
 // The owner's admin page (Arabic): customer requests and the visits report. Lead data comes from visitors, so it is
 // always written with textContent, never as HTML. The inline script runs only with the per-response nonce set in the
 // page's security policy.
-export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 90) => `<!doctype html>
+// role 'sales' sees the requests and the Sales Intelligence Center only (the server refuses the rest as well); intel adds
+// its tab when SALES_INTEL is on
+export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 90, { role = 'admin', intel = false } = {}) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -20,8 +22,8 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   .brand span, .who { color: var(--dim); font-size: 12.5px; }
   .who { margin-inline-start: auto; }
   .out { font: inherit; font-size: 13px; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
-  .tabs { display: flex; gap: 6px; padding: 14px 0 4px; }
-  .tabs button { font: inherit; font-weight: 600; color: var(--dim); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; padding: 14px 0 4px; overflow-x: auto; scrollbar-width: thin; }
+  .tabs button { white-space: nowrap; flex: none; font: inherit; font-weight: 600; color: var(--dim); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 8px 16px; min-height: 42px; cursor: pointer; }
   .tabs button[aria-selected="true"] { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: inset 0 -2px 0 var(--brand); }
   main { padding: 10px 0 40px; }
   h2.sec { font-size: 15px; color: var(--dim); font-weight: 600; margin: 22px 0 10px; }
@@ -77,6 +79,37 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   .sk { background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%); background-size: 200% 100%; animation: sk 1.2s linear infinite; border-radius: 16px; border: 1px solid var(--line); }
   @keyframes sk { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+  .tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .tbl table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 760px; }
+  .tbl th, .tbl td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl th { color: var(--dim); font-weight: 600; background: var(--panel2); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .linkbtn { font: inherit; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-align: start; }
+  .pill.p { color: var(--p); border-color: var(--p); }
+  .late { color: var(--bad); }
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+  .fgrid label, .fact label { display: grid; gap: 4px; font-size: 12.5px; color: var(--dim); }
+  .fgrid input, .fgrid select, .fact input, .drawer select, .drawer input, .drawer textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; width: 100%; }
+  .fgrid button, .drawer .save, .pager button { font: inherit; font-weight: 700; border-radius: 10px; min-height: 40px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); color: var(--text); background: var(--panel2); }
+  .fgrid .save, .drawer .save { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: #04111f; border: 0; }
+  .pager button:disabled { opacity: .45; cursor: default; }
+  .kpi.na b { font-size: 18px; color: var(--dim); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin-bottom: 10px; }
+  .src { font-size: 11.5px; color: var(--dim); }
+  .src.team { color: var(--warn); }
+  .why { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+  .why .ok::before { content: "✓ "; color: var(--ok); }
+  .why .no::before { content: "✗ "; }
+  .why .no { color: var(--dim); }
+  .log { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+  .log li { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  dialog.drawer { margin: 0; margin-inline-start: auto; height: 100dvh; max-height: 100dvh; width: min(640px, 100%); max-width: 100%; border: 0; border-inline-start: 1px solid var(--line); background: var(--bg); color: var(--text); padding: 0; }
+  dialog.drawer::backdrop { background: rgba(0, 0, 0, .6); }
+  .dhead { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .dhead h2 { font-size: 17px; margin: 0; flex: 1; overflow-wrap: anywhere; }
+  .dbody { padding: 16px; display: grid; gap: 12px; }
+  .dbody .card { overflow-wrap: anywhere; }
   [hidden] { display: none !important; }
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 </style>
@@ -91,9 +124,10 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
 <div class="wrap">
   <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
     <button type="button" role="tab" id="t-leads" aria-controls="p-leads" aria-selected="true">طلبات العملاء</button>
-    <button type="button" role="tab" id="t-chats" aria-controls="p-chats" aria-selected="false" tabindex="-1">محادثات ماريو</button>
+    ${intel ? '<button type="button" role="tab" id="t-intel" aria-controls="p-intel" aria-selected="false" tabindex="-1">ذكاء المبيعات</button>' : ''}
+    ${role === 'admin' ? `<button type="button" role="tab" id="t-chats" aria-controls="p-chats" aria-selected="false" tabindex="-1">محادثات ماريو</button>
     <button type="button" role="tab" id="t-visits" aria-controls="p-visits" aria-selected="false" tabindex="-1">الزيارات</button>
-    <button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">صحة ماريو</button>
+    <button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">صحة ماريو</button>` : ''}
   </div>
   <main>
     <section id="p-leads" role="tabpanel" aria-labelledby="t-leads">
@@ -102,6 +136,30 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       <div class="bar" id="filters" role="group" aria-label="تصفية حسب الحالة"></div>
       <div id="list" aria-live="polite"></div>
     </section>
+    ${intel ? `<section id="p-intel" role="tabpanel" aria-labelledby="t-intel" hidden>
+      <form class="card" id="if" aria-label="فلاتر ذكاء المبيعات">
+        <div class="fgrid">
+          <label>من<input type="date" name="from" id="ifrom"></label>
+          <label>لحد<input type="date" name="to" id="ito"></label>
+          <label>الخدمة<select name="service" id="isvc"><option value="">كل الخدمات</option></select></label>
+          <label>اللغة<select name="lang"><option value="">الكل</option><option value="ar">عربي</option><option value="en">إنجليزي</option></select></label>
+          <label>المرحلة<select name="stage" id="istage"><option value="">كل المراحل</option></select></label>
+          <label>الأولوية<select name="priority" id="iprio"><option value="">الكل</option></select></label>
+          <label>المجال<input name="industry" maxlength="60" autocomplete="off" placeholder="مثلًا: مصنع"></label>
+          <button type="submit" class="save">طبّق</button>
+          <button type="reset">مسح الفلاتر</button>
+        </div>
+      </form>
+      <p class="note" id="inote" role="status"></p>
+      <div class="kpis" id="ik" aria-live="polite"></div>
+      <div class="grid2" id="igrid"></div>
+      <h2 class="sec">الفرص</h2>
+      <div class="bar"><input id="iq" type="search" maxlength="80" autocomplete="off" aria-label="دوّر في الفرص" placeholder="دوّر بالاسم أو الشركة أو الكلام" style="flex:1;min-width:200px;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px">
+        <label class="note"><input type="checkbox" id="iover"> المتأخر بس</label></div>
+      <div id="itable" aria-live="polite"></div>
+      <div class="pager" id="ipager"></div>
+    </section>
+    <dialog class="drawer" id="drawer" aria-labelledby="dtitle"><div class="dhead"><h2 id="dtitle"></h2><button type="button" class="out" id="dclose">إغلاق</button></div><div class="dbody" id="dbody"></div></dialog>` : ''}
     <section id="p-chats" role="tabpanel" aria-labelledby="t-chats" hidden>
       <div class="kpis" id="ck"></div>
       <p class="note">كل سؤال ورد بيتحفظ ${Number(keepDays) || 90} يوم وبعدين بيتمسح لوحده.</p>
@@ -126,6 +184,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
 </div>
 <script nonce="${nonce}">
 (() => {
+  const ROLE = '${role === 'sales' ? 'sales' : 'admin'}';
   const STATUS = { new: ['جديد', '#33bdf2'], contacted: ['اتكلمنا', '#a78bfa'], proposal: ['عرض سعر', '#f2b134'], won: ['اتقفل', '#34d3a9'], lost: ['مش هيكمل', '#7d8ea3'] };
   const NEED = { 'custom-software': 'برمجيات مخصصة', 'erp-odoo': 'ERP وأودو', 'ai-agents': 'وكلاء ذكاء اصطناعي', 'business-automation': 'أتمتة', 'web-mobile': 'مواقع وتطبيقات', 'business-intelligence': 'تقارير ولوحات', 'system-integration': 'ربط أنظمة', 'not-sure': 'مش متأكد' };
   const $ = (s) => document.querySelector(s);
@@ -143,6 +202,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     if (tab.id === 't-visits' && !vLoaded) loadVisits(7);
     if (tab.id === 't-chats' && !cLoaded) loadChats();
     if (tab.id === 't-health' && !hLoaded) loadHealth();
+    if (tab.id === 't-intel' && !iLoaded) loadIntel();
   }
   tabs.forEach((t, i) => {
     t.onclick = () => show(t);
@@ -337,7 +397,8 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     };
     const del = el('button', 'del', 'مسح'); del.type = 'button';
     del.onclick = async () => { if (!confirm('تمسح طلب ' + l.name + ' نهائيًا؟')) return; try { await save(l.id, null, '/delete'); all = all.filter((x) => x.id !== l.id); render(); } catch { del.textContent = 'محصلش مسح'; } };
-    row.append(sel, ok, del);
+    row.append(sel, ok);
+    if (ROLE === 'admin') row.append(del);
     c.append(note, row, follow);
     return c;
   }
@@ -510,6 +571,235 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       $('#fc').value = ''; cLoaded = false; load();
     } catch { $('#fout').textContent = 'محصلش مسح. اتأكد إن الرقم 8 أرقام على الأقل أو إن الإيميل صحيح.'; }
   };
+
+  // ---- Sales Intelligence Center (worker/intel.js): numbers from stored rows only; a number the kept rows cannot give
+  // for the chosen period arrives as null and is shown as unavailable, with the reason, never as 0
+  let iLoaded = false, iPage = 1, iTimer = 0;
+  const PRIO = { high: ['أولوية عالية', '#34d3a9'], medium: ['أولوية متوسطة', '#f2b134'], low: ['أولوية منخفضة', '#93a9c2'], 'not-qualified': ['مش مؤهل لسه', '#7d8ea3'] };
+  const SERVICE = { odoo: 'Odoo', erpnext: 'ERPNext', erp: 'ERP (المنصة مش محددة)', crm: 'CRM مخصص', payroll: 'المرتبات', fingerprint: 'ربط البصمة', mobile: 'تطبيقات موبايل', website: 'مواقع', 'web-mobile': 'مواقع وتطبيقات', bi: 'تقارير ولوحات (BI)', integration: 'ربط أنظمة', 'ai-agents': 'وكلاء ذكاء اصطناعي', automation: 'أتمتة', 'custom-software': 'برمجيات مخصصة' };
+  const FACT = { company: 'الشركة', industry: 'المجال', problem: 'المشكلة', systems: 'الأنظمة الحالية', requested: 'المطلوب', impact: 'التأثير على الشغل', requirements: 'المتطلبات الفنية', dependencies: 'الربط والاعتماديات', timeline: 'الميعاد', role: 'دوره في القرار' };
+  const SRC = { 'mario-summary': 'قاله العميل، ولخّصه ماريو', visitor: 'كتبه العميل', team: 'عدّله الفريق', '': 'مش معروف لسه' };
+  const ASSESS = { stage: 'مرحلة الزائر', direction: 'اتجاه الحل', case: 'مشروع مشابه', open: 'أسئلة مفتوحة', confidence: 'ثقة ماريو في الحل' };
+  const REASON = { need: ['فيه مشكلة شغل واضحة', 'مفيش مشكلة شغل واضحة لسه'], requirement: ['المطلوب محدد', 'المطلوب مش محدد'], fit: ['من خدماتنا', 'نوع الحل مش محدد'], decider: ['بيتكلم صاحب قرار', 'دوره في القرار مش معروف'], intent: ['فيه ميعاد أو نية للبدء', 'مفيش ميعاد'], ready: ['جاهز لخطوة جاية', 'لسه مش جاهز لخطوة جاية'], scope: ['النطاق واضح (أنظمة أو متطلبات)', 'النطاق مش واضح'], impact: ['التأثير على الشغل معروف', 'التأثير مش معروف'], 'marked-not-fit': ['', 'الفريق علّمه مش مناسب'] };
+  const NEXT = { none: 'مفيش، الطلب اتقفل', 'understand-need': 'مكالمة قصيرة لفهم الاحتياج', 'prepare-proposal': 'جهّز عرض السعر', 'confirm-integration': 'اتأكد إن الربط ممكن (API أو تصدير)', 'discovery-call': 'مكالمة اكتشاف', 'book-meeting': 'حدد اجتماع' };
+  const PROBLEM = { inventory: 'المخزون', 'payroll-attendance': 'المرتبات والحضور', accounting: 'الحسابات والفواتير', 'sales-followup': 'متابعة المبيعات', reporting: 'التقارير والأرقام', branches: 'الفروع', 'manual-work': 'شغل يدوي وإكسيل', 'orders-messaging': 'الطلبات والحجز والواتساب' };
+  const OBJ = { price: 'السعر والتكلفة', time: 'المدة', 'existing-system': 'عندهم سيستم بالفعل', 'data-security': 'الأمان والخصوصية', proof: 'شغل سابق', support: 'الدعم بعد التسليم' };
+  const FUN = { visitors: 'زوار الموقع', conversations: 'محادثات مع ماريو', engaged: 'محادثات فيها 3 أسئلة أو أكتر', discovery: 'طلبات فيها مشكلة واضحة', recommendation: 'طلبات فيها اتجاه حل من ماريو', qualified: 'طلبات مؤهلة (عالية أو متوسطة)', submitted: 'طلبات اتبعتت بموافقة العميل', followup: 'وصلنالهم', won: 'اتقفلت' };
+  const ACTK = { note: 'ملاحظة', call: 'مكالمة', whatsapp: 'واتساب', email: 'إيميل', meeting: 'اجتماع', outcome: 'نتيجة' };
+  const AUD = { fact: 'عدّل', activity: 'سجّل', progress: 'غيّر', note: 'غيّر' };
+  const PF = { stage: 'المرحلة', assigned: 'مين ماسكه', next_action: 'الخطوة الجاية', next_at: 'ميعادها', lost_reason: 'سبب عدم الإكمال', note: 'الملاحظة' };
+  let iUn = {};
+  function whyNa(kind) {
+    if (kind === 'visitors') return 'الزيارات في تبويب "الزيارات" (GoatCounter)';
+    const u = iUn[kind];
+    if (!u) return 'مفيش بيانات تكفي';
+    if (u.reason === 'no-events') return 'لسه مفيش عدادات متسجلة';
+    return (kind === 'conversations' ? 'المحادثات بتتمسح بعد ${Number(keepDays) || 90} يوم' : 'العدادات بتتحفظ 90 يوم') + '؛ متاح من ' + u.since;
+  }
+  const nk = ([label, value, color, kind, sub]) => {
+    if (value === null || value === undefined) { const k = kpi([label, 'غير متاح', '#7d8ea3', kind ? whyNa(kind) : (sub || 'مفيش طلبات في الفترة')]); k.classList.add('na'); return k; }
+    const u = kind && iUn[kind];
+    return kpi([label, typeof value === 'number' ? num(value) : value, color, u && u.partial ? 'جزئي: محسوب من ' + u.since : sub]);
+  };
+  function list(title, rows, empty) {
+    const c = el('div', 'card'); c.append(el('h3', '', title));
+    if (!rows) { c.append(el('p', 'note', 'غير متاح: ' + empty)); return c; }
+    if (!rows.length) { c.append(el('p', 'note', 'مفيش في الفترة دي.')); return c; }
+    const max = Math.max(1, ...rows.map((r) => r.n || 0)), ul = el('ul', 'rank');
+    for (const r of rows) { const li = el('li'), bar = el('i'); bar.style.width = (100 * (r.n || 0) / max) + '%'; li.append(bar, el('span', '', r.name + (r.why ? ' (' + r.why + ')' : '')), el('b', '', r.n === null ? 'غير متاح' : num(r.n))); ul.append(li); }
+    c.append(ul); return c;
+  }
+  function iq() { const p = new URLSearchParams(); for (const [k, v] of new FormData($('#if'))) if (String(v).trim()) p.set(k, String(v).trim()); return p; }
+  async function getJSON(u) { const r = await fetch(u, { headers: { accept: 'application/json' } }); if (!r.ok) { const e = new Error(String(r.status)); e.status = r.status; throw e; } return r.json(); }
+  const fail = (e, what) => (e.status === 429 ? 'طلبات كتير في دقيقة. استنى شوية وجرّب تاني.' : e.status === 400 ? 'الفترة مش صح: "من" لازم تبقى قبل "لحد"، وأقصى مدة سنة.' : 'مقدرتش أحمّل ' + what + '. جرّب تاني.');
+  const ago = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+  function fillSelects() {
+    if ($('#isvc').options.length > 1) return;
+    for (const [k, t] of Object.entries(SERVICE)) { const o = el('option', '', t); o.value = k; $('#isvc').append(o); }
+    for (const [k, t] of Object.entries(STAGE)) { const o = el('option', '', t); o.value = k; $('#istage').append(o); }
+    for (const [k, [t]] of Object.entries(PRIO)) { const o = el('option', '', t); o.value = k; $('#iprio').append(o); }
+    $('#ifrom').value = ago(29); $('#ito').value = ago(0);
+  }
+  async function loadIntel() {
+    iLoaded = true; fillSelects();
+    $('#ik').replaceChildren(...skeleton([92])); $('#igrid').replaceChildren(...skeleton([220, 220]));
+    $('#inote').textContent = '';
+    loadTable();
+    try { renderSummary(await getJSON('/admin/api/intel/summary?' + iq())); }
+    catch (e) { $('#ik').replaceChildren(); $('#igrid').replaceChildren(el('p', 'err', fail(e, 'الأرقام'))); }
+  }
+  function renderSummary(s) {
+    iUn = s.unavailable || {};
+    const k = s.kpis, f = s.filters, notes = [], t = s.themes;
+    if (s.truncated) notes.push('الفترة فيها أكتر من 5000 طلب: الأرقام محسوبة على أحدث 5000. ضيّق الفترة.');
+    if (f.need || f.service || f.stage || f.priority || f.industry) notes.push('أرقام المحادثات بتتفلتر بالفترة واللغة بس.');
+    if (k.submitted < 20) notes.push('البيانات لسه قليلة (' + k.submitted + ' طلب): النسب مش أساس للمقارنة ولا للأهداف لسه.');
+    $('#inote').textContent = notes.join(' ');
+    const conv = iUn.conversations ? 'conversations' : '', evk = iUn.events ? 'events' : '';
+    $('#ik').replaceChildren(...[
+      ['محادثات مع ماريو', k.conversations, '#33bdf2', conv],
+      ['زوار اتفاعلوا (3 أسئلة أو أكتر)', k.engaged, '#2f7cf6', conv],
+      ['طلبات اتبعتت', k.submitted, '#a78bfa'],
+      ['طلبات مؤهلة', k.qualified, '#34d3a9', '', 'أولوية عالية أو متوسطة، من الأدلة'],
+      ['أولوية عالية', k.high, '#34d3a9'],
+      ['نسبة الإقفال', k.conversion === null ? null : k.conversion + '%', '#f2b134', '', k.conversion === null ? 'مفيش طلبات في الفترة' : 'اتقفل من كل الطلبات'],
+      ['من المحادثة لطلب', k.chatToLead === null ? null : k.chatToLead + '%', '#33bdf2', conv, k.conversations === 0 ? 'مفيش محادثات في الفترة' : 'محادثات انتهت بطلب'],
+      ['اتقفل', k.won, '#34d3a9'], ['مش هيكمل', k.lost, '#7d8ea3'], ['مش مؤهل لسه', k.unqualified, '#7d8ea3'],
+      ['طلبات مكررة اتمنعت', k.duplicates, '#f2b134', evk],
+      ['متابعات متأخرة', k.overdue, k.overdue ? '#ff8f8f' : '#7d8ea3'],
+    ].map(nk));
+    const fun = list('مسار التحويل', s.funnel.map((x) => ({ name: FUN[x.key], n: x.n, why: x.n === null ? whyNa(x.key === 'visitors' ? 'visitors' : 'conversations') : ['conversations', 'engaged'].includes(x.key) && iUn.conversations && iUn.conversations.partial ? 'من ' + iUn.conversations.since : '' })));
+    fun.append(el('p', 'note', 'من "طلبات فيها مشكلة" ولتحت محسوب من الطلبات. والطلب مابيتبعتش غير بموافقة العميل، والرفض مابيتسجلش.'));
+    const sig = (name, n, kind) => ({ name, n, why: n === null ? whyNa(kind) : iUn[kind] && iUn[kind].partial ? 'من ' + iUn[kind].since : '' });
+    $('#igrid').replaceChildren(
+      fun,
+      list('الطلبات حسب المرحلة', s.stages.map((x) => ({ name: STAGE[x.key] || x.key, n: x.n }))),
+      list('الطلب على الخدمات (في الطلبات · اتقفل)', s.demand.requests.map((x) => ({ name: (SERVICE[x.key] || x.key) + ' · ' + x.won + ' اتقفل', n: x.n }))),
+      list('الخدمات اللي اتسأل عنها في المحادثات', s.demand.conversations && s.demand.conversations.map((x) => ({ name: SERVICE[x.key] || x.key, n: x.n })), whyNa('conversations')),
+      list('أكتر مشاكل العملاء (من الطلبات)', t.problems.map((x) => ({ name: PROBLEM[x.key] || x.key, n: x.n }))),
+      list('اعتراضات واستفسارات متكررة (من المحادثات)', t.objections && t.objections.map((x) => ({ name: OBJ[x.key] || x.key, n: x.n })), whyNa('conversations')),
+      list('إشارات من المحادثات', [
+        sig('محادثات وقفت بعد سؤال واحد', t.abandoned, 'conversations'), sig('أسئلة ملقيناش لها إجابة قوية في المعرفة', t.weakSearch, 'events'),
+        sig('بحث بالكلمات بس (البحث بالمعنى ماكانش متاح)', t.wordsOnly, 'events'), sig('خدمات مش بنقدمها (الحماية مسكتها)', t.unsupported, 'events'),
+        sig('ردود الحماية عدّلتها', t.caught, 'events'), sig('مرات ماريو ماكانش متاح', t.unavailableAnswers, 'events'),
+        sig('ردود من موديل بديل', t.fallback, 'events'), sig('طلبات فشلت أو كانت ناقصة', t.leadErrors, 'events'),
+        { name: 'طلبات مش مؤهلة لسه', n: k.unqualified },
+      ]),
+      list('التحويل حسب المصدر واللغة', [...s.conversion.bySource.map((x) => ({ name: (x.key === 'mario' ? 'من ماريو' : 'من الفورم') + ' · ' + x.qualified + ' مؤهل · ' + x.won + ' اتقفل', n: x.n })),
+        ...s.conversion.byLang.map((x) => ({ name: (x.key === 'ar' ? 'عربي' : 'إنجليزي') + ' · ' + x.won + ' اتقفل', n: x.n }))]),
+    );
+  }
+  async function loadTable() {
+    $('#itable').replaceChildren(...skeleton([220])); $('#ipager').replaceChildren();
+    try {
+      const p = iq(); p.set('page', String(iPage));
+      if ($('#iq').value.trim()) p.set('q', $('#iq').value.trim());
+      if ($('#iover').checked) p.set('overdue', '1');
+      const j = await getJSON('/admin/api/intel/leads?' + p);
+      if (!j.items.length) { $('#itable').replaceChildren(el('p', 'empty', j.total ? 'الصفحة دي فاضية.' : 'مفيش فرص بالفلاتر دي.')); return; }
+      const box = el('div', 'tbl'), tb = el('table'), head = el('tr'), body = el('tbody'), thead = el('thead');
+      for (const h of ['العميل', 'الحل', 'الأولوية', 'المرحلة', 'مين ماسكه', 'المتابعة الجاية', 'وصل']) { const th = el('th', '', h); th.scope = 'col'; head.append(th); }
+      thead.append(head);
+      for (const x of j.items) {
+        const tr = el('tr'), name = el('td'), b = el('button', 'linkbtn', x.name + (x.company ? ' · ' + x.company : ''));
+        b.type = 'button'; b.dataset.id = String(x.id); b.onclick = () => openLead(x.id, b); name.append(b);
+        const pr = el('td'), pill = el('span', 'pill p', (PRIO[x.priority] || [x.priority])[0]); pill.style.setProperty('--p', (PRIO[x.priority] || [0, '#93a9c2'])[1]); pr.append(pill);
+        const nx = el('td', x.overdue ? 'late' : '', x.next_at ? x.next_at + (x.overdue ? ' (فات)' : '') : '—');
+        tr.append(name, el('td', '', x.services.map((k) => SERVICE[k] || k).join('، ') || '—'), pr, el('td', '', STAGE[x.stage] || x.stage), el('td', '', x.assigned || '—'), nx, el('td', '', when(x.created_at)));
+        body.append(tr);
+      }
+      tb.append(thead, body); box.append(tb); $('#itable').replaceChildren(box);
+      const prev = el('button', '', 'السابق'), next = el('button', '', 'التالي');
+      prev.type = 'button'; next.type = 'button'; prev.disabled = j.page <= 1; next.disabled = j.page >= j.pages;
+      prev.onclick = () => { iPage--; loadTable(); }; next.onclick = () => { iPage++; loadTable(); };
+      $('#ipager').replaceChildren(prev, el('span', 'note', 'صفحة ' + j.page + ' من ' + j.pages + ' · ' + num(j.total) + ' فرصة'), next);
+    } catch (e) { $('#itable').replaceChildren(el('p', 'err', fail(e, 'الفرص'))); }
+  }
+  async function post(u, body) {
+    const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mk-admin': '1' }, body: JSON.stringify(body) });
+    if (!r.ok) { const e = new Error(String(r.status)); e.status = r.status; throw e; }
+    return r.json();
+  }
+  async function openLead(id, opener) {
+    const d = $('#drawer');
+    $('#dtitle').textContent = 'بيحمّل…'; $('#dbody').replaceChildren(...skeleton([120, 260, 160]));
+    if (!d.open) d.showModal();
+    // the table may have been redrawn after a save: focus goes back to the same request's row, or to the tab
+    // (after the browser's own focus return, which lands on the closed panel when the original button is gone)
+    d.onclose = () => setTimeout(() => { const b = opener && opener.isConnected ? opener : document.querySelector('#itable .linkbtn[data-id="' + Number(id) + '"]'); (b || $('#t-intel')).focus(); });
+    try { renderLead(await getJSON('/admin/api/intel/leads/' + id), opener); }
+    catch (e) { $('#dbody').replaceChildren(el('p', 'err', e.status === 404 ? 'الطلب ده اتمسح.' : fail(e, 'الطلب'))); }
+  }
+  const box2 = (title) => { const c = el('section', 'card'); c.append(el('h3', '', title)); return c; };
+  function refreshAll(id, opener) { loadIntel(); load(); openLead(id, opener); }
+  function renderLead(j, opener) {
+    const L = j.lead, S = j.summary, P = j.progress || {}, out = [];
+    $('#dtitle').textContent = L.name + (S.facts.company.value ? ' · ' + S.facts.company.value : '');
+    const c1 = box2('التواصل (اتبعت بموافقة العميل)'), ct = el('div', 'contact');
+    if (digits(L.phone)) { const a = el('a', '', L.phone); a.href = 'tel:' + digits(L.phone); a.dir = 'ltr'; const w = el('a', '', 'واتساب'); w.href = 'https://wa.me/' + digits(L.phone); w.target = '_blank'; w.rel = 'noopener noreferrer'; ct.append(a, w); }
+    if (L.email) { const m = el('a', '', L.email); m.href = 'mailto:' + L.email; m.dir = 'ltr'; ct.append(m); }
+    c1.append(ct, el('p', 'meta', (L.source === 'mario' ? 'من ماريو' : 'من الفورم') + ' · ' + when(L.created_at) + (L.page ? ' · ' + L.page : '')));
+    out.push(c1);
+    const c2 = box2('الأولوية وأسبابها (تقييم النظام)'), pill = el('span', 'pill p', (PRIO[S.priority] || [S.priority])[0]), ul = el('ul', 'why');
+    pill.style.setProperty('--p', (PRIO[S.priority] || [0, '#93a9c2'])[1]);
+    for (const r of S.reasons) { const t = (REASON[r.key] || [r.key, r.key])[r.ok ? 0 : 1]; if (t) ul.append(el('li', r.ok ? 'ok' : 'no', t)); }
+    c2.append(pill, ul);
+    if (S.missing.length) c2.append(el('p', 'note', 'لسه محتاجين نعرف: ' + S.missing.map((k) => FACT[k]).join('، ')));
+    c2.append(el('p', '', 'الخطوة المقترحة: ' + (S.next.key === 'team' ? S.next.text + ' (حددها الفريق)' : NEXT[S.next.key] + (S.next.fields && S.next.fields.length ? ' لاستكمال ' + S.next.fields.map((k) => FACT[k]).join('، ') : ''))));
+    c2.append(el('p', 'note', 'بيانات التواصل لوحدها مابتخليش الطلب مؤهل. والطلب الناقص مابيترفضش: بيفضل في مرحلته لحد ما الفريق يقرر.'));
+    out.push(c2);
+    const c3 = box2('حقائق من العميل'), fs = el('form'), grid = el('div', 'facts'), inputs = {};
+    for (const k of Object.keys(FACT)) {
+      const f = S.facts[k], lb = el('label'), w = el('div', 'fact');
+      const inp = el('input'); inp.value = f.value; inp.maxLength = 400; inp.name = k; inputs[k] = inp;
+      lb.append(el('span', '', FACT[k]), inp, el('span', 'src' + (f.source === 'team' ? ' team' : ''), SRC[f.source] + (f.source === 'team' && f.by ? ' (' + f.by + ')' : '')));
+      w.append(lb); grid.append(w);
+    }
+    const st = el('p', 'note'), sv = el('button', 'save', 'احفظ التصحيح'); st.setAttribute('role', 'status'); sv.type = 'submit';
+    fs.append(grid, sv, st);
+    fs.onsubmit = async (e) => {
+      e.preventDefault();
+      const facts = {}; for (const k of Object.keys(inputs)) if (inputs[k].value.trim() !== S.facts[k].value) facts[k] = inputs[k].value;
+      if (!Object.keys(facts).length) { st.textContent = 'مفيش تغيير.'; return; }
+      sv.disabled = true; st.textContent = 'بيتحفظ…';
+      try { await post('/admin/api/intel/leads/' + L.id + '/facts', { facts }); refreshAll(L.id, opener); }
+      catch (err) { sv.disabled = false; st.textContent = err.status === 429 ? 'طلبات كتير، استنى دقيقة.' : 'محصلش حفظ، جرّب تاني.'; }
+    };
+    c3.append(el('p', 'note', 'أي تصحيح بيتسجل باسمك في سجل التعديلات، وكلام العميل الأصلي بيفضل زي ما هو.'), fs);
+    out.push(c3);
+    const said = box2('كلام العميل نفسه');
+    if (S.said.length) { const l = el('ul', 'log'); for (const x of S.said) l.append(el('li', '', x)); said.append(l); }
+    else said.append(el('div', 'msg', L.message || '—'));
+    out.push(said);
+    const as = Object.entries(S.assessment).filter(([, v]) => v);
+    if (as.length) { const c = box2('رأي ماريو (تقييم، مش كلام العميل)'), l = el('ul', 'log'); for (const [k, v] of as) l.append(el('li', '', (ASSESS[k] || k) + ': ' + v)); c.append(l); out.push(c); }
+    const c4 = box2('المتابعة'), fw = el('div', 'fgrid');
+    const sel = el('select'); sel.setAttribute('aria-label', 'المرحلة'); for (const [k, t] of Object.entries(STAGE)) { const o = el('option', '', t); o.value = k; o.selected = k === j.stage; sel.append(o); }
+    const who = el('input'); who.value = P.assigned || ''; who.placeholder = 'مين ماسكه'; who.setAttribute('aria-label', 'مين ماسكه'); who.maxLength = 60;
+    const nx = el('input'); nx.value = P.next_action || ''; nx.placeholder = 'الخطوة الجاية'; nx.setAttribute('aria-label', 'الخطوة الجاية'); nx.maxLength = 200;
+    const at = el('input'); at.type = 'date'; at.value = P.next_at || ''; at.setAttribute('aria-label', 'ميعاد الخطوة الجاية');
+    const why = el('select'); why.setAttribute('aria-label', 'ليه مكملش'); for (const [k, t] of Object.entries(LOST)) { const o = el('option', '', t); o.value = k; o.selected = k === P.lost_reason; why.append(o); }
+    const showWhy = () => { why.hidden = !['lost', 'not-fit'].includes(sel.value); }; sel.onchange = showWhy; showWhy();
+    const ps = el('button', 'save', 'احفظ المتابعة'), pst = el('p', 'note'); ps.type = 'button'; pst.setAttribute('role', 'status');
+    ps.onclick = async () => {
+      ps.disabled = true; pst.textContent = 'بيتحفظ…';
+      try { await post('/admin/api/leads/' + L.id + '/progress', { stage: sel.value, assigned: who.value, next_action: nx.value, next_at: at.value, lost_reason: why.value }); refreshAll(L.id, opener); }
+      catch (err) { ps.disabled = false; pst.textContent = 'محصلش حفظ، جرّب تاني.'; }
+    };
+    fw.append(sel, who, nx, at, why, ps); c4.append(fw, pst);
+    if (j.history.length) c4.append(el('p', 'note', 'المراحل: ' + j.history.map((h) => STAGE[h.stage] || h.stage).join(' ← ')));
+    out.push(c4);
+    const c5 = box2('سجل التواصل والملاحظات'), af = el('div', 'fgrid'), kind = el('select'); kind.setAttribute('aria-label', 'النوع');
+    for (const [k, t] of Object.entries(ACTK)) { const o = el('option', '', t); o.value = k; kind.append(o); }
+    const tx = el('textarea'); tx.maxLength = 1000; tx.placeholder = 'حصل إيه؟'; tx.setAttribute('aria-label', 'التفاصيل');
+    const ab = el('button', 'save', 'سجّل'), ast = el('p', 'note'); ab.type = 'button'; ast.setAttribute('role', 'status');
+    let key = '';
+    ab.onclick = async () => {
+      if (!tx.value.trim()) { ast.textContent = 'اكتب التفاصيل الأول.'; return; }
+      // one key per entry: a retry after a network error, or a second click, saves it once
+      key = key || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2));
+      ab.disabled = true; ast.textContent = 'بيتسجل…';
+      try { await post('/admin/api/intel/leads/' + L.id + '/activity', { kind: kind.value, text: tx.value, key }); key = ''; refreshAll(L.id, opener); }
+      catch (err) { ab.disabled = false; ast.textContent = 'محصلش تسجيل، جرّب تاني (مش هيتكرر).'; }
+    };
+    af.append(kind, ab); c5.append(af, tx, ast);
+    if (j.activity.length) { const l = el('ul', 'log'); for (const a of j.activity) l.append(el('li', '', when(a.at) + ' · ' + (ACTK[a.kind] || a.kind) + ' · ' + a.actor + '\\n' + a.text)); c5.append(l); }
+    else c5.append(el('p', 'note', 'لسه مفيش.'));
+    out.push(c5);
+    const c6 = box2('سجل التعديلات');
+    if (j.audit.length) { const l = el('ul', 'log'); for (const a of j.audit) l.append(el('li', '', when(a.at) + ' · ' + a.actor + ' ' + (AUD[a.action] || a.action) + ' ' + (FACT[a.field] || PF[a.field] || ACTK[a.field] || '') + (a.action === 'activity' ? '' : ': ' + (a.before || '—') + ' ← ' + (a.after || '—')))); c6.append(l); }
+    else c6.append(el('p', 'note', 'لسه محدش عدّل حاجة.'));
+    out.push(c6);
+    if (j.conv) out.push(el('p', 'note', 'المحادثة الكاملة في تبويب "محادثات ماريو".'));
+    $('#dbody').replaceChildren(...out);
+  }
+  if ($('#if')) {
+    $('#if').onsubmit = (e) => { e.preventDefault(); iPage = 1; loadIntel(); };
+    $('#if').onreset = () => setTimeout(() => { $('#ifrom').value = ago(29); $('#ito').value = ago(0); iPage = 1; loadIntel(); });
+    $('#iq').oninput = () => { clearTimeout(iTimer); iTimer = setTimeout(() => { iPage = 1; loadTable(); }, 300); };
+    $('#iover').onchange = () => { iPage = 1; loadTable(); };
+    $('#dclose').onclick = () => $('#drawer').close();
+  }
 
   load();
 })();

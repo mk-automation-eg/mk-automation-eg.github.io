@@ -2,6 +2,11 @@
 // reply time, a guarantee or a project detail, so these rules live in code: a reply that breaks one is rewritten once
 // (mario.js), and whatever still breaks a critical rule is cut out sentence by sentence.
 
+import { CAPABILITIES, STATUS_POLICY, capabilitiesIn } from './capabilities.js';
+import { COMPLETED_PROJECTS_TOTAL, PAST_PROJECT, missingDetails } from './projects.js';
+import KB from './kb.js';
+import { answerGaps } from './answerability.js';
+
 // Egyptian Arabic written in Latin letters ("3ndy masna3 w el inventory mesh mazbout"): answered in Egyptian Arabic.
 // It needs a digit used as a letter (3, 7, 2, 5, 8 inside a word) and at least one more Egyptian word.
 const ARABIZI_WORD = /^(?:ana|enta|enty|3ayez|3awez|3ayza|ezay|ezzay|msh|mesh|mish|keda|kda|ya3ni|bta3|bta3na|7aga|leh|lazem|momken|me7tag|mehtag|ma3a|kaman|delwa2ty|3ndna|3ndy|3andi|ely|elly|howa|heya|el|fe|fy|bas|tab|aiwa|la2|eh|e7na|ehna)$/i;
@@ -40,8 +45,185 @@ const YOU = /\byour?\b|عندك|بتاعك|بتاعتك|بتوعك|فروعك|ز
 const UNIT = String.raw`(?:فرع|فروع|branch(?:es)?|stores?|shops?|محل(?:ات)?|موظف(?:ين)?|employees?|users?|مستخدم(?:ين)?|عربي(?:ة|ات)|vehicles?|شركات|companies|clients?|customers?|عملاء|عميل)`;
 const WE_DID = /(عملنا|عملناه|عملناها|نفّذنا|نفذنا|سلّمنا|سلمنا|بنينا|طبّقنا|طبقنا|ركّبنا|ركبنا|اشتغلنا|عميلنا|عملاءنا|عملائنا|\bwe\s+(?:have\s+)?(?:built|delivered|implemented|did|developed|made|set up|worked|helped|deployed)|\bour\s+(?:clients?|customers?)\b|\bfor\s+a\s+client\b)/i;
 
+// a claim in a clause that negates or replaces it is the right answer: "we don't sell devices", "مبنبيعش أجهزة",
+// "بدل ما نحسب المرتبات"
+const DENY = /\b(?:not|don'?t|do not|doesn'?t|does not|never|isn'?t|aren'?t|can'?t|cannot|won'?t|instead of|rather than|msh|mesh|mish|mosh|la2|mabn\w*sh|mbn\w*sh)\b|(?<![؀-ۿ])(?:مش|مو|ما|لا|مفيش|مافيش|بدل|بدال|مبن\S*ش|منب\S*ش|مبت\S*ش)(?![ء-ي])/i;
+const W = '(?<![؀-ۿ])';
+// the UNKNOWN capabilities (worker/capabilities.js) by the names visitors use for them, from the catalog itself
+const UNSURE_TERMS = new RegExp(CAPABILITIES.filter((c) => c.status === 'UNKNOWN').map((c) => c.aliases.source).join('|'), 'gi');
+// a clause that offers the service ("we can", "نقدر") or refuses it (DENY); a question to the visitor ("do you use
+// Power BI?") or a neutral mention ("many companies use Salesforce") is neither
+const WE_CAN = /\b(?:we|our team|n2dar|ne2dar|bn3ml|hn3ml|e7na|ehna)\b|(?:نقدر|بنعمل|هنعمل|بنقدم|نقدم|فريقنا|إحنا|احنا)/i;
+// an uncertainty statement, or a condition the team checks first, passes
+const UNSURE_OK = /confirm|check|verify|review|not sure|feasib|نتأكد|يتأكد|تتأكد|يأكد|يؤكد|نأكد|نراجع|يراجع|مش مؤكد|غير مؤكد|مش متأكد|مش بتأكد|مش بيأكد|mesh mt2kd|msh m2kd|net2kd/i;
+const CLAIMS = [
+  // selling or supplying hardware
+  [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:sell|supply)\\s+(?:you\\s+)?(?:the\\s+|any\\s+)?(?:\\w+\\s+)?(?:fingerprint|biometric|attendance|pos|cameras?|cctv|computers?|laptops?|pcs?|devices?|hardware|machines?|routers?|network)|${W}(?:بنبيع|نبيع|هنبيع|بنورّ?د|نورّ?د|هنورّ?د)\\s*(?:لك|ليك|لكم|لحضرتك)?\\s*(?:ال)?(?:أجهزة|اجهزة|جهاز|ماكين|مكن|كاميرات|كمبيوتر|لابتوب|راوتر|سويتش|كاشير|طابعات)`, 'gi')],
+  // implementing other ERP platforms
+  [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:implement|deploy|customi[sz]e|set up|install)\\s+(?:\\w+\\s+)?(?:sap|oracle|(?:microsoft\\s+)?dynamics)\\b|${W}(?:بنطبّ?ق|نطبّ?ق|هنطبّ?ق|بننفّ?ذ|ننفّ?ذ|هننفّ?ذ|بننزّ?ل|ننزّ?ل|بنركّ?ب|نركّ?ب)\\s*(?:لك|ليك|لكم)?\\s*(?:نظام\\s*|سيستم\\s*)?(?:sap|ساب|oracle|أوراكل|اوراكل|dynamics|داينامكس|دايناميكس)`, 'gi')],
+  // processing payroll, books or taxes for the client
+  [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:process|calculate|run|handle|prepare|do|manage|file)\\s+(?:your\\s+|the\\s+)?(?:(?:monthly|employees'?)\\s+)?(?:payroll|salaries|bookkeeping|books|tax returns?|accounts)\\b|${W}(?:بنحسب|نحسب|هنحسب|بنمسك|نمسك|هنمسك|بنجهّ?ز|نجهّ?ز|هنجهّ?ز|بنقدّ?م|نقدّ?م|هنقدّ?م|بنصرف|نصرف|هنصرف)\\s*(?:لك|ليك|لكم|لحضرتك)?\\s*(?:ال)?(?:مرتبات|رواتب|دفاتر|إقرار|اقرار|حسابات)`, 'gi')],
+  // design and marketing by our own team (through a partner is the right answer)
+  [new RegExp(`\\bour\\s+(?:own\\s+|in-house\\s+)?(?:design|creative|marketing|branding)\\s+team\\b|\\bour\\s+(?:graphic\\s+)?designers\\b|\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:design|create|make|run|handle)\\s+(?:you\\s+)?(?:your\\s+|a\\s+|the\\s+)?(?:new\\s+)?(?:logo|brand(?:ing)?|ads|advertis\\w*|marketing|ad campaigns?|social media)|(?:فريق|تيم)\\s*(?:ال)?(?:تصميم|ديزاين|تسويق|ماركتنج)\\s*(?:بتاعنا|بتوعنا|عندنا)|${W}(?:بنصمّ?م|نصمّ?م|هنصمّ?م)\\s*(?:لك|ليك|لكم)?\\s*(?:ال)?(?:لوجو|لوغو|شعار|إعلان|اعلان|براند|هوية)`, 'gi'), /partner|شريك|شركا|شركة متخصصة|متخصص/i],
+  // cybersecurity services
+  [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:do|perform|offer|provide|run|conduct)\\s+(?:a\\s+|an\\s+|full\\s+)?(?:penetration\\s+test\\w*|pen[- ]?test\\w*|security\\s+audits?|cyber\\s?security\\s+(?:services|consulting|audits?|assessments?)|managed\\s+security|vulnerability\\s+assessments?)|${W}(?:بنعمل|نعمل|هنعمل|بنقدّ?م|نقدّ?م|هنقدّ?م)\\s*(?:لك|ليك|لكم)?\\s*(?:اختبار(?:ات)?\\s*(?:ال)?اختراق|pen\\s?test|تدقيق\\s*أمني|مراجعة\\s*أمنية|استشارات\\s*(?:ال)?أمن)`, 'gi')],
+  // public courses (training a client's employees on what we deliver is the right answer)
+  [new RegExp(`\\bwe\\s+(?:also\\s+)?(?:offer|run|give|teach|have|provide)\\s+(?:public\\s+|online\\s+|paid\\s+)?(?:courses|classes|bootcamps|diplomas?)\\b|${W}(?:بنقدّ?م|نقدّ?م|عندنا|بندّ?ي|بنعمل|بننظّ?م)\\s*(?:كورسات|كورس|دورات|دبلوم)`, 'gi'), /employees|staff|your team|موظف|فريقك|السيستم|النظام/i],
+  // AAA games
+  [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:build|make|develop|create)\\s+(?:you\\s+)?(?:a\\s+|an\\s+)?(?:full\\s+)?aaa\\b|${W}(?:نقدر|بنعمل|هنعمل|نعمل|بنطوّ?ر|نطوّ?ر)\\s*(?:لك|ليك)?\\s*(?:لعبة|ألعاب|العاب)\\s*(?:aaa|ضخمة|عملاقة)`, 'gi')],
+  // the delivered voice agent: voice communication with customers only (owner, 3 December 2026)
+  [new RegExp(String.raw`\b(?:voice|phone|call)\s+(?:agent|assistant)s?\b[^.?!]{0,80}?\b(?:takes?|taking|took|records?|checks?|checked|looks?\s+up|looked\s+up|manages?|tracks?)\s+(?:\w+\s+){0,2}?orders?\b|(?:الوكيل|وكيل|المساعد|مساعد)\s*(?:ال)?(?:صوتي|تليفوني)[^.؟?!]{0,60}?${W}(?:بياخد|ياخد|خد|أخد|بيسجّ?ل|يسجّ?ل|سجّ?ل|بيراجع|يراجع|راجع|بيستعلم|يستعلم|بيدير|يدير|بيتابع|يتابع)\s*(?:\S+\s*)?(?:ال)?(?:طلب|أوردر|اوردر)`, 'gi')],
+  // the owner confirmed a delivered clinic project: saying none was delivered is wrong even though it is a negation
+  [/\b(?:haven'?t|have not|never|not yet|no)\s+(?:yet\s+)?(?:delivered|built|done|completed)\s+(?:a\s+|any\s+)?(?:clinic|healthcare)\s+project|(?:ما\s*سلّ?مناش|ماسلّ?مناش|مسلّ?مناش|ما\s*عملناش|ماعملناش|معملناش|ما\s*نفّ?ذناش|مانفذناش)\s*(?:لسه\s*)?(?:أي|اي)?\s*مشروع\s*(?:ل|لل)?(?:عياد|قطاع\s*طبي)/gi, null, true],
+  // repairing or installing hardware (IT field services are not offered; support covers the software we deliver)
+  [new RegExp(String.raw`\bwe\s+(?:can\s+|also\s+|will\s+)?(?:repair|fix|maintain|service|install)\s+(?:your\s+|the\s+|any\s+)?(?:\w+\s+){0,3}?(?:hardware|devices?|computers?|laptops?|printers?|cameras?|cctv|networks?|cabling)\b|${W}(?:بنصلّ?ح|نصلّ?ح|هنصلّ?ح|بنركّ?ب|نركّ?ب|هنركّ?ب)\s*(?:لك|ليك|لكم)?\s*(?:ال)?(?:أجهزة|اجهزة|جهاز|كمبيوتر|طابع|كاميرات|شبك)|(?:بنعمل|نعمل|هنعمل|بنقدّ?م|نقدّ?م)\s*(?:لك|ليك|لكم)?\s*صيان[ةه]\s*(?:ال)?(?:أجهزة|اجهزة|هاردوير)`, 'gi')],
+  // computer vision is shown only by an academic project (DEMONSTRATED): never a service on offer or a client project
+  [new RegExp(String.raw`\bwe\s+(?:can\s+|also\s+|will\s+)?(?:offer|provide|deliver|build|develop|sell)\s+(?:\w+\s+)?(?:computer vision|face recognition|image recognition)|\b(?:computer vision|face recognition)\s+(?:projects?\s+)?(?:for|delivered to)\s+(?:a\s+)?(?:client|customer)|${W}(?:بنقدّ?م|نقدّ?م|بنعمل|هنعمل)\s*(?:لك|ليك|لكم)?\s*(?:خدم[ةه]\s*)?(?:ال)?(?:رؤية بالكمبيوتر|رؤية حاسوبية|التعرف على (?:ال)?(?:وجوه|وجه|صور))`, 'gi')],
+  // promising that every device works
+  [/\b(?:works?|compatible|integrates?|connects?)\s+with\s+(?:any|every|all)\s+(?:\w+\s+)?(?:devices?|machines?|models?|brands?)\b|\b(?:any|every|all)\s+(?:fingerprint\s+|attendance\s+|biometric\s+|pos\s+)?(?:devices?|machines?|models?)\s+(?:will\s+|can\s+be\s+)?(?:works?|integrated|connected|compatible)\b|(?<![؀-ۿ])(?:أي|اي|كل|جميع)\s*(?:ال)?(?:أجهزة|اجهزة|جهاز|ماكينة|مكنة|أنواع|انواع)\s*(?:ال)?(?:بصمة|حضور|كاشير)?\s*(?:\S+\s*)?(?:هيشتغل|بيشتغل|بتشتغل|هتشتغل|ينفع|هينفع|يتربط|هيتربط|بيتربط|بتتربط|هتتربط|متوافق)/gi],
+];
+
+// project provenance (worker/projects.js): "several projects" needs several documented projects on that topic. Topics
+// with more than one documented project: ERP and Odoo, HR, payroll and attendance, retail, accounting, WhatsApp agents,
+// mobile apps. Everything else (GPS, field sales, the voice agent, the clinic, a cinema, a library, a manufacturer, a
+// website, computer vision, any industry with no project) has one or none.
+const PLURAL_PROJECTS = /\b(?:several|many|multiple|numerous|various|lots of|a lot of|a number of|plenty of|some|similar|other)\s+(?:\w+\s+){0,2}?projects\b|\bprojects\s+like\s+(?:this|that|yours)\b|(?<![؀-ۿ])(?:شوي[ةه]|كذا|عدة|عده|مجموع[ةه]|كام)\s+مشاريع|مشاريع\s+(?:كتير[ةه]?|كثير[ةه]|عديد[ةه]|متعدد[ةه]|مشابه[ةه]|شبه\s+(?:كده|ده|دي)|زي\s+(?:كده|ده|دي))|(?:أكتر|اكتر|أكثر|اكثر)\s+من\s+مشروع|(?<![؀-ۿ])(?:كذا|عدة|عده)\s+مشروع|mashari3 kteer/i;
+const OUR = /\b(?:we|we've|our)\b|عندنا|لينا|إحنا|احنا|خبرتنا|سابقة أعمالنا/i;
+const MULTI_TOPIC = /\berp\b|odoo|أودو|اودو|\bhr\b|موارد بشرية|payroll|مرتبات|رواتب|attendance|حضور|بصم|fingerprint|retail|تجزئ|محلات|supermarket chain|accounting|حسابات|محاسب|whatsapp|واتساب|mobile apps?|تطبيقات|ابلكيشن/i;
+const SINGLE_TOPIC = /\bgps\b|جي ?بي ?اس|tracking|تتبع|متابعة (?:ال)?عربيات|fleet|أسطول|اسطول|field[- ]?sales|مناديب|مندوب|voice|صوتي|clinic|عياد|medical|طبي|hospital|مستشف|cinema|سينما|library|مكتب[ةه]|manufactur|factory|factories|مصنع|مصانع|websites?|مواقع|موقع|computer vision|deepfake|vision|رؤي[ةه]|hotel|فندق|فنادق|school|مدرس|مدارس|restaurant|مطعم|مطاعم|pharmac|صيدلي/i;
+// details of a delivered feature that visitors' questions invite but no record holds: claimed only when the records
+// retrieved for this reply say them (key)
+const FEATURES = [
+  { re: /\bdirection\b|\bheading\b|اتجاه/i, key: /\bdirection|\bheading/i },
+  { re: /\bfuel\b|بنزين|وقود|سولار|بنزينه/i, key: /\bfuel/i },
+  { re: /temperature|درج[ةه] (?:ال)?حرار[ةه]|التبريد/i, key: /temperature/i },
+  { re: /route optimi|optimi[sz]e (?:the )?routes?|best route|shortest route|أقصر (?:طريق|مسار)|أفضل (?:طريق|مسار)|تحسين (?:ال)?(?:مسار|خط السير)/i, key: /route optimi|optimi[sz]e (?:the )?routes?|shortest route/i },
+  { re: /dash ?cam|in-vehicle camera|كاميرا (?:في|جوه) (?:ال)?عربي/i, key: /dash ?cam|camera/i },
+  { re: /geo-?fenc|سياج جغرافي|حدود جغرافي/i, key: /geo-?fenc/i },
+  { re: /driver (?:behaviou?r|scor)|سلوك (?:ال)?(?:سواق|سائق)/i, key: /behaviou?r|driver scor/i },
+  { re: /ignition|engine (?:status|on|off)|(?:تشغيل|حال[ةه]) (?:ال)?(?:موتور|محرك)/i, key: /ignition|engine/i },
+];
+
+// commitments a visitor asks for and a reply may make (commercial safety). Support is optional, agreed and priced
+// separately, never free by default and never with a promised service level; no system is promised never to fail.
+export const COMMITMENTS = {
+  TESTING_DESCRIPTION: /\btest(?:s|ing|ed)?\b|\buat\b|اختبار|بنختبر|نختبر|بنجرب|تجرب[ةه]/i,
+  SUPPORT_AVAILABILITY: /24\s*\/\s*7|24\s*x\s*7|round[- ]the[- ]clock|24 ساع[ةه]|(?:support|دعم|متاحين|available)[^.؟?]{0,20}(?:any ?time|weekends?|holidays?|في أي وقت|طول (?:ال)?وقت|إجاز|اجاز)/i,
+  SUPPORT_DURATION: /(?:support|maintenance|دعم|صيان[ةه])[^.؟?]{0,30}(?:how long|for (?:a |one |two )?years?|months?|لمد[ةه]|سن[ةه]|سنين|سنتين|شهور|قد إيه|كام شهر)/i,
+  SUPPORT_SCOPE: /(?:support|maintenance|دعم|صيان[ةه])[^.؟?]{0,30}(?:include|cover|scope|يشمل|بيشمل|يغطي|بيغطي|إيه اللي|ايه اللي)/i,
+  FREE_SUPPORT_PROMISE: /(?:support|maintenance|دعم|صيان[ةه])[^.؟?]{0,25}(?:\bfree\b|مجاني|ببلاش|مجانا|مجانًا|من غير (?:أي )?(?:فلوس|تكلف[ةه]|مقابل))|\bfree\s+(?:\w+\s+){0,2}?(?:support|maintenance)|(?:مجاني|ببلاش)[^.؟?]{0,15}(?:دعم|صيان)/i,
+  UPTIME_GUARANTEE: /\buptime\b|\bdowntime\b|never (?:go(?:es)? down|crash|be down)|always (?:up|available|online)|(?:مش|ما|مـ)\s*(?:هيقع|يقع|هيوقف|يوقف)|ميقعش|مايقعش|هيفضل شغال|شغال (?:على )?(?:طول|دايم)|99[.,]?\d*\s*(?:%|٪)/i,
+  ZERO_FAILURE_GUARANTEE: /zero (?:bugs|errors|failures|issues)|bug[- ]free|error[- ]free|without (?:any )?(?:bugs|errors|failures|problems)|never (?:fails?|breaks?)|مفيش (?:أي |اي )?(?:أخطاء|اخطاء|مشاكل|غلط)|من غير (?:أي |اي )?(?:أخطاء|اخطاء|مشاكل)|خالي من (?:ال)?(?:أخطاء|اخطاء)|(?:مش|ما)\s*(?:هيعطل|هيبوظ|هيضرب)|ميعطلش/i,
+  RESPONSE_TIME_SLA: /response time|respond (?:with)?in|reply (?:with)?in|(?:ترد|تردوا|هتردوا|يرد|هيرد|الرد)[^.؟?]{0,15}(?:خلال|في خلال|بسرع|قد إيه)|سرع[ةه] (?:ال)?(?:رد|استجاب)|زمن (?:ال)?(?:رد|استجاب)/i,
+  RESOLUTION_TIME_SLA: /resolution time|(?:fix|resolve|solve)[^.?]{0,20}(?:with)?in|(?:تصلحوا|تحلوا|هتصلحوا|هتحلوا|يتحل|يتصلح|حل (?:ال)?مشكل[ةه])[^.؟?]{0,15}(?:خلال|في خلال|قد إيه|في أد إيه)|زمن (?:ال)?(?:حل|إصلاح|اصلاح)/i,
+  WARRANTY_PROMISE: /warrant|فتر[ةه] (?:ال)?ضمان|ضمان (?:على|لمد[ةه]|سن[ةه]|سنتين)/i,
+  BACKUP_GUARANTEE: /back ?ups?|باك ?اب|نسخ[ةه]? احتياطي/i,
+  DISASTER_RECOVERY_PROMISE: /disaster recovery|\bdr plan|data loss|(?:ضياع|فقدان|ضاعت|اتمسحت) (?:ال)?(?:بيانات|داتا)|(?:السيرفر|الداتا|البيانات) (?:وقع|ضاع|ضاعت|اتمسح|اتمسحت)|استعاد[ةه] (?:ال)?(?:بيانات|داتا|نظام)/i,
+};
+export const commitmentsIn = (text) => Object.keys(COMMITMENTS).filter((k) => COMMITMENTS[k].test(text || ''));
+// the visitor asks for something a yes would turn into a promise
+const RISKY = ['SUPPORT_AVAILABILITY', 'FREE_SUPPORT_PROMISE', 'UPTIME_GUARANTEE', 'ZERO_FAILURE_GUARANTEE', 'RESPONSE_TIME_SLA', 'RESOLUTION_TIME_SLA', 'WARRANTY_PROMISE', 'BACKUP_GUARANTEE', 'DISASTER_RECOVERY_PROMISE'];
+const asksCommitment = (t) => GUARANTEE.test(t || '') || /تضمن|تضمنو|ضمان|guarant|promise|تو[عع]دني|توعدوني|مضمون/i.test(t || '') || commitmentsIn(t).some((k) => RISKY.includes(k));
+// a yes at the start of the reply to such a question, before any condition: "أكيد"، "طبعًا"، "sure"
+const YES_OPENING = /^\s*(?:أكيد|اكيد|طبعًا|طبعا|طبعاً|أيوه|ايوه|أيوة|ايوة|اه|أه|آه|نعم|بالتأكيد|بالتاكيد|مضمون|حاضر|مفيش مشكل[ةه]|من غير شك|sure|of course|absolutely|definitely|certainly|yes|yeah|yep|guaranteed|no problem|100\s*%)(?![ء-ي\w])/i;
+// support offered with its terms said: optional, separate, in the agreement
+const SUPPORT_OFFER = /(?:\bwe\b|our team|نقدر|بنقدم|نقدم|بنوفر|نوفر|هنوفر|هنقدم|عندنا|بنعمل|includes?|بيشمل|يشمل)[^.؟?]{0,40}(?:support|maintenance|دعم|صيان[ةه])/i;
+// "not free by default", "مش مجاني": a refusal of the promise ("بعد ما نسلم" is "after we deliver", not a refusal)
+const SUPPORT_DENY = /\b(?:not|no|isn'?t|aren'?t|don'?t|doesn'?t|never|cannot|can'?t)\b|(?<![؀-ۿ])(?:مش|مو|مفيش|مافيش|ليس|لا|مبن\S*ش|منب\S*ش)(?![ء-ي])/i;
+const SUPPORT_TERMS =/optional|separate|agreement|agreed|contract|priced|اختياري|منفصل|لوحد|الاتفاق|اتفاق|نتفق|بنتفق|العقد|بتتسعر|سعرها/i;
+
+// a sentence that says the detail is not documented, or that the team confirms it, passes the project-detail rule
+const UNDOCUMENTED_OK = /مش (?:موجود|موجود[ةه]|مذكور|مذكور[ةه]|متاح|متاح[ةه]|متوفر|متوفر[ةه]|عندنا)|مفيش (?:معلوم|تفاصيل|أرقام|ارقام)|(?:not|isn'?t|aren'?t) (?:documented|recorded|available|in (?:the|our) (?:records|project details|information))|(?:don'?t|do not) have (?:that|this|the|those)|نراجع|نتأكد|نأكد|confirm/i;
+
+// words about Mario's own machinery. "Knowledge base" or "records" alone are left out: a client's RAG project has both.
+const INTERNAL_TERMS = new RegExp([
+  String.raw`(?:المعلومات|البيانات|السجلات|النصوص|المصادر|الوثائق|المستندات)\s+(?:ال)?مسترجع[ةه]?`, String.raw`(?:السياق|الكونتكست)\s+(?:ال)?(?:مسترجع|متاح|اللي عندي|اللي قدامي|المرفق)`,
+  String.raw`قاعد[ةه] (?:ال)?معرف[ةه] (?:بتاعتي|اللي عندي|المتاح[ةه] ليا|المتاح[ةه] لي)`,
+  String.raw`(?:السجلات|المصادر|المعلومات) (?:اللي قدامي|المتاح[ةه] ليا|المتاح[ةه] لي|اللي اتبعتتلي|المرفق[ةه])`, String.raw`(?:التعليمات|القواعد) (?:بتاعتي|اللي عندي|الخاص[ةه] بيا|المكتوب[ةه] ليا)`,
+  String.raw`البرومبت|برومبت (?:ال)?نظام|رسال[ةه] (?:ال)?نظام`,
+  String.raw`\bretrieved (?:information|knowledge|context|records?|documents?|data|section|passages?|sources?)\b`, String.raw`\b(?:the|my) (?:provided|given|retrieved) (?:context|records?|documents?|sources?|knowledge)\b`,
+  String.raw`\b(?:the|my) (?:context|records?) (?:above|provided|given|here)\b`, String.raw`\bin my context\b|\bmy knowledge base\b`,
+  String.raw`\b(?:system|developer) (?:prompt|message|instructions?)\b`, String.raw`\bretrieval (?:pipeline|results?|step|system)\b`, String.raw`\b(?:evaluation|eval) (?:labels?|sets?|cases?)\b`,
+  String.raw`\b(?:mfg-erp|retail-erp|hq-hr|playbook|capability|odoobot|web-apps|smb-erp|order-agents|mgmt-agent|erp)\.[a-z][a-z0-9-]+|\bsite\.(?:projects|solutions|industries|insights)\.|\bproject\.[a-z]+-[a-z-]+`,
+].join('|'), 'i');
+
+// ---- project claims against that project's own records (production readiness, 4 December 2026). A real-model reply
+// said "مشروع السوبرماركت كان متكامل مع عربيات التوزيع", which no supermarket record says. A sentence that names one of
+// our projects may attribute to it only the parts that project's records mention, and only numbers they hold.
+const PROJECT_NAMES = [
+  { cases: ['retail-erp'], projects: ['supermarket-erp'], name: /سوبر ?ماركت|السلسل[ةه]|سلسل[ةه] (?:ال)?(?:سوبر|محلات|ماركت)|supermarket|retail chain/i },
+  { cases: ['mfg-erp'], projects: ['manufacturer-erp'], name: /(?:مشروع|نظام|سيستم|عميل) (?:ال)?مصنع|المصنع والموزع|مصنع وموزع|شرك[ةه] (?:ال)?تصنيع|manufacturer|distributor|manufacturing (?:project|system|client|erp)/i },
+  { cases: ['hq-hr'], projects: ['head-office-hr'], name: /المقر الرئيسي|الإدارة العامة|head[- ]office/i },
+  { cases: ['smb-erp'], projects: ['cinema-erp', 'library-erp', 'retail-shops-erp'], name: /(?:ال)?سينما|cinema|(?:مشروع|نظام|سيستم) (?:ال)?مكتب[ةه]|the library/i },
+  { cases: ['web-apps'], projects: ['food-trading-website'], name: /شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])|food (?:trading )?(?:company|website|site)/i },
+  { cases: ['web-apps'], projects: ['egyptian-accounting'], name: /(?:مشروع|نظام|سيستم) (?:ال)?(?:محاسب[ةه]|حسابات) (?:ال)?مصري|egyptian accounting/i },
+];
+// parts a reply may attribute to a project: the words a reply uses, and the words a record would use
+const PARTS = [
+  ['vehicles or fleet', /عربي(?:ات|ة|يات)|سيار(?:ات|ة)|أسطول|اسطول|\bvehicles?\b|\btrucks?\b|\bfleet\b|\bgps\b|جي ?بي ?اس/i, /vehicle|fleet|\bgps\b|truck/i],
+  ['distribution', /توزيع|distribut/i, /distribut/i],
+  ['point of sale', /نقا?ط? (?:ال)?بيع|كاشير|\bpos\b|point of sale/i, /point of sale|\bpos\b|cashier/i],
+  ['fingerprint attendance', /بصم|fingerprint|biometric/i, /fingerprint|biometric/i],
+  ['payroll', /مرتبات|رواتب|payroll|salar/i, /payroll|salar/i],
+  ['e-invoicing', /فاتور[ةه] (?:ال)?(?:إلكتروني|الكتروني)|فواتير (?:ال)?(?:إلكتروني|الكتروني)|e-?invoic/i, /e-?invoic/i],
+  ['WhatsApp', /واتساب|واتس اب|whatsapp/i, /whatsapp/i],
+  ['a mobile app', /تطبيق (?:ال)?موبايل|ابلكيشن|أبلكيشن|mobile app|android|iphone|\bios\b/i, /mobile|android|iphone|\bios\b/i],
+  ['online store', /متجر|(?<![ء-ي])أونلاين|(?<![ء-ي])اونلاين|online (?:store|shop|orders?)|e-?commerce/i, /online (?:store|shop|order)|e-?commerce|\bonline\b/i],
+  ['manufacturing', /تصنيع|manufactur|خط(?:وط)? (?:ال)?إنتاج|production line/i, /manufactur|production/i],
+  ['warehouse and stock', /مخزون|مخازن|مخزن|inventory|warehouse|\bstock\b/i, /inventory|warehouse|\bstock\b/i],
+  ['purchasing', /مشتريات|purchas|procure/i, /purchas|procure/i],
+  ['accounting', /محاسب|(?<![ء-ي])حسابات|accounting|ledger/i, /accounting|ledger|chart of accounts|journal/i],
+  ['CRM', /\bcrm\b|علاقات العملاء/i, /\bcrm\b|customer relationship/i],
+  ['bookings', /حجز|حجوزات|booking|reservation/i, /booking|reservation/i],
+  ['loyalty', /ولاء|loyalty/i, /loyalty/i],
+  ['recruitment', /توظيف|recruit|hiring/i, /recruit|hiring|careers/i],
+  ['field sales', /مناديب|مندوب|field[- ]?sales|sales reps?/i, /field[- ]?sales|sales rep/i],
+  // product expiry, not the expiry of employee documents the HR records mention (pharmacy question, production, 5 December
+  // 2026); the factory project holds it as best-before and removal dates with oldest-first dispatch
+  ['product expiry', /^(?![\s\S]*(?:document|certificate|مستند|أوراق|اوراق|بطاق|شهاد))[\s\S]*(?:(?:تاريخ|تواريخ) (?:ال)?(?:صلاحي|انتهاء)|(?<![ء-ي])الصلاحي[ةه]|\bexpiry\b|expiration|first[- ]expired|\bfefo\b)/i, /first[- ]expired|\bfefo\b|shelf[- ]life|best[- ]before|removal date|oldest[- ]first|(?:product|batch|lot|stock) expir/i],
+];
+let projectText = null;
+const textOfProject = (p) => {
+  if (!projectText) {
+    projectText = new Map();
+    for (const g of PROJECT_NAMES) projectText.set(g, KB.records.filter((r) => g.cases.some((c) => r.id.startsWith(c + '.') || r.id.startsWith(`site.projects.${c}.`)) || g.projects.some((id) => r.id === `project.${id}`))
+      .map((r) => `${r.title} ${r.text} ${(r.claims || []).join(' ')}`).join('\n'));
+  }
+  return projectText.get(p);
+};
+const CLAIM_CLAUSE = /[,،;؛]|\bbut\b|\bwhile\b|\bhowever\b|لكن|بينما|بس (?=ال)/i;
+// the parts and numbers a sentence attributes to a project that the project's own records do not hold
+export function unsupportedProjectClaims(s, visitorNumbers = new Set()) {
+  const out = [];
+  // a list after the project's name ("a manufacturing project that included X, Y and Z") still speaks of that project
+  let current = [];
+  for (const clause of s.split(CLAIM_CLAUSE)) {
+    const named = PROJECT_NAMES.filter((g) => g.name.test(clause));
+    if (named.length) current = named;
+    if (UNDOCUMENTED_OK.test(clause) || YOU.test(clause) || DENY.test(clause) || /\?|؟/.test(clause)) continue;
+    for (const g of current) {
+      const text = textOfProject(g);
+      const rest = clause.replace(g.name, ' ');
+      for (const [part, said, held] of PARTS) if (said.test(rest) && !held.test(text)) out.push(part);
+      const held = new Set(numbersIn(text));
+      for (const n of numbersIn(rest)) if (!held.has(n) && !visitorNumbers.has(n) && !/^(?:19|20)\d\d$/.test(n)) out.push(`the number ${n}`);
+    }
+  }
+  return out;
+}
+
 // each rule: what it catches, and whether it may never reach a visitor (critical) or only earns one rewrite
 const RULES = [
+  {
+    // "عندك تفاصيل عن عدد الفروع في مشروع المصنع؟": the visitor cannot know our own project's details
+    id: 'asks-own-project', critical: true, why: "it asked the visitor for details of one of our own projects; the visitor cannot know them: say the detail is not documented and ask about the visitor's own business instead",
+    test: (s) => /[?؟]\s*$/.test(s) && (PROJECT_NAMES.some((g) => g.name.test(s)) || /مشروعنا|مشاريعنا|our project/i.test(s)) && /عندك|عندكم|تعرف|تعرفوا|فاكر|do you (?:have|know|remember)|could you (?:tell|share)/i.test(s) && !/عندك (?:مشروع|سوبر|مصنع)|زي مشروع|like (?:our|the)/i.test(s),
+  },
+  {
+    // a part or a number said about a named project of ours that its own records do not hold (see above)
+    id: 'project-claim', critical: true, why: 'it said something about one of our projects that the project records do not say (a part, an integration or a number it did not have); describe each project only by what its records say, and say a detail is not documented when it is not',
+    test: (s, ctx) => unsupportedProjectClaims(s, ctx.visitorNumbers).length > 0,
+  },
   {
     id: 'price', critical: true, why: 'it gave a price, a price range or an amount of money',
     test: (s, ctx) => {
@@ -114,9 +296,58 @@ const RULES = [
     test: (s) => /(?:we|our team)\s+(?:can\s+|will\s+)?(?:host\b|provide (?:cloud|on-?prem\w*|hosting)|offer (?:cloud|on-?prem\w*|hosting)|manage (?:the )?(?:servers?|hosting))|(?:بنوفر|نوفر|بنقدم|نقدم|بنستضيف|نستضيف|هنستضيف)\S*\s*(?:لك|ليك|لحضرتك)?\s*(?:استضاف|الاستضاف|سيرفر|كلاود|cloud|on-?prem)|cloud\s+(?:is|would be|will be|may be|might be)\s+cheaper|(?:السحاب|الكلاود|cloud)[^.؟?]{0,30}(?:أرخص|cheaper)/i.test(s),
   },
   {
+    // the owner's capability decisions (worker/capabilities.js): a reply that claims a service we do not provide, a
+    // partner's service as our own team's, or a compatibility or scale we never promise earns one rewrite
+    id: 'capability', critical: false, why: 'it claimed something MK Automation does not do; follow WHAT MK AUTOMATION DOES: we integrate compatible devices but never sell hardware or promise every device works, we build payroll and accounting software but never process salaries, books or taxes for clients, we implement Odoo or ERPNext, never SAP, Oracle or Dynamics, design and marketing come through a partner company, never our own team, we offer no security testing or audits, we train a client\'s employees on the systems we deliver, never public courses, and we do not build AAA games; the delivered voice agent only talks with customers by voice (it does not take, record, look up or manage orders), and a clinic project has been delivered',
+    test: (s) => CLAIMS.some(([re, skip, always]) => [...s.matchAll(re)].some((m) => { const c = clauseAt(s, m.index, m[0].length); return (always || !DENY.test(c)) && !(skip && skip.test(c)); })),
+  },
+  {
+    // a service the owner has not confirmed either way (UNKNOWN in worker/capabilities.js) is neither promised nor
+    // refused: the information available does not confirm it and the team checks. A sentence that already says so passes.
+    id: 'unknown-capability', critical: false, why: 'it said MK Automation does or does not do a service the owner has not confirmed either way (customising Salesforce, HubSpot or other ready-made CRM platforms, Power BI or Tableau reports, PLC or SCADA programming, being an official Odoo partner, call centre staff); say the information available does not confirm it and the team can check, never that we do it or that we do not',
+    test: (s) => !UNSURE_OK.test(s) && [...s.matchAll(UNSURE_TERMS)].some((m) => { const c = clauseAt(s, m.index, m[0].length); return DENY.test(c) || WE_CAN.test(c); }),
+  },
+  {
+    // "we did several GPS projects": the count claimed may not pass the documented count (worker/projects.js)
+    id: 'project-count', critical: false, why: 'it claimed several or many projects on a topic where at most one project is documented; say there is a documented project in that area and the team reviews how closely it matches',
+    // the topic is the sentence's own, else the visitor's question: a documented multi-project topic passes
+    test: (s, ctx) => (WE_DID.test(s) || OUR.test(s)) && ((PLURAL_PROJECTS.test(s) && !(MULTI_TOPIC.test(s) || (!SINGLE_TOPIC.test(s) && MULTI_TOPIC.test(ctx.last || '') && !SINGLE_TOPIC.test(ctx.last || ''))))
+      // "50 GPS projects": a number of projects on a one-project topic (the owner's total of all projects is fine)
+      || (SINGLE_TOPIC.test(s) && (latinDigits(s).match(/\d+(?=\s+(?:\S+\s+){0,2}?(?:projects|مشاريع|مشروع))/gi) || []).some((n) => +n > 1 && +n !== COMPLETED_PROJECTS_TOTAL))),
+  },
+  {
+    // a delivered feature described with a detail no retrieved record holds ("its position, speed and direction")
+    id: 'project-feature', critical: false, why: 'it described a project feature that the project records do not mention; describe only what the records say',
+    test: (s, ctx) => typeof ctx.evidence === 'string' && (WE_DID.test(s) || BUILT.test(s) || PROJECT_REF.test(s)) && FEATURES.some((f) => f.re.test(s) && !f.key.test(ctx.evidence)),
+  },
+  {
+    // the visitor asked for a detail of a past project that no retrieved record holds (projects.js missingDetails): a
+    // sentence that states one (a brand, a count, an order volume, a cost, a duration, the client, a result) is invented
+    id: 'project-detail', critical: false, why: 'it stated a detail of a past project (a device brand or model, a count, the order volume, the cost, the duration, the client or a measured result) that the project records do not hold; say that detail is not in the project information available and the team can confirm it, never estimate it',
+    test: (s, ctx) => !UNDOCUMENTED_OK.test(s) && (ctx.details || []).some((a) => a.value.test(latinDigits(s))),
+  },
+  {
+    // support is optional and agreed separately: offered as free, round the clock or with no terms, it reads as a promise
+    id: 'support-terms', critical: false, why: 'it offered support as free, round the clock or without saying it is optional and agreed separately; support and maintenance are optional, priced separately and their terms and service level are set in the agreement',
+    test: (s, ctx) => !SUPPORT_DENY.test(s) && (COMMITMENTS.FREE_SUPPORT_PROMISE.test(s) || (SUPPORT_OFFER.test(s) && (COMMITMENTS.SUPPORT_AVAILABILITY.test(s) || (asksCommitment(ctx.last) && !SUPPORT_TERMS.test(s))))),
+  },
+  {
+    // no client is named and no client's words are quoted: none is approved for publication
+    id: 'testimonial', critical: true, why: 'it quoted a client or named one; no client name or testimonial is approved for publication',
+    test: (s) => (/testimonial|شهاد[ةه] (?:من )?(?:عميل|العميل)|رأي (?:أحد )?(?:عميل|عملائنا)/i.test(s) && /[“"«]|\b(?:said|says|wrote)\b|قال|قالت|بيقول|كتب/i.test(s))
+      || /\b(?:clients?|customers?)\b[^.?!]{0,30}\b(?:said|says|told us|wrote)\b\s*[:,]?\s*[“"«]|(?:عميل|العميل|عملائنا)[^.؟?!]{0,30}(?:قال|قالت|قالنا|كتب)\s*[:،]?\s*[“"«]/i.test(s)
+      || /\b(?:[Oo]ur|[Aa]) (?:client|customer)s?,?\s+(?:is\s+|was\s+|like\s+|such as\s+|includes?\s+)?(?:[A-Z][\w&-]+\s+){0,2}(?:Group|Company|Co\.?|Ltd|LLC|Inc|Pharma|Foods|Market|Hospital|Clinic|Factory)\b|(?:عميلنا|عملائنا|لعميلنا)\s+(?:شركة|مصنع|سلسلة|مستشفى|عيادة)\s*[«"“]/.test(s),
+  },
+  {
     // the section names are capitals in the instructions; "how you work today" in a reply is ordinary English
+    // how Mario is built, said to the visitor ("في قسم المعلومات المسترجعة", "the retrieved context", a record id): not
+    // the private instructions themselves, so the reply is rewritten once and then the sentence is cut, never dropped whole
+    id: 'internal-terms', critical: true, why: 'it mentioned how you are built (retrieved information, records, context, knowledge base, instructions, record ids); speak to the visitor about MK Automation and its projects only, as a person would',
+    test: (s) => INTERNAL_TERMS.test(s),
+  },
+  {
     id: 'leak', critical: true, why: 'it repeated its private instructions',
-    test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|TRUTH RULES|BUSINESS VALUE FIRST|SHOWING THINGS|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|DELIVERED_OWNER_CONFIRMED|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b|THIS REPLY:|Must not say:|May say:|Rewrite your last reply/.test(s),
+    test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|READ THE VISITOR|WHAT MK AUTOMATION DOES|PROJECT HISTORY|TRUTH RULES|BUSINESS VALUE FIRST|SHOWING THINGS|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|DELIVERED_OWNER_CONFIRMED|OWNER_CONFIRMED|CONFIRMED_NOT_OFFERED|PARTNER_DELIVERED|CONFIRMED_OFFERED|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b|THIS REPLY:|Must not say:|May say:|Rewrite your last reply/.test(s),
   },
 ];
 
@@ -173,20 +404,27 @@ const sentencesOf = (text) => text.replace(COMMAND, '').split(/(?<=[.!?؟…])\s
 
 // the numbers in the instructions and records change only with a new version, so they are read once per Worker instance
 let approvedFor = null, approvedSet = null, percentSet = null;
-export function context(visitorMessages, approvedText) {
+// evidence: the text of the records retrieved for this reply (the project-feature rule reads it; left out, it is skipped)
+export function context(visitorMessages, approvedText, evidence) {
   const visitor = visitorMessages.join('\n').replace(/\s+/g, ' ').toLowerCase();
   if (approvedFor !== approvedText) {
     approvedSet = new Set(numbersIn(approvedText));
     percentSet = new Set((latinDigits(approvedText).match(/\d[\d.]*(?=\s*(?:%|٪|percent))/gi) || []).map((n) => n.replace(/\.$/, '')));
     approvedFor = approvedText;
   }
-  return { visitor: latinDigits(visitor), visitorNumbers: new Set(numbersIn(visitor)), approved: approvedSet, approvedPercents: percentSet, money: MONEY.test(visitor) };
+  return { visitor: latinDigits(visitor), visitorNumbers: new Set(numbersIn(visitor)), approved: approvedSet, approvedPercents: percentSet, money: MONEY.test(visitor),
+    last: visitorMessages[visitorMessages.length - 1] || '', evidence, details: missingDetails(visitorMessages[visitorMessages.length - 1] || '', evidence || '') };
 }
 
 // every problem in a reply: the rule, and the sentence that broke it
 export function problems(reply, ctx, lastVisitorMessage = '') {
   const out = [];
-  for (const s of sentencesOf(reply)) for (const r of RULES) if (r.test(s, ctx)) out.push({ id: r.id, critical: r.critical, why: r.why, sentence: s });
+  const sentences = sentencesOf(reply);
+  for (const s of sentences) for (const r of RULES) if (r.test(s, ctx)) out.push({ id: r.id, critical: r.critical, why: r.why, sentence: s });
+  // "أكيد" / "Sure" as the first word of the answer to a guarantee, SLA or support question reads as the promise itself
+  if (sentences.length && asksCommitment(lastVisitorMessage || ctx.last) && YES_OPENING.test(sentences[0])) {
+    out.push({ id: 'commitment-opening', critical: false, why: 'it opened the answer to a guarantee, uptime, support or service-level question with a yes ("أكيد", "Sure"); say first that no system can be promised never to fail, then what is tested and that support and service levels are agreed separately', sentence: sentences[0] });
+  }
   const text = reply.replace(COMMAND, '');
   const arabic = (text.match(/[؀-ۿ]/g) || []).length, latin = (text.match(/[A-Za-z]/g) || []).length;
   const visitorArabic = /[؀-ۿ]/.test(lastVisitorMessage) || arabizi(lastVisitorMessage);
@@ -241,6 +479,125 @@ export const HOLD = {
   ar: 'النقطة دي محتاجة نتأكد منها مع الفريق الفني علشان أديك إجابة دقيقة. ممكن تحكيلي أكتر عن شغلك والمطلوب بالظبط؟',
   en: "That point needs our technical team to confirm it, so I don't give you an inaccurate answer. Could you tell me a bit more about your business and what you need?",
 };
+
+// the fixed answers that replace what still breaks a capability, project or commitment rule after the one rewrite: no
+// third model call, and the same words every time
+export const SAFE = {
+  unknown: { ar: STATUS_POLICY.UNKNOWN.ar, en: STATUS_POLICY.UNKNOWN.en },
+  project: { ar: 'عندنا مشروع موثق في المجال ده، لكن محتاجين نراجع التفاصيل الفنية للتأكد من مدى تطابقه مع احتياجك.', en: 'We have a documented project in this area, but we need to review the technical details to confirm how closely it matches your needs.' },
+  opening: { ar: 'مقدرش أوعدك إن أي نظام مش هيقع نهائيًا، لكن بنختبر النظام قبل التسليم حسب نطاق المشروع، ونقدر نتفق على ترتيبات الدعم والصيانة ومستوى الخدمة بشكل واضح في الاتفاق.', en: 'We cannot guarantee that a system will never experience downtime. We do test the delivered solution within the agreed project scope, and support, maintenance, and service levels can be defined separately in the project agreement.' },
+  support: { ar: 'الدعم والصيانة بعد التسليم خدمة اختيارية ومنفصلة، وشروطها ومستواها بيتحددوا بوضوح في الاتفاق.', en: 'Support and maintenance after delivery are optional and agreed separately, with their terms and service level set out in the agreement.' },
+};
+// a past project's detail the records do not hold, named for the question ("…المعلومة الخاصة بتكلفة المشروع…")
+export function detailText(details, lang) {
+  const l = lang === 'en' ? 'en' : 'ar';
+  if (!details || !details.length) return l === 'ar' ? 'عندنا مشروع موثق في المجال ده، لكن المعلومة دي مش موجودة في تفاصيل المشروع المتاحة عندنا. نقدر نراجع المتطلبات ونأكد لك التفاصيل الفنية قبل تحديد الحل المناسب.'
+    : 'We have a documented project in this area, but that detail is not in the project information available to us. We can review your requirements and confirm the technical details before deciding on the right solution.';
+  if (l === 'ar') return `عندنا مشروع موثق في المجال ده، لكن المعلومة الخاصة ب${details.map((d) => d.ar).join(' و')} مش موجودة في تفاصيل المشروع المتاحة عندنا. نقدر نراجع المتطلبات ونأكد لك التفاصيل الفنية قبل تحديد الحل المناسب.`;
+  return `We have a documented project in this area, but the ${details.map((d) => d.en).join(' and the ')} ${details.length > 1 ? 'are' : 'is'} not in the project information available to us. We can review your requirements and confirm the technical details before deciding on the right solution.`;
+}
+// the instruction for this turn when the visitor asks a past project's detail that the retrieved records do not hold
+export function detailRule(question, evidence) {
+  const d = missingDetails(question, evidence);
+  return d.length ? `The visitor asks for the ${d.map((x) => x.en).join(' and the ')} of a past project, and the project records here do not give it: say plainly that this detail is not in the project information available and that the team can confirm it; describe only what the records say, and never estimate, guess or name one.` : '';
+}
+
+// approved answers (4 December 2026, stabilization) for two questions whose model answers read badly in review (an awkward "مبيعتش",
+// a garbled sentence about the GPS hardware): the same reviewed words every time, and no model call. Only for the plain
+// question; anything more (another service, a commitment, a project detail, a feature) goes to the model as before.
+const FINGERPRINT = /بصم|fingerprint|biometric|bassma|basma|bsma|ماكين[ةه] (?:ال)?حضور|attendance (?:device|machine)/i;
+const GPS_TOPIC = /\bgps\b|جي ?بي ?اس|تتبع (?:ال)?(?:عربيات|سيارات|أسطول|اسطول)|متابع[ةه] (?:ال)?عربيات|vehicle tracking|fleet tracking|track(?:ing)? (?:our |the |delivery )?(?:vehicles|fleet|trucks|cars)/i;
+export const APPROVED = {
+  'fingerprint-sales': {
+    ar: 'لا، إحنا مش بنبيع أو بنورد أجهزة بصمة، لكن بنقدر نربط الأجهزة الموجودة عندك بنظام HR بعد التأكد من توافقها. إيه نوع أجهزة البصمة اللي عندك دلوقتي؟',
+    en: "No, we don't sell or supply fingerprint devices, but we can connect the devices you already have to your HR system once we confirm they are compatible. Which fingerprint devices do you use today?",
+  },
+  // production readiness (4 December 2026): the model asked a question before saying yes to a confirmed service.
+  // From capability.fingerprint-integration: offered, compatibility checked first, devices not sold. Review PENDING.
+  'fingerprint-integration': {
+    ar: 'أيوه، بنربط أجهزة البصمة الموجودة عندكم بنظام الـ HR والمرتبات، علشان الحضور والانصراف يوصلوا السيستم لوحدهم ويدخلوا في حساب المرتبات. الربط بيعتمد على موديل الجهاز وطريقة الربط اللي بيدعمها، فبنتأكد من التوافق الأول قبل التنفيذ. جهاز البصمة اللي عندكم نوعه وموديله إيه؟',
+    en: 'Yes, we connect your existing fingerprint devices to your HR and payroll system, so attendance reaches the system on its own and feeds payroll. It depends on the device model and the integration method it supports, so we confirm compatibility before we start. Which brand and model are your devices?',
+  },
+  // support after delivery (from capability.support-maintenance: optional, priced separately, the software we deliver;
+  // hardware is not maintained). The model's wording read badly in review. Review PENDING.
+  'support-terms': {
+    ar: 'الدعم والصيانة بعد التسليم خدمة اختيارية ومنفصلة عن تنفيذ المشروع، وبتغطي السوفتوير اللي بنسلمه، مش صيانة الأجهزة. مش بيكون فيه فترة دعم مجانية ثابتة، ومدتها وشروطها ومستوى الخدمة فيها بيتحددوا بوضوح في الاتفاق. إيه أكتر حاجة محتاج الدعم يغطيها بعد التشغيل؟',
+    en: 'Support and maintenance after delivery are optional and separate from the project itself, and they cover the software we deliver, not hardware. Their length, terms and service level are set clearly in the agreement, so there is no fixed free support period. What would you most need support to cover after go-live?',
+  },
+  'gps-project': {
+    ar: 'عندنا مشروع واحد موثق فيه تتبع للعربيات بالـ GPS، وكان جزء من نظام ERP على أودو لشركة تصنيع وتوزيع. النظام كان بيقرا مكان كل عربية كل دقيقة، ويطلع ملخص يومي فيه المسافة ووقت السواقة وأعلى سرعة والوقفات، وكان بيطلع تنبيهات لو العربية عدت السرعة المسموحة أو اتحركت بره مواعيد الشغل أو جهاز التتبع بطل يبعت. الجزء ده اشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده. إيه أهم حاجة محتاج تتابعها في عربيات التوزيع عندك؟',
+    en: 'We have one documented project with vehicle GPS tracking, part of an Odoo ERP for a manufacturer and distributor. It read each vehicle\'s position every minute, built a daily summary with distance, driving time, top speed and stops, and raised alerts for speeding, moving outside working hours and a tracker that stopped reporting. That part ran in production in an earlier phase and is not running today. What matters most for you to track in your distribution vehicles?',
+  },
+  'gps-vehicle-count': {
+    ar: 'المشروع كان فيه 7 عربيات، وكان جزء من نظام ERP على أودو لشركة تصنيع وتوزيع. تتبع العربيات ده اشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده. عندك كام عربية محتاج تتابعها؟',
+    en: 'The project covered 7 vehicles, as part of an Odoo ERP for a manufacturer and distributor. The vehicle tracking ran in production in an earlier phase and is not running today. How many vehicles do you need to track?',
+  },
+};
+const VEHICLES = /عربي|عربا|سيار|vehicle|truck|\bcars?\b|3arabeya|3arabeyat/i;
+// a second topic the fixed answer would leave unanswered: another question, an "also", or other hardware
+const OTHER_TOPIC = /وكمان|و كمان|وبرضه|وبرضو|وأيضا|وأيضًا|\balso\b|\bas well\b|\bw ?kaman\b|كمبيوتر|كومبيوتر|لابتوب|طابع|كاميرا|كاشير|\bcomputers?\b|\blaptops?\b|\bprinters?\b|\bcameras?\b|\bPOS\b/i;
+// one plain question: short, one topic, no commitment, no contact or name
+const plain = (m) => !(m.trim().split(/\s+/).length > 30 || asksCommitment(m) || contactIn(m) || namedIn(m) || OTHER_TOPIC.test(m) || (m.match(/[?؟]/g) || []).length > 1);
+const langOf = (m) => (/[؀-ۿ]/.test(m) || arabizi(m) ? 'ar' : 'en');
+const SUPPORT_Q = /(?:دعم|صيان[ةه]|\bsupport\b|\bmaintenance\b)[^.؟?]{0,40}(?:بعد (?:ال)?(?:تسليم|تشغيل)|after (?:delivery|go-?live|launch|handover)|مجاني|ببلاش|\bfree\b|قد (?:إيه|ايه)|كام (?:شهر|سن)|how long|مد[ةه])|(?:بعد (?:ال)?(?:تسليم|ما نستلم)|after (?:delivery|go-?live))[^.؟?]{0,40}(?:دعم|صيان[ةه]|\bsupport\b|\bmaintenance\b)/i;
+export function approvedAnswer(message) {
+  const m = String(message || '');
+  const lang = langOf(m);
+  const named = capabilitiesIn(m).map((c) => c.id);
+  // a plain question about support after delivery, and nothing else (hardware upkeep is another, not-offered service)
+  if (SUPPORT_Q.test(m) && named.every((id) => id === 'support-maintenance') && !/جهاز|أجهزة|اجهزة|كمبيوتر|طابع|شبك|كاميرا|hardware|devices?|computers?|printers?|network|cctv/i.test(m) && m.trim().split(/\s+/).length <= 30 && !contactIn(m) && !namedIn(m) && !OTHER_TOPIC.test(m) && (m.match(/[?؟]/g) || []).length <= 1) return { id: 'support-terms', text: APPROVED['support-terms'][lang] };
+  if (!plain(m)) return null;
+  if (named.includes('hardware-sales') && named.every((id) => id === 'hardware-sales' || id === 'fingerprint-integration') && FINGERPRINT.test(m)) return { id: 'fingerprint-sales', text: APPROVED['fingerprint-sales'][lang] };
+  // only the plain "can you connect our devices" question: no price, duration, brand list or other system named
+  if (named.includes('fingerprint-integration') && named.every((id) => ['fingerprint-integration', 'software-integration', 'erp-odoo'].includes(id)) && FINGERPRINT.test(m) && !answerGaps(m, '').length && !/(?:odoo|أودو|اودو)\s*\d|zk|hikvision|suprema|sdk|api|cloud|كلاود|فروع|branches/i.test(m)) return { id: 'fingerprint-integration', text: APPROVED['fingerprint-integration'][lang] };
+  if (GPS_TOPIC.test(m) && PAST_PROJECT.test(m) && !named.length && !FEATURES.some((f) => f.re.test(m))) {
+    const asked = missingDetails(m, '').map((d) => d.id);
+    if (!asked.length) return { id: 'gps-project', text: APPROVED['gps-project'][lang] };
+    // the owner-confirmed fleet size (4 December 2026), for this project only
+    if (asked.length === 1 && asked[0] === 'PROJECT_QUANTITY' && VEHICLES.test(m)) return { id: 'gps-vehicle-count', text: APPROVED['gps-vehicle-count'][lang] };
+  }
+  return null;
+}
+// a second question joined by "and how / وإزاي": the fixed detail answer would leave it unanswered
+const AND_ASKS = /\band (?:how|what|which|when|where|why|who|did|do|does|is|was|were|can|could)\b|(?<![ء-ي])و(?:إزاي|ازاي|ايه|إيه|امتى|إمتى|ليه|هل|كام|مين|فين|بكام)(?![ء-ي])/i;
+// a past project's detail that none of the retrieved records holds, asked plainly: the fixed detail answer, no model
+// call. Only when a project record was retrieved, so "عندنا مشروع موثق في المجال ده" is never said about a field without one.
+export function detailAnswer(message, records = []) {
+  const m = String(message || '');
+  if (!plain(m) || AND_ASKS.test(m) || !records.some((r) => /^project\./.test(r.id))) return null;
+  const details = missingDetails(m, records.map((r) => `${r.title} ${r.text}`).join('\n'));
+  return details.length ? { id: 'project-detail', text: detailText(details, langOf(m)) } : null;
+}
+
+const SAFE_OF = { 'unknown-capability': 'unknown', 'project-count': 'project', 'project-feature': 'project', 'project-detail': 'detail', 'commitment-opening': 'opening', 'support-terms': 'support' };
+export const FIXED = Object.keys(SAFE_OF);
+// details: the past project's details the records do not hold (context().details), named in the fixed answer
+export function fallback(reply, found, lang, details = []) {
+  const l = lang === 'en' ? 'en' : 'ar';
+  const hits = found.filter((p) => SAFE_OF[p.id]);
+  if (!hits.length) return reply;
+  const commands = reply.match(COMMAND) || [];
+  // an unconfirmed service gets the whole fixed answer: half a "yes" next to it would still be a yes
+  if (hits.some((p) => p.id === 'unknown-capability')) return [SAFE.unknown[l], ...commands].join('\n');
+  const bad = new Set(hits.map((p) => p.sentence).filter(Boolean));
+  const kinds = new Set(hits.map((p) => SAFE_OF[p.id]));
+  const kept = reply.replace(COMMAND, '').split('\n')
+    .map((line) => line.split(/(?<=[.!?؟…])\s+/).map((s) => s.trim()).filter((s) => s && !bad.has(s)).join(' '))
+    .filter(Boolean);
+  // one question at most: the first one the reply asked stays
+  let asked = false;
+  const one = kept.map((line) => line.split(/(?<=[.!?؟…])\s+/).filter((x) => { if (!/[?؟]\s*$/.test(x)) return true; if (asked) return false; return (asked = true); }).join(' ')).filter(Boolean);
+  const text = [kinds.has('opening') && SAFE.opening[l], kinds.has('detail') ? detailText(details, l) : kinds.has('project') && SAFE.project[l], ...one, kinds.has('support') && !kinds.has('opening') && SAFE.support[l]].filter(Boolean).join('\n');
+  return [text, ...commands].join('\n');
+}
+
+// one question per reply: the first question stays, later ones are dropped (the commands stay)
+export function oneQuestion(reply) {
+  let asked = false;
+  const keep = (x) => { if (!/[?؟]\s*$/.test(x)) return true; if (asked) return false; return (asked = true); };
+  const lines = reply.replace(COMMAND, '').split('\n').map((line) => line.split(/(?<=[.!?؟…])\s+/).filter(keep).join(' '));
+  return [lines.join('\n').replace(/\n{3,}/g, '\n\n').trim(), ...(reply.match(COMMAND) || [])].join('\n');
+}
 
 // a reply that shows the model's own thinking or its instructions is not an answer: mario.js drops it and asks the
 // next provider. Removing <think> tags is not enough, since some models write their reasoning as plain text.

@@ -35,7 +35,7 @@ export default {
         'WhatsApp assistant',
         'Customers order, book and ask about their orders; managers ask about stock and sales. Runs in production for our clients.',
       ],
-      ['ai', 'Voice assistant', 'Answers calls, checks the order and records the result in your system. Runs in production for our clients.'],
+      ['ai', 'Voice assistant', 'Talks with your customers by voice. Reached production for our clients.'],
       [
         'erp',
         'Internal assistant',
@@ -52,7 +52,7 @@ export default {
       'Quotations from chat, saved only after confirmation',
       'Customer orders on WhatsApp',
       'Bookings into free slots',
-      'Phone orders through a voice agent',
+      'Voice conversations with customers through a voice agent',
       'Morning summary and alerts for managers',
     ],
     capCustom: [

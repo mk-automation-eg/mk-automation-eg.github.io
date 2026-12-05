@@ -12,6 +12,8 @@ import { renderPage } from './src/page.mjs';
 import en from './src/copy/en.mjs';
 import ar from './src/copy/ar.mjs';
 import { renderWebsites } from './src/websites.mjs';
+import { CAPABILITIES } from './worker/capabilities.js';
+import { PROJECTS, ACADEMIC_PROJECTS, COMPLETED_PROJECTS_TOTAL, UNDOCUMENTED } from './worker/projects.js';
 import { solutionsHub, solutionPage, industriesPage, industryPage, projectsPage, caseStudyPage, aboutPage, contactPage, privacyPage } from './src/pages.mjs';
 import { SITE, WA, PHONE, MAIL } from './src/layout.mjs';
 import metrics from './src/copy/metrics.mjs';
@@ -138,7 +140,7 @@ const llms = `# MK Automation
 - Website: ${SITE} (English), ${SITE}ar/ (Arabic)
 - Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
 - Projects on this site were delivered by the MK Automation team; the founder, Marwan Khater, is introduced on the about page (${SITE}about/).
-- ${mv('erps')} ERP systems delivered; more than ${mv('tests')} automated tests across the two largest of them.
+- ${mv('projects')} completed projects (ERP systems, websites, mobile apps, AI agents and integrations); more than ${mv('tests')} automated tests across the two largest of them.
 - Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
 - Contact: ${SITE}contact/
 
@@ -176,7 +178,7 @@ ${siteEn.demos.filter(([k]) => k !== 'ops').map(([k, h, p]) => `- ${k}: ${h}. ${
 // its sections, plus the reviewed project and know-how records in worker/kb/*.json (written without client names)
 // a project record says what is known about it: read in its repository (VERIFIED_IMPLEMENTATION) or delivered and
 // confirmed by the owner while its source sits in a client's or partner's repository (DELIVERED_OWNER_CONFIRMED)
-const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'DELIVERED_OWNER_CONFIRMED', 'AVAILABLE_CAPABILITY', 'GENERAL_KNOWLEDGE'];
+const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'DELIVERED_OWNER_CONFIRMED', 'AVAILABLE_CAPABILITY', 'GENERAL_KNOWLEDGE', 'OWNER_CONFIRMED'];
 const plain = (h) => h.replace(/<(script|style|svg|nav|form|button|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:#39|rsquo|lsquo);/g, "'").replace(/&(?:quot|ldquo|rdquo);/g, '"')
   .replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -223,6 +225,30 @@ for (const file of readdirSync('worker/kb').filter((x) => x.endsWith('.json')).s
     kbRecords.push(r);
   }
 }
+// the owner's decisions on what MK Automation does and does not do (worker/capabilities.js), one record each
+const SAYS = {
+  CONFIRMED_OFFERED: 'MK Automation offers this with its own team.',
+  PARTNER_DELIVERED: "Not done by MK Automation's own team: arranged through a specialised partner company when a client needs it.",
+  CONDITIONAL: 'Possible only after a feasibility and technical assessment; never promised.',
+  CONFIRMED_NOT_OFFERED: 'MK Automation does not provide this.',
+};
+for (const c of CAPABILITIES.filter((x) => x.source === 'owner')) {
+  kbRecords.push({ id: `capability.${c.id}`, status: 'OWNER_CONFIRMED', title: `${c.name}: ${{ CONFIRMED_OFFERED: 'offered', PARTNER_DELIVERED: 'through a partner', CONDITIONAL: 'after an assessment', CONFIRMED_NOT_OFFERED: 'not offered' }[c.status]}`,
+    text: [SAYS[c.status], c.description, c.restrictions, c.alternatives && `Instead: ${c.alternatives}`, c.asked && `Visitors ask: ${c.asked}`].filter(Boolean).join(' ') });
+}
+// services with no evidence either way: a record of their own, so a question about them finds the answer "not confirmed"
+// instead of a loosely related record that reads as a yes or a no
+for (const c of CAPABILITIES.filter((x) => x.status === 'UNKNOWN')) {
+  kbRecords.push({ id: `capability.${c.id}`, status: 'UNKNOWN', title: `${c.name}: not confirmed`,
+    text: [`Not confirmed either way: the information available does not confirm that MK Automation offers this, and it does not say that it does not. The team can review the requirement and confirm feasibility.`, c.description, c.alternatives && `Related service we do offer: ${c.alternatives}`, c.asked && `Visitors ask: ${c.asked}`].filter(Boolean).join(' ') });
+}
+// the completed projects (worker/projects.js): one record each, and one for the owner-confirmed total
+for (const p of PROJECTS) {
+  kbRecords.push({ id: `project.${p.id}`, status: 'OWNER_CONFIRMED', title: `Completed project: ${p.name}`,
+    text: `${p.name}: a completed MK Automation client project, one of the ${COMPLETED_PROJECTS_TOTAL}. ${p.scope} Production: ${p.production}. Today: ${p.today}. Source: ${p.provenance}.` });
+}
+kbRecords.push({ id: 'project.count', status: 'OWNER_CONFIRMED', title: `How many projects MK Automation has completed: ${COMPLETED_PROJECTS_TOTAL}`,
+  text: `MK Automation has completed ${COMPLETED_PROJECTS_TOTAL} projects (owner-confirmed). ${PROJECTS.length} are documented, each as its own project: ${PROJECTS.map((p) => p.name).join('; ')}. The other ${UNDOCUMENTED} are counted but not documented here, so they are never named or described. Academic work is not counted: ${ACADEMIC_PROJECTS.map((p) => p.name).join('; ')}. Open-source tools, prototypes, demos and portfolio pieces are not counted as client projects. كام مشروع، عدد المشاريع، المشاريع اللي اتسلمت، how many projects, kam mashroo3.` });
 const ids = new Set();
 for (const r of kbRecords) { if (ids.has(r.id)) throw new Error('duplicate knowledge record ' + r.id); ids.add(r.id); }
 const kbHash = createHash('sha256').update(JSON.stringify(kbRecords)).digest('hex').slice(0, 16);

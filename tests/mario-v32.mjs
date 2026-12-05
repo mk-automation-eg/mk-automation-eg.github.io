@@ -26,7 +26,9 @@ check(ids('أنا ماريو، مساعد ذكاء اصطناعي. المرتب�
 check(!ids('أنا ماريو، مساعد ذكاء اصطناعي من MK Automation، مش بني آدم.', 'انت بني آدم؟').includes('self-intro') && !ids('أهلًا! أنا ماريو، مساعد ذكاء اصطناعي.', 'السلام عليكم').includes('self-intro'), 'saying it when asked or greeted is fine');
 
 // 2. search: an unrelated question is flagged weak, a real one is not; reranking puts the titled record first
-for (const q of ['Can you design a logo for my bakery?', 'عايز حد يصمملي ديكور شقة', 'How much does a wedding photographer cost?']) check((await retrieve({}, null, q)).weak, `an unrelated question is flagged weak: ${q}`);
+for (const q of ['عايز حد يصمملي ديكور شقة', 'How much does a wedding photographer cost?']) check((await retrieve({}, null, q)).weak, `an unrelated question is flagged weak: ${q}`);
+// a logo was unrelated until the owner's decision of 3 December 2026: design now comes through a partner company
+check((await retrieve({}, null, 'Can you design a logo for my bakery?')).records.some((r) => r.id === 'capability.design-marketing'), 'a logo question finds the partner record');
 for (const q of ['المخزون بين الفروع مش مظبوط', 'How do you handle multi-branch inventory in Odoo?']) check(!(await retrieve({}, null, q)).weak, `a real question is not flagged weak: ${q}`);
 check((await retrieve({}, null, 'Support after go-live')).records[0].id.startsWith('playbook.impl-support'), 'the record whose title matches the question comes first');
 

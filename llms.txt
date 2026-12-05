@@ -5,7 +5,7 @@
 - Website: https://mk-automation-eg.github.io/ (English), https://mk-automation-eg.github.io/ar/ (Arabic)
 - Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
 - Projects on this site were delivered by the MK Automation team; the founder, Marwan Khater, is introduced on the about page (https://mk-automation-eg.github.io/about/).
-- 25 ERP systems delivered; more than 6,400 automated tests across the two largest of them.
+- 25 completed projects (ERP systems, websites, mobile apps, AI agents and integrations); more than 6,400 automated tests across the two largest of them.
 - Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
 - Contact: https://mk-automation-eg.github.io/contact/
 
@@ -23,7 +23,7 @@
 - [Odoo 19 ERP for a supermarket chain](https://mk-automation-eg.github.io/projects/retail-erp/) (Reached production): HR, attendance, payroll and sales analytics for every branch of a growing chain, with sales reconciled against the point of sale each night.
 - [Odoo 19 ERP for a manufacturer and distributor](https://mk-automation-eg.github.io/projects/mfg-erp/) (Reached production): Purchasing, outsourced production runs, quality per batch, and HR and payroll in one ERP, with fleet GPS tracking that ran in production in an earlier phase.
 - [WhatsApp agent for management](https://mk-automation-eg.github.io/projects/mgmt-agent/) (Reached production): Managers ask about sales, stock and branch figures on WhatsApp and get the answer from the ERP, plus a morning summary and alerts.
-- [Ordering, booking and voice agents](https://mk-automation-eg.github.io/projects/order-agents/) (Reached production): WhatsApp and phone agents that take orders and bookings and write them into the client’s system.
+- [Ordering, booking and voice agents](https://mk-automation-eg.github.io/projects/order-agents/) (Reached production): WhatsApp agents that take orders and bookings and write them into the client’s system, and a voice agent that talks with customers.
 - [ERP systems for smaller businesses](https://mk-automation-eg.github.io/projects/smb-erp/) (Reached production): A cinema, a library and retail shops moved from paper and spreadsheets to a system built for each.
 - [Tax accounting, websites and mobile apps](https://mk-automation-eg.github.io/projects/web-apps/) (Reached production): Egyptian tax accounting on Odoo, bilingual company websites and Android and iPhone apps.
 - [Enterprise RAG engine](https://mk-automation-eg.github.io/projects/rag-engine/) (Open source): Answers from company documents and a sales database together, respecting who is allowed to see what.

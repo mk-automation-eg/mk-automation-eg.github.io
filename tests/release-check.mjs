@@ -10,9 +10,10 @@ import { existsSync, readFileSync } from 'node:fs';
 const SUITES = process.env.SKIP_SUITES ? [] : [
   ['Worker, providers and guards', 'tests/mario-worker.mjs'], ['3.0 brakes, privacy, health', 'tests/mario-v3.mjs'],
   ['3.1 concurrency, modes, redaction, consent, retention', 'tests/mario-v31.mjs'], ['3.2 claims, search safety, deadlines, payloads', 'tests/mario-v32.mjs'],
-  ['Retrieval (development, validation, hidden v2)', 'tests/retrieval.mjs'], ['No-answer detection (recorded signals)', 'tests/weak-detection.mjs'],
+  ['Retrieval (development, validation, hidden v2)', 'tests/retrieval.mjs'], ['No-answer detection (recorded signals)', 'tests/weak-detection.mjs'], ['Owner-confirmed capabilities', 'tests/capabilities.mjs'], ['Owner-confirmed projects', 'tests/projects.mjs'], ['Production readiness fixes', 'tests/production-readiness.mjs'], ['Reliability (capabilities, grounding, quality)', 'tests/reliability.mjs'],
   ['Knowledge provenance', 'tests/kb-audit.mjs'],
   ['Admin page in a browser', 'tests/admin-browser.mjs'], ['Site and chat in a browser', 'tests/smoke.mjs'],
+  ['Sales Intelligence Center (server)', 'tests/sales-intel.mjs'], ['Sales Intelligence Center in a browser', 'tests/sales-intel-browser.mjs'],
 ];
 const rows = [];
 for (const [name, file] of SUITES) {

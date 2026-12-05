@@ -56,3 +56,14 @@ CREATE TABLE IF NOT EXISTS deletions (id INTEGER PRIMARY KEY AUTOINCREMENT, at T
 -- which migrations this database has (the first run's time is kept)
 CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY, at TEXT NOT NULL);
 INSERT OR IGNORE INTO schema_migrations (name, at) VALUES ('0003-mario-3', datetime('now'));
+
+-- Sales Intelligence Center (intel.js). The same statements are in migrations/0004-sales-intel.sql for the existing database.
+CREATE TABLE IF NOT EXISTS lead_intel (lead_id INTEGER PRIMARY KEY, facts TEXT NOT NULL, updated_by TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS lead_activity (id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER NOT NULL, key TEXT NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('note', 'call', 'whatsapp', 'email', 'meeting', 'outcome')), text TEXT NOT NULL, UNIQUE (lead_id, key));
+CREATE INDEX IF NOT EXISTS lead_activity_lead ON lead_activity (lead_id, at);
+CREATE TABLE IF NOT EXISTS lead_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, lead_id INTEGER NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, field TEXT, before TEXT, after TEXT);
+CREATE INDEX IF NOT EXISTS lead_audit_lead ON lead_audit (lead_id, at);
+CREATE INDEX IF NOT EXISTS lead_progress_stage ON lead_progress (stage);
+CREATE INDEX IF NOT EXISTS lead_progress_next ON lead_progress (next_at);
+INSERT OR IGNORE INTO schema_migrations (name, at) VALUES ('0004-sales-intel', datetime('now'));

@@ -4,6 +4,9 @@
 // meaning (multilingual embeddings from Cloudflare Workers AI, so an Arabic question finds an English record).
 // The embeddings are computed once per knowledge-base version and kept in D1, so a cold Worker loads them in one query.
 import KB from './kb.js';
+import { capabilitiesIn } from './capabilities.js';
+import { missingDetails } from './projects.js';
+import { answerGaps } from './answerability.js';
 
 export const EMBED_MODEL = '@cf/baai/bge-m3';
 const TOP = 7;
@@ -217,15 +220,42 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
   const onPage = path.length > 1 ? KB.records.map((r, i) => [i, r]).filter(([, r]) => r.url === path || (caseId && r.case === caseId)).map(([i]) => i).slice(0, 10) : [];
   const fused = new Map();
   for (const list of [byWords, byMeaning || [], onPage]) list.forEach((i, rank) => fused.set(i, (fused.get(i) || 0) + 1 / (60 + rank)));
-  // the reviewed records are dense and say what may and may not be claimed, so they outrank a page section of equal fit
-  const weight = (i) => (KB.records[i].status === 'PUBLISHED' ? 1 : 1.5);
+  // specificity (4 December 2026): the catalog entries the question names by their aliases (worker/capabilities.js).
+  // An entry that is not simply offered (not offered, partner, conditional, unconfirmed, academic) decides the answer,
+  // so its record joins the candidates at the top score even when neither search ranked it; a capability record the
+  // question does not name is general and no longer crowds out the specific records.
+  const named = capabilitiesIn(query);
+  const exact = new Set(named.map((c) => CAP_RECORD.get(c.id) ?? CAP_RECORD.get(c.see)).filter((i) => i !== undefined));
+  const decisive = [...new Set(named.filter((c) => c.status !== 'CONFIRMED_OFFERED').map((c) => CAP_RECORD.get(c.id)).filter((i) => i !== undefined))];
+  // two tracks (4 December 2026, stabilization). Track A, the commercial decision: a status record that decides what Mario may claim
+  // (not offered, partner, conditional, unconfirmed, academic) is pinned first, whatever the searches say. Track B, the
+  // supporting evidence: the other places go to the records that best explain the answer, weighed by their evidence
+  // class and the question's intent, so a generic status record no longer outranks the implementation or solution
+  // record that answers a "how" question.
+  const intent = intentOf(query);
+  const weight = (i) => {
+    const k = evidenceClass(KB.records[i]);
+    if (k === 'CAPABILITY_STATUS') return decisive.includes(i) ? 2 : exact.has(i) ? (intent.availability && !intent.how ? 1.5 : 1) : 0.8;
+    // a published page section is not reviewed evidence, whatever its class (owner-confirmed and verified records first)
+    return KB.records[i].status === 'PUBLISHED' ? 1 : 1.5;
+  };
+  for (const i of decisive) fused.delete(i);
   // rerank (3.2): among the best 20, a record whose title shares more of the question's words moves up (score x
   // (1 + share of its title words in the question)). Measured: validation top-1 0.639 -> 0.694, MRR 0.780 -> 0.800;
   // the diagnostic set (old hidden v1) MRR 0.490 -> 0.545; under 0.1 ms a question
   const qt = new Set(tokens(norm(query) + ' ' + GLOSSARY.filter(([re]) => re.test(norm(query))).map(([, en]) => en).join(' ')));
   const titleShare = (i) => { const t = tokens(KB.records[i].title); return t.length ? t.filter((w) => qt.has(w)).length / t.length : 0; };
-  const ids = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, 20)
-    .map(([i, s]) => [i, s * weight(i) * (1 + titleShare(i))]).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([i]) => i);
+  const ranked = [...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, 20)
+    .map(([i, s]) => [i, s * weight(i) * (1 + titleShare(i))]).sort((a, b) => b[1] - a[1]).map(([i]) => i);
+  const ids = [...decisive, ...ranked].slice(0, TOP);
+  // each search's first record keeps a place in the top 7, in the last places: fusion alone dropped a record one search
+  // ranked first and the other missed (dev2, 4 December 2026: 4 of 20 misses were first in one search)
+  let slot = TOP - 1;
+  for (const i of [byMeaning?.[0], byWords[0]]) if (i !== undefined && !ids.includes(i) && ids.length === TOP && !decisive.includes(ids[slot])) ids[slot--] = i;
+  // a named, offered service keeps its status record in view (its conditions, such as "compatibility is verified
+  // first"), in the last place when the evidence did not already bring it
+  const status = [...exact].find((i) => !ids.includes(i));
+  if (status !== undefined && ids.length === TOP && !ids.some((i) => exact.has(i))) ids[TOP - 1] = status;
   const best = scored.length ? scored[0] : null;
   // scores: the evidence behind the weak flag, also returned by the evaluation's records-only requests for calibration;
   // the top 10 of each ranking give the margin and the agreement between the two searches
@@ -234,9 +264,76 @@ export async function retrieve(env, ctx, query, page = '', opts = {}) {
     meaning: meaning && meaning.length ? +(meaning[0][1] / 127).toFixed(3) : null,
     top: { words: scored.slice(0, 10).map(([i, s]) => [KB.records[i].id, +s.toFixed(2)]), meaning: (meaning || []).slice(0, 10).map(([i, s]) => [KB.records[i].id, +(s / 127).toFixed(3)]) },
   };
-  const weak = isWeak(signalsOf(scores));
+  // a decisive catalog record is an answer; a product or platform named in the question that no record mentions at all
+  // ("Shopify", "Kubernetes") leaves it unanswered unless the meaning search found a close record
+  const missing = unseenNames(query);
+  if (missing.length) scores.unseen = missing;
+  // a past project's detail that none of the chosen records holds (a device brand, a count, the cost...): the project is
+  // found, but nothing answers the question asked (projects.js missingDetails)
+  const evidence = ids.map((i) => `${KB.records[i].title} ${KB.records[i].text}`).join('\n');
+  const details = missingDetails(query, evidence);
+  if (details.length) scores.missingDetails = details.map((d) => d.id);
+  // the kind of answer asked for (a price, a duration, a client, a result, a count, a version, a named outside product)
+  // that none of the chosen records holds: on our topic, but not answered by our records (answerability.js)
+  const gaps = answerGaps(query, evidence);
+  if (gaps.length) scores.answerGaps = gaps.map((g) => g.name || g.id);
+  // a named product no record mentions is unanswered whatever the meaning similarity: that measures the topic ("sync
+  // orders into Odoo", 0.68 for Shopify), not the product asked about (production readiness, 4 December 2026)
+  const evidenceWeak = (!decisive.length && (isWeak(signalsOf(scores)) || missing.length > 0)) || details.length > 0;
+  const weak = evidenceWeak || gaps.length > 0;
   if (!opts.signals) delete scores.top;
-  return { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, scores, ms: Date.now() - started };
+  const out = { records: ids.map((i) => KB.records[i]), by: { words: byWords.length > 0, meaning: Boolean(byMeaning) }, weak, weakBy: evidenceWeak ? 'evidence' : weak ? 'answer-type' : '', scores, ms: Date.now() - started };
+  // opts.trace (offline error analysis only): every score behind the order of the best 20 and of the records whose id
+  // starts with one of opts.trace (the expected evidence), even when neither search found them
+  if (Array.isArray(opts.trace)) {
+    const want = KB.records.map((r, i) => i).filter((i) => opts.trace.some((g) => KB.records[i].id.startsWith(g)));
+    const pool = [...new Set([...decisive, ...[...fused.entries()].sort((a, b) => b[1] * weight(b[0]) - a[1] * weight(a[0])).slice(0, 20).map(([i]) => i), ...want])];
+    const wr = new Map(scored.map(([i, s], k) => [i, [k + 1, +s.toFixed(2)]])), mr = new Map((meaning || []).map(([i, s], k) => [i, [k + 1, +(s / 127).toFixed(3)]]));
+    out.trace = pool.map((i) => ({ id: KB.records[i].id, words: wr.get(i) || null, meaning: mr.get(i) || null, rrf: +(fused.get(i) || 0).toFixed(5), injected: decisive.includes(i), weight: weight(i), title: +titleShare(i).toFixed(2), final: +((fused.get(i) || 0) * weight(i) * (1 + titleShare(i))).toFixed(5), rank: ids.indexOf(i) + 1 || null, expected: want.includes(i) }))
+      .sort((a, b) => b.final - a.final);
+  }
+  return out;
+}
+
+// Track B evidence classes, read from each record's existing id and status (no new field). The ranking uses only two
+// of their distinctions: status records (by Track A and the intent) and published page sections (weight 1 against 1.5
+// for reviewed records). Finer class weights were measured in the 4 December 2026 stabilization and dropped: raising solution pages
+// over playbooks cost the development set 0.12 MRR (its labels name the playbook, dev2's the page, for the same
+// content), and a project-intent boost changed nothing. The classes also label the error-analysis traces.
+export function evidenceClass(r) {
+  const id = r.id;
+  if (id.startsWith('capability.')) return 'CAPABILITY_STATUS';
+  if (id.startsWith('project.') || id.startsWith('site.projects.')) return 'PROJECT_EVIDENCE';
+  if (r.status === 'VERIFIED_IMPLEMENTATION' || r.status === 'DELIVERED_OWNER_CONFIRMED') return 'EXACT_IMPLEMENTATION';
+  if (id.startsWith('site.solutions.') || r.status === 'AVAILABLE_CAPABILITY') return 'SPECIFIC_SOLUTION';
+  if (id.startsWith('site.industries.') || id.startsWith('playbook.industry-')) return 'INDUSTRY_KNOWLEDGE';
+  if (r.status === 'GENERAL_KNOWLEDGE') return 'PLAYBOOK';
+  return 'GENERAL_SITE_CONTENT';
+}
+// what the question asks: whether a service is available, how something works, or what we did before
+const HOW = /\bhow\b|\bwhat steps\b|\bworkflow\b|\bintegrat\w*|\bconnect\w*|\bset ?up\b|إزاي|ازاي|ازای|بأي طريق[ةه]|كيف|طريق[ةه]|خطوات|بيشتغل|يشتغل|بتربط|تربط|ربط|ezay|ezzay|izay|azay/i;
+const AVAILABLE = /\bdo you\b|\bcan you\b|\bdo you (?:offer|provide|sell)\b|\boffer\b|\bprovide\b|\bare you\b|\bwe need\b|\bwe(?: are|'re) looking for\b|محتاجين|عايزين|عاوزين|بتعملوا|بتقدموا|بتبيعوا|بتوفروا|بتدوا|ممكن تعملوا|تقدروا|ينفع تعملوا|هل تقدمون|هل توفرون|هل تبيعون|لديكم|عندكم|momken|bt3mlo|bete3melo|te3melo|3andoko/i;
+export const intentOf = (q) => ({ how: HOW.test(q), availability: AVAILABLE.test(q) });
+
+// the catalog entries that have a record of their own (owner decisions and UNKNOWN entries)
+const CAP_RECORD = new Map(KB.records.map((r, i) => [r.id, i]).filter(([id]) => id.startsWith('capability.')).map(([id, i]) => [id.slice(11), i]));
+// a name written with a capital in the question (not its first word) that appears in no record, nor anything one letter
+// away from a word that does (a typo is not a product): "Shopify", "Kubernetes", "Talabat". Arabic and Arabizi names
+// are not caught this way.
+export function unseenNames(query) {
+  const { df } = wordIndex();
+  const near = (w) => { for (const v of df.keys()) if (Math.abs(v.length - w.length) <= 1 && v.length >= 4 && editOne(v, w)) return true; return false; };
+  return [...String(query).matchAll(/(?<=\S\s+)[A-Z][A-Za-z]{2,}|\b[A-Z]{2,}[a-z]?\b/g)].map((m) => m[0])
+    // job titles are not products ("I'm the CFO"); a place name still counts, a known false abstention
+    .filter((w) => { const t = tokens(w)[0]; return t && !/^(?:ceo|cfo|cto|coo|cio|gm|hr|it|md|vp)$/.test(t) && !df.has(t) && !df.has(t + 's') && !df.has(t.replace(/s$/, '')) && !near(t); });
+}
+// one insertion, deletion, substitution or swap apart
+function editOne(a, b) {
+  if (a === b) return true;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
 }
 
 // the signals the weak decision can use, from the scores above (pure, so tests/weak-strategies.mjs computes them
@@ -263,7 +360,9 @@ const LABEL = {
   VERIFIED_IMPLEMENTATION: 'verified from a delivered project',
   DELIVERED_OWNER_CONFIRMED: 'a delivered project that reached production, confirmed by the owner; describe only what this record says',
   AVAILABLE_CAPABILITY: 'a service we offer, not a delivered project',
+  OWNER_CONFIRMED: 'the owner’s decision on what MK Automation does and does not do; follow it exactly, even when no other record fits',
   GENERAL_KNOWLEDGE: 'general know-how, not our own experience',
+  UNKNOWN: 'not confirmed either way: say the information available does not confirm it and the team can review the requirement; never say we do it, never say we do not',
 };
 export const formatRecords = (list) => list.map((r) => [
   `[${r.id}] ${r.title} (${LABEL[r.status] || r.status}${r.url ? `, page ${r.url}` : r.case ? `, project ${r.case}` : ''})`,
