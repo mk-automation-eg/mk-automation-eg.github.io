@@ -28,7 +28,7 @@ import webEn from './src/copy/websites.en.mjs';
 import webAr from './src/copy/websites.ar.mjs';
 
 const check = process.argv.includes('--check');
-const cssParts = ['src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css', 'src/css/pages.css'];
+const cssParts = ['src/css/tokens.css', 'src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css', 'src/css/pages.css'];
 
 // pages are rendered from the template; the tiny inline script is allowed by its hash in the CSP
 const inlineScript = "document.documentElement.classList.add('js')";
@@ -110,7 +110,7 @@ ${pages.map((f) => {
 
 // src/track.js (visitor action counting) goes in front of both page scripts
 const trackJs = readFileSync('src/track.js', 'utf8');
-const js = (await transform(trackJs + readFileSync('src/app.js', 'utf8'), {
+const js = (await transform(trackJs + readFileSync('src/app.js', 'utf8').replace('"__MAIL__"', JSON.stringify(MAIL)), {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
 })).code;
 

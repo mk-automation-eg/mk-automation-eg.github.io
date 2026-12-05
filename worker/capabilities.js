@@ -44,7 +44,7 @@ export const CAPABILITIES = [
     description: 'Requirements, fit-gap study and solution architecture before building.', restrictions: '', alternatives: '' },
   { id: 'support-maintenance', name: 'Software support and maintenance', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: ['site.pricing.13', 'site.websites.21'],
     description: 'Support and maintenance of the software MK Automation delivers, after go-live.', restrictions: 'Optional and priced separately.', alternatives: '' },
-  { id: 'employee-system-training', name: 'Employee training on delivered systems', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: ['site.solutions.erp-odoo.9', 'site.home.32'],
+  { id: 'employee-system-training', name: 'Employee training on delivered systems', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: ['site.solutions.erp-odoo.9', 'site.home.13'],
     description: 'Training and onboarding the client’s employees on the systems MK Automation implements for them.', restrictions: 'Part of a client project; not public courses.', alternatives: '' },
   { id: 'secure-delivery', name: 'Security built into the software we deliver', status: 'CONFIRMED_OFFERED', source: 'documented', verified: DOCS, evidence: ['site.solutions.ai-agents.15', 'site.solutions.ai-agents-for-erp.20', 'site.solutions.ai-agents.32'],
     description: 'Access rules, permissions per branch and user, confirmation before any write, operation logs, and protecting the client’s information as part of responsible software delivery.', restrictions: 'An internal practice of software delivery, not a cybersecurity service.', alternatives: '',

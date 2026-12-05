@@ -31,7 +31,6 @@ export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<
     <div class="s-wrap">
       <div>
         ${crumbs(s, trail)}
-        ${kicker ? `<p class="s-eyebrow"><i></i>${kicker}</p>` : ''}
         <h1>${h1}</h1>
         <p class="s-lead">${lead}</p>
         ${ctas}
@@ -47,7 +46,7 @@ export const ctas = (s, extra = '', need = '', label = '', wa = '') => `<div cla
 
 export const sec = (id, kicker, h, body, alt = false, p = '') => `<section class="s-sec${alt ? ' alt' : ''}" aria-labelledby="${id}">
     <div class="s-wrap">
-      <div class="s-head">${kicker ? `<p class="s-kicker">${kicker}</p>` : ''}<h2 id="${id}">${h}</h2>${p ? `<p>${p}</p>` : ''}</div>
+      <div class="s-head"><h2 id="${id}">${h}</h2>${p ? `<p>${p}</p>` : ''}</div>
       ${body}
     </div>
   </section>`;
@@ -89,16 +88,17 @@ export function projCard(s, p) {
 }
 
 // a featured project told as a story, used on the home page
-export function projStory(s, p, i) {
+// compact: the home page shows what was built and what it changed; the case study holds the rest
+export function projStory(s, p, i, compact = false) {
   const steps = [[s.pjChallenge, p.challenge], [s.pjApproach, p.approach], [s.pjSolution, p.solution]];
   return `<article class="story${i % 2 ? ' flip' : ''}" aria-labelledby="st-${p.id}">
         <div class="story-vis">${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p></div>
         <div class="story-txt">
           <p class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></p>
           <h3 id="st-${p.id}">${p.name}</h3>
-          <dl>${steps.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>
+          ${compact ? `<p>${p.summary}</p>` : `<dl>${steps.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`}
           <ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>
-          <p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>
+          ${compact ? '' : `<p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>`}
           <p class="story-acts"><a href="${pjHref(s, p.id)}">${s.openCase}${icon('arrow')}</a>${p.demo ? `<a href="${demoHref(s, p.demo)}" data-demo="${p.demo}">${s.tryDemo}${icon('arrow')}</a>` : ''}</p>
         </div>
       </article>`;
@@ -145,7 +145,7 @@ export function solutionPage(s, x, opts, after = '') {
   ${after}
   ${sec('what-h', '', s.solWhat, `<ul class="pg-feats">${x.what.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   ${sec('caps-h', '', s.solCaps, `<ul class="pg-caps">${x.caps.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
-  ${sec('uses-h', '', s.solUses, `<ul class="pg-uses">${x.uses.map(([id, p]) => { const d = indBy(s, id); return `<li style="--acc:${d.accent}"><a href="${indHref(s, id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${p}</span></a></li>`; }).join('')}</ul>`, true)}
+  ${sec('uses-h', '', s.solUses, `<ul class="pg-uses">${x.uses.map(([id, p]) => { const d = indBy(s, id); return `<li><a href="${indHref(s, id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${p}</span></a></li>`; }).join('')}</ul>`, true)}
   ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid fill">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
   ${sec('how-h', '', s.solHow, numbered(x.approach), true)}
   <section class="s-sec" id="faq" aria-labelledby="faq-h">
@@ -192,10 +192,9 @@ export function industryPage(s, d, opts) {
   <section class="s-sec pg-ours" aria-labelledby="build-h">
     <div class="s-wrap"><div class="pg-ours-in"><h2 id="build-h">${s.indBuild}</h2><p>${d.build}</p>${d.done ? `<p class="ind-done"><b>${s.indDone}:</b> ${d.done}</p>` : ''}</div></div>
   </section>
-  ${sec('flow-h', '', s.indFlow, stepList('ind-flow'), true)}
-  ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`)}
-  ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])), true)}
-  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid fill">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
+  ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`, true)}
+  ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])))}
+  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid fill">${projects.map((p) => projCard(s, p)).join('')}</ul>`, true) : ''}
   ${endCta(s, { btn: d.cta, wa: d.wa })}
   </div>`;
   return page(s, path, { title: d.title, desc: d.desc, ld, wa: d.wa }, main, opts);

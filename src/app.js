@@ -2,7 +2,7 @@
   const e = matchMedia("(prefers-reduced-motion: reduce)").matches,
     t = (e) => document.querySelector(e),
     a = "201202853088",
-    o = "marwanashraf410@gmail.com",
+    o = "__MAIL__",
     s = {
       en: {
         nav1: "Services",
@@ -2646,7 +2646,7 @@
         if ("reset" === t)
           return void (e.innerHTML =
             E(a.invT) +
-            `<div class="tw"><table class="grid"><thead><tr>${a.cols.map((e) => `<th>${e}</th>`).join("")}</tr></thead><tbody>${P.map((e, t) => `<tr><td class="mono">${e[0]}</td><td>${e[1]}</td><td>${a.due[t]}</td><td class="num">${e[2]}</td><td><span class="tag ${e[3]}">${a.st[e[3]].replace("{d}", e[4] || "")}</span></td></tr>`).join("")}</tbody></table></div><div class="qline">${a.q0}</div>`);
+            `<div class="tw"><table class="grid"><thead><tr>${a.cols.map((e) => `<th>${e}</th>`).join("")}</tr></thead><tbody>${P.map((e, t) => `<tr><td class="mono">${e[0]}</td><td class="wrap">${e[1]}</td><td>${a.due[t]}</td><td class="num">${e[2]}</td><td><span class="tag ${e[3]}">${a.st[e[3]].replace("{d}", e[4] || "")}</span></td></tr>`).join("")}</tbody></table></div><div class="qline">${a.q0}</div>`);
         const o = e.querySelectorAll("tbody tr");
         o.forEach((e) => e.classList.remove("hl", "hl2")),
           "ov" === t &&
@@ -2908,7 +2908,7 @@
     const a = s[n].demo.retail,
       o = a.cols.slice(2),
       r = (e) => e.toLocaleString("en-US");
-    t.innerHTML = `<div class="sys">${E(a.title)}${q("retail")}<div class="ck"><div><span>${a.k[0]}</span><b>4</b></div><div><span>${a.k[1]}</span><b class="rk1">—</b></div><div><span>${a.k[2]}</span><b class="rk2">0</b></div></div><div class="pcards">${a.prods.map((e, t) => `<div class="pcard" data-r="${t}"><div class="ptop"><b>${e}</b><span class="wh">${a.cols[1]} <b class="whv">${r(V[t][0])}</b></span></div><div class="brs">${o.map((e, a) => `<div class="br" data-c="${a + 1}"><div class="col"><i style="height:${Math.min(100, (V[t][a + 1] / 240) * 100)}%"></i></div><b class="bv">${r(V[t][a + 1])}</b><small>${e}</small></div>`).join("")}</div><div class="pnote"></div></div>`).join("")}</div><div class="sugg"><p class="h6"><span class="ai-chip">AI</span><span>${a.aiT}</span></p><p class="ph">${a.ph}</p></div><div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.find}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>stock.quant · 4 products × 5 locations</div></div></div>`;
+    t.innerHTML = `<div class="sys">${E(a.title)}${q("retail")}<div class="ck"><div><span>${a.k[0]}</span><b>4</b></div><div><span>${a.k[1]}</span><b class="rk1">—</b></div><div><span>${a.k[2]}</span><b class="rk2">0</b></div></div><div class="pcards">${a.prods.map((e, t) => `<div class="pcard" data-r="${t}"><div class="ptop"><b>${e}</b><span class="wh">${a.cols[1]} <b class="whv">${r(V[t][0])}</b></span></div><div class="brs">${o.map((e, a) => `<div class="br" data-c="${a + 1}"><div class="col"><i style="--v:${Math.min(1, V[t][a + 1] / 240)}"></i></div><b class="bv">${r(V[t][a + 1])}</b><small>${e}</small></div>`).join("")}</div><div class="pnote"></div></div>`).join("")}</div><div class="sugg"><p class="h6"><span class="ai-chip">AI</span><span>${a.aiT}</span></p><p class="ph">${a.ph}</p></div><div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.find}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>stock.quant · 4 products × 5 locations</div></div></div>`;
     const i = t.querySelector(".sys"),
       l = t.querySelector(".sugg"),
       d = t.querySelector('[data-a="go"]'),
@@ -2974,8 +2974,7 @@
               const n = Math.round(s + a * i),
                 l = h(e, t);
               (l.querySelector(".bv").textContent = r(n)),
-                (l.querySelector(".col i").style.height =
-                  Math.min(100, (n / 240) * 100) + "%"),
+                l.querySelector(".col i").style.setProperty("--v", Math.min(1, n / 240)),
                 (c(e).querySelector(".whv").textContent = r(
                   Math.round(o - a * i),
                 ));
@@ -3027,8 +3026,7 @@
                   const e = r.querySelector(`.mat[data-i="${n}"]`),
                     i = o >= t;
                   e.classList.add(i ? "good" : "short"),
-                    (e.querySelector(".mb i").style.width =
-                      Math.min(100, Math.round((o / t) * 100)) + "%"),
+                    e.querySelector(".mb i").style.setProperty("--v", Math.min(1, o / t)),
                     (e.querySelector(".mv").innerHTML =
                       `${a.stock} ${o.toLocaleString("en-US")} ${s} · <b>${i ? a.enough + " ✓" : a.short + " " + (t - o) + " " + s}</b>`),
                     N(n + 1);
@@ -3052,7 +3050,7 @@
                       const t = r.querySelector('.mat[data-i="1"]');
                       t.classList.remove("short"),
                         t.classList.add("good", "fixed"),
-                        (t.querySelector(".mb i").style.width = "100%"),
+                        t.querySelector(".mb i").style.setProperty("--v", 1),
                         (t.querySelector(".mv b").textContent =
                           a.arriving + " ✓"),
                         (l.textContent = a.vok),
@@ -3113,7 +3111,7 @@
         a = e % 11;
       c += `<i class="${(t < 3 && a < 3) || (t < 3 && a > 7) || (t > 7 && a < 3) || (7 * t + 13 * a + t * a) % 5 < 2 ? "" : "e"}"></i>`;
     }
-    e.innerHTML = `<div class="duo"><div class="lph">\n      <div class="lph-top"><b>${t.brand}</b><small>${t.hi}</small></div>\n      <div class="lcard"><span class="tier">${t.tier}</span><div class="lpts"><b id="lpts">${a(o)}</b> ${t.pts}</div><div class="lbar"><i style="width:${o / 20}%"></i></div><small id="lgold">${d(o)}</small></div>\n      <div class="lscan"><button type="button" class="btn primary sm" data-a="scan">${t.scan}</button><div class="lqr" hidden><div class="q">${c}</div><small>${t.scanning}</small></div><p class="lpaid" hidden>✓ ${t.paid}</p></div>\n      <div class="loffer" hidden><small><span class="ai-chip">AI</span>${t.offerT}</small><p>${t.offer}</p><button type="button" class="btn ghost sm" data-a="save">${t.save}</button></div>\n      <div class="lrw"><small>${t.rewards}</small><div class="rwl">${t.rw.map(([e, o]) => `<span>${e}<b>${a(o)} ${t.pts}</b></span>`).join("")}</div></div>\n    </div><div class="sys">${E(t.dashT)}${q("loyalty")}\n      <div class="ck"><div><span>${t.k[0]}</span><b>12,480</b></div><div><span>${t.k[1]}</span><b class="lv">${a(r)}</b></div><div><span>${t.k[2]}</span><b class="lg">${a(i)}</b></div></div>\n      <div class="fx-card"><h4>${t.feedT}</h4><ul class="hfeed lfeed">${t.feed.map(([e, t]) => `<li><span class="av" style="background:#0A86B8">${e[0]}</span><span>${e}</span><em class="ok">${t}</em></li>`).join("")}</ul></div>\n      <div class="fx-ai lwin"><p><span class="ai-chip">AI</span><b>${t.winT}:</b> ${t.win}</p><button type="button" class="btn primary sm" data-a="win">${t.winBtn}</button></div>\n      <div class="log"><div>loyalty.member · 12,480 active</div></div></div></div>`;
+    e.innerHTML = `<div class="duo"><div class="lph">\n      <div class="lph-top"><b>${t.brand}</b><small>${t.hi}</small></div>\n      <div class="lcard"><span class="tier">${t.tier}</span><div class="lpts"><b id="lpts">${a(o)}</b> ${t.pts}</div><div class="lbar"><i style="--v:${o / 2000}"></i></div><small id="lgold">${d(o)}</small></div>\n      <div class="lscan"><button type="button" class="btn primary sm" data-a="scan">${t.scan}</button><div class="lqr" hidden><div class="q">${c}</div><small>${t.scanning}</small></div><p class="lpaid" hidden>✓ ${t.paid}</p></div>\n      <div class="loffer" hidden><small><span class="ai-chip">AI</span>${t.offerT}</small><p>${t.offer}</p><button type="button" class="btn ghost sm" data-a="save">${t.save}</button></div>\n      <div class="lrw"><small>${t.rewards}</small><div class="rwl">${t.rw.map(([e, o]) => `<span>${e}<b>${a(o)} ${t.pts}</b></span>`).join("")}</div></div>\n    </div><div class="sys">${E(t.dashT)}${q("loyalty")}\n      <div class="ck"><div><span>${t.k[0]}</span><b>12,480</b></div><div><span>${t.k[1]}</span><b class="lv">${a(r)}</b></div><div><span>${t.k[2]}</span><b class="lg">${a(i)}</b></div></div>\n      <div class="fx-card"><h4>${t.feedT}</h4><ul class="hfeed lfeed">${t.feed.map(([e, t]) => `<li><span class="av" style="background:#0A86B8">${e[0]}</span><span>${e}</span><em class="ok">${t}</em></li>`).join("")}</ul></div>\n      <div class="fx-ai lwin"><p><span class="ai-chip">AI</span><b>${t.winT}:</b> ${t.win}</p><button type="button" class="btn primary sm" data-a="win">${t.winBtn}</button></div>\n      <div class="log"><div>loyalty.member · 12,480 active</div></div></div></div>`;
     const h = e.querySelector(".sys"),
       p = e.querySelector(".lph");
     p.querySelector('[data-a="scan"]').addEventListener("click", (e) => {
@@ -3137,7 +3135,7 @@
           };
           for (
             requestAnimationFrame(c),
-              p.querySelector(".lbar i").style.width = o / 20 + "%",
+              p.querySelector(".lbar i").style.setProperty("--v", o / 2000),
               p.querySelector("#lgold").textContent = d(o),
               h.querySelector(".lv").textContent = a(++r),
               h.querySelector(".lg").textContent = a((i += 35)),
@@ -4936,20 +4934,20 @@
         nt(
           Ee[n].greet,
           innerWidth < 700 ? Ee[n].greetChips.slice(0, 2) : Ee[n].greetChips,
-          innerWidth < 700 ? 8e3 : 15e3,
+          8e3,
           !0,
         ));
   };
-  // Mario says hello two seconds after the first page of a visit opens in each language; on phones he waits until
-  // the reader has scrolled past the hero, so the greeting never covers it
+  // Mario says hello once a visit in each language, after the reader has scrolled past the hero, so the greeting
+  // never covers the headline or the product picture
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted-" + n);
     sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
-  const heroEl = t("#hero");
+  const heroEl = t("#hero") || t(".s-hero");
   if (greeted);
-  else if (innerWidth < 768 && heroEl) {
+  else if (heroEl) {
     const heroIo = new IntersectionObserver((e) => {
       if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
       heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
@@ -5088,16 +5086,18 @@
       setTimeout(() => We.classList.remove("stroll"), 3200);
     }, 16e3);
   }
+  // on phones Mario steps aside while the contact section is on screen, so he never covers the form
   if (innerWidth < 700) {
-    let formOn = false;
-    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && formOn);
-    new IntersectionObserver(
-      (e) => {
-        formOn = e[0].isIntersecting;
+    const on = new Set();
+    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && on.size > 0);
+    const io = new IntersectionObserver(
+      (es) => {
+        es.forEach((e) => (e.isIntersecting ? on.add(e.target) : on.delete(e.target)));
         setAway();
       },
       { threshold: 0.05 },
-    ).observe(t("#contact"));
+    );
+    t("#contact") && io.observe(t("#contact"));
   }
   // phone menu
   const menuBtn = t("#menuBtn"),

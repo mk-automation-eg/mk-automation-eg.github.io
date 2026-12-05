@@ -328,8 +328,8 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   const settle = () => page.waitForTimeout(300);
 
   await page.goto(base + '/', { waitUntil: 'load' });
-  await page.click('#demos .hp-demos a[data-demo="retail"]'); await settle();
-  await expectOnce('demo-open:retail', 'home demo card');
+  await page.click('#tabs .tab[data-k="retail"]'); await settle();
+  await expectOnce('demo-open:retail', 'home demo tab');
   await page.click('#tabs .tab[data-k="hr"]'); await settle();
   await expectOnce('demo-open:hr', 'home demo tab');
   await page.click('#heroWa'); await settle();
@@ -369,13 +369,17 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   for (const p of ['privacy/index.html', 'ar/privacy/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('GoatCounter')) fail(p, 'privacy page does not mention GoatCounter');
 }
 
-// home: five steps, four questions closed by default, each opening and closing from the keyboard
+// home: a short page (the buyer journey in seven sections, no labels above the headings, no section that waits for
+// JavaScript or scrolling to draw its text), three questions closed by default, each opening and closing from the keyboard
 for (const path of ['/', '/ar/']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + path, { waitUntil: 'load' });
-  if ((await page.locator('#how .hp-how li').count()) !== 5) fail(path, 'how-we-work strip does not have 5 steps');
+  const ids = await page.$$eval('main > section', (x) => x.map((e) => e.id));
+  if (ids.join() !== 'hero,services,work,demos,odoo,faq,contact') fail(path, 'home sections are ' + ids.join());
+  if (await page.locator('main .s-kicker, main .s-eyebrow').count()) fail(path, 'a label sits above a home heading');
+  if (await page.$$eval('main > section', (x) => x.some((e) => getComputedStyle(e).contentVisibility === 'hidden' || (getComputedStyle(e).contentVisibility === 'auto' && !['odoo', 'faq', 'contact'].includes(e.id))))) fail(path, 'a home section other than odoo, faq or contact is drawn only when it comes near');
   const faq = page.locator('#faq .s-faq details');
-  if ((await faq.count()) !== 4) fail(path, `${await faq.count()} home questions, expected 4`);
+  if ((await faq.count()) !== 3) fail(path, `${await faq.count()} home questions, expected 3`);
   if (await page.locator('#faq .s-faq details[open]').count()) fail(path, 'a home question is open by default');
   await page.focus('#faq summary');
   await page.keyboard.press('Enter');
@@ -660,6 +664,19 @@ for (const p of allRoutes) {
   }
 }
 if (allRoutes.filter((p) => p.startsWith('/ar/')).length * 2 !== allRoutes.length) fail('routes', 'English and Arabic page counts differ');
+
+// client quotes and logos: nothing on the page until the owner adds approved ones; an approved one then shows
+{
+  const trust = (await import('../src/copy/trust.mjs')).default;
+  const home = await readFile(join(root, 'index.html'), 'utf8');
+  if (!trust.quotes.length && !trust.logos.length && home.includes('hp-trust')) fail('/', 'an empty client quotes block is on the page');
+  const { renderPage } = await import('../src/page.mjs');
+  const [en, siteEn, extraEn] = await Promise.all(['en', 'site.en', 'extra.en'].map((x) => import(`../src/copy/${x}.mjs`).then((m) => m.default)));
+  trust.quotes.push({ text: { en: 'Sample approved words', ar: 'كلام موافق عليه' }, name: 'Sample Name', role: { en: 'Owner', ar: 'صاحب الشركة' }, approved: '2026-12-05' });
+  const shown = renderPage(en, siteEn, extraEn, { inlineScript: '', cspHash: '' });
+  trust.quotes.pop();
+  if (!shown.includes('Sample approved words') || !shown.includes('<figure class="hp-quote">')) fail('/', 'an approved client quote does not show');
+}
 
 await browser.close();
 server.close();

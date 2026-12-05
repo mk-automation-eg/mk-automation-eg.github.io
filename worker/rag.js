@@ -20,7 +20,7 @@ const GLOSSARY = [
   ['جوده', 'quality'], ['عربيات|اسطول|سواقين|توصيل|شحن', 'fleet vehicles delivery gps logistics'],
   ['مطعم|كافيه|مطبخ', 'restaurant kitchen'], ['حجز|حجوزات|مواعيد', 'booking reservation appointments'],
   ['عياده|عيادات|دكتور|مستشفي', 'clinic healthcare'], ['حسابات|محاسب|قيود|ميزانيه', 'accounting finance'],
-  ['ضرائب|ضريبه|مضافه|فاتوره|فواتير', 'tax vat invoice e-invoicing'], ['سعر|اسعار|تكلفه|تكلف|كام|فلوس', 'pricing price cost quote'],
+  ['ضرائب|ضريبه|مضافه|فاتوره|فواتير', 'tax vat invoice e-invoicing'], ['كام مشروع|كام مشاريع|عدد المشاريع|عدد مشاريع', 'how many projects completed count'], ['سعر|اسعار|تكلفه|تكلف|كام|فلوس', 'pricing price cost quote'],
   ['واتساب|واتس', 'whatsapp'], ['ذكاء|بوت|شات|ايجنت|وكيل', 'ai agent chatbot assistant'], ['تليفون|مكالمه|مكالمات|صوت', 'phone voice call'],
   ['ربط|تكامل|ويب هوك', 'integration api connect'], ['كاشير|نقاط البيع', 'point of sale pos cashier'],
   ['تقارير|تقرير|داشبورد|مؤشرات', 'reports dashboard kpi analytics'], ['اكسيل|شيت|شيتات', 'excel spreadsheet'], ['اودو', 'odoo'],

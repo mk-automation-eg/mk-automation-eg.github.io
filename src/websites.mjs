@@ -113,7 +113,6 @@ ${header(s, '/websites/')}
     <div class="s-wrap">
       <div>
         <nav class="ws-crumbs" aria-label="Breadcrumb"><a href="../">${c.home}</a><span aria-hidden="true">/</span><span aria-current="page">${c.crumb}</span></nav>
-        <p class="s-eyebrow"><i></i>${c.kicker}</p>
         <h1>${c.h1}</h1>
         <p class="s-lead">${c.lead}</p>
         <div class="s-cta">
@@ -131,7 +130,6 @@ ${header(s, '/websites/')}
   <section class="s-sec alt" id="examples" aria-labelledby="ex-h">
     <div class="s-wrap">
       <div class="s-head">
-        <p class="s-kicker">${c.exKicker}</p>
         <h2 id="ex-h">${c.exH}</h2>
         <p>${c.exP}</p>
       </div>
@@ -162,7 +160,6 @@ ${header(s, '/websites/')}
   <section class="s-sec" id="features" aria-labelledby="feat-h">
     <div class="s-wrap">
       <div class="s-head">
-        <p class="s-kicker">${c.featKicker}</p>
         <h2 id="feat-h">${c.featH}</h2>
       </div>
       <ul class="ws-feats">
@@ -174,7 +171,6 @@ ${header(s, '/websites/')}
   <section class="s-sec alt" id="process" aria-labelledby="process-h">
     <div class="s-wrap">
       <div class="s-head">
-        <p class="s-kicker">${c.stepsKicker}</p>
         <h2 id="process-h">${c.stepsH}</h2>
       </div>
       <ol class="s-steps">
@@ -186,7 +182,6 @@ ${header(s, '/websites/')}
   <section class="s-sec" id="faq" aria-labelledby="faq-h">
     <div class="s-wrap">
       <div class="s-head">
-        <p class="s-kicker">${c.faqKicker}</p>
         <h2 id="faq-h">${c.faqH}</h2>
       </div>
       <div class="s-faq">
