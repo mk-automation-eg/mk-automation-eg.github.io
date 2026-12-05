@@ -120,7 +120,7 @@ ${GOATCOUNTER ? `<script data-goatcounter="https://${GOATCOUNTER}.goatcounter.co
 // the organisation every page's structured data points to
 export function orgLd(s) {
   return {
-    '@type': 'Organization',
+    '@type': ['Organization', 'ProfessionalService'],
     '@id': SITE + '#business',
     name: 'MK Automation',
     alternateName: ['MK', 'MK Automation Egypt', 'MK Automation Cairo', 'إم كي أوتوميشن', 'ام كي اوتوميشن', 'إم كي', 'ام كي'],
@@ -132,7 +132,7 @@ export function orgLd(s) {
     email: MAIL,
     telephone: '+' + WA,
     address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
-    areaServed: { '@type': 'Country', name: 'Egypt' },
+    areaServed: [{ '@type': 'City', name: 'Cairo' }, { '@type': 'Country', name: 'Egypt' }],
     knowsLanguage: ['ar', 'en'],
     knowsAbout: ['Custom software development', 'ERP implementation', 'Odoo customization', 'AI agents for business', 'WhatsApp AI automation', 'Voice AI integration', 'Business process automation', 'Enterprise system integration', 'Business intelligence', 'Multi-branch business management'],
     founder: { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater' },

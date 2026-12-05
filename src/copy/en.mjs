@@ -8,6 +8,7 @@ export default {
   eyebrow: 'ERP · Custom software · AI automation',
   h1: 'Your business has grown. <em>Your systems should grow with it.</em>',
   lead: 'We build ERP systems and custom software, connected to AI, so you can run your company and its branches more easily and follow your operations from one place.',
+  who: 'MK Automation is a Cairo software company that implements Odoo ERP and builds Arabic AI agents for WhatsApp and phone, for companies in Egypt and the region.',
   trustLine: 'Based in Cairo · Arabic and English · Systems that reached production in retail, manufacturing and hospitality',
   orWa: 'Prefer to chat?',
   sample: 'Sample data',

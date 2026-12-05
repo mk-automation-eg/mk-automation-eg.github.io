@@ -1438,23 +1438,49 @@ html[dir="rtl"] .pg-caps li {
 .ind-page .s-eyebrow i {
   background: var(--acc);
 }
-.ind-big {
+/* hero card: the page's own workflow steps */
+.ind-hf-h {
+  margin: 0 0 12px;
+  color: var(--acc);
+  font: 600 13px var(--f-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+html[lang="ar"] .ind-hf-h {
+  letter-spacing: 0;
+}
+ol.ind-hf {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: hf;
+}
+ol.ind-hf li {
+  counter-increment: hf;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+ol.ind-hf li::before {
+  content: counter(hf);
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  max-width: 220px;
-  margin: 0 auto;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
+  background: color-mix(in srgb, var(--acc) 20%, transparent);
   color: var(--acc);
-  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 22%, transparent), transparent 70%);
+  font: 700 12px var(--f-head);
 }
-.ind-big svg {
-  width: 46%;
-  height: 46%;
-}
-.ind-page .pg-side {
-  background: transparent;
-  border: 0;
+@media (max-width: 767px) {
+  .ind-page .pg-side {
+    display: none;
+  }
 }
 .ind-two {
   display: grid;
@@ -1633,9 +1659,6 @@ ol.ind-flow li::before {
   html[dir="rtl"] .pg-caps li {
     padding: 20px 0 0;
   }
-  .ind-big {
-    max-width: 140px;
-  }
 }
 @media (max-width: 380px) {
   .ind-grid {
@@ -1658,6 +1681,10 @@ ol.ind-flow li::before {
   color: var(--c-dim);
   font-size: 14.5px;
   letter-spacing: 0.01em;
+}
+.s-trustline.s-who {
+  margin: -8px 0 14px;
+  max-width: 560px;
 }
 
 /* solution finder: options on the side, the answer beside them */
@@ -2058,6 +2085,14 @@ html[lang="ar"] .eng dt {
   line-height: 1.6;
 }
 
+/* pricing grids: columns follow the item count, so no row is left with an empty column */
+.pg-caps.fill {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.eng.fill {
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+
 /* portfolio categories */
 .pj-cat + .pj-cat {
   margin-top: 48px;
@@ -2096,10 +2131,9 @@ html[lang="ar"] .eng dt {
   border-style: solid;
   border-color: var(--c-brand);
 }
-.pj-demos small {
-  margin-bottom: 8px;
+.pj-demo-note {
+  margin: 0 0 14px;
   color: var(--c-teal);
-  font-size: 12.5px;
   font-weight: 600;
 }
 .pj-demos b {

@@ -53,6 +53,7 @@ ${header(s, '/')}
       <div>
         <p class="s-eyebrow"><i></i>${c.eyebrow}</p>
         <h1>${c.h1}</h1>
+        <p class="s-trustline s-who">${c.who}</p>
         <p class="s-lead">${c.lead}</p>
         <div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>

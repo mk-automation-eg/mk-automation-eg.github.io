@@ -4937,13 +4937,22 @@
           !0,
         ));
   };
-  // Mario says hello two seconds after the first page of a visit opens in each language, on phones too
+  // Mario says hello two seconds after the first page of a visit opens in each language; on phones he waits until
+  // the reader has scrolled past the hero, so the greeting never covers it
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted-" + n);
     sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
-  greeted || setTimeout(pt, 2e3);
+  const heroEl = t("#hero");
+  if (greeted);
+  else if (innerWidth < 768 && heroEl) {
+    const heroIo = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
+      heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
+    });
+    heroIo.observe(heroEl);
+  } else setTimeout(pt, 2e3);
   // once a visit, when the reader stops after scrolling a screen or more, Mario offers help; on phones he steps back
   // on screen for it, since he hides while they scroll down
   let nudged = null;

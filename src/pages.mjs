@@ -31,7 +31,7 @@ export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<
     <div class="s-wrap">
       <div>
         ${crumbs(s, trail)}
-        <p class="s-eyebrow"><i></i>${kicker}</p>
+        ${kicker ? `<p class="s-eyebrow"><i></i>${kicker}</p>` : ''}
         <h1>${h1}</h1>
         <p class="s-lead">${lead}</p>
         ${ctas}
@@ -175,8 +175,10 @@ export function industryPage(s, d, opts) {
   const path = `/industries/${d.id}/`;
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.name, path]])] };
   const projects = (d.projects || []).map((id) => pjBy(s, id)).filter(Boolean);
+  const steps = d.flow.split(' → ').map((x) => x[0].toUpperCase() + x.slice(1));
+  const stepList = (cls) => `<ol class="${cls}">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>`;
   const main = `<div class="ind-page" style="--acc:${d.accent}">
-  ${pageHero(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.short, path]], d.exp ? `${d.name} · ${s.indExp}` : `${d.name} · ${s.indCan}`, d.h1, d.lead, ctas(s, '', '', d.cta, d.wa), `<span class="ind-big">${icon(d.icon)}</span>`)}
+  ${pageHero(s, [[s.home, '/'], [s.indKicker, '/industries/'], [d.short, path]], d.exp ? `${d.name} · ${s.indExp}` : `${d.name} · ${s.indCan}`, d.h1, d.lead, ctas(s, '', '', d.cta, d.wa), `<p class="ind-hf-h">${s.indFlow}</p>${stepList('ind-hf')}`)}
   ${sec('ch-h', '', s.indChallenges, `<ul class="pg-probs">${d.challenges.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="why-h">
     <div class="s-wrap"><div class="pg-ours-in"><h2 id="why-h">${s.indWhy}</h2><p>${d.why}</p></div></div>
@@ -190,7 +192,7 @@ export function industryPage(s, d, opts) {
   <section class="s-sec pg-ours" aria-labelledby="build-h">
     <div class="s-wrap"><div class="pg-ours-in"><h2 id="build-h">${s.indBuild}</h2><p>${d.build}</p>${d.done ? `<p class="ind-done"><b>${s.indDone}:</b> ${d.done}</p>` : ''}</div></div>
   </section>
-  ${sec('flow-h', '', s.indFlow, `<ol class="ind-flow">${d.flow.split(' → ').map((x) => `<li>${x}</li>`).join('')}</ol>`, true)}
+  ${sec('flow-h', '', s.indFlow, stepList('ind-flow'), true)}
   ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`)}
   ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])), true)}
   ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
@@ -207,7 +209,7 @@ export function projectsPage(s, opts) {
   const inds = s.industries.filter((d) => s.projects.some((p) => (p.ind || [p.industry]).includes(d.id)));
   const sols = s.solutions.filter((x) => s.projects.some((p) => p.sol.includes(x.slug)));
   const sel = (id, label, opts2) => `<div class="pj-f"><label for="${id}">${label}</label><select id="${id}"><option value="">${s.pjAll}</option>${opts2.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select></div>`;
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], s.pjKicker, s.pjH1, s.pjLead, ctas(s))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], '', s.pjH1, s.pjLead, ctas(s))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
       <h2 class="sr" id="all-h">${s.pjKicker}</h2>
@@ -232,7 +234,8 @@ export function projectsPage(s, opts) {
   <section class="s-sec" aria-labelledby="demo-h">
     <div class="s-wrap">
       <div class="s-head"><h2 id="demo-h">${s.pjCatDemo}</h2><p>${s.pjCatDemoP}</p></div>
-      <ul class="pj-demos">${s.demos.map(([k, h, p]) => `<li><a href="${demoHref(s, k)}"><small>${s.demoLabel}</small><b>${h}</b><span>${p}</span></a></li>`).join('')}</ul>
+      <p class="sk-note pj-demo-note">${s.demoNote}</p>
+      <ul class="pj-demos">${s.demos.map(([k, h, p]) => `<li><a href="${demoHref(s, k)}"><b>${h}</b><span>${p}</span></a></li>`).join('')}</ul>
     </div>
   </section>
   ${endCta(s)}`;
@@ -335,7 +338,7 @@ export function contactPage(s, opts) {
   const req = (id, err) => ` required aria-describedby="${eid(id)}" data-err="${esc(err)}"`;
   const input = (id, name, label, attrs, err) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${name}" ${attrs}${req(id, err)}><span class="ferr" id="${eid(id)}"></span></div>`;
   const select = (id, name, label, items, err = '', note = '') => `<div class="field"><label for="${id}">${label}${note ? ` <span class="opt">(${note})</span>` : ''}</label><select id="${id}" name="${name}"${err ? req(id, err) : ''}><option value="">${f.choose}</option>${items.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select>${err ? `<span class="ferr" id="${eid(id)}"></span>` : ''}</div>`;
-  const main = `${pageHero(s, [[s.home, '/'], [s.ctKicker, path]], s.ctKicker, s.ctH1, s.ctLead)}
+  const main = `${pageHero(s, [[s.home, '/'], [s.ctKicker, path]], '', s.ctH1, s.ctLead)}
   <section class="s-sec alt" aria-label="${esc(s.ctKicker)}">
     <div class="s-wrap s-contact">
       <div>

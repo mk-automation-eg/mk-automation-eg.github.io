@@ -9,7 +9,7 @@ export default [
     minutes: 6,
     sol: ['erp-odoo', 'custom-software'],
     body: [
-      ['h', 'The licence and the subscription'],
+      ['h', 'What is the difference in licence and subscription?'],
       [
         'p',
         'According to Odoo’s official documentation, Odoo 19 Community is released under the LGPL v3 open-source licence, while Odoo Enterprise is under the Odoo Enterprise Edition License. Odoo’s pricing page lists its paid plans per user per month, and also offers a free plan limited to one app.',
@@ -18,8 +18,8 @@ export default [
         'p',
         'In practice this means Community has no licence fee that grows with your headcount. It does not mean the project is free: hosting, implementation, customisation and support still cost money, on either edition.',
       ],
-      ['h', 'Apps that are Enterprise-only'],
-      ['p', 'Odoo’s editions comparison marks these, among others, as Enterprise-only:'],
+      ['h', 'Which apps are Enterprise-only?'],
+      ['p', 'Odoo’s editions comparison marks full Accounting, Payroll, Studio and the mobile apps as Enterprise-only, along with the other apps listed below. Invoicing is in both editions, and so are sales, purchasing, inventory, manufacturing, point of sale and CRM. The Enterprise-only apps include, among others:'],
       [
         'ul',
         [
@@ -36,7 +36,8 @@ export default [
         'p',
         'Sales, purchasing, inventory, manufacturing, point of sale, CRM, invoicing, employees, attendance and time off are available in Community.',
       ],
-      ['h', 'What this means for a growing Egyptian company'],
+      ['h', 'Which edition fits a growing Egyptian company?'],
+      ['p', 'For most growing Egyptian companies that mainly need sales, stock, purchasing and invoicing across branches, Community with targeted custom modules is usually enough, and adding staff adds no licence cost. Enterprise is worth budgeting for when you need full accounting reports, payroll, the mobile apps or Studio out of the box.'],
       [
         'ul',
         [
@@ -46,7 +47,7 @@ export default [
           'Whatever the edition, connecting to the Egyptian Tax Authority’s Electronic Invoice System depends on your registration and needs set-up per company.',
         ],
       ],
-      ['h', 'How we decide with clients'],
+      ['h', 'How do we decide which edition to use?'],
       [
         'p',
         'We list the apps the business needs, mark which ones are Enterprise-only, and compare two totals over three years: the Enterprise subscription for your expected number of users, against the custom work needed to cover the same gaps on Community. We build on Community by default and say clearly, before you commit, when Enterprise is the better choice.',
@@ -67,7 +68,8 @@ export default [
     minutes: 5,
     sol: ['erp-odoo', 'custom-software'],
     body: [
-      ['h', 'Signs you have outgrown spreadsheets and separate tools'],
+      ['h', 'How do you know you have outgrown spreadsheets and separate tools?'],
+      ['p', 'You have outgrown them when they start costing you time and visibility: month-end takes days because figures never match, a stock-out reaches you from a customer instead of a report, and payroll is rebuilt by hand. If several of these signs sound familiar, it is time to look at an ERP:'],
       [
         'ul',
         [
@@ -82,12 +84,13 @@ export default [
         'p',
         'If three or more of these sound familiar, the cost of not having one shared system is already higher than you think. It shows up as staff time, stock in the wrong place and decisions made on old numbers.',
       ],
-      ['h', 'When a standard ERP is enough'],
+      ['h', 'When is a standard ERP enough?'],
       [
         'p',
         'A standard ERP such as Odoo already covers sales, purchasing, inventory, invoicing and HR for most businesses. If your process looks like the way most companies in your sector work, configuration and good training usually get you most of the way. Customising too early adds cost and makes future upgrades harder.',
       ],
-      ['h', 'When customisation is worth it'],
+      ['h', 'When is customisation worth it?'],
+      ['p', 'Customisation is worth it when the standard screens cannot handle your rules or your devices: approvals, pricing or a branch structure with rules of their own, or a fingerprint reader or an existing point of sale database that has to be connected. The typical cases:'],
       [
         'ul',
         [
@@ -101,7 +104,8 @@ export default [
         'p',
         'In these cases the right answer is usually a standard ERP plus targeted custom modules, each with automated tests, rather than a system built entirely from zero.',
       ],
-      ['h', 'Questions to ask before you decide'],
+      ['h', 'What should you ask before you decide?'],
+      ['p', 'Ask questions that tie the system to your real problems: which three problems it solves first, who owns it after launch, what data has to move and how clean it is, and which parts of your process are truly different. The full list:'],
       [
         'ul',
         [
@@ -127,17 +131,18 @@ export default [
     minutes: 6,
     sol: ['ai-agents', 'erp-odoo'],
     body: [
-      ['h', 'What an agent actually does'],
+      ['h', 'What does an AI agent inside Odoo actually do?'],
       [
         'p',
         'A user writes a request in WhatsApp or in Odoo chat, for example asking for stock of a product in a branch, or for a quotation for a customer. The agent works out what is being asked, finds the matching records, checks what the user is allowed to see or do, and then either answers or prepares the action.',
       ],
-      ['h', 'Reading versus writing'],
+      ['h', 'How is reading different from writing?'],
       [
         'p',
         'Reading a figure is low risk if the agent respects the user’s permissions. Writing is different: creating a quotation, an order or a purchase request changes your business records. A sound design shows the user a complete summary first and saves only after an explicit confirmation.',
       ],
-      ['h', 'Permissions are not optional'],
+      ['h', 'How should an agent handle permissions?'],
+      ['p', 'An agent should handle permissions exactly as the user does: it acts as the requesting user through Odoo’s own access rights and record rules, never through an all-powerful technical account, and branch and company restrictions apply to it in the same way.'],
       [
         'ul',
         [
@@ -148,7 +153,8 @@ export default [
         ],
       ],
       ['p', 'Going around Odoo’s ORM with direct database queries may look faster, but it skips these rules entirely.'],
-      ['h', 'Good first use cases'],
+      ['h', 'What are good first use cases?'],
+      ['p', 'Good first use cases are frequent, clearly bounded requests where the agent saves staff time and every action can be checked: figures for managers, quotations confirmed before saving, order status for customers and a morning summary. In detail:'],
       [
         'ul',
         [
@@ -158,7 +164,7 @@ export default [
           'A morning summary with the numbers that need attention.',
         ],
       ],
-      ['h', 'Where the limits are'],
+      ['h', 'Where are the agent’s limits?'],
       [
         'p',
         'An agent should not answer everything. It answers from the data it is connected to, for what the user may see, and hands over to a person outside that. It should be tested on real questions from your own team before launch, and its answers reviewed regularly after.',
@@ -178,12 +184,13 @@ export default [
     minutes: 4,
     sol: ['erp-odoo', 'business-intelligence'],
     body: [
-      ['h', '1. Know which files really run the business'],
+      ['h', '1. Which files really run the business?'],
       [
         'p',
         'List the spreadsheets people open every day, who updates them and what decisions depend on them. These are what the ERP must replace first.',
       ],
-      ['h', '2. Clean the master data'],
+      ['h', '2. How do you clean the master data?'],
+      ['p', 'Clean the master data before it moves: one name and code per product, correct details for customers and suppliers, and opening balances agreed with your accountant.'],
       [
         'ul',
         [
@@ -193,16 +200,16 @@ export default [
         ],
       ],
       ['p', 'Bad data moved into a new system is still bad data, now harder to fix.'],
-      ['h', '3. Decide what changes and what stays'],
+      ['h', '3. What changes and what stays?'],
       [
         'p',
         'Some spreadsheet habits exist only because the old tools were weak. Agree with each department which steps the ERP will handle and which ones disappear.',
       ],
-      ['h', '4. Name an owner'],
+      ['h', '4. Who should own the system?'],
       ['p', 'Every system needs someone inside the company who owns it after launch: answers questions, approves changes and keeps the data clean.'],
-      ['h', '5. Train on your own data'],
+      ['h', '5. How should you train the team?'],
       ['p', 'People learn faster when the training screens show their own products and customers. Plan training per department, close to go-live.'],
-      ['h', '6. Run both for a short, defined period'],
+      ['h', '6. How long should both systems run together?'],
       ['p', 'For a few weeks, compare key figures between the old files and the new system. When they match, retire the spreadsheets for good.'],
     ],
   },
@@ -215,12 +222,13 @@ export default [
     minutes: 5,
     sol: ['erp-odoo', 'system-integration'],
     body: [
-      ['h', 'Branches as warehouses or as companies'],
+      ['h', 'Should branches be warehouses or companies?'],
       [
         'p',
         'A branch can be a warehouse inside one company, which keeps accounting together and makes stock transfers simple. Or it can be its own company in a multi-company set-up, which separates accounting and access more strictly. Many businesses mix the two. The right model depends on how you report, how you pay tax and how independent each branch is.',
       ],
-      ['h', 'Stock and transfers'],
+      ['h', 'How should stock and transfers work between branches?'],
+      ['p', 'Stock and transfers work best when three things are decided up front: whether branches order from a central warehouse or buy directly, which reordering rules turn low stock into a purchase suggestion in time, and who approves transfers and how fast they must happen.'],
       [
         'ul',
         [
@@ -229,22 +237,23 @@ export default [
           'Agree who approves transfers and how fast they must happen.',
         ],
       ],
-      ['h', 'Access per branch'],
+      ['h', 'How is access controlled per branch?'],
       [
         'p',
         'Branch staff should see their own branch. Managers see more. In Odoo this is done with access rights and record rules, and it should be tested: a user in one branch should not be able to read another branch’s restricted data.',
       ],
-      ['h', 'Point of sale and attendance'],
+      ['h', 'How do point of sale and attendance data reach the ERP?'],
       [
         'p',
         'If branches use their own point of sale software or fingerprint devices, plan how that data reaches the ERP, how often, and how it is reconciled. A nightly reconciliation catches differences while they are still small.',
       ],
-      ['h', 'Reporting'],
+      ['h', 'What should branch reporting include?'],
       [
         'p',
         'Define the few numbers each manager needs per branch, and build them on reconciled data. A morning summary that people actually read beats a dashboard with fifty charts.',
       ],
-      ['h', 'Common mistakes'],
+      ['h', 'What are the common mistakes?'],
+      ['p', 'The common mistakes are shortcuts taken during set-up: choosing the branch model before deciding how you will report, giving everyone access to everything, migrating stock without a physical count, and leaving point of sale data outside the ERP.'],
       [
         'ul',
         [
@@ -265,12 +274,13 @@ export default [
     minutes: 5,
     sol: ['ai-agents', 'system-integration'],
     body: [
-      ['h', 'What a traditional chatbot does'],
+      ['h', 'What does a traditional chatbot do?'],
       [
         'p',
         'A menu or intent-based chatbot matches the customer’s message to one of a fixed set of intents and replies with a prepared answer or a menu. It is predictable and cheap to run, and it works well for a short list of common questions such as opening hours or prices.',
       ],
-      ['h', 'What an AI agent adds'],
+      ['h', 'What does an AI agent add?'],
+      ['p', 'An AI agent adds understanding and action: it reads free text, including Egyptian dialect and mixed Arabic and English, answers from live ERP data such as stock or order status, and prepares actions such as an order or a booking.'],
       [
         'ul',
         [
@@ -280,7 +290,7 @@ export default [
           'It hands over to a person when a question falls outside what it may answer.',
         ],
       ],
-      ['h', 'What we learned building both'],
+      ['h', 'What did we learn building both?'],
       [
         'p',
         'We built an intent-based reservation assistant with Rasa first. It reached 0.918 intent accuracy on held-out data, yet real customers kept writing things no intent covered. Our later production agents for ordering, bookings and management questions use language models connected to the client’s system, with confirmation before every write.',
@@ -290,6 +300,7 @@ export default [
         'The hard part was never the language model. It was matching the right customer and product, respecting each user’s permissions, and testing on the way people actually write, including spelling variations and dialect.',
       ],
       ['h', 'Which one should you choose?'],
+      ['p', 'Choose by what the conversation depends on: a simple chatbot is enough for a few fixed questions with no system behind them, while orders, bookings, stock or account questions that depend on your data need an AI agent connected to your ERP.'],
       [
         'ul',
         [
@@ -298,7 +309,7 @@ export default [
           'Many sensitive actions: an agent with strict confirmation, logging and human handover, launched on one channel first.',
         ],
       ],
-      ['h', 'Costs to plan for'],
+      ['h', 'What costs should you plan for?'],
       [
         'p',
         'Besides building the agent, expect AI model usage fees and, on WhatsApp, Meta and provider message charges. Estimate them on your real message volume before launch.',
@@ -314,7 +325,8 @@ export default [
     minutes: 5,
     sol: ['custom-software', 'erp-odoo'],
     body: [
-      ['h', 'What drives the cost'],
+      ['h', 'What drives the cost of custom software?'],
+      ['p', 'The cost is driven mainly by scope and by how custom the system is: how many processes, screens and reports it covers, whether a standard ERP can be configured instead of building every screen, and how many integrations and how much data migration it needs.'],
       [
         'ul',
         [
@@ -326,7 +338,8 @@ export default [
           'Quality expectations: automated tests, documentation and a staging environment take time and save more later.',
         ],
       ],
-      ['h', 'The costs people forget'],
+      ['h', 'Which costs do people forget?'],
+      ['p', 'The costs people forget are the ones around the build: cleaning and migrating data, training each department, hosting, backups and monitoring after launch, support and small changes, and third-party fees such as AI model usage.'],
       [
         'ul',
         [
@@ -337,7 +350,7 @@ export default [
           'Third-party fees such as AI model usage or WhatsApp message charges.',
         ],
       ],
-      ['h', 'How to get an estimate you can trust'],
+      ['h', 'How do you get an estimate you can trust?'],
       [
         'p',
         'Write down the process as it runs today, the people and roles involved, the systems to connect and three examples of documents or reports you use. Ask for the estimate split into milestones, each with what you will be able to test at the end of it.',

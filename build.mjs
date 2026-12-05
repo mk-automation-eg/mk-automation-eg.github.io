@@ -95,13 +95,15 @@ for (const [f, t] of Object.entries(html)) {
 }
 const pages = Object.keys(html);
 
-// sitemap: every English page with its Arabic twin
+// sitemap: every English page with its Arabic twin; lastmod is the page's dateModified, else the build date
+const buildDate = new Date().toISOString().slice(0, 10);
+const lastmod = (f) => (html[f].match(/"dateModified":"(\d{4}-\d{2}-\d{2})/) || [])[1] || buildDate;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pages.map((f) => {
     const path = f.replace(/index\.html$/, '');
     const en = path.replace(/^ar\//, '');
-    return `  <url><loc>${SITE}${path}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="ar" href="${SITE}ar/${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/></url>`;
+    return `  <url><loc>${SITE}${path}</loc><lastmod>${lastmod(f)}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="ar" href="${SITE}ar/${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/></url>`;
   }).join('\n')}
 </urlset>
 `;
@@ -267,7 +269,9 @@ let stale = [];
 for (const [file, text] of Object.entries(out)) {
   let cur = '';
   try { cur = readFileSync(file, 'utf8'); } catch {}
-  if (cur === text) continue;
+  // the build date in the sitemap changes daily, so the check compares it without the dates
+  const noDates = (x) => (file === 'sitemap.xml' ? x.replace(/<lastmod>[^<]*<\/lastmod>/g, '') : x);
+  if (cur === text || (check && noDates(cur) === noDates(text))) continue;
   if (check) stale.push(file); else { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); }
 }
 if (check && stale.length) {

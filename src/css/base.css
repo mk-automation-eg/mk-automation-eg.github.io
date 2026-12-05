@@ -2076,7 +2076,7 @@ html[dir="rtl"] .mbtn {
   bottom: 138px;
   inset-inline-end: 0;
   width: max-content;
-  max-width: min(290px, calc(100vw - 32px));
+  max-width: min(260px, calc(100vw - 32px));
   background: #fff;
   border-radius: 16px;
   padding: 12px 14px;
@@ -2308,21 +2308,21 @@ html[dir="rtl"] .min button svg {
 }
 @media (max-width: 620px) {
   .mbtn {
-    width: 76px;
-    height: 100px;
+    width: 58px;
+    height: 76px;
   }
   .mbtn .robot {
-    width: 72px;
-    height: 94px;
+    width: 54px;
+    height: 70px;
   }
   .mbub, .mpanel {
     position: fixed;
     width: auto;
   }
   .mbub {
-    inset-inline: 12px;
-    bottom: calc(122px + env(safe-area-inset-bottom, 0));
-    max-width: none;
+    inset-inline: auto 12px;
+    bottom: calc(98px + env(safe-area-inset-bottom, 0));
+    max-width: min(260px, calc(100vw - 24px));
     font-size: 15.5px;
     padding: 14px 16px;
     padding-inline-end: 42px;

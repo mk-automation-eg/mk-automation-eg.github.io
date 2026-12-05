@@ -254,6 +254,10 @@ export default {
           'Can our existing software connect to Odoo?',
           'Usually yes: through Odoo’s APIs, through the other system’s API, or through its database or exported files where that is safe. We have connected fingerprint attendance devices, a SQL Server point of sale database, GPS trackers and WhatsApp to Odoo. We check each system before promising an integration.',
         ],
+        [
+          'Is MK Automation an official Odoo partner?',
+          'No, MK Automation is not an Odoo Enterprise partner: we build on Odoo Community, so you pay no Odoo Enterprise per-user subscription. Our own team does the implementation, the custom modules and the integrations with your other systems.',
+        ],
       ],
       demo: 'retail',
       projects: ['retail-erp', 'mfg-erp', 'smb-erp'],
@@ -340,6 +344,10 @@ export default {
         [
           'Can permissions differ between branches?',
           'Yes. In Odoo this is done with access rights and record rules, and the agent inherits them, so a user in one branch only gets answers about what that branch may see. We test this on each project.',
+        ],
+        [
+          'Who builds AI WhatsApp agents in Egypt?',
+          'MK Automation, a software company in Cairo, builds Arabic AI agents for WhatsApp and the phone, connected to the business’s own systems such as Odoo. The agents understand Arabic, including Egyptian, and English, answer from your live data within each user’s permissions, and hand the conversation to your team when a question falls outside their scope.',
         ],
       ],
       demo: 'cs',
@@ -891,8 +899,8 @@ export default {
   pjTitle: 'Case Studies | ERP, AI Agents and Software Projects | MK Automation',
   pjDesc: 'MK Automation case studies: Odoo 19 ERPs for retail and manufacturing, WhatsApp and voice AI agents, RAG and integrations. Client names stay private.',
   pjKicker: 'Our work',
-  pjH1: 'Real challenges. Engineered solutions.',
-  pjLead: 'Systems we have built and the evidence behind them. Our team built these client systems, some as direct engagements and some inside the teams of companies and clients we worked with, and they are a sample of our work. Client names and data stay private, every number is measured, and visuals are illustrations with sample data.',
+  pjH1: "ERP, AI and custom systems we've built for Egyptian businesses",
+  pjLead: 'Systems our team built for real businesses, with the evidence behind each one. Client names stay private, and the visuals use sample data.',
   pjAll: 'All',
   pjFilterInd: 'Industry',
   pjFilterSol: 'Solution',
@@ -1490,7 +1498,7 @@ export default {
   pjArch: 'Architecture',
   pjShots: 'Interface',
   pjRelated: 'Related services',
-  demoLabel: 'Demo · sample data',
+  demoNote: 'All demos run on sample data.',
   demos: [
     ['ops', 'Office operations', 'Approvals, task boards and a morning summary.'],
     ['retail', 'Retail ERP', 'Morning brief, attendance and payroll per branch.'],
