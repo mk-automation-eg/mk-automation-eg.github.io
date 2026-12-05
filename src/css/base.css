@@ -3580,3 +3580,111 @@ table.grid td.wrap {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 }
+
+/* Demo system screens drawn the way our delivered Odoo 19 systems look: purple top bar,
+   light page, white cards, purple actions. Chat screens keep WhatsApp's own colours. */
+.dstage .sys {
+  --cyan: var(--p-71639e);
+  --cyan-d: var(--p-5b4a86);
+  --navy: var(--p-1e1f23);
+  --ink: var(--p-1e1f23);
+  --muted: var(--p-6c6f76);
+  --sky-t: var(--p-eee6f5);
+  --line: var(--p-e3e5e8);
+  background: var(--p-f8f9fb);
+  color: var(--p-1e1f23);
+}
+.dstage .sys > .st {
+  margin: -14px -14px 0;
+  padding: 10px 14px;
+  background: var(--p-71639e);
+  color: var(--c-white);
+  font: 600 14.5px var(--f-body);
+  justify-content: flex-start;
+}
+.dstage .sys > .st::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: radial-gradient(circle, var(--c-black) 1.6px, transparent 1.8px) 0 0 / 4.67px 4.67px;
+  mask: radial-gradient(circle, var(--c-black) 1.6px, transparent 1.8px) 0 0 / 4.67px 4.67px;
+}
+.dstage .sys > .st .sample {
+  margin-inline-start: auto;
+  background: color-mix(in srgb, var(--c-white) 18%, transparent);
+  color: var(--c-white);
+}
+.dstage .pipe {
+  background: var(--c-white);
+  border: 1px solid var(--p-e3e5e8);
+}
+.dstage .pi {
+  background: var(--p-eee6f5);
+}
+.dstage .pi svg {
+  stroke: var(--p-71639e);
+}
+.dstage .pn small {
+  color: var(--p-6c6f76);
+}
+.dstage .pn.on .pi {
+  background: var(--p-71639e);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-71639e) 22%, transparent);
+}
+.dstage .pn.on small {
+  color: var(--p-1e1f23);
+}
+.dstage .pl {
+  background: var(--p-e3e5e8);
+}
+.dstage .pl::after {
+  background: var(--p-71639e);
+}
+.dstage .sys .ck > div {
+  background: var(--c-white);
+  border-color: var(--p-e3e5e8);
+  border-inline-start: 3px solid var(--p-71639e);
+}
+.dstage .sys .ck .ck3 {
+  border-inline-start-color: var(--p-2e6b45);
+}
+.dstage .sys .fx-card,
+.dstage .sys .pcard,
+.dstage .sys .tw {
+  background: var(--c-white);
+  border-color: var(--p-e3e5e8);
+}
+.dstage .sys .sugg,
+.dstage .sys .fx-ai {
+  background: var(--p-eee6f5);
+  border-color: color-mix(in srgb, var(--p-71639e) 30%, transparent);
+}
+.dstage .sys .sugg h6 {
+  color: var(--p-5b4a86);
+}
+.dstage .sys .log {
+  background: var(--c-white);
+  border: 1px solid var(--p-e3e5e8);
+  color: var(--p-6c6f76);
+}
+.dstage .sys .log div::before {
+  color: var(--p-71639e);
+}
+.dstage .sys .ai-chip {
+  background: var(--p-71639e);
+}
+.dstage .sys .btn.primary {
+  background: var(--p-71639e);
+  border-color: var(--p-71639e);
+}
+.dstage .sys .btn.primary:hover {
+  background: var(--p-5b4a86);
+}
+.dstage .chat:not(.odoo) .ch {
+  background: var(--p-008069);
+}
+.dstage .sys :is(.ops-av, .av) {
+  background: var(--p-71639e) !important;
+}
