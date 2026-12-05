@@ -5,8 +5,8 @@ export default {
   desc: 'MK Automation designs and builds ERP systems, AI agents for WhatsApp, business automation, integrations and web apps for companies in Egypt and the Gulf. Try the live demos.',
   ldCatalog: 'MK Automation solutions',
   og: 'img/og.jpg',
-  h1: 'ERP and AI agents for growing companies',
-  lead: 'MK Automation is a Cairo software team. We implement Odoo, build custom systems and connect Arabic AI agents on WhatsApp and phone, so every branch runs from one place.',
+  h1: 'Your business has grown. Your systems should grow with it.',
+  lead: 'We build ERP systems and custom software, connected to AI, so you can run your company and its branches more easily and follow your operations from one place.',
   orWa: 'Prefer to chat?',
   sample: 'Sample data',
   mock: {
