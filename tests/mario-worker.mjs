@@ -127,6 +127,12 @@ globalThis.fetch = async (url, init) => { sttForm = init.body; return said('ما
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /أودو/.test(sttForm.get('prompt')) && !/عايز|بكام|مخزن|فروع/.test(sttForm.get('prompt')), 'the prompt is names only, and an echo of it means nothing was heard');
 globalThis.fetch = async () => said('عندي محل ملابس وعايز أعرف المبيعات كل يوم');
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'عندي محل ملابس وعايز أعرف المبيعات كل يوم', "a visitor's own sentence is kept as said");
+// the English pages let Whisper tell the language (Arabic speech forced to English came back as nonsense); Arabic stays Arabic
+globalThis.fetch = async (url, init) => { sttForm = init.body; return said('عايز أبلكيشن للمطعم'); };
+await transcribe(env(), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000);
+check(!sttForm.has('language') && /أودو/.test(sttForm.get('prompt')) && /Odoo/.test(sttForm.get('prompt')), 'English page: no forced language, a bilingual names prompt');
+await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000);
+check(sttForm.get('language') === 'ar', 'Arabic page: Arabic stays forced');
 globalThis.fetch = async () => said('هو بكام؟');
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'هو بكام؟', 'a short question that is also in the prompt is kept');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');

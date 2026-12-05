@@ -336,7 +336,12 @@ const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mp
 const HINTS = {
   ar: 'ماريو، إم كي أوتوميشن، أودو Odoo، ERP، واتساب WhatsApp.',
   en: 'Mario, MK Automation, Odoo, ERP, WhatsApp.',
+  any: 'Mario, MK Automation, Odoo, ERP, WhatsApp، ماريو، أودو، واتساب.',
 };
+// the English pages are the site's front door, and most visitors there speak Egyptian Arabic: forcing English made
+// Whisper turn their Arabic into English nonsense (owner, 5 December 2026). The Arabic pages keep Arabic; the English
+// ones let Whisper tell the language
+const spoken = (lang) => (lang === 'ar' ? { language: 'ar', prompt: HINTS.ar } : { language: null, prompt: HINTS.any });
 // what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
 const PHANTOMS = [/ترجمة نانسي قنقر/, /اشتركوا في القناة/, /شكرا للمشاهدة/, /^(شكرا|thank you|thanks for watching)[.!\s]*$/i, /^[\s.!؟?…]*$/];
 
@@ -350,7 +355,7 @@ function toBase64(buf) {
 async function hear(p, env, audio, ext, lang) {
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
-    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), language: lang, initial_prompt: HINTS[lang], vad_filter: true }), LIMITS.timeoutMs);
+    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), ...(spoken(lang).language ? { language: spoken(lang).language } : {}), initial_prompt: spoken(lang).prompt, vad_filter: true }), LIMITS.timeoutMs);
     return r && r.text;
   }
   const key = env.GROQ_API_KEY;
@@ -358,8 +363,8 @@ async function hear(p, env, audio, ext, lang) {
   const form = new FormData();
   form.append('file', new Blob([audio], { type: 'audio/' + ext }), 'voice.' + ext);
   form.append('model', p.model);
-  form.append('language', lang);
-  form.append('prompt', HINTS[lang]);
+  if (spoken(lang).language) form.append('language', spoken(lang).language);
+  form.append('prompt', spoken(lang).prompt);
   form.append('response_format', 'json');
   form.append('temperature', '0');
   const ctrl = new AbortController();
@@ -386,7 +391,7 @@ export async function transcribe(env, audio, ext, lang, now = Date.now(), events
       // an empty or phantom result is an answer too: the recording held no clear speech, so don't ask the next model
       // Whisper may also give back part of its own prompt when it hears nothing clear (long parts only: a visitor
       // may really say "هو بكام")
-      const echo = text.length > 15 && HINTS[lang].includes(text.replace(/[.،,!؟?]+$/, ''));
+      const echo = text.length > 15 && spoken(lang).prompt.includes(text.replace(/[.،,!؟?]+$/, ''));
       return echo || PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
     } catch (e) {
       if (e.skip) continue;
