@@ -11,7 +11,7 @@
 //   UNKNOWN                no evidence either way: Mario says the information does not confirm it; never "not offered"
 // build.mjs turns every owner decision into a knowledge record (capability.<id>, status OWNER_CONFIRMED) and
 // persona.js lists the catalog in Mario's instructions, so this file is the single source for both.
-const OWNER = 'owner-confirmed 3 December 2026', DOCS = 'documented in the knowledge base, 3 December 2026';
+const OWNER = 'owner-confirmed 3 December 2026', OWNER5 = 'owner-confirmed 5 December 2026', DOCS = 'documented in the knowledge base, 3 December 2026';
 export const STATUSES = ['CONFIRMED_OFFERED', 'DEMONSTRATED', 'PARTNER_DELIVERED', 'CONDITIONAL', 'CONFIRMED_NOT_OFFERED', 'UNKNOWN'];
 
 export const CAPABILITIES = [
@@ -19,7 +19,7 @@ export const CAPABILITIES = [
   { id: 'custom-software', name: 'Custom software development', status: 'CONFIRMED_OFFERED', source: 'documented', verified: DOCS, evidence: ['site.solutions.custom-software.0', 'site.solutions.custom-software.1'],
     description: 'Custom business software, internal tools, workflow systems, customer portals and backends built for a company.', restrictions: 'Scope, timeline and price come from a written scope.', alternatives: '' },
   { id: 'custom-crm', name: 'Custom CRM development', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: [],
-    description: 'Custom CRM systems built around each company’s sales process, customer relationships, follow-ups, workflows and operations, instead of fitting the team into a fixed CRM.', restrictions: 'Built by MK Automation; customising Salesforce, HubSpot or another ready-made CRM platform is a separate question that is not confirmed.', alternatives: '' },
+    description: 'Custom CRM systems built around each company’s sales process, customer relationships, follow-ups, workflows and operations, instead of fitting the team into a fixed CRM.', restrictions: 'Built by MK Automation; we also work on Salesforce, HubSpot, Zoho and other ready-made CRM platforms.', alternatives: '' },
   { id: 'erp-odoo', name: 'Odoo ERP implementation and customisation', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: ['site.solutions.erp-odoo.0', 'site.solutions.erp-odoo.9', 'site.solutions.erp-odoo.10', 'site.home.11'],
     description: 'Odoo implementation on Odoo Community and custom Odoo modules: sales, inventory, purchasing, accounting, HR, payroll, multi-branch, data migration, training and go-live.', restrictions: 'Some features exist only in Odoo Enterprise; the client is told before committing.', alternatives: '' },
   { id: 'erp-erpnext', name: 'ERPNext implementation', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: [],
@@ -84,17 +84,17 @@ export const CAPABILITIES = [
     description: 'Implementing SAP, Oracle ERP or Microsoft Dynamics.', restrictions: '', alternatives: 'Odoo, or ERPNext when the requirements and technical fit call for it.' },
   { id: 'public-courses', name: 'Public courses', status: 'CONFIRMED_NOT_OFFERED', source: 'owner', verified: OWNER, evidence: [],
     description: 'General public courses and independent training programmes for individuals; MK Automation is not a training centre.', restrictions: '', alternatives: 'Training the client’s employees on the systems MK Automation implements.' },
-  // no evidence either way (raised by visitors' questions in the development sets); the owner decides
-  { id: 'crm-platforms', name: 'Customising third-party CRM platforms', status: 'UNKNOWN', source: 'documented', verified: 'no evidence; owner to confirm', evidence: [],
-    description: 'Customising Salesforce, HubSpot or other ready-made third-party CRM platforms (our own custom CRM development is offered).', restrictions: '', alternatives: 'A custom CRM built by MK Automation.' },
-  { id: 'third-party-bi-tools', name: 'Third-party BI tools', status: 'UNKNOWN', source: 'documented', verified: 'no evidence; owner to confirm', evidence: [],
+  // raised by visitors' questions in the development sets; the owner decided them on 5 December 2026
+  { id: 'crm-platforms', name: 'Customising third-party CRM platforms', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER5, evidence: [],
+    description: 'Implementing and customising Salesforce, HubSpot, Zoho and other ready-made CRM platforms, besides our own custom CRM development.', restrictions: '', alternatives: '' },
+  { id: 'third-party-bi-tools', name: 'Third-party BI tools', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER5, evidence: [],
     description: 'Building reports in Power BI, Tableau or other third-party BI tools.', restrictions: '', alternatives: '' },
-  { id: 'industrial-automation', name: 'Industrial automation', status: 'UNKNOWN', source: 'documented', verified: 'no evidence; owner to confirm', evidence: [],
+  { id: 'industrial-automation', name: 'Industrial automation', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER5, evidence: [],
     description: 'PLC, SCADA and production line control programming.', restrictions: '', alternatives: '' },
-  { id: 'call-centre-staffing', name: 'Call centre staffing', status: 'UNKNOWN', source: 'documented', verified: 'no evidence; owner to confirm', evidence: [],
+  { id: 'call-centre-staffing', name: 'Call centre staffing', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER5, evidence: [],
     description: 'Providing human call centre agents to answer a client’s customers.', restrictions: '', alternatives: '' },
-  { id: 'odoo-partnership', name: 'Official Odoo partnership status', status: 'UNKNOWN', source: 'documented', verified: 'no evidence; owner to confirm', evidence: [],
-    description: 'Being an official Odoo partner (Ready, Silver or Gold).', restrictions: '', alternatives: '' },
+  { id: 'odoo-partnership', name: 'Official Odoo partnership', status: 'CONFIRMED_NOT_OFFERED', source: 'owner', verified: OWNER5, evidence: [],
+    description: 'Being an official Odoo partner (Ready, Silver or Gold): MK Automation is not one.', restrictions: '', alternatives: 'Odoo Community implementation, custom modules and integrations by our own team, with no Odoo Enterprise per-user subscription.' },
 ];
 
 // how visitors ask about the owner's decisions (Egyptian, formal Arabic, Arabizi), added to their knowledge records so

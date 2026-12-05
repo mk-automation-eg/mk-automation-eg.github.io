@@ -298,13 +298,22 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
   globalThis.fetch = fakeFetch(() => answer('عملنا تتبع العربيات بالـ GPS لمصنع وموزع.\nSHOW: /projects/mfg-erp/'));
   body = await (await worker.fetch(post({ messages: [{ role: 'user', content: 'عملتوا تتبع عربيات بيحسب أقصر طريق؟' }], lang: 'ar', v: 2 }), env())).json();
   check(body.reply.includes('مش شغال النهارده') && /\nSHOW: \/projects\/mfg-erp\/$/.test(body.reply), 'the note is added when the model insists, and the page lines stay last');
-  // the plain questions: the approved answer, its history told, and no model call
+  // the plain questions (owner, 5 December 2026): with a model available the model answers, given the approved answer as
+  // its first record; with every provider failing, the approved answer goes out as it is, its history told
   for (const [content, lang, said] of [['Did you build GPS tracking?', 'en', /ran in production in an earlier phase and is not running today/], ['عملتوا تتبع عربيات؟', 'ar', /اشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده/]]) {
     cd.clear();
     n = 0;
-    globalThis.fetch = fakeFetch(() => (++n, answer('should not be asked')));
+    let seen = '';
+    globalThis.fetch = fakeFetch((model, url) => (++n, answer(lang === 'en' ? 'We built vehicle GPS tracking for a manufacturer; it ran in production in an earlier phase and is not running today.' : 'عملنا تتبع العربيات بالـ GPS لمصنع، واشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده.')));
+    const modelFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init) => { seen ||= JSON.parse(init.body).messages[0].content; return modelFetch(url, init); };
     body = await (await worker.fetch(post({ messages: [{ role: 'user', content }], lang, v: 2 }), env())).json();
-    check(n === 0 && said.test(body.reply), `a plain GPS question (${lang}) gets the approved answer with its history, no model call`);
+    check(n >= 1 && /Reviewed answer: keep these facts/.test(seen) && said.test(seen) && said.test(body.reply), `a plain GPS question (${lang}) is answered by the model, given the reviewed answer as a record`);
+    cd.clear();
+    n = 0;
+    globalThis.fetch = fakeFetch(() => (++n, new Response('{}', { status: 500 })));
+    body = await (await worker.fetch(post({ messages: [{ role: 'user', content }], lang, v: 2 }), env())).json();
+    check(n >= 1 && said.test(body.reply), `a plain GPS question (${lang}) gets the approved answer as it is when every provider fails`);
   }
   // the knowledge records found for the question reach the model; the eval key opens the debug view only when it matches
   cd.clear();

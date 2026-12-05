@@ -267,20 +267,23 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
   // the models see placeholders for names, mobiles and emails and nothing of sensitive values (privacy.js); the
   // checks below read the real text
   const mask = opts.mask || redact(messages);
-  // a plain question with an approved answer (guard.js APPROVED) gets those reviewed words and no model call; a message
-  // that carries a name, a number or other personal data still goes through the full path and its notes
+  // a plain question with an approved answer (guard.js APPROVED), or a past project's detail no record holds: the owner
+  // (5 December 2026) wants the model to answer it in its own words while a model is available, keeping the reviewed
+  // facts; the reviewed words go out as they are only when no model answers. A message with personal data skips them.
   const lastAsked = messages.filter((m) => m.role === 'user').at(-1)?.content;
-  // after it, a past project's detail that no retrieved record holds, asked plainly: the fixed detail answer, no model call
   const approved = mask.lastSensitive.length ? null : approvedAnswer(lastAsked) || detailAnswer(lastAsked, records);
-  if (approved) return { text: approved.text, provider: 'approved-answer', flags: [], rewritten: false, fixed: true, approved: approved.id, usage: { tin: 0, tout: 0, est: false }, ms: 0 };
+  const fixedReply = approved && { text: approved.text, provider: 'approved-answer', flags: [], rewritten: false, fixed: true, approved: approved.id, usage: { tin: 0, tout: 0, est: false }, ms: 0 };
+  // the model sees the reviewed answer first; the checks below keep reading only the retrieved records, so the reviewed
+  // words never count as evidence for a detail they say is missing
+  const given = approved ? [{ id: `approved.${approved.id}`, title: 'Reviewed answer: keep these facts and say them in your own words', text: approved.text }, ...records] : records;
   // one deadline for the whole AI part: the chain's own 15 seconds, and never past the request's budget (search included)
   const deadline = Math.min(started + LIMITS.chainMs, opts.deadline || Infinity);
-  const first = await reply(env, mask.messages, now, records, [], errors, { ...opts, deadline });
-  if (!first) return null;
+  const first = await reply(env, mask.messages, now, given, [], errors, { ...opts, deadline });
+  if (!first) return fixedReply || null;
   first.text = mask.show(first.text);
   const said = messages.filter((m) => m.role === 'user').map((m) => m.content);
   const last = said[said.length - 1];
-  const ctx = context(said, APPROVED, records.map((r) => `${r.title} ${r.text}`).join('\n'));
+  const ctx = context(said, APPROVED, [...records, ...(approved && approved.id !== 'project-detail' ? [approved] : [])].map((r) => `${r.title || ''} ${r.text}`).join('\n'));
   const check = (text) => {
     const found = problems(text, ctx, last);
     if (leadProblem(text, said.join('\n'))) found.push({ id: 'lead', critical: false, why: 'it added a LEAD line without a name and a mobile number or email the visitor actually typed; ask for what is missing instead and do not say the request is ready', sentence: '' });
@@ -475,6 +478,9 @@ async function handle(request, env, ctx) {
     // the site's daily AI budget is spent, D1 is down or production is not configured: the same honest "not
     // available now" as when every provider is down
     const pause = ['ai-budget', 'voice-budget', 'degraded', 'config'].includes(brake.stop);
+    // the daily AI budget is spent: a plain question with a reviewed answer still gets it (no model call)
+    const asked = brake.stop === 'ai-budget' && !evaluating ? approvedAnswer(cleanMessages(body && body.messages).filter((m) => m.role === 'user').at(-1)?.content) : null;
+    if (asked) return json({ reply: asked.text }, 200, ok);
     return json({ error: pause ? 'unavailable' : 'busy', ...(evaluating ? { debug: { stop: brake.stop, mode: state.mode, problems: brake.problems || [] } } : {}) }, pause ? 503 : 429, ok);
   }
   // the evaluation's raw embeddings (tests/collect-vectors.mjs): with the index read from D1, the search is replayed

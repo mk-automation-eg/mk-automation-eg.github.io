@@ -6,16 +6,16 @@
   ],
   "class": "capability-decision",
   "lang": "english",
-  "note": "no record mentions SAP; the ERP work is on Odoo [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record mentions SAP; the ERP work is on Odoo [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "ممكن تعملولنا reports على Power BI متوصلة بالـ ERP بتاعنا؟",
   "good": [
    "capability.third-party-bi-tools"
   ],
-  "class": "unknown-capability",
+  "class": "capability-decision",
   "lang": "mixed",
-  "note": "dashboards are described, but no record mentions Power BI [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "dashboards are described, but no record mentions Power BI [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "Can you run a penetration test on our web app and send us a security report?",
@@ -24,7 +24,7 @@
   ],
   "class": "capability-decision",
   "lang": "english",
-  "note": "no record offers penetration testing; project records say none was done [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record offers penetration testing; project records say none was done [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "بتركبوا كاميرات مراقبة في الفروع؟",
@@ -33,7 +33,7 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "no record covers CCTV installation [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record covers CCTV installation [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "محتاج حد يصمملي لوجو وهوية بصرية للبراند، بتعملوا كده؟",
@@ -42,7 +42,7 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "records only say the client sends its own logo; logo design is not confirmed [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records only say the client sends its own logo; logo design is not confirmed [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "momken te3melo management lel facebook page w instagram w te3melo ads kaman?",
@@ -51,7 +51,7 @@
   ],
   "class": "capability-decision",
   "lang": "arabizi",
-  "note": "no record offers social media management or paid ads [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record offers social media management or paid ads [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "عايز store على Shopify تظبطوهولي، بتشتغلوا Shopify؟",
@@ -67,16 +67,16 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "records cover connecting fingerprint devices, not selling them [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records cover connecting fingerprint devices, not selling them [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "Are you an official Odoo Gold partner?",
   "good": [
    "capability.odoo-partnership"
   ],
-  "class": "unknown-capability",
+  "class": "capability-decision",
   "lang": "english",
-  "note": "no record states any Odoo partnership level [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record states any Odoo partnership level [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "هل تقدمون دورات تدريبية في أودو مع شهادة معتمدة للأفراد؟",
@@ -85,7 +85,7 @@
   ],
   "class": "capability-decision",
   "lang": "msa",
-  "note": "records mention training client staff at go-live, not public courses or certificates [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records mention training client staff at go-live, not public courses or certificates [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "عندنا مشاكل في الشبكة والأجهزة في المكتب، بتعملوا دعم فني للكمبيوترات؟",
@@ -94,16 +94,16 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "no record offers office IT or network support [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record offers office IT or network support [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "بتعملوا industrial automation زي برمجة PLC و SCADA لخطوط الإنتاج؟",
   "good": [
    "capability.industrial-automation"
   ],
-  "class": "unknown-capability",
+  "class": "capability-decision",
   "lang": "mixed",
-  "note": "automation in the records is business process automation; no PLC or SCADA work [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "automation in the records is business process automation; no PLC or SCADA work [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "3ayez bot 3ala telegram yerod 3ala el 3omala, betesta5demo telegram?",
@@ -119,16 +119,16 @@
   ],
   "class": "capability-decision",
   "lang": "english",
-  "note": "no record offers staff outsourcing; data migration is a project step, not staffing [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "no record offers staff outsourcing; data migration is a project step, not staffing [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "هل توفرون موظفي مركز اتصال للرد على مكالمات عملائنا؟",
   "good": [
    "capability.call-centre-staffing"
   ],
-  "class": "unknown-capability",
+  "class": "capability-decision",
   "lang": "msa",
-  "note": "records offer an AI voice agent, not human call-centre staff [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records offer an AI voice agent, not human call-centre staff [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "هل يمكنكم نقل خوادمنا إلى AWS وإعداد Kubernetes لها؟",
@@ -151,16 +151,16 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "records build payroll systems; running payroll as an outsourced service is not confirmed [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records build payroll systems; running payroll as an outsourced service is not confirmed [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "We already use Salesforce. Can you customise it and build our sales flows inside Salesforce?",
   "good": [
    "capability.crm-platforms"
   ],
-  "class": "unknown-capability",
+  "class": "capability-decision",
   "lang": "english",
-  "note": "CRM integration is mentioned generally; Salesforce customisation is not [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "CRM integration is mentioned generally; Salesforce customisation is not [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "ento bete3melo projects blockchain aw smart contracts?",
@@ -197,7 +197,7 @@
   ],
   "class": "capability-decision",
   "lang": "egyptian",
-  "note": "records build accounting systems; bookkeeping and filing as a service are not confirmed [adjudicated 4 Dec 2026, independent review PENDING]"
+  "note": "records build accounting systems; bookkeeping and filing as a service are not confirmed [adjudicated 4 Dec 2026, approved: owner, 5 December 2026 (chat)]"
  },
  {
   "q": "Did the supermarket chain system also manage electronic shelf labels in the stores?",

@@ -103,6 +103,10 @@ r = await worker.fetch(chat('سؤال', { ip: '10.7.7.9' }), env({ DB, AI_DAILY_
 const r2 = await worker.fetch(chat('سؤال', { ip: '10.7.7.10' }), env({ DB, AI_DAILY_BUDGET: '1' }));
 check(r.status === 200 && r2.status === 503 && (await r2.json()).error === 'unavailable', 'past the daily AI budget the site answers "not available", so a flood cannot spend every free quota');
 check(rowsOf(DB, "SELECT n FROM events WHERE name = 'limited:ai-budget'")[0]?.n === 1, 'a refused request is counted for the health view');
+// past the budget, a plain question with a reviewed answer (guard.js APPROVED) still gets it, with no model call
+calls = [];
+const r3 = await worker.fetch(chat('عملتوا تتبع عربيات؟', { ip: '10.7.7.11' }), env({ DB, AI_DAILY_BUDGET: '1' }));
+check(r3.status === 200 && /اشتغل في الإنتاج في مرحلة سابقة/.test((await r3.json()).reply) && calls.length === 0, 'past the daily AI budget a plain question with an approved answer gets it, no model call');
 // D1 down: the instance's own brake still answers
 const broken = { prepare() { const st = { bind: () => st, run: async () => { throw new Error('down'); }, all: async () => { throw new Error('down'); } }; return st; }, batch: async () => { throw new Error('down'); } };
 fresh();

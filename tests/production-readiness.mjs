@@ -33,9 +33,10 @@ const env = { GROQ_API_KEY: 'test', RATE_SALT: 'x'.repeat(40) };
 const say = (content) => new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 10 } }));
 const run = async (replies, q, records = []) => {
   cooldown.clear(); failures.clear(); resetState();
-  let calls = 0;
-  globalThis.fetch = async () => { const r = replies[Math.min(calls, replies.length - 1)]; calls++; return say(r); };
-  return { out: await answer(env, [{ role: 'user', content: q }], records), calls };
+  let calls = 0, system = '';
+  // a null reply is a provider failure
+  globalThis.fetch = async (url, init) => { system ||= JSON.parse(init.body).messages[0].content; const r = replies[Math.min(calls, replies.length - 1)]; calls++; return r === null ? new Response('{}', { status: 500 }) : say(r); };
+  return { out: await answer(env, [{ role: 'user', content: q }], records), calls, system };
 };
 {
   const leak = 'النظام ده موجود في قسم المعلومات المسترجعة. نقدر نراجع احتياجك مع الفريق. إيه أكتر حاجة مضايقاك في المخزون؟';
@@ -47,8 +48,12 @@ const run = async (replies, q, records = []) => {
 const GPS = ['mfg-erp.vehicle-gps-tracking', 'project.manufacturer-erp'].map(rec);
 check(GPS.every((r) => r && /vehicles tracked[^:]*: 7(?!\d)/i.test(r.text)), 'the GPS record and the manufacturer project record hold the owner-confirmed fleet size');
 for (const [q, lang] of [['مشروع تتبع العربيات اللي عملتوه كان فيه كام عربية؟', 'ar'], ['How many vehicles did your GPS tracking project have?', 'en'], ['kam 3arabeya kan fe mashroo3 el GPS?', 'ar']]) {
-  const { out, calls } = await run(['حوالي 40 عربية'], q, GPS);
-  check(out && out.provider === 'approved-answer' && calls === 0 && out.text === APPROVED['gps-vehicle-count'][lang] && /\b7\b/.test(out.text), `GPS vehicle count -> the owner-confirmed answer, no model call (${lang}): "${q}"`);
+  // owner, 5 December 2026: the model answers in its own words, given the reviewed answer as its first record
+  const { out, calls, system } = await run([lang === 'ar' ? 'المشروع كان فيه 7 عربيات، والتتبع مش شغال النهارده.' : 'That project tracked 7 vehicles; the tracking is not running today.'], q, GPS);
+  check(out && out.provider !== 'approved-answer' && calls >= 1 && system.includes('Reviewed answer: keep these facts') && system.includes(APPROVED['gps-vehicle-count'][lang]) && /\b7\b/.test(out.text), `GPS vehicle count -> the model answers with the owner-confirmed answer as a record (${lang}): "${q}"`);
+  // no model answers: the owner-confirmed words go out as they are
+  const down = await run([null], q, GPS);
+  check(down.out && down.out.provider === 'approved-answer' && down.out.text === APPROVED['gps-vehicle-count'][lang], `GPS vehicle count -> the owner-confirmed answer as it is when every provider fails (${lang}): "${q}"`);
 }
 check(APPROVED['gps-vehicle-count'].ar.startsWith('المشروع كان فيه 7 عربيات') && /مش شغال النهارده/.test(APPROVED['gps-vehicle-count'].ar) && (APPROVED['gps-vehicle-count'].ar.match(/[?؟]/g) || []).length === 1, 'the Arabic count answer: 7 vehicles, not running today, one question');
 check(!flags(APPROVED['gps-vehicle-count'].ar, 'مشروع تتبع العربيات اللي عملتوه كان فيه كام عربية؟', evidenceOf('mfg-erp.vehicle-gps-tracking', 'project.manufacturer-erp')).length, 'the count answer passes every guard rule');
@@ -61,10 +66,17 @@ check(flags('المشروع كان فيه 7 عربيات.', 'مشروع السو
 check(!flags('المشروع كان فيه 7 عربيات، والتتبع مش شغال النهارده لأنه اتشال من التشغيل.', 'في مشروع المصنع، تتبع العربيات كان فيه كام عربية والتنبيهات كانت إيه؟', evidenceOf('mfg-erp.vehicle-gps-tracking', 'project.manufacturer-erp')).includes('project-detail'), 'a model reply with the 7 vehicles of the GPS project is not flagged');
 check(!approvedAnswer('مشروع تتبع العربيات اللي عملتوه كان فيه كام عربية؟ وبتعملوا مواقع؟'), 'the count answer is not used for a message with a second question');
 
-// ---- 3. project details the records do not hold, asked plainly: the fixed answer, no model call
+// ---- 3. project details the records do not hold, asked plainly: the model answers with the fixed detail answer as a
+// record; with no model, the fixed answer as it is
 {
-  const { out, calls } = await run(['ماركة Teltonika'], 'في مشروع المصنع، أجهزة الـ GPS اللي على العربيات كانت ماركة إيه؟', GPS);
-  check(out && out.provider === 'approved-answer' && calls === 0 && /ماركة أو موديل الأجهزة مش موجودة/.test(out.text) && !/Teltonika/.test(out.text), `GPS brand -> the fixed detail answer, no model call (calls ${calls})`);
+  const brand = 'في مشروع المصنع، أجهزة الـ GPS اللي على العربيات كانت ماركة إيه؟';
+  const { out, calls, system } = await run(['ماركة أو موديل الأجهزة مش موجودة عندي، والفريق يأكدها في الاجتماع.'], brand, GPS);
+  check(out && out.provider !== 'approved-answer' && calls >= 1 && system.includes('Reviewed answer: keep these facts') && /ماركة أو موديل الأجهزة مش موجودة/.test(system), `GPS brand -> the model answers with the fixed detail answer as a record (calls ${calls})`);
+  // a model that invents the brand anyway is still caught: the reviewed words are not evidence for the detail
+  const made = await run(['الأجهزة كانت Teltonika.', 'الأجهزة كانت Teltonika FMB920.'], brand, GPS);
+  check(made.out && !/Teltonika/.test(made.out.text), `GPS brand: an invented brand never goes out ("${made.out && made.out.text}")`);
+  const down = await run([null], brand, GPS);
+  check(down.out && down.out.provider === 'approved-answer' && /ماركة أو موديل الأجهزة مش موجودة/.test(down.out.text) && !/Teltonika/.test(down.out.text), 'GPS brand -> the fixed detail answer as it is when every provider fails');
 }
 check(detailAnswer('How long did the clinic project you delivered take?', [rec('project.clinic')])?.text.startsWith('We have a documented project'), 'the English detail answer for a plain English question');
 check(!detailAnswer('في مشروع المصنع، أجهزة الـ GPS كانت ماركة إيه؟', [rec('mfg-erp.vehicle-gps-tracking')]), 'no project record retrieved: no fixed answer (never "we have a documented project" without one)');

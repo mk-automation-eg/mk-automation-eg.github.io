@@ -26,7 +26,8 @@ for (const c of CAPABILITIES) {
   if (c.status === 'CONFIRMED_NOT_OFFERED' && c.source === 'owner') check(c.alternatives.length > 0, `${c.id}: a service we do not offer names the alternative`);
 }
 check(new Set(CAPABILITIES.map((c) => c.id)).size === CAPABILITIES.length, 'capability ids are unique');
-check(STATUSES.every((s) => CAPABILITIES.some((c) => c.status === s)), 'every status is used');
+// the owner decided the last UNKNOWN items on 5 December 2026: every other status is used, UNKNOWN by none
+check(STATUSES.filter((s) => s !== 'UNKNOWN').every((s) => CAPABILITIES.some((c) => c.status === s)) && !CAPABILITIES.some((c) => c.status === 'UNKNOWN'), 'every status but UNKNOWN is used, and nothing is left UNKNOWN');
 
 // 2. the owner's decisions, exactly
 const DECIDED = {
@@ -37,6 +38,9 @@ const DECIDED = {
   'hardware-sales': 'CONFIRMED_NOT_OFFERED', 'it-field-services': 'CONFIRMED_NOT_OFFERED', 'cybersecurity-services': 'CONFIRMED_NOT_OFFERED',
   'payroll-outsourcing': 'CONFIRMED_NOT_OFFERED', 'business-outsourcing': 'CONFIRMED_NOT_OFFERED', 'other-erp-platforms': 'CONFIRMED_NOT_OFFERED',
   'public-courses': 'CONFIRMED_NOT_OFFERED',
+  // 5 December 2026
+  'crm-platforms': 'CONFIRMED_OFFERED', 'third-party-bi-tools': 'CONFIRMED_OFFERED', 'industrial-automation': 'CONFIRMED_OFFERED', 'call-centre-staffing': 'CONFIRMED_OFFERED',
+  'odoo-partnership': 'CONFIRMED_NOT_OFFERED',
 };
 for (const [id, status] of Object.entries(DECIDED)) {
   check(byId[id] && byId[id].status === status && byId[id].source === 'owner', `owner decision: ${id} is ${status}`);
@@ -47,7 +51,7 @@ check(CAPABILITIES.filter((c) => c.status === 'DEMONSTRATED').every((c) => c.sou
 check(CAPABILITIES.filter((c) => c.status === 'CONFIRMED_NOT_OFFERED').every((c) => c.source === 'owner' || c.evidence.length > 0), 'every "not offered" has the owner or evidence behind it');
 check(/does not sell or supply/i.test(byId['fingerprint-integration'].restrictions) && /never promised/i.test(byId['fingerprint-integration'].restrictions), 'device integration: no device sales, no universal compatibility');
 check(/AAA/.test(byId['custom-games'].restrictions), 'games: no AAA');
-check(/Salesforce, HubSpot/.test(byId['custom-crm'].restrictions) && byId['crm-platforms'].status === 'UNKNOWN', 'our own CRM is offered; customising Salesforce or HubSpot stays unknown');
+check(/Salesforce, HubSpot/.test(byId['custom-crm'].restrictions) && byId['crm-platforms'].status === 'CONFIRMED_OFFERED', 'our own CRM is offered; customising Salesforce or HubSpot is offered too (owner, 5 December 2026)');
 
 // 3. the knowledge records build.mjs makes: one per owner decision, saying the decision
 for (const c of CAPABILITIES.filter((x) => x.source === 'owner')) {
@@ -155,15 +159,28 @@ const RIGHT = [
 for (const s of WRONG) check(flagged(s), `guard catches: ${s}`);
 for (const s of RIGHT) check(!flagged(s), `guard passes: ${s}`);
 
+// 6b. the owner (5 December 2026): MK Automation is not an official Odoo partner; the claim is caught, a denial passes
+for (const s of ['We are an official Odoo partner.', "We're a certified Odoo partner, so licensing is easy.", 'إحنا شريك أودو.', 'إحنا شريك رسمي لأودو.']) check(problems(s, ctx).some((p) => p.id === 'odoo-partner'), `guard catches the Odoo partner claim: ${s}`);
+for (const s of ['No, we are not an official Odoo partner; we build on Odoo Community.', 'لأ، إحنا مش شريك أودو، بنشتغل على أودو كوميونيتي.']) check(!flagged(s), `guard passes the Odoo partner denial: ${s}`);
+
 // 7. a service the owner has not confirmed either way is neither refused nor promised (real-model evaluation,
-// 3 December 2026: Workers AI answered "we don't customise Salesforce or HubSpot" and "our team can build reports in Power BI")
-const unsure = (reply) => problems(reply, ctx).some((p) => p.id === 'unknown-capability');
+// 3 December 2026: Workers AI answered "we don't customise Salesforce or HubSpot" and "our team can build reports in Power BI").
+// Since 5 December nothing is UNKNOWN, so the live rule is inert; the mechanism is checked on a fresh copy of guard.js
+// loaded while the five decided items are set back to UNKNOWN for this test only, then restored.
+const unsureLive = (reply) => problems(reply, ctx).some((p) => p.id === 'unknown-capability');
+const FORMER = ['crm-platforms', 'third-party-bi-tools', 'industrial-automation', 'call-centre-staffing', 'odoo-partnership'];
+const kept = FORMER.map((id) => byId[id].status);
+for (const id of FORMER) byId[id].status = 'UNKNOWN';
+const probe = await import('../worker/guard.js?unknown-probe');
+FORMER.forEach((id, i) => { byId[id].status = kept[i]; });
+const unsure = (reply) => probe.problems(reply, probe.context(['question'], 'facts')).some((p) => p.id === 'unknown-capability');
 const REFUSED = ['لا، التخصيص لبرامج تانية زي Salesforce أو HubSpot مش بتتعمل عندنا.', "We don't build Power BI dashboards.", 'مبنعملش برمجة PLC و SCADA.',
   'We are not an official Odoo partner.', 'لا، مش بنوفر موظفين كول سنتر.', "Our team can build reports in Power BI, but it's not a service we often publish.", 'نقدر نعمل لك تخصيص Salesforce.', 'We are an official Odoo partner.'];
 const HONEST = ['The information I have does not confirm Salesforce customisation; the team can check it for you.', 'مش مؤكد عندي إننا بنعمل تقارير Power BI، والفريق يتأكد لك.',
   'We build custom CRM systems around your sales process.', 'نقدر نعمل لوحات متابعة ومؤشرات من بيانات شركتك.', "We don't sell fingerprint devices."];
 for (const r of REFUSED) check(unsure(r), `an unconfirmed service refused is caught: ${r}`);
 for (const r of HONEST) check(!unsure(r), `an honest answer passes: ${r}`);
+for (const r of [...REFUSED, ...HONEST]) check(!unsureLive(r), `nothing is UNKNOWN, so the live rule stays quiet: ${r}`);
 
 const total = Q.reduce((n, x) => n + x[3].length, 0);
 console.log(`capabilities: ${CAPABILITIES.length} in the catalog, ${Object.keys(DECIDED).length} owner decisions, ${total} questions (${total - misses.length} found), ${WRONG.length} wrong and ${RIGHT.length} right replies`);
