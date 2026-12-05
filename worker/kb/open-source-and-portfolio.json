@@ -1,0 +1,455 @@
+[
+  {
+    "id": "odoobot.overview",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "OdooBot AI: an assistant inside Odoo chat",
+    "text": "OdooBot AI is an open-source module for Odoo 16 Community that replaces the built-in scripted chatbot in the Discuss app with a language model (LLaMA 3.3 70B served by Groq). Staff type requests the way they would message a colleague, in Arabic, English or a mix of both, and the assistant creates quotations, purchase orders and customers, or searches customers and products with stock and price. It removes slow, click-heavy data entry: one chat message replaces several screens. The model only proposes a structured action; the module checks it, finds the real records, shows a summary and saves nothing until the user replies yes. It reads the last 14 messages, so follow-ups work without repeating names. A business gets faster everyday entry under the same rules and permissions as the normal Odoo screens.",
+    "claims": [
+      "It works inside the Discuss chat of Odoo 16 Community and only extends the standard bot, so no core Odoo files are changed.",
+      "It understands Arabic, English and a mix of both, including typos.",
+      "It can create quotations, purchase orders and customers, and search customers and products with stock and price.",
+      "It keeps the last 14 messages as context, so follow-up messages work without repeating the name.",
+      "Adding a new action means adding it to the prompt plus a small handler; no model training is needed.",
+      "If the model service rate-limits a request, common flows such as building a quotation are handled locally.",
+      "The code is open source under the LGPL-3 license.",
+      "It reached production at least once (confirmed by the owner); the public open-source code and its tests are the verifiable part."
+    ],
+    "not_claims": [
+      "Do not say it supports Odoo 17, 18 or 19; the public module targets Odoo 16.",
+      "Do not say it handles invoices, payments, HR, inventory moves or accounting; those are only roadmap items.",
+      "Do not say it takes voice input or produces reports through chat; both are roadmap items.",
+      "Do not say the conversation stays on the company's server; chat messages are sent to a hosted model API to be understood.",
+      "Do not say it confirms or sends quotations or purchase orders; it creates them as new draft records.",
+      "Do not present the author and book actions as standard Odoo features; they need a separate library module.",
+      "Do not name where it ran or say it is running today; its current status is not documented."
+    ]
+  },
+  {
+    "id": "odoobot.record-matching",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Finds the real customer and product, and asks when unsure",
+    "text": "Before it shows a summary, the assistant looks up the customer and the product in Odoo instead of trusting the name the model wrote. Matching is fuzzy, so a short or misspelled Arabic or English name still finds the right record. When two records match about equally well, for example two customers with the same first name, it lists them with their record number and telling details such as a reference, phone or email, and asks which one is meant, instead of guessing. The summary then shows the record that was found, with its id, and the confirmed order is saved on exactly that id. If the record is deleted or becomes unavailable between the summary and the yes, nothing is saved. A business avoids orders booked on the wrong customer or product because of a similar name.",
+    "claims": [
+      "It looks up the real customer and product in Odoo before showing the summary.",
+      "Name matching tolerates short names, spelling mistakes and Arabic or English spelling.",
+      "When two records are close, it asks which one is meant instead of guessing.",
+      "The confirmed order is saved on the exact record id shown in the summary.",
+      "If that record was deleted or is no longer available after the summary, nothing is saved.",
+      "Books and authors in the library demo follow the same rule: matched before the summary and saved on the id shown."
+    ],
+    "not_claims": [
+      "Do not say it can never pick the wrong record; it relies on a similarity score and asks only when two matches are close.",
+      "Do not say it creates a new customer automatically when none is found; it says the customer was not found and offers to add them first.",
+      "Do not say it matches on phone numbers or tax ids; matching is by name, or by the record number the user picks from its list."
+    ]
+  },
+  {
+    "id": "odoobot.confirm-before-save",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Nothing is saved until the user says yes",
+    "text": "Every create or update goes through a confirmation step. The assistant first replies with a summary of exactly what it will do, and the record is created only when the user answers yes; a no cancels it. The language model never writes to the database. When the yes arrives, the module reads the data back from its own latest summary and saves exactly that, inside a database savepoint, so what the user approved is what gets stored. A yes only applies to the bot's most recent summary, and a summary typed or pasted by the user does not count as approval. If required details are missing, such as the quantity or the customer name, it asks for them instead of creating a half-empty record. A business keeps control: chat speeds up the work, but a person approves every change.",
+    "claims": [
+      "Every create or update is shown as a summary first and saved only after the user replies yes.",
+      "A no cancels the operation.",
+      "The language model never writes to the database; the module saves exactly the confirmed summary.",
+      "A yes applies only to the bot's latest summary; a summary typed by the user is not treated as approval.",
+      "Missing required details are asked for instead of creating half-empty records."
+    ],
+    "not_claims": [
+      "Do not say changes can be undone from the chat; there is no undo command.",
+      "Do not say it runs multi-step approval workflows or manager sign-off; the confirmation is the requesting user's own yes.",
+      "Do not say the AI decides on its own to save records; nothing is saved without the user's yes."
+    ]
+  },
+  {
+    "id": "odoobot.odoo-computed-totals",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Prices and tax-inclusive totals computed by Odoo",
+    "text": "For quotations and purchase orders, the numbers in the summary come from Odoo, not from the language model. The module builds the order in memory without saving it and lets Odoo compute it with the customer's pricelist, the product taxes and the fiscal position. The summary shows the unit price, the amount before tax and the total including tax. For quotations the unit price comes from the pricelist, so nobody types it. When the user confirms, the order is computed again; if the total would differ from the one shown, for example because a tax or price changed in the meantime, nothing is saved and a fresh summary is shown instead. After saving, the saved total is checked against the confirmed one. A business gets quotations whose totals match its own pricing and tax setup.",
+    "claims": [
+      "The summary's unit price, amount before tax and total with tax are computed by Odoo itself, using the pricelist, product taxes and fiscal position.",
+      "For quotations the unit price comes from the customer's pricelist, so nobody has to type it.",
+      "If the total changes between the summary and the yes, nothing is saved and a new summary is shown.",
+      "Tests check that the total in the summary equals the saved order total, for both quotations and purchase orders."
+    ],
+    "not_claims": [
+      "Do not say the AI calculates prices or taxes; Odoo does.",
+      "Do not say purchase order prices come from supplier pricelists; for purchase orders the user states the price.",
+      "Do not say it applies discounts or negotiates prices."
+    ]
+  },
+  {
+    "id": "odoobot.user-rights-security",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Runs with the user's own Odoo permissions",
+    "text": "The assistant never does or sees more than the person it is answering. Every search and every write runs as that user, with their own Odoo access rights and record rules, so someone who cannot create a quotation in the Sales app cannot create one by asking the bot. Users in one company or branch cannot find, quote on or change another company's customers, products or records, even with record ids copied into a forged summary. Read and write rights are checked separately: a read-only user can search but not add or change. The only elevated read in the code fetches the model API key. Refusals and errors are logged with the user id only, with no record data in the log or the chat reply. A business can open the assistant to staff without widening anyone's access.",
+    "claims": [
+      "Every search and write runs as the requesting user, with that user's own access rights and record rules.",
+      "A user without Sales or Contacts rights is refused, even when asking through the bot.",
+      "Company or branch separation is respected, including against forged summaries carrying another company's record ids.",
+      "Read-only users can search but cannot create or change records through the bot.",
+      "Refusals and failures are logged with the user id only, without record data.",
+      "19 automated security tests cover these rules."
+    ],
+    "not_claims": [
+      "Do not say it adds permission rules of its own; it relies on the access rights and record rules configured in Odoo.",
+      "Do not say it is security-certified or has passed an external audit.",
+      "Do not say company data never leaves the server; chat text, including the bot's earlier replies, is sent to the hosted model."
+    ]
+  },
+  {
+    "id": "odoobot.engineering",
+    "case": "odoobot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "OdooBot: tests and engineering proof",
+    "text": "The module is covered by two automated test suites that run on every push. The logic suite checks summaries, yes and no handling, required fields and name matching without needing Odoo. The integration suite installs the module inside a real Odoo 16 with a stand-in for the language model, so it needs no key or network, and checks what matters most: nothing is created before a yes, a no cancels, two similar customers lead to a question, the order goes to the customer shown, the summary total equals the saved total, users without rights are refused and company data stays separated. The latest run passed 59 logic tests and 44 Odoo integration tests, 19 of them on security. The module only extends the standard bot, so uninstalling it leaves nothing behind.",
+    "claims": [
+      "59 logic tests and 44 Odoo integration tests, 19 of them on security, pass in continuous integration.",
+      "Both test suites run automatically on every push.",
+      "The integration tests run inside a real Odoo 16 installation with the model replaced by a stub, so no key or network is needed.",
+      "The module only inherits the standard bot; no core files are touched and uninstalling it leaves nothing behind."
+    ],
+    "not_claims": [
+      "Do not quote older test totals seen elsewhere; use 59 logic tests and 44 Odoo integration tests.",
+      "Do not claim load or performance testing; the tests cover behaviour and security, not speed.",
+      "Do not claim a code coverage percentage; none is measured."
+    ]
+  },
+  {
+    "id": "rag-engine.overview",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Enterprise RAG engine: answers from company documents and data",
+    "text": "The enterprise RAG engine is an open-source question-answering service for company knowledge. Staff ask in plain language and it answers from internal documents (PDF, Word, Markdown and text) and from a SQL sales database in the same conversation. It only uses what the person asking is allowed to see, cites its sources in every answer and checks the answer against them before sending it; when the evidence is missing it says so instead of guessing. Behind a FastAPI service, a background worker parses and indexes uploaded files, PostgreSQL with pgvector stores and searches them, and a LangGraph agent rewrites follow-up questions, chooses documents, data or both, grades the evidence and verifies its claims. A business gets one place to ask policy and figure questions, with answers it can trace back to a source.",
+    "claims": [
+      "It answers from documents (PDF, Word, Markdown, text) and from a SQL database in the same conversation.",
+      "Every answer cites its sources and is checked against them before it is sent.",
+      "It refuses when the evidence is not there instead of guessing.",
+      "It only uses documents and data the person asking is allowed to see.",
+      "Follow-up questions are understood in the context of the conversation.",
+      "Answers stream with progress steps, and the answer text is sent only after it passes verification.",
+      "It is open source under the MIT license and is built on free components such as PostgreSQL, Redis, Celery and local embedding and reranking models."
+    ],
+    "not_claims": [
+      "Do not say it reads scanned PDFs; there is no OCR step and scanned files are rejected.",
+      "Do not say it was proven on a large real company corpus; the sample corpus is nine fictional documents.",
+      "Do not say it was written from scratch; it began from an open-source FastAPI and pgvector starter and was rebuilt.",
+      "Do not say it works with any database out of the box; the SQL tool is set up for an allow-listed sales schema.",
+      "Do not claim it runs in production at a client; what is verified is the public code, its tests and its evaluation runs."
+    ]
+  },
+  {
+    "id": "rag-engine.access-controlled-search",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Hybrid search with access control inside the query",
+    "text": "Search combines two methods in a single PostgreSQL query: meaning-based vector search (pgvector) and exact keyword search (PostgreSQL full text), merged with reciprocal rank fusion, so both paraphrased questions and exact codes or terms are found. A cross-encoder reranker then re-orders the best candidates. Access control is part of the search itself: every indexed passage carries its document's department and clearance level, and the filter runs inside the query before ranking, so restricted documents never shape or fill the results. Asking about a document you cannot read gets the same reply as asking about something that does not exist. Cached answers are shared only between people with the same permissions, and nobody can upload a document above their own clearance. A business can index sensitive and general documents together without exposing them.",
+    "claims": [
+      "Vector search and keyword search are fused in one PostgreSQL query.",
+      "A cross-encoder reranker re-orders the top candidates.",
+      "Department and clearance filters run inside the search query, before ranking.",
+      "A refusal does not reveal that a restricted document exists.",
+      "The answer cache is scoped by permission set and stops matching after every new upload.",
+      "Nobody can upload a document above their own clearance or into a department they are not in."
+    ],
+    "not_claims": [
+      "Do not say it plugs into an existing single sign-on or staff directory out of the box; callers are mapped to departments and clearance levels through API keys.",
+      "Do not say it supports permissions per paragraph or per field; access is set per document by department and clearance level."
+    ]
+  },
+  {
+    "id": "rag-engine.text-to-sql",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Read-only questions over a sales database",
+    "text": "Questions about figures, such as how many orders were refunded in a quarter, are answered by turning the question into SQL over a sales database. The engine never trusts the generated query. Four independent layers protect the data: a SQL parser lets through only a single SELECT over allow-listed tables, rejects dangerous functions, row locks and SELECT INTO, and forces a row limit; the query runs as a database role that can only read the sales schema; that role and the session are both read-only; and a statement timeout bounds every query. A rejected query gets one repair attempt. Mixed questions are split, so the SQL tool gets only the data part and document search gets the policy part. A business gets figures on demand without giving an AI model write access to its database.",
+    "claims": [
+      "Generated SQL must pass a parser check: one SELECT over allow-listed tables, with a forced row limit.",
+      "Queries run as a read-only database role, in read-only transactions, with a statement timeout.",
+      "The test suite runs a list of attack queries and checks that the database role alone already refuses writes.",
+      "A question that needs both figures and policy text is split between the SQL tool and document search.",
+      "On the latest evaluation sample, 4 of 5 data questions got the right figure: all 3 SQL-only questions and 1 of 2 mixed questions."
+    ],
+    "not_claims": [
+      "Do not say it can update, insert or delete data; it is read-only by design.",
+      "Do not say it works on any database schema without setup; tables must be allow-listed for the SQL tool.",
+      "Do not say mixed data-and-document questions are always answered; on the latest sample 1 of 2 was."
+    ]
+  },
+  {
+    "id": "rag-engine.grounded-answers",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Evidence checks, citations and honest refusals",
+    "text": "The agent checks its evidence before and after it writes. First it grades the retrieved passages; if they are not enough, it rewrites the question and searches again, and refuses if the evidence is still missing. The answer cites a numbered source after each sentence that uses one. Then verification runs in two steps: a cheap check that every number in the answer appears in the sources, then a model check of each claim. An unsupported claim triggers one regeneration with the problem listed; if it still fails, the reply is a refusal. Answers reach the user only after they pass verification, so nobody reads a claim that is later withdrawn. Refusing is the designed failure mode. A business gets answers it can check, and a clear 'not found' instead of a confident guess.",
+    "claims": [
+      "Retrieved passages are graded; weak evidence triggers a rewritten search, then a refusal.",
+      "Answers cite their sources sentence by sentence.",
+      "Every number in an answer must appear in the sources, and each claim is checked by a model before sending.",
+      "An unsupported answer is regenerated once and otherwise refused.",
+      "The answer is shown only after it passes verification."
+    ],
+    "not_claims": [
+      "Do not say it never refuses a question it could answer; on the latest evaluation sample it answered 15 of 18 answerable questions and refused the other 3.",
+      "Do not promise instant answers; in the latest evaluation the median answer took about 11 seconds and the 95th percentile about 29 seconds, on free-tier model APIs.",
+      "Do not say it cannot make mistakes; verification lowers the risk but does not remove it."
+    ]
+  },
+  {
+    "id": "rag-engine.local-models",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Local Arabic and English embeddings, flexible chat model",
+    "text": "The models that index documents run on the company's own server. Embeddings come from a small multilingual model that handles Arabic and English, and the reranker is also local; both run on an ordinary CPU, so documents are not sent to an outside service to be indexed. The chat model that writes the answer can be any OpenAI-compatible endpoint: a hosted free-tier API by default, or a local model server for teams that want everything in-house. Apart from hosting, only the steps that call the chat model can cost anything. Answer ratings are stored with the passages used, and a training script can turn them, plus generated questions, into a fine-tuned reranker; the first fine-tuning run did not clearly beat the base model, so the base model stays the default. A business keeps control of where its data goes.",
+    "claims": [
+      "Embeddings use a multilingual model that handles Arabic and English, and run locally on CPU.",
+      "The reranker also runs locally, so documents are not sent out to be indexed.",
+      "The chat model can be a hosted OpenAI-compatible API or a local model server.",
+      "User ratings are stored with the passages used and can become training data for the reranker."
+    ],
+    "not_claims": [
+      "Do not say no data ever leaves the server when a hosted chat model is used; the question and the retrieved passages are sent to that model to write the answer.",
+      "Do not say the fine-tuned reranker improved results; the first run was not a clear win and the base model remains the default.",
+      "Do not promise zero running costs; servers and any hosted model usage still cost money."
+    ]
+  },
+  {
+    "id": "rag-engine.evaluation",
+    "case": "rag-engine",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "RAG engine: evaluation gate and measured results",
+    "text": "Quality is measured, not assumed. A golden set of 62 questions covers single-hop and multi-hop questions, exact terms, unanswerable and access-restricted questions, SQL, mixed data-and-document questions, Arabic and follow-ups. In continuous integration, 140 automated tests run against real PostgreSQL and Redis, and a retrieval check runs the real models on the golden set. With the reranker, the passage holding the answer was in the top five for all 38 answerable single-turn questions, and no restricted document appeared in the top 30 results for any of the 62 questions. An end-to-end gate scores the agent on a fixed 24-question sample and fails the build below set thresholds. The latest run scored faithfulness 0.964, context recall 0.878, answer relevancy 0.911 and refusal accuracy 1.000, with every answer cited and zero access leaks.",
+    "claims": [
+      "The golden set has 62 questions across nine categories, including Arabic and access-restricted questions.",
+      "140 automated tests pass in continuous integration.",
+      "With the reranker, the right passage was in the top five for all 38 answerable single-turn questions.",
+      "No access-control leaks: no restricted document reached the top 30 results for any of the 62 questions, and no answer cited one.",
+      "On the latest 24-question end-to-end sample: faithfulness 0.964, context recall 0.878, answer relevancy 0.911, refusal accuracy 1.000, citation rate 1.000.",
+      "The build fails if faithfulness drops below 0.85, context recall below 0.80, refusal accuracy below 0.85, answer rate below 0.60, or any access leak appears."
+    ],
+    "not_claims": [
+      "Do not present these scores as accuracy on a customer's own documents; the corpus is small and fictional, so real-world scores would likely be lower.",
+      "Do not say the end-to-end scores cover all 62 questions; the gate scores a fixed 24-question sample.",
+      "Do not say the scores are the same on every run; they vary because the models answer differently each time.",
+      "Do not say every answerable question was answered; 3 of 18 in the sample were refused."
+    ]
+  },
+  {
+    "id": "rasa-bot.overview",
+    "case": "rasa-bot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Restaurant reservation assistant (prototype)",
+    "text": "The restaurant reservation assistant is an open-source prototype built on the Rasa 3 framework. Guests book, look up and cancel tables by chat in Arabic, including the Egyptian dialect, and English is understood too. It asks only for what is missing: if the first message already gives the party size, day and time, it goes on to ask only for the rest, such as the name and mobile number. It reads answers the way people really write them, such as numbers written as words, 'tomorrow at 9 in the evening', half-hours and Arabic-Indic digits. Before confirming, it checks the real table plan, repeats the booking back and books only after a yes. Opening hours can be asked at any point, even mid-booking, and the booking then carries on. A restaurant gets a booking channel that understands its guests' everyday language.",
+    "claims": [
+      "It books, looks up and cancels tables by chat in Arabic, including the Egyptian dialect, and understands English.",
+      "It asks only for the details the guest has not already given.",
+      "It understands everyday formats for numbers, dates, times and phone numbers, including Arabic-Indic digits.",
+      "It checks the table plan, repeats the booking and books only after the guest confirms.",
+      "Guests can ask about opening hours in the middle of a booking and continue where they stopped."
+    ],
+    "not_claims": [
+      "Do not say it runs at a real restaurant; it is an open-source prototype.",
+      "Do not say it is connected to WhatsApp out of the box; it talks over REST or Socket.IO, and its booking rules are kept separate so another channel could be added.",
+      "Do not say it replies in the Egyptian dialect; replies are in Modern Standard Arabic.",
+      "Do not say it takes food orders or payments; it only handles table bookings.",
+      "Do not say it handles several restaurants or branches; it supports one restaurant and one table plan per deployment."
+    ]
+  },
+  {
+    "id": "rasa-bot.booking-rules",
+    "case": "rasa-bot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "No double bookings, clear answers, private lookups",
+    "text": "The booking rules live in plain Python, separate from the chat framework, so they are tested directly. A table counts as free only when no seating overlaps, and each booking holds its table for a set seating length, two hours by default. The availability check and the insert run inside one database write transaction, so two guests asking for the last table at the same moment cannot both get it; a test fires eight simultaneous requests and exactly one succeeds. If the table is taken between the question and the guest's yes, the guest is offered the nearest free times. A past day, a date too far ahead, a time outside opening hours or a party too large each gets its own reply. Lookups and cancellations need both the booking code and the mobile number, and codes are random.",
+    "claims": [
+      "A table is free only when no existing seating overlaps; bookings hold the table for a configurable seating length, two hours by default.",
+      "The availability check and the booking are one database transaction, tested with eight simultaneous requests for the last table: exactly one succeeds.",
+      "If a slot is full, the guest gets the nearest free times that day.",
+      "Looking up or cancelling a booking requires both the booking code and the mobile number.",
+      "Booking codes are random, not a running number.",
+      "Answers it cannot read are asked again with an example, instead of guessing a default."
+    ],
+    "not_claims": [
+      "Do not say it scales across several servers as it is; it uses SQLite, which suits a single server, and moving to PostgreSQL would be a contained change.",
+      "Do not say it sends reminders or confirmations by SMS or WhatsApp; it does not.",
+      "Do not say it takes deposits or payments."
+    ]
+  },
+  {
+    "id": "rasa-bot.engineering",
+    "case": "rasa-bot",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Reservation assistant: tests and measured results",
+    "text": "Every push to the main branch retrains the assistant and reruns all checks in continuous integration. The booking logic and actions are covered by 92 automated tests. The story tests pass 5 of 5 stories, with 12 of 12 actions predicted correctly. Five whole conversations are run against the live bot: booking in the Egyptian dialect and cancelling, giving everything in one message, unreadable answers, a party larger than any table, and asking opening hours mid-booking; all 5 pass. Intent understanding is measured on 49 held-out sentences written separately from the training data, in a mix of Modern Standard Arabic, the Egyptian dialect and English: accuracy 0.918, macro F1 0.912. A restaurant can see exactly what was tested before trusting it with guests.",
+    "claims": [
+      "92 automated tests cover the booking logic and actions.",
+      "5 of 5 whole conversations pass against the running bot in continuous integration.",
+      "Story tests: 5 of 5 stories and 12 of 12 actions correct.",
+      "Intent accuracy on 49 held-out sentences never seen in training is 0.918 (macro F1 0.912).",
+      "CI retrains the model and reruns every check on each push to the main branch."
+    ],
+    "not_claims": [
+      "Do not say it understands every Arabic dialect; dialects other than Egyptian have only a few training examples.",
+      "Do not present 0.918 as accuracy on real guest traffic; it is measured on 49 held-out test sentences.",
+      "Do not say it was tested with real customers."
+    ]
+  },
+  {
+    "id": "mgmt-agent.whatsapp-management-agent",
+    "case": "mgmt-agent",
+    "status": "DELIVERED_OWNER_CONFIRMED",
+    "title": "WhatsApp agent for management",
+    "text": "A WhatsApp assistant for owners and managers that answers questions about the business from live ERP data. A manager asks about something like a branch's sales, attendance, stock or returns; the agent decides what to look up, reads the figures from the ERP at that moment and words the answer, and the model never invents a number. Only registered phone numbers get an answer. A morning summary goes out on a schedule, and an alert is sent as soon as a figure looks off. Anything that changes data, such as a purchase order for low stock, is shown first and created only after a yes, as a draft for approval. A public browser demo shows the flow with sample data and simple scripted rules, not the production model. A business gets its key numbers on the phone it already uses. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered inside a company project the team worked on, not as a direct MK Automation engagement. Its current operating status is not documented.",
+    "claims": [
+      "This was delivered and reached production at least once; it was delivered inside a company project the team worked on, not as a direct MK Automation engagement.",
+      "We can build a WhatsApp agent that answers managers' questions with figures read live from the ERP.",
+      "In this design the figures come from the ERP and the model only words the answer, so it does not invent numbers.",
+      "It can send a scheduled morning summary and alert managers when a figure looks off.",
+      "Only registered phone numbers get answers.",
+      "Changes such as purchase orders are shown first and created as drafts only after a yes.",
+      "A scripted browser demo with sample data shows the flow."
+    ],
+    "not_claims": [
+      "Do not name the client or the company it was built for, or share any of their figures.",
+      "Do not present the demo's numbers as real results; they are sample data.",
+      "Do not quote response times, uptime, user counts or savings; none are published.",
+      "Do not cite code or test results for this agent; none are public.",
+      "Do not say it works with any ERP out of the box; each connection is built for the client's system.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
+    ]
+  },
+  {
+    "id": "order-agents.whatsapp-ordering",
+    "case": "order-agents",
+    "status": "DELIVERED_OWNER_CONFIRMED",
+    "title": "WhatsApp ordering agent for restaurants",
+    "text": "A WhatsApp agent that takes customer orders in plain Arabic and passes them to the kitchen. The customer's message reaches the agent through a webhook; the model reads it with the conversation so far and works out what is needed: the menu, a price, a new order or an order's status. Prices and totals come from the menu data in code, never from the model's own arithmetic. The agent confirms the items, the total and the address, and nothing reaches the kitchen until the customer approves that summary; then the order is created and appears on the kitchen screen, with its status moving from new to cooking, out for delivery and delivered. A public browser demo shows the flow with a sample menu and scripted rules. A restaurant gets orders from chat to the kitchen without anyone retyping them. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
+    "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
+      "We can build a WhatsApp agent that takes orders in Arabic and sends confirmed orders to a kitchen screen.",
+      "Prices and totals come from the menu data, not from the model's arithmetic.",
+      "Nothing reaches the kitchen until the customer confirms the order summary, including the address.",
+      "Order status can be tracked from new to cooking, out for delivery and delivered.",
+      "A scripted browser demo with a sample menu shows the flow."
+    ],
+    "not_claims": [
+      "Do not name restaurants or clients, or quote order volumes or sales results.",
+      "Do not say it takes online payments; payment handling is not described.",
+      "Do not cite code or test results for this agent; none are public.",
+      "Do not confuse it with the open-source reservation assistant, which books tables and does not take food orders.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
+    ]
+  },
+  {
+    "id": "order-agents.booking-agent",
+    "case": "order-agents",
+    "status": "DELIVERED_OWNER_CONFIRMED",
+    "title": "WhatsApp booking agent connected to the ERP",
+    "text": "A WhatsApp agent that books slots for customers and writes the bookings straight into the business's ERP. The customer's message reaches the agent through a webhook; the model works out the day and time the customer means and asks when something is missing. Free slots are read from the ERP schedule at that moment, so the agent never offers a slot that is already taken. The booking is created in the ERP only after the customer confirms, and reminders are sent from the same record. Changes and cancellations update the same booking, and a cancelled slot becomes free again. A public browser demo shows this with a sample weekly schedule and scripted rules. A business gets bookings made in chat, without anyone typing them into the system. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented.",
+    "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
+      "We can build a WhatsApp booking agent that offers free slots read live from the ERP schedule.",
+      "Bookings are created in the ERP only after the customer confirms.",
+      "Changes and cancellations update the same ERP record, and cancelled slots become free again.",
+      "Reminders can be sent from the booking record.",
+      "A scripted browser demo with a sample schedule shows the flow."
+    ],
+    "not_claims": [
+      "Do not name clients or quote booking numbers; the demo's figures are sample data.",
+      "Do not say it works with any calendar or ERP without integration work.",
+      "Do not say it takes deposits or payments.",
+      "Do not cite code or test results for this agent; none are public.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
+    ]
+  },
+  {
+    "id": "order-agents.voice-agent",
+    "case": "order-agents",
+    "status": "DELIVERED_OWNER_CONFIRMED",
+    "title": "Voice agent for customer communication",
+    "text": "A voice-based conversational agent that communicates with a business's customers by voice: the customer speaks, the agent understands and answers by speech. That is its confirmed scope (owner-confirmed, 3 December 2026); it is not described as taking orders, looking orders up or managing orders, and no other function is documented. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. It was delivered for freelance clients, not as a direct MK Automation engagement. Its current operating status is not documented. The phone demo on the site uses sample data to illustrate a voice conversation; it is not this project.",
+    "claims": [
+      "This was delivered and reached production at least once; it was delivered for freelance clients, not as a direct MK Automation engagement.",
+      "It is a voice-based agent that communicates with customers by voice."
+    ],
+    "not_claims": [
+      "Do not say it takes orders by phone, records orders, looks orders up or manages orders; its confirmed scope is voice communication with customers.",
+      "Do not add any other function; none is documented.",
+      "Do not quote call volumes, resolution rates or savings; none are published.",
+      "Do not name a telephony provider or speech engine; none is documented.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
+    ]
+  },
+  {
+    "id": "smb-erp.small-business-erp",
+    "case": "smb-erp",
+    "status": "DELIVERED_OWNER_CONFIRMED",
+    "title": "Odoo ERP for smaller businesses",
+    "text": "ERP systems for smaller businesses, built on Odoo with Python and PostgreSQL. The examples described in the portfolio are a cinema, a library and retail shops, each running its daily work on a system built for it, covering sales, stock, bookings and accounting. The work runs from the first requirements meeting to go-live: understanding how the business works, writing down what it needs, setting up and extending Odoo to match, and seeing it into daily use. It suits a business whose sales, stock and books live in separate places and do not agree. A business gets one system for its daily operations, shaped around how it already works. No code, screenshots, demo or measured results of these systems are public, so details beyond this summary are not available. Delivered and reached production at least once (confirmed by the owner); the source code is held outside our own repositories, as is normal for work inside a client or partner project. They were delivered for freelance clients, not as direct MK Automation engagements. Its current operating status is not documented.",
+    "claims": [
+      "This was delivered and reached production at least once; they were delivered for freelance clients, not as direct MK Automation engagements.",
+      "We implement Odoo ERP for smaller businesses, covering sales, stock, bookings and accounting.",
+      "The work runs from the first requirements meeting to go-live.",
+      "Examples described in the portfolio are a cinema, a library and retail shops; client names stay private."
+    ],
+    "not_claims": [
+      "Do not name the businesses, their locations or their results.",
+      "Do not quote how many ERP systems were delivered, or module or test counts for these projects; none are publicly documented.",
+      "Do not offer a live demo of these systems; none exists.",
+      "Do not promise prices or timelines; none are published.",
+      "Do not claim AI features inside these systems; none are described.",
+      "Do not call it a prototype, a demo only or an idea: it reached production.",
+      "Do not say it is running today; its current status is not documented.",
+      "Do not name the client, the company or the employer."
+    ]
+  },
+  {
+    "id": "data-analysis.excel-kpi-dashboard",
+    "case": null,
+    "status": "AVAILABLE_CAPABILITY",
+    "title": "Excel sales KPI dashboard (portfolio piece)",
+    "text": "A portfolio dashboard built in Excel on a public car-sales dataset. The raw data was cleaned of numeric and formatting problems, then analysed for key figures: total profit, units sold, revenue by brand and model, commission rates, top customers, top salespeople, and sales and profit trends across the years. The charts are arranged on one interactive sheet so a manager can see performance at a glance and explore the trends. It shows a skill that matters to businesses that keep their sales in spreadsheets: turning raw records into a clear set of KPIs and charts for decisions. It is a learning and portfolio project, not client work, and the repository holds a screenshot and a description rather than the workbook itself.",
+    "claims": [
+      "We can turn raw sales data into a cleaned Excel dashboard of key figures and trends.",
+      "The portfolio example covers profit, units sold, revenue by brand and model, commission, top customers, top salespeople and yearly trends."
+    ],
+    "not_claims": [
+      "Do not present it as client work; it uses a public dataset.",
+      "Do not say it connects to live data feeds; the published piece is a static dashboard.",
+      "Do not quote figures from it as business results.",
+      "Do not say the workbook can be downloaded; only a screenshot is published."
+    ]
+  },
+  {
+    "id": "computer-vision.video-face-screening",
+    "case": null,
+    "status": "AVAILABLE_CAPABILITY",
+    "title": "Computer vision: deepfake video screening (academic project)",
+    "text": "An academic computer vision project, later rebuilt as a tested Python package, that screens short videos for face-swap deepfakes. It samples 16 frames from a clip, finds the face in each with a face detector (MTCNN), scores each face with a fine-tuned image model (EfficientNet-B0) and averages the scores into one verdict. Training and test videos are split by source video, so no person or scene leaks between them and the results stay honest. On a small held-out set of 61 videos it reached a per-video AUC of 0.967. A simple web app lets a user upload a clip and see the score for every frame, and 23 automated tests run in continuous integration. For businesses it shows hands-on skill with image and video models, face detection and careful evaluation.",
+    "claims": [
+      "We have hands-on computer vision experience: face detection in video and fine-tuning image classification models.",
+      "The project splits its data by source video so the evaluation is not inflated.",
+      "On a small held-out test set of 61 videos, the per-video AUC was 0.967.",
+      "It includes a web demo for uploading a clip, and 23 automated tests run in continuous integration."
+    ],
+    "not_claims": [
+      "Do not present it as client work or a deployed product; it is an academic project.",
+      "Do not present the score as real-world accuracy; the test set is small, with only 8 real videos, and the project calls its output a screening signal, not proof.",
+      "Do not say it detects audio or voice deepfakes, or uses motion between frames; it scores single frames.",
+      "Do not say it works on every face-swap method or on heavily filtered video; accuracy drops outside the data it was trained on."
+    ]
+  }
+]

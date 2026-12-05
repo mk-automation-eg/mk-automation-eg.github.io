@@ -1,0 +1,519 @@
+[
+  {
+    "id": "erp.order-to-cash",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Sales order to delivery to invoice",
+    "text": "Order to cash is a chain of hand-offs, and most problems sit between the steps rather than inside them. A quotation becomes a confirmed order, which reserves stock and creates a delivery; the warehouse picks, packs and ships; an invoice is raised on ordered or on delivered quantities; then the payment is registered and matched to the invoice. Where it breaks: prices typed by hand instead of coming from the customer's price list; orders confirmed against stock already promised to someone else; partial deliveries invoiced in full; returns that reach the warehouse but never become a credit note; credit limits checked after the goods have left. The invoicing policy, ordered or delivered quantities, decides how backorders and partial deliveries flow, so it is agreed before configuration. Data needed: customers with payment terms and price lists, products with correct units and taxes, stock per location, and clear rights for discounts and credit overrides. The most useful control report lists orders confirmed but not delivered, and delivered but not invoiced.",
+    "related_cases": ["smb-erp"],
+    "discovery_questions": [
+      "Do you invoice what the customer ordered, or only what was actually delivered?",
+      "What happens today when an order cannot be delivered in full?",
+      "How do you find orders that were delivered but never invoiced?",
+      "Who can approve a discount or a sale above a customer's credit limit?"
+    ],
+    "risks": [
+      "Changing the invoicing policy after go-live affects open orders, so it is settled first.",
+      "Returns need their own path to a credit note, or stock and receivables drift apart.",
+      "Credit control is only as good as how promptly payments are recorded."
+    ]
+  },
+  {
+    "id": "erp.purchasing-supplier-lead-times",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Purchasing and supplier lead times",
+    "text": "Purchasing runs from a need to a request for quotation, an approved purchase order, the receipt, the vendor bill and the payment. The bill is checked against what was ordered and what was actually received before it is paid; that match is where over-billing and short deliveries are caught. Lead time drives the rest: the system can suggest ordering in time only if each product knows its usual supplier, that supplier's real delivery time and its minimum order quantity. Where it breaks: lead times entered once from a supplier's promise and never updated; promised dates overwritten when a delivery slips, so late suppliers look punctual; partial receipts left open indefinitely; bills paid without matching. Keeping the original promised date beside the actual receipt gives an on-time rate per supplier, which is useful in negotiation, not only in reports. Data needed: supplier prices and lead times per product, purchase units against stock units, approval thresholds, and the receiving steps the warehouse really follows.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "How do you decide today when to reorder an item?",
+      "Do you know which of your suppliers are usually late?",
+      "Is a supplier's bill checked against the goods actually received before it is paid?"
+    ],
+    "risks": [
+      "Lead times taken from supplier promises rather than real history produce late suggestions.",
+      "Purchase and stock units, such as cartons and pieces, must be set correctly or quantities multiply.",
+      "Approval thresholds set too low make every order wait."
+    ]
+  },
+  {
+    "id": "erp.branch-stock-internal-transfers",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Branch and multi-warehouse stock, internal transfers",
+    "text": "Stock is trusted only when every physical movement has a matching record. In an ERP each branch or store is a warehouse with its own locations, and goods move between them through internal transfers, ideally in two steps: shipped by the sender, then received by the branch, with goods in transit visible in between. Where it breaks: transfers recorded at one end only, so stock vanishes or appears twice; branches lending items to each other informally; receipts confirmed without counting; returns and damaged goods left in the sellable location. Decide which warehouse supplies each branch, who requests and who approves a transfer, and whether separate locations for quarantine, damaged goods and returns are needed. On-hand, reserved, available and forecasted quantities are different numbers, and each team must know which one it is reading. Data needed: the list of warehouses and locations, opening stock counted per location, product units, and the transfer routes the business actually uses, including the emergency ones.",
+    "related_cases": [],
+    "discovery_questions": [
+      "When goods move between branches, is the movement recorded at both ends?",
+      "Do branches ever lend stock to each other without a record?",
+      "Where do damaged items and customer returns wait until someone decides what to do with them?"
+    ],
+    "risks": [
+      "Opening stock must be counted per location before go-live, not copied from old files.",
+      "Transfers received without a physical check hide shortages until the next count.",
+      "Every extra location adds steps for staff, so only locations that change a decision are created."
+    ]
+  },
+  {
+    "id": "erp.stock-counts-adjustments",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Stock counts and inventory adjustments",
+    "text": "A count compares the shelf with what the system expects, and the adjustment posts the difference, which also changes stock value in the books. Full counts stop the business, so many companies add cycle counts: fast-moving and high-value items counted often, the rest less often, location by location. Where it breaks: counting while goods are still moving, so items in transit look missing; adjustments posted without a reason, so theft, damage, unit errors and unrecorded transfers all look alike; the same person counting and approving; differences accepted every time instead of investigated. Good practice is a count where the counter does not see the expected quantity, a recount of large differences, approval by someone other than the counter, and a reason on every adjustment. Scanning makes counting faster and more accurate. Odoo's Barcode app is Enterprise-only, so scan-driven counting on Community is planned explicitly, for example as a focused custom screen.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "How far was the system from the shelf at your last full count?",
+      "Who approves a stock adjustment today?",
+      "Do you record why a difference happened, or only the corrected quantity?"
+    ],
+    "risks": [
+      "Adjustments change stock value, so the accounts and approval rules are agreed with the accountant.",
+      "Counting during receiving or dispatch creates false differences, so movements are cut off first.",
+      "Scanning on Community needs custom work or a separate tool, because the Barcode app is Enterprise-only."
+    ]
+  },
+  {
+    "id": "erp.replenishment-reordering-rules",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Replenishment and reordering rules",
+    "text": "A reordering rule sets, per product and location, a minimum to keep and a level to refill to. When the forecasted quantity falls below the minimum, the system proposes a purchase, a transfer from another warehouse or a production order, depending on the route. The rule is only as good as its inputs: supplier lead time, how fast the item really sells, seasonality and minimum order quantities. Where it breaks: minimums set once by guesswork and never reviewed; rules on slow items, which tie up cash; no rules on the items that matter most; suggestions confirmed without anyone reading them. A sensible start puts rules on fast movers and critical items, has a buyer review the suggestions every day, and revisits minimums against real sales and lead times at regular intervals. For branches, decide the chain: the main warehouse refills branches by transfer and is itself refilled by purchase, so each need lands with the right person.",
+    "related_cases": ["mfg-erp", "mgmt-agent"],
+    "discovery_questions": [
+      "Which items run out most often?",
+      "How do you usually find out that an item has run out?",
+      "Who decides how much to order, and on what basis?"
+    ],
+    "risks": [
+      "Minimums based on poor sales history produce shortages or excess, so they start cautious and are reviewed.",
+      "Confirming suggestions automatically, without review, can order large quantities by mistake.",
+      "Rules depend on accurate stock, so a location with unreliable counts gets unreliable suggestions."
+    ]
+  },
+  {
+    "id": "erp.pos-erp-reconciliation",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Point of sale to ERP reconciliation",
+    "text": "Reconciliation answers one question every day: does what the tills recorded match the money, the stock and the books? It works in layers. Each shift's sales by payment method should equal the cash counted and the card settlement; sales lines should equal their receipts, and receipts their payments; returns, discounts and voids should stay visible rather than netted away; and the quantities sold should reduce stock in the right branch. Where it breaks: product codes that differ between the till and the ERP; a day imported twice after a connection drop; card settlements arriving later as one bank total; cash over and short absorbed without a record; voids used to hide mistakes. A sound design checks the source totals before importing, posts a day only when it balances, keeps a variance record per shift and cashier, and escalates differences above an agreed tolerance. Data needed: the till's shift and payment data, a product code map, and the agreed cash handling procedure.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "How is a cashier's shift closed and counted today?",
+      "How are card payments matched to the day's sales?",
+      "What happens today when the cash does not match the till?"
+    ],
+    "risks": [
+      "Access to the point of sale data depends on its vendor, so the route is confirmed first.",
+      "A tolerance for small differences needs a management decision, or every small difference becomes an investigation.",
+      "Importing without source checks moves errors into the books faster."
+    ]
+  },
+  {
+    "id": "erp.boms-mrp-production-orders",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Bills of materials, MRP and production orders",
+    "text": "A bill of materials states what one unit of a product consumes and in which units, and can list the operations it passes through. A production order applies it to a quantity, reserves the components and records what was actually consumed and produced. Material requirements planning works backwards from demand, meaning sales orders, forecasts and minimum stock, through the bills of materials to the components and the dates they are needed, then suggests purchases or production. Where it breaks: bills that do not match how the product is really made, so planned and actual consumption differ on every order; units mixed up, such as kilograms against grams; yields and normal losses ignored; consumption recorded at month end instead of per order; production started without checking that materials are available. Data needed: accurate bills with versions and expected losses, components with lead times, stock per location, and a decision on who records consumption and when. The gap between expected and actual consumption is the first report to watch.",
+    "related_cases": [],
+    "discovery_questions": [
+      "How close is your recorded recipe to what the line actually uses?",
+      "When do you find out that a component is missing for an order?",
+      "Who records material consumption, and at which moment?"
+    ],
+    "risks": [
+      "Inaccurate bills of materials make stock and cost figures wrong from the first order.",
+      "Frequent recipe changes and product variants need a clear versioning rule.",
+      "Planning suggestions are only as reliable as the stock and lead time data behind them."
+    ]
+  },
+  {
+    "id": "erp.work-centres-routings-capacity",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Work centres, routings and capacity",
+    "text": "Routings describe the operations a product passes through, each at a work centre with its own time per unit, setup time and working hours. With them, the system can compare the load of confirmed and planned orders with the capacity of each machine, line or team, and expected cost can include labour and machine time, not only materials. Where it breaks: standard times nobody has measured; one work centre for a whole hall when the real bottleneck is a single machine; maintenance stops and shift patterns missing from the calendar; operators not recording start and finish, so the plan never learns from reality. Start with the bottleneck: model the few work centres that actually limit output, measure their real times on the floor, and record actual time per operation. A plan that ignores capacity promises dates the floor cannot meet. Planning and scheduling screens differ between Odoo editions and versions, so what is available is confirmed on the version in use before a scheduling view is promised.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Which machine or line usually limits how much you can produce?",
+      "Are your standard production times measured on the floor, or estimated?",
+      "How do operators report what they finished during a shift?"
+    ],
+    "risks": [
+      "Routings that are too detailed create data entry the floor will skip.",
+      "Capacity must include shifts, maintenance and holidays, or every plan is optimistic.",
+      "Recording on the shop floor needs devices and a reliable network at the line."
+    ]
+  },
+  {
+    "id": "erp.quality-scrap-rework",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Quality control, scrap and rework visibility",
+    "text": "Poor quality costs twice when it is invisible: once in the scrap and rework, and again in decisions made without knowing about them. A workable set-up defines inspection points, on receipt, during production and before dispatch, with a specification per product and a recorded result per lot or order. Rejected material moves to a quarantine location, not back into sellable stock, and every rejection gets a reason and a decision: return, rework, downgrade or scrap. Scrap is recorded as its own stock movement with a reason, so it leaves stock value and appears in reports. Rework gets its own order, so its materials and time are visible instead of hiding inside normal output. Where it breaks: results on paper, away from the lot; scrap thrown away unrecorded; reworked items counted as good the first time. Odoo's Quality app is Enterprise-only, so on Community quality checks are usually a focused custom module, while scrapping is part of standard inventory.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "Can you link a quality result today to the exact batch it belongs to?",
+      "What happens physically to a rejected lot?",
+      "Is scrap recorded with a reason, or simply thrown away?"
+    ],
+    "risks": [
+      "Inspection steps that slow the line get skipped, so they are limited to checks that change a decision.",
+      "Quality on Community needs a custom module or an Enterprise licence, and the choice is made early.",
+      "Recording scrap properly often makes it look higher at first, because it was never visible before."
+    ]
+  },
+  {
+    "id": "erp.subcontracted-production",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Outsourced (subcontracted) production",
+    "text": "When an outside factory makes the product, the company still owns the materials and the outcome, so the system must follow goods it no longer holds. In a subcontracting set-up the bill of materials names the subcontractor. Ordering finished goods from them can trigger sending the components from the company's store, or having a supplier deliver raw materials straight to the factory, and receiving the finished goods consumes those components from the subcontractor's location. Where it breaks: materials sent to a factory with no record, so stock looks lower than it is; finished goods received without comparing yield with the materials supplied; the factory's waste allowance never checked against reality; the processing charge paid without matching what was delivered. Data needed: a stock location per subcontractor, bills with expected yields and allowed losses, the agreed processing charge per unit, and regular counts at the factory. Odoo Community includes subcontracting, dropship and resupply features, so this is often configuration rather than custom development.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "Do you send materials to the factory, or does the factory buy them itself?",
+      "How do you compare what a factory produced with the materials it received?",
+      "How is each factory paid for its work?"
+    ],
+    "risks": [
+      "Counts at a subcontractor's site need that factory's cooperation.",
+      "Yield and waste allowances must be written into the agreement before the system can check them.",
+      "Making the same item both in-house and outside needs clear rules for choosing the route."
+    ]
+  },
+  {
+    "id": "erp.month-end-close",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Accounting month-end close and reconciliation",
+    "text": "Month-end close is where every operational shortcut becomes visible. A typical checklist: all sales and purchase documents posted; bank and cash accounts reconciled with their statements; customer and supplier balances agreed; stock valuation matched to the stock report; goods received but not yet billed accrued; payroll posted; fixed assets depreciated; tax accounts checked; then the period locked so nobody posts into it. Where it breaks: operational documents entered late; suspense accounts that only grow; stock and its valuation account disagreeing; bank lines matched by hand one at a time. A faster close comes from fixing the feeders, not from the accountant working harder: invoices raised from deliveries, bills matched to receipts, bank statements imported and matched by rules. Odoo Invoicing is in both editions, while full Accounting is Enterprise-only; on Community, financial reports and bank reconciliation screens come from OCA or custom modules, and that work belongs in the scope.",
+    "related_cases": ["web-apps"],
+    "discovery_questions": [
+      "Which step of your close takes the longest?",
+      "Which accounts still need manual matching every month?",
+      "Do the stock report and the stock account in the books agree at month end?"
+    ],
+    "risks": [
+      "Lock dates and closing rules are agreed with the accountant before go-live.",
+      "Opening balances are reconciled first, or every close inherits old differences.",
+      "The edition decides whether reports and bank matching are licensed or built."
+    ]
+  },
+  {
+    "id": "erp.attendance-shifts-leave",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "HR: attendance, shifts and leave",
+    "text": "Attendance turns punches into paid days, and that judgement is a set of rules before it is a system. Each day needs a verdict against the employee's schedule: present, late, left early, absent, on approved leave, on a short permission, public holiday or rest day. Shifts add complexity: rotating rosters, split shifts, night shifts that cross midnight, and swaps between colleagues. Leave needs types, balances, accrual rules, approval routing and a calendar of public holidays. Where it breaks: missing or duplicate punches with no daily correction step; schedules kept in a supervisor's notebook; leave approved in chat and never recorded; overtime paid without approval. Employees, Attendance and Time Off are in Odoo Community, while the Planning app for shift scheduling is Enterprise-only, so rosters on Community use working schedules or a custom roster screen. A monthly attendance close that freezes the figures before payroll stops late edits from changing pay.",
+    "related_cases": ["retail-erp", "mfg-erp", "hq-hr"],
+    "discovery_questions": [
+      "How many different shift patterns do you run?",
+      "Who corrects a missing punch today?",
+      "Who approves overtime before it is paid?"
+    ],
+    "risks": [
+      "Grace periods, lateness penalties and overtime rules are written down and agreed before they are built.",
+      "Employee IDs on the devices must match HR records, or every day needs correction.",
+      "Labour rules are confirmed with HR and legal advice, never assumed."
+    ]
+  },
+  {
+    "id": "erp.payroll-community-vs-enterprise",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Payroll workflow on Community (OCA) and Enterprise",
+    "text": "The payroll workflow is the same whatever the software: close attendance for the period, collect approved inputs such as overtime, leave, allowances, advances and penalties, compute the payslips, review the exceptions, approve, post the accounting entry, pay, and produce the statutory files. What differs is where the payroll engine comes from. Odoo Payroll is Enterprise-only. On Community, payroll can come from the open-source payroll modules of the Odoo Community Association (OCA), extended with the company's own salary rules, insurance and tax calculations. Either way, the company's rules must be written down: how each allowance and deduction is calculated, the cut-off dates, caps on deductions and the rounding. Where it breaks: rules that live in one person's head; inputs that change after the run; no list of employees who cannot be paid yet and why; the same person computing and approving. Separating who prepares, who approves and who sees totals only keeps payroll both fast and controlled.",
+    "related_cases": ["retail-erp", "mfg-erp", "hq-hr"],
+    "discovery_questions": [
+      "Does your pay period follow the calendar month, or its own cut-off dates?",
+      "Which inputs change pay most often: overtime, penalties, advances or allowances?",
+      "Who approves the payroll before salaries are paid?"
+    ],
+    "risks": [
+      "OCA modules differ between Odoo versions, so their availability for the version in use is checked.",
+      "Payroll, insurance and tax rules change, so they are confirmed with the accountant against official sources.",
+      "Salary data is sensitive, so access is limited and tested."
+    ]
+  },
+  {
+    "id": "erp.crm-pipeline-follow-up",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "CRM pipeline and follow-up",
+    "text": "A pipeline is useful only when every opportunity has an owner, a stage that means something and a next activity with a date. Stages should describe what the customer has done, such as request received, offer sent, negotiating, won or lost, not what the rep hopes. Where it breaks: leads from WhatsApp, calls, the website and exhibitions that nobody records; deals with no next step, which quietly die; lost deals without a reason, so nobody learns why; reps who update the system only before the weekly meeting. Practical rules: bring every source into one place, assign leads automatically by area or product, require a next activity before a deal moves stage, and record a reason for every loss. The questions management really asks are simple: how much sits in each stage, which deals have no next step, how quickly new leads get a first answer, and why deals are lost. CRM is in Odoo Community, and quotations made from an opportunity keep the whole history together.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Where do most of your new leads arrive today?",
+      "How does a rep know which customer to follow up next?",
+      "Do you record why a deal was lost?"
+    ],
+    "risks": [
+      "Reps stop updating a CRM that serves only management reports, so it must save them time.",
+      "Duplicate customers across reps are merged before migration.",
+      "Capturing WhatsApp leads automatically depends on the official WhatsApp Business Platform."
+    ]
+  },
+  {
+    "id": "erp.approvals-delegation",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Approvals and delegation",
+    "text": "Approvals protect money and policy, but every approval also adds waiting, so design them by risk, not by habit. For each document define the trigger, such as an amount, a discount level, a stock adjustment or a new supplier; the approver, by role or reporting line rather than by name; what happens when the approver is away; and the record that is kept. Where it breaks: approvers fixed in code or in someone's memory, so requests stall when people leave or travel; approvals given in chat with no history; people approving their own requests; so many thresholds that everything waits. Delegation should be explicit, limited in time, recorded in the system and visible in the history. In Odoo, some documents carry their own approval step in the standard apps, such as leave requests and purchase orders above a set amount. The general Approvals app is Enterprise-only, so other approvals on Community are configured with rules or built as focused modules.",
+    "related_cases": ["hq-hr", "retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "What happens to pending approvals when the approver is travelling or on leave?",
+      "Can anyone today approve their own request?",
+      "Which approvals protect against a real risk, and which exist out of habit?"
+    ],
+    "risks": [
+      "Too many approval levels can slow the business more than the risk they control.",
+      "Routes tied to named people break when staff change, so they follow roles or the manager field.",
+      "Self-approval is blocked and tested, not only discouraged."
+    ]
+  },
+  {
+    "id": "erp.management-reporting-dashboards",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Management reporting and dashboards",
+    "text": "Management reporting starts from decisions, not charts. For each manager, list the few decisions they make every week, the figures each decision needs, the threshold that should trigger attention, and who acts on it. The most useful reports are exceptions: items below minimum, late orders, deliveries not invoiced, overdue receivables, branches off their normal pattern. A dashboard is trusted only when its figures come from reconciled data and each figure opens the records behind it. Where it breaks: dozens of charts nobody reads; figures that disagree with finance because definitions differ, such as gross against net sales; reports exported to spreadsheets and edited by hand; heavy reports that slow the whole system at busy times. Agree the definitions in writing, compute heavy figures in the database, and send a short morning summary to the people who need it instead of waiting for them to log in. Standard list, pivot and graph views cover much of this before anything custom is built.",
+    "related_cases": ["retail-erp", "mfg-erp", "mgmt-agent"],
+    "discovery_questions": [
+      "Which figures do you currently have to ask someone to send you?",
+      "When two reports disagree, which one does finance trust?",
+      "Who should be alerted when a figure crosses a threshold?"
+    ],
+    "risks": [
+      "Dashboards built before definitions are agreed show conflicting numbers.",
+      "Reports on unreconciled data lose trust quickly and are then ignored.",
+      "Heavy reports are designed for performance from the start, because data keeps growing."
+    ]
+  },
+  {
+    "id": "erp.multi-company-vs-multi-branch",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Multi-company versus multi-branch design in practice",
+    "text": "The design question is what must be separate by law and what only needs separate visibility. Separate legal entities need separate companies: their own books, taxes, journals, bank accounts and document numbering. A branch of the same legal entity can usually be a warehouse with its own locations, sales team, point of sale and analytic account, so its profit is reported by branch while one set of books is kept. Recent Odoo versions also allow branch companies under a parent company that share its accounting set-up, which helps separate access; this is confirmed on the version in use. Consequences to weigh: goods moving between companies become a sale in one and a purchase in the other; products and customers are shared or duplicated by choice; users switch between companies; group reports need consolidation. Between warehouses of one company, transfers are simple, but access by branch relies on record rules. Choose from tax registration, reporting and access needs, then test with real user accounts.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "Do you need a separate balance sheet for each branch, or a profit report per branch?",
+      "When goods move between your legal entities, are they invoiced?",
+      "Should a branch manager be able to see other branches' stock?"
+    ],
+    "risks": [
+      "Moving from warehouses to companies after go-live means migrating documents, so the structure is decided first.",
+      "Sales and purchases between companies need accounting rules agreed with the accountant.",
+      "Access by branch is tested with real user accounts before go-live."
+    ]
+  },
+  {
+    "id": "erp.master-data-quality",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Master data quality: duplicates and units of measure",
+    "text": "Master data is the vocabulary every transaction uses: products, customers, suppliers, units, prices, accounts and employees, and its errors repeat in every document. Common problems: the same product under several names or codes, often one per branch or buyer; customers duplicated with spelling variations, so their credit and history split; units of measure mixed, with an item bought by the carton, stored by the piece and sold by the dozen, and wrong conversion factors between them; products set to the wrong type, so their stock is not tracked. Rules that hold up: one owner for each kind of master data; a naming and coding convention; required fields before a record can be used; units and conversions defined per product family; and a review before new items are created. Clean the data before migration, then protect it after go-live by limiting who can create records. Clean master data also matters for AI agents and reports, which must match each request to exactly one customer or product.",
+    "related_cases": ["odoobot"],
+    "discovery_questions": [
+      "How many people can create a new product today?",
+      "How do you handle an item bought in cartons and sold in pieces?",
+      "Does the same customer appear under different names in your records?"
+    ],
+    "risks": [
+      "Merging duplicates after transactions exist is harder than preventing them.",
+      "Wrong unit conversions corrupt quantities and costs from the first receipt.",
+      "Without a named owner, duplicates return over time."
+    ]
+  },
+  {
+    "id": "value.hierarchy",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "The value hierarchy: from business goal to technical change",
+    "text": "Lead with value by walking down a fixed chain and reaching technology last. Start with the business goal, such as opening branches, delivering on time, closing the books faster or controlling cost. Then the blocker that stands in the way of that goal. Then its daily impact: who loses time, where errors appear, what customers notice. Then the dimension it hits: cost, time, accuracy, service or control. Then the better workflow, described in the visitor's own terms. Only then the technical change that enables it: a configuration, a module, an integration, a report or an agent. When a visitor opens with a technology, such as asking for an AI agent or a new ERP, walk the chain upwards with questions until the goal is clear, then come back down. Explain any recommendation in the same order, goal first. If a link in the chain is missing, the need is not understood yet, and the honest next step is a question, not a proposal.",
+    "related_cases": [],
+    "discovery_questions": [
+      "What would you like the business to do that it cannot do today?",
+      "What stands in the way of that right now?",
+      "Who feels this problem most in their daily work?"
+    ],
+    "risks": [
+      "Jumping to a solution before the goal is clear leads to the wrong scope.",
+      "The first request is often a symptom, and the real blocker may be a process or a decision rather than software."
+    ]
+  },
+  {
+    "id": "value.quantify-from-visitor-numbers",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Quantifying impact only from the visitor's own numbers",
+    "text": "Make the impact concrete, but only with numbers the visitor gives. Ask how many people do the task, how often, and how long it takes, then multiply and say the result back as their current workload. Example: 5 people x 2 hours a day = 10 hours a day of reconciliation work, as they describe it today. Present it as a picture of the present, never as a saving: no money figures, no return on investment, no payback period, no percentage of improvement, and no promise of how much time will be freed. The figure helps the visitor see the size of the problem in their own terms and judge it themselves. Other useful counts are errors they mention, orders delayed or approvals waiting. If the visitor gives no numbers, ask one simple question to get them, or describe the impact in words. Never invent, round up or borrow numbers from other companies or studies.",
+    "related_cases": [],
+    "discovery_questions": [
+      "How many people work on this task?",
+      "Roughly how long does it take each of them on a normal day?",
+      "How often does it happen: every day, every week, or at month end?"
+    ],
+    "risks": [
+      "Numbers given in conversation are estimates, so they are repeated as the visitor's own figures, not as facts.",
+      "Whether freed time becomes value depends on how the business uses it, which only the business decides.",
+      "Promising savings, money or percentages before analysis creates expectations nobody can check."
+    ]
+  },
+  {
+    "id": "value.signals-operations",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Value signals: operations, inventory, manufacturing and workforce",
+    "text": "Visitors rarely name a value category; they describe signals, and the consultant names the category. Operational efficiency: data typed twice, files passed between people, staff chasing status by phone, work waiting for someone to forward it. Inventory control: shortages discovered by customers, the same item short in one branch and in excess in another, counts that never match, expired or slow stock found late. Manufacturing efficiency: shortages found on the line, plans rewritten daily in spreadsheets, unknown real cost per unit, scrap and rework nobody measures. Workforce productivity: payroll rebuilt by hand, attendance disputes, leave tracked in chats, skilled people doing clerical work. When a signal appears, name the category in plain words, ask one question that sizes it, and connect it to the goal the visitor stated. One strong signal explored properly is worth more than five mentioned briefly. Several categories often share one root cause, such as separate systems or unclean master data.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Where does your team retype information from one place to another?",
+      "Which recurring task takes up the most staff time?",
+      "What do you usually discover too late?"
+    ],
+    "risks": [
+      "Signals describe symptoms, so the cause is confirmed before a solution is proposed.",
+      "Naming many categories at once dilutes the conversation."
+    ]
+  },
+  {
+    "id": "value.signals-control",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Value signals: financial visibility, management control and customers",
+    "text": "Financial visibility signals: month-end takes long because figures never match the first time, margins are estimates, receivables are chased from a notebook, nobody knows today's cash position. Management control signals: approvals in chat with no history, owners calling staff for basic figures, only one or two people know how a number is produced, branches that cannot be compared fairly, users who can see or change more than they should. Customer experience signals: orders lost at busy hours, customers asking where their order is, wrong items or prices, slow replies on WhatsApp, quotations that take too long. Listen for phrases such as 'I have to call', 'only one person knows', 'we found out late' and 'it never matches'; they point to the category faster than a direct question. Reflect the category back, confirm it with one question, and connect it to the business goal before any solution is discussed.",
+    "related_cases": [],
+    "discovery_questions": [
+      "How soon after month end can you trust the numbers?",
+      "Is there a report that only one person knows how to produce?",
+      "What do customers complain about most often?"
+    ],
+    "risks": [
+      "Control problems are sometimes about decisions and roles, which software alone cannot fix.",
+      "Better customer experience depends on staff following the new process, not only on the tool."
+    ]
+  },
+  {
+    "id": "consult.as-is-to-be",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "From AS-IS to TO-BE: mapping the change",
+    "text": "Process analysis describes today; the TO-BE map describes the agreed future, and the gap between them becomes the scope. For every AS-IS step with a pain point, the TO-BE map states what happens instead: removed, automated, moved to another role, or kept manual with better information. Each TO-BE step names its owner, its trigger, the record the system keeps and the path for exceptions. Test the TO-BE map against real cases before agreeing it: a partial delivery, a return, an urgent order, an absent approver. Mark which changes need software and which need only a decision, because some gaps close with a policy rather than a module. Keep a step manual while its rule is still changing. The result should be traceable: every requirement links to a TO-BE step, every TO-BE step to a pain point, and every pain point to the business goal. Anything without that link is optional and is labelled so.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Can you walk me through the last order that went wrong?",
+      "Which step would you remove first if you could?",
+      "Who would own this step in the new process?"
+    ],
+    "risks": [
+      "A TO-BE map designed without the people who do the work tends to be bypassed.",
+      "Some gaps need management decisions before any configuration can start."
+    ]
+  },
+  {
+    "id": "consult.requirements-labelling",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Turning needs into labelled functional requirements",
+    "text": "A need is what the visitor wants to achieve; a functional requirement is what the system must do, written so it can be tested. Turn each need into short statements of who does what, under which condition, with what result, for example: a branch manager can request a transfer, and stock moves only after the main warehouse confirms it. Label every requirement honestly. Customer-confirmed: the visitor stated it or agreed to it. Recommended: good practice the consultant proposes, with the reason. Optional: useful, but not needed for the first phase. Needs validation: an assumption or a rule nobody has confirmed yet, such as a payroll rule, a vendor's data access or an edition limit. Never present a recommendation as something the visitor asked for, and never drop a needs-validation item silently. Each requirement also carries its acceptance check and the business goal it serves, so the list can be prioritised and later tested.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Is this needed from the first day, or can it come later?",
+      "Who in the company can confirm this rule?",
+      "How would you check that this works correctly?"
+    ],
+    "risks": [
+      "Unlabelled assumptions turn into disputes during testing.",
+      "Requirements written as solutions, such as naming a screen, can hide the real need."
+    ]
+  },
+  {
+    "id": "consult.option-comparison",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Comparing solution options and choosing the smallest that works",
+    "text": "Compare options on the same criteria before recommending one. The options include improving how the current system is used, integrating it with another system, automating one part of the process, adding an AI agent on top of existing data, configuring an ERP, customising it, and building custom software. The criteria: fit with the real process, complexity, integration effort, migration impact, adoption by the people who must use it, licensing such as an Enterprise-only app, risk, and maintainability across upgrades. Choose the smallest option that solves the confirmed problem. If the current system works and the pain is retyping between systems, integration beats replacement; never push a replacement when an integration is enough. If a change needs new habits from many people, adoption weighs more than features. State briefly why each heavier option was not chosen, so the visitor sees the trade-off rather than a sales pitch.",
+    "related_cases": [],
+    "discovery_questions": [
+      "What does your current system do well that you would not want to lose?",
+      "Is the pain inside one system, or between systems?",
+      "How many people would have to change their daily habits for this to work?"
+    ],
+    "risks": [
+      "Replacing a working system brings migration and retraining effort that an integration avoids.",
+      "Partial automation can turn the remaining manual step into the new bottleneck.",
+      "Licence and edition gaps found late can change the chosen option."
+    ]
+  },
+  {
+    "id": "consult.hypothesis-discipline",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Hypothesis discipline: facts, likely causes and proposals",
+    "text": "Keep four things apart in every diagnosis. A fact is what the visitor said or showed, for example that system stock never matches the shelf. A likely cause is the best explanation so far, such as transfers recorded at one end only. An alternative is another cause that fits the same fact: unit conversion errors, theft, or receipts confirmed without counting. A proposal is what would fix a confirmed cause. Say which is which, and never present a likely cause as a fact. Before proposing anything, ask the one question whose answer would differ depending on which cause is true, for example whether the differences are concentrated in certain items or spread across everything. Concentrated differences point to units or specific handling; spread differences point to the process. When the answer arrives, update the view openly. A confident wrong diagnosis costs more than one more honest question.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Is the problem concentrated in certain items, branches or people, or spread everywhere?",
+      "Did anything change around the time this problem started?",
+      "Is it getting worse, staying the same, or appearing only at certain times?"
+    ],
+    "risks": [
+      "A diagnosis made in conversation stays provisional until data or a site visit confirms it.",
+      "A visitor may describe the problem from one department's view only."
+    ]
+  },
+  {
+    "id": "consult.production-delay-diagnosis",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Diagnosing production delays across dependent processes",
+    "text": "A late production order is usually the last link in a chain, so diagnose backwards through the processes it depends on. Sales planning: were orders promised without checking capacity or materials? Bill of materials accuracy: did quantities differ from reality and cause shortages mid-run? Material availability: were components short, reserved for other orders or held in quarantine? Purchase lead time: was material ordered too late, or did the supplier slip? Capacity: was the bottleneck machine or team overloaded, or stopped for maintenance? Scheduling: was the sequence broken by urgent orders? Quality rejection: did incoming or in-process checks reject material? Rework: did failed output come back and consume capacity? Delivery planning: was the product finished but waiting for transport or paperwork? Ask for the last few late orders and what each was waiting for; the pattern across several orders points to the weakest link more reliably than any single story.",
+    "related_cases": [],
+    "discovery_questions": [
+      "For your last few late orders, what was each one waiting for?",
+      "At what point do you first see that an order will be late?",
+      "Are delays concentrated on certain products or lines?"
+    ],
+    "risks": [
+      "Each department may blame the next, so records from several late orders settle it.",
+      "Better scheduling does not help if bills of materials or lead times are wrong.",
+      "Without production records, the diagnosis stays a hypothesis."
+    ]
+  },
+  {
+    "id": "ai.erp-agent-data-flow",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "What an ERP-connected AI agent reads, sends and receives",
+    "text": "Be precise about the data path. The agent receives the user's message, identifies the user, and reads from the ERP only what that user may see, through the ERP's own access rules; this permission filtering happens before anything is sent anywhere. What goes to the model provider is the message, the recent conversation, instructions, and the records retrieved for this question, such as a stock figure or a customer's open orders. Fields the model does not need, such as salaries, are left out. What comes back is text or a structured proposal, such as a draft quotation. The ERP, not the model, computes prices and totals, and nothing is written until the user explicitly approves. How long the provider keeps requests, and whether it may use them, depends on that provider's terms and the plan chosen, so this is checked and shared with the client. Do not claim that data stays inside the company's systems unless a locally hosted model is used.",
+    "related_cases": ["mgmt-agent", "odoobot", "rag-engine"],
+    "discovery_questions": [
+      "Which data should never be sent to an outside AI service?",
+      "Does your company have a policy on cloud services or where data is stored?",
+      "Who should approve the actions the agent prepares?"
+    ],
+    "risks": [
+      "Providers' retention and data-use terms differ and change, so they are reviewed before launch.",
+      "Conversation logs kept on the company side also contain personal data and need a retention rule.",
+      "A locally hosted model keeps requests in-house, but needs suitable hardware and testing in Egyptian Arabic."
+    ]
+  },
+  {
+    "id": "ai.hosted-vs-local-models",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Hosted versus locally hosted language models",
+    "text": "A hosted model runs at a provider; a local model runs on hardware the company controls, on its premises or on a private server. Hosted models are usually stronger in Arabic and English, need no hardware and charge by usage, but requests leave the company's systems and are handled under the provider's terms. Local models keep requests in-house and have no usage fees, but they need capable hardware, someone to run and update them, and testing on the company's own questions, because smaller models tend to make more mistakes with dialect, names and numbers. A middle path keeps the most sensitive steps local, such as indexing and searching documents, and sends only the minimum context to a hosted model for the final answer. The choice follows the sensitivity of the data, company policy, the volume of requests and quality measured on real questions, not general claims.",
+    "related_cases": ["rag-engine"],
+    "discovery_questions": [
+      "Does any regulation or client contract limit where your data may be processed?",
+      "Do you have servers or a private cloud that could host a model?",
+      "How many questions a day do you expect the assistant to handle?"
+    ],
+    "risks": [
+      "Running a local model is an ongoing responsibility for hardware, updates and monitoring.",
+      "Model quality differs by language and task, so it is measured before the choice is final.",
+      "Hosted providers' terms change, so they are rechecked periodically."
+    ]
+  }
+]

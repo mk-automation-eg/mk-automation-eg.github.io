@@ -3,7 +3,7 @@
 //   src/css/*.css         -> style.css  (unused rules removed, minified)
 // and stamps a content hash into the HTML pages so browsers fetch new versions.
 // `node build.mjs --check` fails if the published files are out of date.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { transform } from 'esbuild';
@@ -12,6 +12,8 @@ import { renderPage } from './src/page.mjs';
 import en from './src/copy/en.mjs';
 import ar from './src/copy/ar.mjs';
 import { renderWebsites } from './src/websites.mjs';
+import { CAPABILITIES } from './worker/capabilities.js';
+import { PROJECTS, ACADEMIC_PROJECTS, COMPLETED_PROJECTS_TOTAL, UNDOCUMENTED } from './worker/projects.js';
 import { solutionsHub, solutionPage, industriesPage, industryPage, projectsPage, caseStudyPage, aboutPage, contactPage, privacyPage } from './src/pages.mjs';
 import { SITE, WA, PHONE, MAIL } from './src/layout.mjs';
 import metrics from './src/copy/metrics.mjs';
@@ -93,13 +95,15 @@ for (const [f, t] of Object.entries(html)) {
 }
 const pages = Object.keys(html);
 
-// sitemap: every English page with its Arabic twin
+// sitemap: every English page with its Arabic twin; lastmod is the page's dateModified, else the build date
+const buildDate = new Date().toISOString().slice(0, 10);
+const lastmod = (f) => (html[f].match(/"dateModified":"(\d{4}-\d{2}-\d{2})/) || [])[1] || buildDate;
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${pages.map((f) => {
     const path = f.replace(/index\.html$/, '');
     const en = path.replace(/^ar\//, '');
-    return `  <url><loc>${SITE}${path}</loc><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="ar" href="${SITE}ar/${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/></url>`;
+    return `  <url><loc>${SITE}${path}</loc><lastmod>${lastmod(f)}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/><xhtml:link rel="alternate" hreflang="ar" href="${SITE}ar/${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${en}"/></url>`;
   }).join('\n')}
 </urlset>
 `;
@@ -138,7 +142,7 @@ const llms = `# MK Automation
 - Website: ${SITE} (English), ${SITE}ar/ (Arabic)
 - Based in Cairo, Egypt. Works in Arabic and English, for companies in Egypt and the region.
 - Projects on this site were delivered by the MK Automation team; the founder, Marwan Khater, is introduced on the about page (${SITE}about/).
-- ${mv('erps')} ERP systems delivered; more than ${mv('tests')} automated tests across the two largest of them.
+- ${mv('projects')} completed projects (ERP systems, websites, mobile apps, AI agents and integrations); more than ${mv('tests')} automated tests across the two largest of them.
 - Builds on Odoo Community (no Odoo Enterprise per-user subscription); hosting, implementation and support are priced separately.
 - Contact: ${SITE}contact/
 
@@ -172,8 +176,88 @@ ${siteEn.demos.filter(([k]) => k !== 'ops').map(([k, h, p]) => `- ${k}: ${h}. ${
 - Contact form: ${SITE}contact/ (Arabic: ${SITE}ar/contact/)
 - Pricing explained: ${SITE}pricing/ (Arabic: ${SITE}ar/pricing/)
 `;
+// Mario's knowledge base (worker/kb.js), which the Worker searches for every question: each English page split into
+// its sections, plus the reviewed project and know-how records in worker/kb/*.json (written without client names)
+// a project record says what is known about it: read in its repository (VERIFIED_IMPLEMENTATION) or delivered and
+// confirmed by the owner while its source sits in a client's or partner's repository (DELIVERED_OWNER_CONFIRMED)
+const KB_STATUS = ['PUBLISHED', 'VERIFIED_IMPLEMENTATION', 'DELIVERED_OWNER_CONFIRMED', 'AVAILABLE_CAPABILITY', 'GENERAL_KNOWLEDGE', 'OWNER_CONFIRMED'];
+const plain = (h) => h.replace(/<(script|style|svg|nav|form|button|template)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&(?:#39|rsquo|lsquo);/g, "'").replace(/&(?:quot|ldquo|rdquo);/g, '"')
+  .replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
+// demo screens and illustrations (hidden from screen readers, or marked data-sample) hold made-up figures such as
+// "sales 6% up": they are not facts, and neither is their "sample data" label
+function dropHidden(h) {
+  h = h.replace(/<p class="snote">[\s\S]*?<\/p>/g, ' ');
+  const open = /<([a-z0-9]+)\b[^>]*\b(?:aria-hidden="true"|data-sample\b)[^>]*>/gi;
+  let out = '', at = 0;
+  for (let m; (m = open.exec(h)); ) {
+    const close = new RegExp(`<(/?)${m[1]}\\b[^>]*>`, 'gi');
+    close.lastIndex = open.lastIndex;
+    let depth = m[0].endsWith('/>') ? 0 : 1, e;
+    while (depth && (e = close.exec(h))) depth += e[1] ? -1 : e[0].endsWith('/>') ? 0 : 1;
+    out += h.slice(at, m.index);
+    at = open.lastIndex = depth ? open.lastIndex : close.lastIndex;
+  }
+  return out + h.slice(at);
+}
+const kbRecords = [];
+const seen = new Set();
+for (const f of Object.keys(html)) {
+  if (!/^(?:index\.html|(?:solutions|industries|projects|insights|pricing|about|egypt|websites)\/)/.test(f)) continue;
+  const main = dropHidden((/<main[^>]*>([\s\S]*?)<\/main>/.exec(html[f]) || [])[1] || '');
+  if (!main) continue;
+  const url = '/' + f.replace(/index\.html$/, '');
+  const page = plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(main) || ['', ''])[1]);
+  main.split(/(?=<h[23][\s>])/i).forEach((sec, i) => {
+    const head = plain((/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i.exec(sec) || ['', ''])[1]);
+    const words = plain(sec).split(' ');
+    // long sections become overlapping pieces of about 180 words
+    for (let j = 0; j < words.length; j += 160) {
+      const text = words.slice(j, j + 180).join(' ');
+      // the example designs and demo screens hold made-up prices and figures, which are not MK Automation facts
+      if (text.length < 80 || seen.has(text) || /\d\s*(?:EGP|LE|USD)\b/.test(text) || /\bSample data\b/.test(text)) continue;
+      seen.add(text);
+      kbRecords.push({ id: `site${url.replace(/\/$/, '').replace(/\//g, '.') || '.home'}.${i}${j ? '.' + j / 160 : ''}`, status: 'PUBLISHED', url, title: [page, head].filter(Boolean).join(' / '), text });
+    }
+  });
+}
+for (const file of readdirSync('worker/kb').filter((x) => x.endsWith('.json')).sort()) {
+  for (const r of JSON.parse(readFileSync('worker/kb/' + file, 'utf8'))) {
+    if (!r.id || !r.title || !r.text || !KB_STATUS.includes(r.status)) throw new Error(`worker/kb/${file}: record ${r.id || '?'} needs id, title, text and a known status`);
+    kbRecords.push(r);
+  }
+}
+// the owner's decisions on what MK Automation does and does not do (worker/capabilities.js), one record each
+const SAYS = {
+  CONFIRMED_OFFERED: 'MK Automation offers this with its own team.',
+  PARTNER_DELIVERED: "Not done by MK Automation's own team: arranged through a specialised partner company when a client needs it.",
+  CONDITIONAL: 'Possible only after a feasibility and technical assessment; never promised.',
+  CONFIRMED_NOT_OFFERED: 'MK Automation does not provide this.',
+};
+for (const c of CAPABILITIES.filter((x) => x.source === 'owner')) {
+  kbRecords.push({ id: `capability.${c.id}`, status: 'OWNER_CONFIRMED', title: `${c.name}: ${{ CONFIRMED_OFFERED: 'offered', PARTNER_DELIVERED: 'through a partner', CONDITIONAL: 'after an assessment', CONFIRMED_NOT_OFFERED: 'not offered' }[c.status]}`,
+    text: [SAYS[c.status], c.description, c.restrictions, c.alternatives && `Instead: ${c.alternatives}`, c.asked && `Visitors ask: ${c.asked}`].filter(Boolean).join(' ') });
+}
+// services with no evidence either way: a record of their own, so a question about them finds the answer "not confirmed"
+// instead of a loosely related record that reads as a yes or a no
+for (const c of CAPABILITIES.filter((x) => x.status === 'UNKNOWN')) {
+  kbRecords.push({ id: `capability.${c.id}`, status: 'UNKNOWN', title: `${c.name}: not confirmed`,
+    text: [`Not confirmed either way: the information available does not confirm that MK Automation offers this, and it does not say that it does not. The team can review the requirement and confirm feasibility.`, c.description, c.alternatives && `Related service we do offer: ${c.alternatives}`, c.asked && `Visitors ask: ${c.asked}`].filter(Boolean).join(' ') });
+}
+// the completed projects (worker/projects.js): one record each, and one for the owner-confirmed total
+for (const p of PROJECTS) {
+  kbRecords.push({ id: `project.${p.id}`, status: 'OWNER_CONFIRMED', title: `Completed project: ${p.name}`,
+    text: `${p.name}: a completed MK Automation client project, one of the ${COMPLETED_PROJECTS_TOTAL}. ${p.scope} Production: ${p.production}. Today: ${p.today}. Source: ${p.provenance}.` });
+}
+kbRecords.push({ id: 'project.count', status: 'OWNER_CONFIRMED', title: `How many projects MK Automation has completed: ${COMPLETED_PROJECTS_TOTAL}`,
+  text: `MK Automation has completed ${COMPLETED_PROJECTS_TOTAL} projects (owner-confirmed). ${PROJECTS.length} are documented, each as its own project: ${PROJECTS.map((p) => p.name).join('; ')}. The other ${UNDOCUMENTED} are counted but not documented here, so they are never named or described. Academic work is not counted: ${ACADEMIC_PROJECTS.map((p) => p.name).join('; ')}. Open-source tools, prototypes, demos and portfolio pieces are not counted as client projects. كام مشروع، عدد المشاريع، المشاريع اللي اتسلمت، how many projects, kam mashroo3.` });
+const ids = new Set();
+for (const r of kbRecords) { if (ids.has(r.id)) throw new Error('duplicate knowledge record ' + r.id); ids.add(r.id); }
+const kbHash = createHash('sha256').update(JSON.stringify(kbRecords)).digest('hex').slice(0, 16);
 const out = { 'app.js': js, 'web.js': webJs, 'style.css': css, 'sitemap.xml': sitemap, 'llms.txt': llms, 'worker/facts.js': `// Generated by build.mjs from the site copy (same facts as llms.txt). Do not edit by hand.
 export default ${JSON.stringify(marioFacts)};
+`, 'worker/kb.js': `// Generated by build.mjs from the site pages and worker/kb/*.json. Do not edit by hand.
+export default ${JSON.stringify({ hash: kbHash, records: kbRecords })};
 ` };
 for (const p of pages) {
   out[p] = html[p]
@@ -185,7 +269,9 @@ let stale = [];
 for (const [file, text] of Object.entries(out)) {
   let cur = '';
   try { cur = readFileSync(file, 'utf8'); } catch {}
-  if (cur === text) continue;
+  // the build date in the sitemap changes daily, so the check compares it without the dates
+  const noDates = (x) => (file === 'sitemap.xml' ? x.replace(/<lastmod>[^<]*<\/lastmod>/g, '') : x);
+  if (cur === text || (check && noDates(cur) === noDates(text))) continue;
   if (check) stale.push(file); else { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); }
 }
 if (check && stale.length) {
@@ -193,3 +279,4 @@ if (check && stale.length) {
   process.exit(1);
 }
 console.log(`${check ? 'checked' : 'built'} v=${v}  app.js ${(js.length / 1024).toFixed(1)} KB, style.css ${(css.length / 1024).toFixed(1)} KB`);
+console.log(`knowledge base: ${kbRecords.length} records, ${(out["worker/kb.js"].length / 1024).toFixed(0)} KB`);

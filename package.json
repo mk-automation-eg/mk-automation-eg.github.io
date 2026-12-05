@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node tests/mario-worker.mjs && node tests/admin-browser.mjs && node tests/smoke.mjs"
+    "release-check": "node tests/release-check.mjs",
+    "test": "node tests/mario-worker.mjs && node tests/mario-v3.mjs && node tests/mario-v31.mjs && node tests/mario-v32.mjs && node tests/retrieval.mjs && node tests/weak-detection.mjs && node tests/capabilities.mjs && node tests/reliability.mjs && node tests/production-readiness.mjs && node tests/projects.mjs && node tests/kb-audit.mjs && node tests/admin-browser.mjs && node tests/smoke.mjs && node tests/sales-intel.mjs && node tests/sales-intel-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.10",

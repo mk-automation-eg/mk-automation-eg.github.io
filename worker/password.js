@@ -2,6 +2,7 @@
 // (at least 16 characters, or nobody gets in). A correct one gives a signed cookie for 12 hours; changing the password
 // signs everyone out. Five wrong tries from one address lock it for 15 minutes, counted in D1 so every Worker
 // instance sees them.
+import { ipKey } from './limits.js';
 const HOURS = 12, TRIES = 5, LOCK_MS = 15 * 60000;
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -62,28 +63,26 @@ const page = (msg, status) => new Response(`<!doctype html>
 
 export const loginPage = (env) => (usable(env) ? page('', 200) : page('الدخول بالباسورد مش متفعّل على السيرفر.', 403));
 
-async function fails(env, ip, now) {
+// every try is written before the password is compared, and counted in the same transaction: parallel tries each see
+// the ones before them, so a burst of guesses cannot slip past the limit (security review, 4 December 2026)
+async function attempt(env, ip, now) {
   if (!env.DB) return 0;
-  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM login_fails WHERE ip = ? AND at > ?').bind(ip, now - LOCK_MS).first();
-  return (row && row.n) || 0;
+  const res = await env.DB.batch([
+    env.DB.prepare('INSERT INTO login_fails (ip, at) VALUES (?, ?)').bind(ip, now),
+    env.DB.prepare('DELETE FROM login_fails WHERE at < ?').bind(now - LOCK_MS),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM login_fails WHERE ip = ? AND at > ?').bind(ip, now - LOCK_MS),
+  ]);
+  return ((((res || [])[2] || {}).results || [])[0] || {}).n || 0;
 }
 
 export async function login(request, env, url, now = Date.now()) {
   if (!usable(env)) return page('الدخول بالباسورد مش متفعّل على السيرفر.', 403);
   if (request.headers.get('origin') !== url.origin) return page('الطلب ده مش من صفحة الدخول.', 403);
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  if ((await fails(env, ip, now)) >= TRIES) return page('محاولات غلط كتير. جرّب تاني بعد ربع ساعة.', 429);
+  const ip = ipKey(request.headers.get('cf-connecting-ip') || 'unknown');
+  if ((await attempt(env, ip, now)) > TRIES) return page('محاولات غلط كتير. جرّب تاني بعد ربع ساعة.', 429);
   let password = '';
   try { password = String((await request.formData()).get('password') || '').trim(); } catch { /* empty form */ }
-  if (!same(await sha(password), await sha(secret(env)))) {
-    if (env.DB) {
-      await env.DB.batch([
-        env.DB.prepare('INSERT INTO login_fails (ip, at) VALUES (?, ?)').bind(ip, now),
-        env.DB.prepare('DELETE FROM login_fails WHERE at < ?').bind(now - LOCK_MS),
-      ]);
-    }
-    return page('الباسورد غلط.', 401);
-  }
+  if (!same(await sha(password), await sha(secret(env)))) return page('الباسورد غلط.', 401);
   if (env.DB) await env.DB.prepare('DELETE FROM login_fails WHERE ip = ?').bind(ip).run();
   const exp = String(now + HOURS * 3600000);
   return new Response(null, {

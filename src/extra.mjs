@@ -96,16 +96,16 @@ export function pkgCards(s, e) {
 export function pricingPage(s, e, opts) {
   const r = e.pr;
   const trail = [[s.home, '/'], [r.short, r.path]];
-  const main = `${pageHero(s, trail, r.kicker, r.h1, r.lead, `<div class="s-cta"><a class="s-btn primary" href="${waLink(r.callWa)}" target="_blank" rel="noopener" data-track="call-click">${r.callBtn}</a><a class="s-btn ghost" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a></div>`)}
+  const main = `${pageHero(s, trail, '', r.h1, r.lead, `<div class="s-cta"><a class="s-btn primary" href="${waLink(r.callWa)}" target="_blank" rel="noopener" data-track="call-click">${r.callBtn}</a><a class="s-btn ghost" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a></div>`)}
   ${sec('pkg-h', '', r.pkgH, pkgCards(s, e), true, r.pkgP)}
-  ${sec('drv-h', '', r.driversH, `<ul class="pg-caps">${r.drivers.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
+  ${sec('drv-h', '', r.driversH, `<ul class="pg-caps fill">${r.drivers.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
   ${sec('cost-h', '', r.costsH, `<table class="cost-t"><tbody>${r.costs.map(([h, p]) => `<tr><th scope="row">${h}</th><td>${p}</td></tr>`).join('')}</tbody></table>`, true)}
   <section class="s-sec" aria-labelledby="how-h">
     <div class="s-wrap">
       <div><h2 id="how-h">${r.howH}</h2><ol class="ct-next">${r.how.map((x) => `<li>${x}</li>`).join('')}</ol></div>
     </div>
   </section>
-  ${sec('eng-h', s.engKicker, s.engH, `<ul class="eng">${s.eng.map((x) => `<li><span class="s-ico">${icon(x.k)}</span><h3>${x.h}</h3><dl><dt>${s.engWho}</dt><dd>${x.who}</dd><dt>${s.engInc}</dt><dd>${x.inc}</dd><dt>${s.engGet}</dt><dd>${x.get}</dd><dt>${s.engHow}</dt><dd>${x.how}</dd></dl></li>`).join('')}</ul>`, true, s.engP)}
+  ${sec('eng-h', s.engKicker, s.engH, `<ul class="eng fill">${s.eng.map((x) => `<li><span class="s-ico">${icon(x.k)}</span><h3>${x.h}</h3><dl><dt>${s.engWho}</dt><dd>${x.who}</dd><dt>${s.engInc}</dt><dd>${x.inc}</dd><dt>${s.engGet}</dt><dd>${x.get}</dd><dt>${s.engHow}</dt><dd>${x.how}</dd></dl></li>`).join('')}</ul>`, true, s.engP)}
   <section class="s-sec" aria-labelledby="call-h">
     <div class="s-wrap"><div class="ws-end"><div><h2 id="call-h">${r.callH}</h2><p>${r.callP}</p></div><div class="s-cta"><a class="s-btn primary" href="${waLink(r.callWa)}" target="_blank" rel="noopener" data-track="call-click">${waSvg}${r.callBtn}</a></div></div></div>
   </section>`;
@@ -194,7 +194,9 @@ export function articlePage(s, e, a, opts) {
   const n = e.ins;
   const path = n.path + a.slug + '/';
   const trail = [[s.home, '/'], [n.short, n.path], [a.h1, path]];
-  const ld = ldFor(s, trail, [{ '@type': 'BlogPosting', headline: a.h1, description: a.desc, inLanguage: s.lang, author: { '@id': SITE + '#business' }, publisher: { '@id': SITE + '#business' }, url: url(s, path), mainEntityOfPage: url(s, path), datePublished: a.published || '2026-11-30', dateModified: a.modified || a.published || '2026-11-30', image: SITE + s.og }]);
+  // each question heading with the paragraph that answers it directly
+  const qa = a.body.flatMap(([t, v], i) => (t === 'h' && /[?؟]$/.test(v) && a.body[i + 1]?.[0] === 'p' ? [[v.replace(/^\d+\.\s*/, ''), a.body[i + 1][1].replace(/<[^>]+>/g, '')]] : []));
+  const ld = ldFor(s, trail, [...(qa.length ? [faqLd(s, url(s, path), qa)] : []), { '@type': 'BlogPosting', headline: a.h1, description: a.desc, inLanguage: s.lang, author: { '@id': SITE + '#business' }, publisher: { '@id': SITE + '#business' }, url: url(s, path), mainEntityOfPage: url(s, path), datePublished: a.published || '2026-11-30', dateModified: a.modified || a.published || '2026-11-30', image: SITE + s.og }]);
   const body = a.body.map(([t, v]) => (t === 'h' ? `<h2>${v}</h2>` : t === 'p' ? `<p>${v}</p>` : `<ul class="pg-dots">${v.map((x) => `<li>${x}</li>`).join('')}</ul>`)).join('\n        ');
   const main = `${pageHero(s, trail, `${n.kicker} · ${a.minutes} ${n.min}`, a.h1, a.lead)}
   <section class="s-sec alt" aria-label="${esc(a.h1)}">

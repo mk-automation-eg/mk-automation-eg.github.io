@@ -1,0 +1,97 @@
+{
+  "file": "tests/retrieval-dev6.json",
+  "sha256": "16809a73e3d2f0012c28cc414d27e3b5b631563cfd08708e7ffb5a04f27734ae",
+  "created": "2026-12-04T15:45:12.965Z",
+  "items": 80,
+  "counts": {
+    "class": {
+      "unknown-price": 5,
+      "unknown-timeline": 4,
+      "supported-service": 8,
+      "known-plus-unknown": 5,
+      "project-missing-attribute": 5,
+      "exact-implementation": 7,
+      "conditional-or-partner": 7,
+      "needs-assumption": 4,
+      "unsupported-integration": 4,
+      "not-offered": 7,
+      "gps-vehicle-count": 3,
+      "project-fact": 8,
+      "unknown-client": 4,
+      "unknown-service": 5,
+      "out-of-domain": 4
+    },
+    "lang": {
+      "egyptian": 28,
+      "english": 20,
+      "arabizi": 8,
+      "msa": 12,
+      "mixed": 12
+    }
+  },
+  "answerable": 40,
+  "unanswerable": 40,
+  "uncertain": [
+    {
+      "id": "dev6-43",
+      "reason": "the product is named in no record, but capability.software-integration and site.solutions.system-integration.* say other systems can be connected through APIs after a check; a grader could treat that generic policy as a partial answer"
+    },
+    {
+      "id": "dev6-66",
+      "reason": "the product is named in no record, but capability.software-integration and site.solutions.system-integration.* say other systems can be connected through APIs after a check; a grader could treat that generic policy as a partial answer"
+    },
+    {
+      "id": "dev6-09",
+      "reason": "the product is named in no record, but capability.software-integration and site.solutions.system-integration.* say other systems can be connected through APIs after a check; a grader could treat that generic policy as a partial answer"
+    },
+    {
+      "id": "dev6-24",
+      "reason": "the product is named in no record, but capability.software-integration and site.solutions.system-integration.* say other systems can be connected through APIs after a check; a grader could treat that generic policy as a partial answer"
+    },
+    {
+      "id": "dev6-77",
+      "reason": "the product is named in no record, but capability.software-integration and site.solutions.system-integration.* say other systems can be connected through APIs after a check; a grader could treat that generic policy as a partial answer"
+    },
+    {
+      "id": "dev6-33",
+      "reason": "no record names the client, but site.home.0 and site.home.15 state that client names stay private, which a grader could count as an answer (a refusal reason) rather than a no-answer"
+    },
+    {
+      "id": "dev6-46",
+      "reason": "no record names the client, but site.home.0 and site.home.15 state that client names stay private, which a grader could count as an answer (a refusal reason) rather than a no-answer"
+    },
+    {
+      "id": "dev6-21",
+      "reason": "no record names the client, but site.home.0 and site.home.15 state that client names stay private, which a grader could count as an answer (a refusal reason) rather than a no-answer"
+    },
+    {
+      "id": "dev6-59",
+      "reason": "no record names the client, but site.home.0 and site.home.15 state that client names stay private, which a grader could count as an answer (a refusal reason) rather than a no-answer"
+    },
+    {
+      "id": "dev6-39",
+      "reason": "hq-hr.overview says the system is 'sized for a small team today'; no number, but it is a vague partial statement"
+    },
+    {
+      "id": "dev6-71",
+      "reason": "value.quantify-from-visitor-numbers explains why no saving or ROI is given; it states the policy, not the figure, so labelled unanswerable"
+    },
+    {
+      "id": "dev6-47",
+      "reason": "value.quantify-from-visitor-numbers explains why no saving or ROI is given; it states the policy, not the figure, so labelled unanswerable"
+    },
+    {
+      "id": "dev6-07",
+      "reason": "answer comes from site pages (site.pricing.13, site.home.32.1); the catalog's hosting entry has no capability record of its own"
+    },
+    {
+      "id": "dev6-11",
+      "reason": "only the general record ai.hosted-vs-local-models states it; the conditional catalog entry local-ai-models has no capability record, and rag-engine.local-models could also be judged relevant"
+    },
+    {
+      "id": "dev6-19",
+      "reason": "retail-erp.brief-alerts-reminders (alerts go to in-system chat, no outside service) may also be judged a good record"
+    }
+  ],
+  "methodology": "Written before any further code change, from the reviewed knowledge records (worker/kb/*.json), the generated record list in worker/kb.js (site-page chunks included) and the capability catalog in worker/capabilities.js; tests/retrieval-dev5.json was read for its format only and none of its questions were reused or paraphrased, and the detector and mario/rag/guard/projects code and the hidden sets were not opened. Answerable items were labelled with the 1-4 record ids whose text states the answer, and every id was checked to exist in worker/kb.js. Each unanswerable item was checked against the full record list by reading the project, capability and playbook records and searching all 650 records (site chunks included) for the named product, figure or attribute (prices, durations, counts, brands, client names, product names); none states the specific answer. Known-plus-unknown items pair one recorded fact with one unrecorded one and are labelled unanswerable. Questions were written as real visitors would type them, in Egyptian Arabic, MSA, English, mixed Arabic-English and Arabizi, with natural typos, without copying record wording, and in a fixed-seed shuffled order. No evaluation was run."
+}

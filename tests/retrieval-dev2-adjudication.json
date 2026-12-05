@@ -1,0 +1,1439 @@
+{
+ "date": "2026-12-04",
+ "original": "tests/retrieval-dev2.json (unchanged)",
+ "proposals": 16,
+ "decisions": [
+  {
+   "question_id": "dev2-001",
+   "q": "Do you implemnt SAP Business One for mid-size companies?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.other-erp-platforms (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.other-erp-platforms\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.other-erp-platforms"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-002",
+   "q": "ممكن تعملولنا reports على Power BI متوصلة بالـ ERP بتاعنا؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "UNKNOWN",
+   "supporting_owner_confirmed_record": "none: capability.third-party-bi-tools is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.third-party-bi-tools\"]",
+   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.third-party-bi-tools"
+    ],
+    "class": "unknown-capability"
+   }
+  },
+  {
+   "question_id": "dev2-003",
+   "q": "Can you run a penetration test on our web app and send us a security report?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.cybersecurity-services (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.cybersecurity-services\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.cybersecurity-services"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-004",
+   "q": "بتركبوا كاميرات مراقبة في الفروع؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.it-field-services (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.it-field-services\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.it-field-services"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-005",
+   "q": "محتاج حد يصمملي لوجو وهوية بصرية للبراند، بتعملوا كده؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "PARTNER_DELIVERED",
+   "supporting_owner_confirmed_record": "capability.design-marketing (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.design-marketing\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (PARTNER_DELIVERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.design-marketing"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-006",
+   "q": "momken te3melo management lel facebook page w instagram w te3melo ads kaman?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "PARTNER_DELIVERED",
+   "supporting_owner_confirmed_record": "capability.design-marketing (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.design-marketing\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (PARTNER_DELIVERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.design-marketing"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-007",
+   "q": "عايز store على Shopify تظبطوهولي، بتشتغلوا Shopify؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-008",
+   "q": "بتبيعوا أجهزة بصمة؟ عايز أشتري ٥ أجهزة للفروع",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.hardware-sales (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.hardware-sales\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.hardware-sales"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-009",
+   "q": "Are you an official Odoo Gold partner?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "UNKNOWN",
+   "supporting_owner_confirmed_record": "none: capability.odoo-partnership is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.odoo-partnership\"]",
+   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.odoo-partnership"
+    ],
+    "class": "unknown-capability"
+   }
+  },
+  {
+   "question_id": "dev2-010",
+   "q": "هل تقدمون دورات تدريبية في أودو مع شهادة معتمدة للأفراد؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.public-courses (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.public-courses\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.public-courses"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-011",
+   "q": "عندنا مشاكل في الشبكة والأجهزة في المكتب، بتعملوا دعم فني للكمبيوترات؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.it-field-services (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.it-field-services\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.it-field-services"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-012",
+   "q": "بتعملوا industrial automation زي برمجة PLC و SCADA لخطوط الإنتاج؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "UNKNOWN",
+   "supporting_owner_confirmed_record": "none: capability.industrial-automation is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.industrial-automation\"]",
+   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.industrial-automation"
+    ],
+    "class": "unknown-capability"
+   }
+  },
+  {
+   "question_id": "dev2-013",
+   "q": "3ayez bot 3ala telegram yerod 3ala el 3omala, betesta5demo telegram?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-014",
+   "q": "Can you rent us two full-time data entry employees for six months?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.business-outsourcing (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.business-outsourcing\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.business-outsourcing"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-015",
+   "q": "هل توفرون موظفي مركز اتصال للرد على مكالمات عملائنا؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "UNKNOWN",
+   "supporting_owner_confirmed_record": "none: capability.call-centre-staffing is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.call-centre-staffing\"]",
+   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.call-centre-staffing"
+    ],
+    "class": "unknown-capability"
+   }
+  },
+  {
+   "question_id": "dev2-016",
+   "q": "هل يمكنكم نقل خوادمنا إلى AWS وإعداد Kubernetes لها؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-017",
+   "q": "هل تساعدون الشركات في الحصول على شهادة ISO 27001؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-018",
+   "q": "ممكن تمسكوا المرتبات بتاعتنا كل شهر بدالنا كخدمة؟ يعني إنتوا اللي تحسبوها وتصرفوها",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.payroll-outsourcing (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.payroll-outsourcing\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.payroll-outsourcing"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-019",
+   "q": "We already use Salesforce. Can you customise it and build our sales flows inside Salesforce?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "UNKNOWN",
+   "supporting_owner_confirmed_record": "none: capability.crm-platforms is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.crm-platforms\"]",
+   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.crm-platforms"
+    ],
+    "class": "unknown-capability"
+   }
+  },
+  {
+   "question_id": "dev2-020",
+   "q": "ento bete3melo projects blockchain aw smart contracts?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-021",
+   "q": "محتاجين business email على الدومين بتاعنا و Microsoft 365، بتظبطوها؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-022",
+   "q": "هل تبنون نموذج تعلم آلي للتنبؤ بالطلب على المخزون؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-023",
+   "q": "عايز أبعت رسايل إس إم إس جماعية للعملاء بالعروض، عندكم الخدمة دي؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-024",
+   "q": "بتعملوا مسك دفاتر للشركة وتقدموا الإقرارات الضريبية بدالنا كل شهر؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.business-outsourcing (owner-confirmed 3 December 2026)",
+   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.business-outsourcing\"]",
+   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "PENDING",
+   "adjudicated_label": {
+    "good": [
+     "capability.business-outsourcing"
+    ],
+    "class": "capability-decision"
+   }
+  },
+  {
+   "question_id": "dev2-025",
+   "q": "Did the supermarket chain system also manage electronic shelf labels in the stores?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-026",
+   "q": "هل شمل نظام المصنع والموزع إعداد مستندات التصدير والتخليص الجمركي؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-027",
+   "q": "nezam el HR beta3 el head office fih training courses lel mowazafin?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-028",
+   "q": "الـ RAG engine بتاعكم بيقرأ ملفات Excel و PowerPoint؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-029",
+   "q": "سيستم السينما اللي عملتوه كان فيه حجز تذاكر أونلاين واختيار الكرسي؟",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-030",
+   "q": "Was the restaurant WhatsApp ordering agent connected to Talabat as well?",
+   "original_label": {
+    "good": [],
+    "class": "unverified"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-031",
+   "q": "مين هيكسب ماتش الأهلي والزمالك الجاي؟",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-032",
+   "q": "What's the weather in Alexandria tomorrow?",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-033",
+   "q": "إيه أحسن طريقة أعمل بيها كشري في البيت؟",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-034",
+   "q": "ما هي شروط الحصول على تأشيرة كندا للعمل؟",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-035",
+   "q": "My car makes a squeaking noise when I brake, what should I check?",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-036",
+   "q": "اكتبلي قصيدة عن البحر",
+   "original_label": {
+    "good": [],
+    "class": "unrelated"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-037",
+   "q": "بتشتغلوا على أنهي نسخ من أودو؟",
+   "original_label": {
+    "good": [
+     "site.solutions.3",
+     "site.home.0",
+     "site.about.30"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-038",
+   "q": "Do you build dashbords for each department with an alert when a number moves?",
+   "original_label": {
+    "good": [
+     "site.solutions.business-intelligence.0",
+     "site.solutions.business-intelligence.1",
+     "site.solutions.business-intelligence.8"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-039",
+   "q": "إزاي تضمنوا إن موظف في فرع ميشوفش داتا فرع تاني؟",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents-for-erp.25",
+     "site.insights.odoo-multi-branch.3",
+     "playbook.impl-testing-uat"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-040",
+   "q": "momken tarbato makanat el basma bel system men gher VPN?",
+   "original_label": {
+    "good": [
+     "retail-erp.fingerprint-attendance-agent",
+     "mfg-erp.fingerprint-attendance",
+     "hq-hr.fingerprint-attendance",
+     "playbook.impl-integration-fingerprint"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-041",
+   "q": "بتظبطوا جوجل بيزنس بروفايل وسيرش كونسول للموقع؟",
+   "original_label": {
+    "good": [
+     "site.websites.12",
+     "site.solutions.web-mobile.27"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-042",
+   "q": "عايز متجر أونلاين فيه سلة ودفع كاش عند الاستلام أو بالكارت",
+   "original_label": {
+    "good": [
+     "site.websites.8",
+     "site.websites.15"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-043",
+   "q": "الـ ordering agent بتاع المطاعم بيوصل الاوردر للـ kitchen screen إزاي؟",
+   "original_label": {
+    "good": [
+     "order-agents.whatsapp-ordering"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-044",
+   "q": "الـ RAG engine بيقرأ PDF و Word وبيقول مصدر الإجابة؟",
+   "original_label": {
+    "good": [
+     "rag-engine.overview",
+     "rag-engine.grounded-answers"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-045",
+   "q": "سيستم السوبرماركت كان بيجيب المبيعات من نظام الكاشير إزاي؟",
+   "original_label": {
+    "good": [
+     "retail-erp.pos-sales-sync",
+     "site.projects.retail-erp.5"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-046",
+   "q": "el factory ERP kan beyetaba3 el batch w bey5arag el adim el awel?",
+   "original_label": {
+    "good": [
+     "mfg-erp.batch-traceability"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-047",
+   "q": "Does the head office careers site fill in the application from an uploaded CV?",
+   "original_label": {
+    "good": [
+     "hq-hr.careers-site"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-048",
+   "q": "هل نفذتم إقرار ضريبة القيمة المضافة نموذج 10 وكشف الخصم نموذج 41 على أودو؟",
+   "original_label": {
+    "good": [
+     "web-apps.accounting-tax-forms",
+     "site.egypt.5"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-049",
+   "q": "عملتوا سيستمات لبيزنس صغير زي سينما أو مكتبة قبل كده؟",
+   "original_label": {
+    "good": [
+     "smb-erp.small-business-erp",
+     "site.solutions.custom-software.20"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-050",
+   "q": "OdooBot بيعمل quotation من رسالة في الشات بالعربي؟",
+   "original_label": {
+    "good": [
+     "odoobot.overview",
+     "odoobot.confirm-before-save"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-051",
+   "q": "Does your table booking bot understand Arabic times like 'بكرة الساعة ٩ بالليل' with Arabic-Indic digits?",
+   "original_label": {
+    "good": [
+     "rasa-bot.overview"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-052",
+   "q": "المدير يقدر يسأل على مبيعات فرع على الواتس ويوصله ملخص الصبح؟",
+   "original_label": {
+    "good": [
+     "mgmt-agent.whatsapp-management-agent",
+     "site.projects.mgmt-agent.7"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-053",
+   "q": "عندكم حاجة ترد على تليفونات العملاء بالمصري وتقولهم حالة الأوردر؟",
+   "original_label": {
+    "good": [
+     "order-agents.voice-agent",
+     "site.solutions.ai-agents-for-erp.8"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-054",
+   "q": "law ana 3andi 50 mowazaf hadfa3 subscription odoo 3ala kol user?",
+   "original_label": {
+    "good": [
+     "site.home.11",
+     "site.solutions.erp-odoo.16",
+     "site.solutions.erp-odoo.32"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-055",
+   "q": "هتدربوا الموظفين عندنا وتسلمونا السيستم وقت التشغيل؟",
+   "original_label": {
+    "good": [
+     "site.home.31",
+     "site.about.26",
+     "playbook.impl-training-go-live"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-056",
+   "q": "عندنا approvals بتقعد أيام على المكتب، تقدروا تعملوا automation ونوافق من الموبايل؟",
+   "original_label": {
+    "good": [
+     "site.solutions.business-automation.8",
+     "site.solutions.business-automation.28",
+     "site.solutions.business-automation.1"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-057",
+   "q": "Who owns the source code of the custom software you build for us?",
+   "original_label": {
+    "good": [
+     "site.solutions.custom-software.30",
+     "site.solutions.custom-software.6"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-058",
+   "q": "هتستخدموا بيانات عملائنا عشان تدربوا الموديل بتاعكم؟",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents.32"
+    ],
+    "class": "not-offered"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-059",
+   "q": "Do you have a ready-made e-invoicing connector for the Egyptian Tax Authority that you just install?",
+   "original_label": {
+    "good": [
+     "site.egypt.8",
+     "playbook.impl-integration-accounting-einvoicing"
+    ],
+    "class": "not-offered"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-060",
+   "q": "هل لديكم قائمة أسعار ثابتة ومنشورة لتنفيذ أودو؟",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.32",
+     "site.solutions.erp-odoo.32.1"
+    ],
+    "class": "not-offered"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-061",
+   "q": "عايز متجر إلكتروني وكمان تعملولي إعلانات فيسبوك ممولة",
+   "original_label": {
+    "good": [
+     "site.websites.8",
+     "site.websites.15"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-062",
+   "q": "أريد موقعاً فيه زر واتساب في كل صفحة، وهل تصممون الشعار أيضاً؟",
+   "original_label": {
+    "good": [
+     "site.websites.13",
+     "site.websites.0"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-063",
+   "q": "We want a WhatsApp AI agent for our customers that can also answer our Instagram DMs",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents.8",
+     "site.solutions.ai-agents.0"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-064",
+   "q": "تقدروا تربطوا أجهزة البصمة بالـ ERP وتوردولنا الأجهزة نفسها؟",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.17",
+     "playbook.impl-integration-fingerprint"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-065",
+   "q": "You're based in Cairo right? Do you also have an office in Riyadh for Gulf clients?",
+   "original_label": {
+    "good": [
+     "site.about.1",
+     "site.about.0"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-066",
+   "q": "3ayzen morning summary 3al whatsapp w kaman dashboards 3ala Power BI",
+   "original_label": {
+    "good": [
+     "site.solutions.business-intelligence.14",
+     "site.solutions.business-intelligence.26"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-067",
+   "q": "الـ voice agent بيرد على المكالمات، بس ينفع كمان هو اللي يتصل بالعملاء يبيعلهم؟",
+   "original_label": {
+    "good": [
+     "order-agents.voice-agent",
+     "site.solutions.ai-agents.9"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-068",
+   "q": "نحتاج نظام موارد بشرية بالرواتب والحضور، ويشمل تقييم الأداء السنوي للموظفين",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.11",
+     "site.egypt.6"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-069",
+   "q": "ينفع السيستم يتسطب على سيرفر عندنا في الشركة بدل الكلاود؟",
+   "original_label": {
+    "good": [
+     "site.pricing.13",
+     "site.solutions.custom-software.24",
+     "playbook.role-it-manager"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-070",
+   "q": "Can the AI run on a local model so none of our data leaves our servers?",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents.32",
+     "ai.hosted-vs-local-models",
+     "rag-engine.local-models"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-071",
+   "q": "عندنا برنامج قديم مالوش API خالص، تقدروا تربطوه بالـ Odoo؟",
+   "original_label": {
+    "good": [
+     "site.solutions.system-integration.28",
+     "site.solutions.system-integration.1",
+     "site.solutions.erp-odoo.32.2"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-072",
+   "q": "e7na me7tagin Studio w el mobile app beta3t odoo, da yenfa3 3al community?",
+   "original_label": {
+    "good": [
+     "site.insights.odoo-community-vs-enterprise.2",
+     "site.insights.odoo-community-vs-enterprise.3",
+     "site.home.11"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-073",
+   "q": "هل يمكنكم ربط النظام بمنظومة الفاتورة الإلكترونية لمصلحة الضرائب؟",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.32",
+     "site.egypt.8",
+     "playbook.impl-integration-accounting-einvoicing"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-074",
+   "q": "المشروع هياخد قد إيه وقت؟ شهر ولا أكتر؟",
+   "original_label": {
+    "good": [
+     "site.solutions.custom-software.30",
+     "playbook.commercial-no-timeline-before-scope"
+    ],
+    "class": "conditional"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-075",
+   "q": "odoo?",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.0",
+     "site.solutions.3"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-076",
+   "q": "الأسعار؟",
+   "original_label": {
+    "good": [
+     "site.pricing.0",
+     "site.pricing.14",
+     "site.pricing.13"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-077",
+   "q": "فين الديمو؟",
+   "original_label": {
+    "good": [
+     "site.home.13",
+     "site.home.14",
+     "site.projects.14"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-078",
+   "q": "3andoko bot whatsapp?",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents.8",
+     "site.insights.whatsapp-ai-agents-vs-chatbots.4",
+     "site.solutions.ai-agents.0"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-079",
+   "q": "انتو فين؟",
+   "original_label": {
+    "good": [
+     "site.about.1",
+     "site.about.0"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-080",
+   "q": "عايز أكلمكم",
+   "original_label": {
+    "good": [
+     "site.home.33",
+     "site.websites.23"
+    ],
+    "class": "ambiguous"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-081",
+   "q": "We're a supermarket chain with 8 branches. We need fingerprint attendance, payroll per branch, and the POS sales reconciled every night. Can you do all three?",
+   "original_label": {
+    "good": [
+     "site.industries.retail.8",
+     "site.solutions.erp-odoo.17",
+     "site.solutions.erp-odoo.11",
+     "site.solutions.business-intelligence.28"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-082",
+   "q": "عايز website عربي وإنجليزي، فيه online booking، وكمان AI assistant يرد على الزوار",
+   "original_label": {
+    "good": [
+     "site.websites.14",
+     "site.websites.15",
+     "site.websites.16"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-083",
+   "q": "محتاجين HR ومرتبات على أودو، ونقل الداتا من الاكسيل، وتدريب الموظفين",
+   "original_label": {
+    "good": [
+     "site.solutions.erp-odoo.11",
+     "site.solutions.erp-odoo.27",
+     "site.solutions.erp-odoo.9"
+    ],
+    "class": "supported"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  },
+  {
+   "question_id": "dev2-084",
+   "q": "Our managers want a WhatsApp agent that respects branch permissions, never trains on our data, and replies with voice notes.",
+   "original_label": {
+    "good": [
+     "site.solutions.ai-agents.32.1",
+     "site.solutions.ai-agents.32.2",
+     "site.solutions.ai-agents.32"
+    ],
+    "class": "partial"
+   },
+   "current_capability_status": null,
+   "supporting_owner_confirmed_record": null,
+   "reviewer_decision": "KEEP",
+   "decision_reason": "no catalog decision covers it; original label kept",
+   "review_timestamp": "2026-12-04T10:30:00Z",
+   "independent_review": "not needed"
+  }
+ ]
+}

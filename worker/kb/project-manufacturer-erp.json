@@ -1,0 +1,458 @@
+[
+  {
+    "id": "mfg-erp.overview",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Odoo 19 ERP for a manufacturer and distributor",
+    "text": "A manufacturer and distributor wanted one system to run its people and its supply side. The MK Automation team built it on Odoo 19 Community with the OCA community payroll engine, as custom modules on top; no Odoo core or third-party file was changed. The production deployment covers HR end to end: employee files, roles and access, fingerprint attendance, leave, travel allowances, payroll and its approvals, recruitment with a public jobs website, dashboards and reports. Purchasing, outsourced factory production, batch traceability and quality control were added to the production deployment in a later phase. Vehicle GPS tracking and a field-sales module also reached production in an earlier phase; they were taken out of the production deployment on 12 November 2026, so they are not running today. Screens work in English and Arabic.",
+    "claims": [
+      "Built on Odoo 19 Community plus the OCA payroll engine, as 16 custom modules, one of them retired and kept empty so existing databases upgrade cleanly.",
+      "No Odoo core or third-party file was modified; every change lives in the project's own modules.",
+      "The production deployment covers HR, attendance, leave, travel allowances, payroll, recruitment, dashboards and reports, with purchasing, outsourced production and quality added in a later phase.",
+      "Vehicle GPS tracking and field sales reached production in an earlier phase and were taken out of the production deployment on 12 November 2026, so they are not running today.",
+      "The HR side started from the team's existing Odoo HR modules and was re-fitted to this company's roles, working hours and pay rules.",
+      "Screens are in English with Arabic translations, and printed HR papers come out in Arabic.",
+      "Users can add the system to a phone's home screen from the browser and open it like an app, with a badge showing waiting tasks."
+    ],
+    "not_claims": [
+      "Do not name the client, its products, sites, factories or partners.",
+      "Do not say every module was written from scratch for this client.",
+      "Do not call it a native mobile app; it is the web system, installable from the browser.",
+      "Do not quote time or money savings; the project records none.",
+      "Do not say Odoo Enterprise was used.",
+      "Do not say accounting, the sales app, field sales or vehicle tracking are running today, and do not say field sales or vehicle tracking never reached production."
+    ]
+  },
+  {
+    "id": "mfg-erp.employee-records",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Employee files and the employee lifecycle",
+    "text": "HR keeps each employee in one file: job, site, department, grade, contract and scanned documents such as ID cards or health certificates with their expiry dates. A daily job reminds HR before any document lapses and flags files with no phone or ID number. A move to another site takes effect on a set date, so earlier attendance and pay stay with the old site. Probation contracts become annual by themselves when probation ends. A resignation shows a leaving checklist of custody, open advances and leave balance, and several departures can be recorded at once, each with its own reason. Managers can hand out tasks that land in the person's chat, and Ctrl+K opens one people search limited to what the reader may see.",
+    "claims": [
+      "Each employee has one file: job, site, department, grade, contract details and scanned documents with expiry dates.",
+      "A daily job warns HR before any employee document expires and flags files missing a phone or ID number.",
+      "A move to another site takes effect on a set date; records from before it stay with the old site.",
+      "Probation contracts become annual automatically when probation ends.",
+      "A resignation shows a leaving checklist: custody to hand back, advances still owed and the leave balance.",
+      "Several departures can be recorded at once, each with its own reason; nobody is archived without one.",
+      "Management and HR can assign tasks that reach the person in chat and stay on their task list until done.",
+      "Ctrl+K opens one people search that only finds what the reader is allowed to see.",
+      "Birth date and sex are filled in from the national ID number when HR leaves them empty."
+    ],
+    "not_claims": [
+      "Employees cannot view their payslips in the system; payroll is not open to them.",
+      "Do not say reminders go out by SMS or WhatsApp; they are tasks inside the system.",
+      "No e-signature or contract-generation workflow was built."
+    ]
+  },
+  {
+    "id": "mfg-erp.role-based-access",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Roles and who sees what",
+    "text": "Access follows four roles: the employee, the department or site manager, HR, and senior management, who can read everything but approve nothing. Rules enforced in the database, not just hidden buttons, decide what each person can open, so lists, reports and searches all obey them. A site manager sees only their own site's people, attendance and requests, and never wages or ID document numbers; an employee sees only their own records; medical certificates stay with HR and the employee. Requests go to the manager first and HR last, and HR staff cannot act on their own pay. Sign-in is hardened too: accounts lock after repeated failed attempts, administrators get a morning report of failed sign-ins, and outside programs can connect only with API keys.",
+    "claims": [
+      "Four roles: employee, department or site manager, HR, and senior management, who reads everything and approves nothing.",
+      "Access is enforced by Odoo access rights and record rules in the database, so lists, reports and searches all respect it.",
+      "A site manager sees only their own site's people, attendance and requests, and never wages or ID document numbers.",
+      "Requests go to the manager first and HR last.",
+      "HR staff cannot adjust their own payslip, decide their own deductions, or open or settle their own end-of-service settlement.",
+      "Automated tests prove that a manager cannot see another site's people and that a department manager cannot see wages.",
+      "Accounts lock after repeated failed sign-ins, first for the network they came from and then everywhere; administrators get a morning report of failed sign-ins.",
+      "Outside programs can sign in over the API only with API keys, never with passwords.",
+      "Internal chat is fenced: departments cannot message each other, while HR and senior management can reach anyone."
+    ],
+    "not_claims": [
+      "Do not claim two-factor authentication or single sign-on was set up.",
+      "Do not say database row-level security is used; access is enforced by Odoo access rights and record rules.",
+      "Do not say employees can see colleagues' records."
+    ]
+  },
+  {
+    "id": "mfg-erp.fingerprint-attendance",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Fingerprint attendance from site terminals",
+    "text": "The sites' fingerprint terminals can only be read, not set to push their data, so a small agent runs on a PC at each site. Every 15 minutes it reads the terminal over the local network and sends the scans over HTTPS, so a site needs no fixed IP or VPN and the terminal is never exposed to the internet. If the line drops, scans wait in a queue and are sent later; the agent restarts itself and can find a terminal that moved on the network. The server turns scans into attendance every 15 minutes and never edits a raw scan. The web check-in button is switched off, so terminals are the only source apart from a manual confirmation by the site manager or HR with a written reason.",
+    "claims": [
+      "Attendance comes from the sites' fingerprint terminals through a small agent on a PC at each site.",
+      "The agent reads the terminal every 15 minutes and posts the scans over HTTPS; the site needs no fixed IP or VPN and the terminal is never exposed to the internet.",
+      "Scans that cannot be delivered are queued and resent, and the server recognises and drops duplicates.",
+      "The agent recovers by itself, retries a terminal that does not answer, and can look for a terminal that moved on the network.",
+      "Each terminal has its own agent key, separate from the terminal's own password.",
+      "The server builds attendance from the scans every 15 minutes and never edits a raw scan.",
+      "The web check-in button and kiosk mode are switched off; the only other route is a manual confirmation by the site manager or HR with a written reason, stamped with who decided and when.",
+      "HR is told when a terminal stops delivering (checked hourly), and scans from unknown fingerprint numbers wait until HR links them to a person.",
+      "A terminal shared with another company can be read so that only this company's enrolled staff are sent."
+    ],
+    "not_claims": [
+      "Not real time: scans arrive in roughly quarter-hour cycles.",
+      "No face recognition, GPS or phone check-in is used for attendance in this project.",
+      "Do not promise it works with every terminal brand; it was built and tested for the client's pull-only terminal family.",
+      "Do not say the system manages fingerprint enrolment on the terminals; users on the terminal are never touched."
+    ]
+  },
+  {
+    "id": "mfg-erp.attendance-rules-and-overtime",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Attendance rules, permissions, errands and overtime",
+    "text": "Each employee's working day is judged automatically against their department's fixed hours and the company's written work regulation: present, late, absent or missing a punch. Lateness first uses the month's permission allowance, then escalates from a warning to partial-day deductions as the regulation sets. Managers record permissions to arrive late or leave early, and official errands, and HR approves them, so the day is judged fairly without touching the scans. Overtime is the time past the end of the shift, counted in whole blocks and approved by HR before it reaches the payslip. Every 15 minutes, site managers are told in chat who has not arrived and which terminal has gone quiet. At month end HR closes attendance after a checklist of loose ends.",
+    "claims": [
+      "Each working day is judged automatically against the department's fixed hours: present, late, absent or missing a punch.",
+      "Attendance days are re-evaluated every hour, and the current and previous month are re-checked daily.",
+      "Lateness first uses the month's permission allowance, then escalates per the company regulation from a warning to partial-day deductions.",
+      "Managers record permissions to arrive late or leave early, and full or half-day official errands; HR approves them.",
+      "Overtime is the time past the end of the shift, counted in whole blocks, approved by HR in one step and paid on the payslip; working the weekly rest day counts as overtime.",
+      "Every 15 minutes, site managers get a chat alert about anyone not scanned in 30 minutes after their shift began, and about a terminal silent for two hours.",
+      "HR closes each month after a checklist of open items such as unlinked scans, unapproved overtime and unclassified absences.",
+      "People marked check-in-only, such as sales reps, count one morning scan as the full day.",
+      "HR can decide any day by hand, and each such change leaves a note on the employee."
+    ],
+    "not_claims": [
+      "No night shifts across midnight and no rotating rosters: shifts start and end on the same day.",
+      "Not a shift-planning or scheduling tool.",
+      "Deductions do not reach pay without HR: HR closes the month and approves."
+    ]
+  },
+  {
+    "id": "mfg-erp.leave-management",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Leave, official holidays and absence reviews",
+    "text": "Time off runs on Odoo's own leave app, set up with the company's leave types and the leave rules of its work regulation, which are checked the moment a request is made. Annual leave follows each person's own leave year from their hire date, and at year end HR decides, person by person, whether unused days carry over or are paid in cash. HR enters each year's official holidays; working one earns a day off, or cash on approval. Leave goes to the manager first, then HR. Every absence without leave opens a review: the site manager says what it was and HR decides, which can turn it into leave instead of a deduction. A run of absences in a row becomes a task, because it often means someone has quietly left.",
+    "claims": [
+      "Leave runs on Odoo's own Time Off app, configured with the company's leave types; the app's own files are untouched.",
+      "Each request is checked against the company regulation when submitted and refused with the clause it breaks.",
+      "Annual leave follows each employee's own leave year from the hire date; at year end HR decides per person whether unused days carry over or are paid in cash.",
+      "Opening balances and corrections are dated adjustments with a reason, importable from a spreadsheet.",
+      "HR enters official holidays; working one adds to a balance taken as time off or paid in cash on approval.",
+      "Leave goes to the manager first, then HR; sick and maternity leave go straight to HR.",
+      "Every absence without leave opens a review: the site manager classifies it and HR decides; an excused day can come off the leave balance instead of pay.",
+      "A run of consecutive absences raises a task for HR and the site manager.",
+      "Medical certificates are visible only to HR and the employee.",
+      "Approved leave stops the attendance engine from counting the day as an absence."
+    ],
+    "not_claims": [
+      "Official holidays are not downloaded automatically; HR enters them each year.",
+      "Do not quote leave entitlements in days or legal article numbers.",
+      "There is no separate mobile leave app; requests are made in the web system."
+    ]
+  },
+  {
+    "id": "mfg-erp.travel-allowance",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Travel allowance requests",
+    "text": "Staff sent on work trips or to another site request a travel allowance in the system, stating the day, the reason and the amount. The department manager approves first and HR approves last; when there is no manager who can sign, HR decides alone, and any refusal needs a written reason. Senior management can read every request but decides none. Approved allowances are never retyped into payroll: the payslip for the month of the trip picks them up automatically and marks them paid when it is confirmed. Cancelling that payslip puts them back to approved, so nothing is paid twice. The client chose one simple request form over rate tables.",
+    "claims": [
+      "A travel allowance request records who, which day, why and how much.",
+      "The department manager approves first and HR last; HR decides alone when no manager can sign.",
+      "A refusal needs a written reason, and a submitted request can no longer be edited.",
+      "Approved allowances are added to that month's payslip automatically and marked paid when it is confirmed; cancelling the payslip reverts them.",
+      "Senior management reads every request and decides none."
+    ],
+    "not_claims": [
+      "No rate tables, mileage or distance-based calculation: the amount is entered on the request.",
+      "No travel booking, receipt scanning or per-diem engine."
+    ]
+  },
+  {
+    "id": "mfg-erp.expense-approval",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Approval of the monthly payroll spend",
+    "text": "Spending gets its own approval screen, kept apart from payroll so approvers do not need payroll access. When HR closes a month's attendance, the system raises an approval request for that month's payroll total, opening on the figure, a few headline rows and a link to the full detail. Because it is a wage total, HR decides it alone; department managers never see it, and senior management can read it but not decide. The screen also supports a two-step flow, department manager then HR, for other kinds of spending, but payroll is the only kind wired in so far. Every decision is recorded, an approved total cannot be rewritten, and closing the month again refreshes the same request instead of creating another. Payment itself happens outside the system.",
+    "claims": [
+      "Closing a month's attendance automatically raises an approval request for that month's payroll total.",
+      "A payroll total is decided by HR alone; department managers cannot see it, and senior management can only read it.",
+      "The approval opens on the total and a few headline rows, with a link to the full detail.",
+      "An approved total cannot be rewritten, and closing the month again refreshes the same request instead of duplicating it.",
+      "The approval flow supports department manager then HR for other spending types."
+    ],
+    "not_claims": [
+      "No employee expense claims, receipts or reimbursement module.",
+      "It does not pay anyone or connect to a bank; the money moves outside the system.",
+      "Payroll is the only spending type wired into this approval so far."
+    ]
+  },
+  {
+    "id": "mfg-erp.payroll",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Monthly payroll with deductions, penalties and legal caps",
+    "text": "Payroll runs on the OCA community payroll engine, but every salary rule was written for this company, and the payroll month follows its own cut-off dates rather than the calendar. One screen runs the month: it creates the payslips, names who cannot be paid correctly yet and why, lists the checks to clear before confirming, and shows the cost by department. Payslips pick up approved overtime, lateness and absence deductions, travel allowances, advance instalments and penalties, then compute income tax and social insurance. Sites record deductions, advances and violations, but nothing touches pay until HR approves. Penalties come from the regulation's own table, and the system refuses any that would break the labour law's monthly cap or that lack the written investigation the law requires.",
+    "claims": [
+      "Every salary rule is the project's own; the OCA engine ships none.",
+      "The payroll month follows the company's own cut-off dates, not the calendar month.",
+      "One monthly payroll screen creates all payslips, names who is not ready and why, lists the checks before confirming and shows the cost by department.",
+      "Payslips include approved overtime, lateness and absence deductions, travel allowances, advance instalments and approved penalties.",
+      "Income tax and social insurance shares are computed on the payslip; insurance figures are HR settings, so a yearly change is data entry, not new code.",
+      "Sites record deductions, advances and violations, and nothing touches pay until HR approves.",
+      "Penalties follow the company regulation, grow on repetition, stay within the labour law's monthly cap, and need a written investigation above one day's wage.",
+      "HR can tell an employee about a deduction through a one-click WhatsApp link with a ready message.",
+      "A payslip's payment can be held with a written reason until HR releases it.",
+      "Every change to a contract's wage or fixed transport allowance is logged: who changed it, from what, to what and when.",
+      "An empty payslip cannot be confirmed."
+    ],
+    "not_claims": [
+      "No automatic bank transfers and no bank upload file.",
+      "Do not quote tax brackets, insurance rates, salaries or any other amounts.",
+      "Not Odoo Enterprise payroll and not a certified payroll product.",
+      "Do not say employees see their payslips online."
+    ]
+  },
+  {
+    "id": "mfg-erp.payroll-files-and-end-of-service",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Insurance and tax files, HR letters and end-of-service settlement",
+    "text": "From confirmed payslips only, HR exports the month's social insurance file and salary tax file as spreadsheets, so what is filed matches what was paid. A printed bank letter lists the month's net salaries, and HR letters such as salary and experience certificates carry a reference number and keep the figures as issued. When someone leaves, the end-of-service settlement brings together the final month's pay, unused annual leave paid at the daily wage, and any advance still owed, each figure showing where it came from. A settled settlement is frozen, and nobody can prepare or settle their own. The gratuity is entered by HR with a note because its rules were not supplied, and official-holiday days can be cashed on an approved request.",
+    "claims": [
+      "Social insurance and salary tax files are produced as Excel workbooks from confirmed payslips only.",
+      "A bank letter for the month's salaries is printed from confirmed payslips, optionally with the list of names and accounts.",
+      "HR letters (salary certificate, experience certificate, salary breakdown) carry a reference number and keep the figures as they were on the day of issue.",
+      "The end-of-service settlement computes the final month's pay, unused annual leave and any advance still owed.",
+      "A settled settlement is frozen, and nobody prepares or settles their own.",
+      "Official-holiday days can be paid in cash as a separate payslip line once HR approves the request."
+    ],
+    "not_claims": [
+      "The end-of-service gratuity is not calculated automatically; HR enters it by hand with a note.",
+      "Files are not submitted electronically to the tax or insurance authorities; HR submits them.",
+      "No bank transfer file; the bank letter is a printed letter.",
+      "Do not say the tax file follows the authority's official upload template yet."
+    ]
+  },
+  {
+    "id": "mfg-erp.recruitment-and-jobs-site",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Recruitment and the public jobs website",
+    "text": "HR publishes jobs to a public website that shows only jobs, reviewing each ad as candidates will see it before it goes up; every job carries the structured data search engines use for job listings. Candidates fill in a full employment form, receive an application number and can check their status online. The pipeline is short: new, HR interview, accepted, hired. The system writes the interview invitation, which HR sends through a one-click WhatsApp link, and reminds HR in chat shortly before each interview. Candidates can be sent to a site for a trial and scored by its manager. On hiring, everything the candidate typed fills the new employee file, and the site manager is asked for a review before probation ends.",
+    "claims": [
+      "A public jobs website shows only jobs; the staff sign-in is not linked from it.",
+      "HR approves each job ad's wording, as candidates will see it, before it is published.",
+      "Filled or expired jobs stay listed as closed and take no more applications.",
+      "Each job page carries structured job-posting data for search engines.",
+      "Applicants get an application number and can check their status online.",
+      "The pipeline has four stages (new, HR interview, accepted, hired), and the system moves applications forward itself.",
+      "The system writes the interview invitation; HR sends it through a one-click WhatsApp link or copies it.",
+      "HR is reminded in chat about interviews coming up within the hour (checked every 15 minutes).",
+      "Site managers score trial candidates on a configurable form, and the result moves the application.",
+      "On hiring, the candidate's form fills the new employee file, and a probation review is requested before probation ends.",
+      "Applications can be printed."
+    ],
+    "not_claims": [
+      "Messages are not sent automatically by WhatsApp or SMS; HR presses the link.",
+      "No AI screening or ranking of CVs.",
+      "No integrations with outside job boards were built.",
+      "Do not promise search-engine rankings; the pages carry structured data, nothing more."
+    ]
+  },
+  {
+    "id": "mfg-erp.purchasing-and-warehouse",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Purchasing and warehouse",
+    "text": "Purchasing was set up the way the company buys. Each order is typed as raw materials, packaging, raw material for a factory, or manufacturing, and keeps its original promised date, so a late delivery still counts as late if the date is moved; suppliers show an on-time rate. Raw-material trucks record the factory scale ticket, giving the net weight and the difference from the supplier's weight. Goods arrive in two steps, into quarantine first, and only quality's release makes them available. The main stock has a dry store and a freezer with put-away rules, minimum and maximum reorder levels, and management views for spend by supplier, raw-material price trends and late orders. A recurring maintenance request keeps the warehouse scale calibrated.",
+    "claims": [
+      "Purchase orders are typed as raw materials, packaging, factory raw material or manufacturing.",
+      "Each order keeps its original promised date, so the supplier's on-time rate stays honest when dates move; a delay reason can be recorded.",
+      "Scale tickets on raw-material receipts give the net weight and the difference from the supplier's weight.",
+      "Receipts go into quarantine first; stock becomes available only when quality releases it.",
+      "A dry store and a freezer sit inside the main stock with put-away rules, plus minimum and maximum reorder levels.",
+      "Management views show spend by supplier and month, raw-material price trends and late orders.",
+      "A preventive calibration request for the warehouse scale recurs on schedule in Odoo Maintenance."
+    ],
+    "not_claims": [
+      "Reordering is not automatic: the reorder levels are run by hand.",
+      "Accounting is not in use, so no vendor bills or payments are posted in the system.",
+      "No supplier portal or electronic data interchange."
+    ]
+  },
+  {
+    "id": "mfg-erp.subcontracted-manufacturing",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Outsourced production with contract factories",
+    "text": "The company owns no production line: outside factories make its products from its own materials and are paid per ton of finished goods. Instead of a custom build, Odoo Community's subcontracting, dropship and resupply features were configured for this. A factory order in tons sends the factory what it needs, with raw materials going from the supplier straight to the factory and packaging leaving the company's store. Each factory holds the company's materials in its own stock location, and a shortage found when counting there opens a claim. A run number links each run's raw-material and production orders, so a waste-and-yield report compares raw weight in with all grades out, and waste above the factory's allowance shows its excess and opens a claim.",
+    "claims": [
+      "Production is outsourced and tracked with Odoo Community's subcontracting, dropship and resupply, configured rather than rebuilt.",
+      "Bills of materials state what the company supplies per ton of finished product.",
+      "Factory orders are in tons at the per-ton fee, and ordering sends the factory its materials.",
+      "Each factory holds the company's materials in its own stock location; a shortage found at a count opens a claim.",
+      "A run number links each run's raw-material order and production order.",
+      "A waste-and-yield report per run compares raw weight in with all grades out against the factory's allowed waste, and excess waste opens a claim.",
+      "An automated test walks the whole cycle: order, supply the factory, produce, receive, and release by quality."
+    ],
+    "not_claims": [
+      "No in-house production planning, scheduling, work centers, routings or capacity planning.",
+      "No shop-floor data capture or machine integration.",
+      "The system does not plan the factories' production; it records orders, materials and results."
+    ]
+  },
+  {
+    "id": "mfg-erp.batch-traceability",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Batch codes, carton scanning and oldest-first dispatch",
+    "text": "Every factory run gets a batch code the moment its order is confirmed, so the printing house can print it on the cartons before production; the system prints the codes as barcodes. Cartons are counted by scanning, with a barcode scanner or a phone camera, and only a scan can change the count. Expiry and best-before dates are calculated from each run's production date, and a lot past its removal date cannot be shipped to a customer. When goods leave the warehouse, a carton from a newer run is refused while an older run of the same product can still go out, so stock leaves oldest first. A run held by quality does not block newer runs.",
+    "claims": [
+      "A batch code is created for each factory run when its order is confirmed, and printed as a barcode sheet for the printing house.",
+      "Cartons are scanned in and out with a scanner or a phone camera, and only scanning changes the count.",
+      "Expiry, best-before and removal dates count from the run's production date.",
+      "A lot past its removal date cannot be shipped to a customer.",
+      "The warehouse refuses a newer run while an older run of the same product can still go out.",
+      "A run on quality hold does not block newer runs."
+    ],
+    "not_claims": [
+      "No automated product recall workflow.",
+      "Do not say the labels follow GS1 standards; the codes are plain barcodes.",
+      "No RFID or automatic weighing integration."
+    ]
+  },
+  {
+    "id": "mfg-erp.quality-control",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Quality control per batch",
+    "text": "Odoo's own quality app is Enterprise-only, so a focused module records the verdict on each lot and gates it. Every received lot opens a pending check and stays in quarantine until the quality manager accepts it. The check is held to a specification grade, with moisture and temperature readings, samples, and the factory's certificate and photos; results out of range cannot be accepted. A rejection needs a reason and a decision, return to the factory or scrap, and scrapping finished goods needs three different witnesses. Lots can be downgraded to a lower grade, and overdue holds trigger a reminder. The module also keeps container loading checks, cold-store temperature logs, a printing-plate register, issue logs, claims and acceptance rates per factory.",
+    "claims": [
+      "Each received lot opens a pending check and stays in quarantine until the quality manager accepts it.",
+      "Checks follow a specification grade; out-of-range results cannot be accepted, while a few raw-material readings only warn.",
+      "A rejection needs a reason, charged to the factory, supplier or carrier, and a decision: return or scrap.",
+      "Scrapping finished goods needs three different witnesses.",
+      "Only the quality manager decides on a lot, downgrades it to a lower grade, or reopens a decision.",
+      "Holds have a deadline, and a daily check reminds the quality manager once about each overdue hold.",
+      "The module keeps container loading checks, cold-store temperature logs, a printing-plate register, issue logs per run and claims with notice deadlines.",
+      "Orders from suppliers that quality has not approved are flagged as trial orders.",
+      "A report shows acceptance per factory.",
+      "Quality records stay inside each user's own companies, proven by tests."
+    ],
+    "not_claims": [
+      "Not Odoo Enterprise Quality, and no statistical process control.",
+      "No lab instrument or sensor integration; people enter the readings.",
+      "The factory runs the tests during production; the system records the results and the verdict."
+    ]
+  },
+  {
+    "id": "mfg-erp.vehicle-gps-tracking",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Vehicle GPS tracking and alerts (reached production, later removed)",
+    "text": "A vehicle-tracking module links each distribution vehicle to its GPS tracker through an open-source tracking server. A scheduled job reads new positions every minute, so the live map is near real time rather than streaming. For each vehicle it builds the day, with start and finish, distance, driving time, top speed and stops, and names the driver from the vehicle's driver history. It raises three alerts, speeding, moving outside working hours and a silent tracker, once per episode, in the Odoo inbox of the tracking team, and each night it re-reads the previous day for late positions. The module has automated tests in CI. It reached production in an earlier phase and was taken out of the production deployment on 12 November 2026, when production was limited to HR; it has not been put back, so it is not running today. Vehicles tracked in this project (owner-confirmed, 4 December 2026): 7. This count belongs to this project only.",
+    "claims": [
+      "The project tracked 7 vehicles (owner-confirmed, 4 December 2026); the count is for this project only.",
+      "Each vehicle is linked to its GPS tracker through an open-source tracking server.",
+      "A scheduled job reads new positions every minute; the map is near real time, not streaming.",
+      "Each vehicle's day is summarised: start, finish, distance, driving time, top speed and stops, with the driver taken from the driver history.",
+      "Alerts cover speeding, moving outside working hours or on the day off, and a silent tracker, each raised once per episode.",
+      "Alerts arrive in the Odoo inbox of the vehicle tracking group.",
+      "Each night the previous day is re-read for late positions; raw points are kept for a set period and the daily summaries are kept.",
+      "The speed limit, working hours, shortest stop and silence time are settings.",
+      "Only the tracking group can see vehicle locations."
+    ],
+    "not_claims": [
+      "It reached production in an earlier phase; do not say it never went live, and do not say it is running today: it was taken out of the production deployment on 12 November 2026.",
+      "No SMS or WhatsApp alerts; alerts stay inside Odoo.",
+      "No route optimisation, delivery planning or fuel monitoring.",
+      "No customer-facing delivery tracking."
+    ]
+  },
+  {
+    "id": "mfg-erp.field-sales",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Field sales visits, targets and commissions (reached production, later removed)",
+    "text": "A field-sales module was built for the sales team. Each rep follows a weekly route of customers; a visit is checked in and out with the phone's location and counts as at the customer only when both points fall inside a set radius of the customer's map pin, while visits elsewhere are kept and flagged for the supervisor. Each visit records a result, stock notes and any orders. Credit orders cannot push a customer past their credit limit. Monthly targets for value, cartons and new customers are measured from posted invoices, and commission sheets are approved by sales, then finance. The module has its own tests, run outside CI, and its commission rules rest on provisional assumptions. It reached production in an earlier phase and was taken out of the production deployment on 12 November 2026, when production was limited to HR; it has not been put back, so it is not running today.",
+    "claims": [
+      "Reps follow a weekly customer route, and visits are checked in and out with the phone's location against a radius around the customer.",
+      "A visit away from the customer is kept and flagged with its distance for the supervisor, not refused.",
+      "Each visit records a result, the customer's stock, collections and any orders.",
+      "Credit orders cannot take a customer past the credit limit; above it the customer buys for cash only.",
+      "Monthly targets for value, cartons and new customers are measured from posted invoices.",
+      "Monthly commission sheets are approved by sales, then finance, and then frozen.",
+      "Van positions can come from a free phone GPS app sending to the system.",
+      "Returns carry a reason."
+    ],
+    "not_claims": [
+      "It reached production in an earlier phase; do not say it never went live, and do not say it is in use today: it was taken out of the production deployment on 12 November 2026.",
+      "Its tests are not part of the CI runs.",
+      "The commission rules rest on provisional assumptions awaiting the client's confirmation.",
+      "Van stock and loading or unloading vouchers were open, unmerged work, not delivered.",
+      "Attendance is not taken by phone in this project; it comes from fingerprint terminals."
+    ]
+  },
+  {
+    "id": "mfg-erp.dashboards-and-reports",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Dashboards, My Tasks, reports and usage tracking",
+    "text": "Everyone opens on My Tasks: the items only they can move, such as overtime to approve or absences to classify, each with its count. A chat reminder checks every ten minutes of the working day and tells people about new tasks, with a short morning greeting. HR's home adds today's attendance, the day's interviews and a people search. The HR dashboard shows attendance, absence, leave, recruitment and turnover for a chosen period and site, counted in the database and limited by the viewer's access. A reports app prints each HR report as PDF or Excel from the same figures. Senior management can also see who uses the system, for how long, and what they changed. An animated on-screen guide explains each card in plain words.",
+    "claims": [
+      "Everyone opens on My Tasks, listing what only they can move, with counts; the same list drives the dashboard bar and the reminders.",
+      "A chat reminder runs every ten minutes of the working day, with a morning greeting once a day.",
+      "HR's home shows today's attendance, today's and tomorrow's interviews and a people search.",
+      "The HR dashboard has overview, recruitment and turnover views, with period and site filters and comparison with the previous period.",
+      "Dashboard figures are counted in the database and respect each viewer's access.",
+      "A reports app produces attendance, leave, payroll, people and recruitment reports as PDF or Excel from one source, so both show the same figures.",
+      "Senior management can see usage: who signed in, for how long, which screens they opened and what they changed.",
+      "Screens show a skeleton of their layout while data loads.",
+      "An animated on-screen guide explains each card and button in plain words; its text is written in advance."
+    ],
+    "not_claims": [
+      "The on-screen guide is scripted, not an AI assistant.",
+      "No external BI tool; the supply-side management views are standard Odoo lists and pivots.",
+      "No Word export; reports are PDF and Excel."
+    ]
+  },
+  {
+    "id": "mfg-erp.engineering-quality",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "How it was engineered and tested",
+    "text": "The system is 16 custom modules, one retired and kept empty so existing databases upgrade cleanly. The repository holds 2,761 automated test functions: 2,690 inside the modules and 71 for the site attendance agent. Every pull request runs CI: static checks for traps that fail silently, a security scan of code, libraries and secrets, the agent's tests, then a fresh install of every module into an empty database with the test suite split across two parallel runners, plus a check that the translation files match the code. The latest green run on the current code passed 2,671 Odoo tests with no failures or errors. The documented release path is a pull request with green CI, a staging release on a copy of production data, then production, only with the owner's approval.",
+    "claims": [
+      "16 custom modules, one retired and kept only so existing databases upgrade cleanly.",
+      "2,761 automated test functions: 2,690 in the modules and 71 for the site attendance agent.",
+      "The latest green CI run on the current code passed 2,671 Odoo tests with zero failures and zero errors, plus the agent's tests.",
+      "CI on every pull request: static checks for silent traps (with a test proving each check still catches its fault), a security scan of code, dependencies and leaked secrets, a fresh install without demo data, browser tests that must really run, and a translation check.",
+      "The documented release path is a pull request with green CI, a staging release on a copy of production data, then production, only with the owner's approval.",
+      "Module upgrades are rehearsed on a copy of the production database before release.",
+      "Updates warn signed-in users in advance, show a maintenance page, back up the database and files first, and restore automatically if the upgrade fails; this order is itself tested in CI.",
+      "Dashboard figures use database aggregates, and a test keeps My Tasks at a fixed number of queries.",
+      "Local copies of production data hide personal data and switch outgoing mail off."
+    ],
+    "not_claims": [
+      "Do not say every module is tested in CI: the field-sales module's tests run outside it.",
+      "Do not claim a code-coverage percentage; coverage was not measured.",
+      "Do not claim an external security certification or penetration test.",
+      "CI runs on an empty database, not on production data."
+    ]
+  },
+  {
+    "id": "mfg-erp.not-included",
+    "case": "mfg-erp",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "What this project did not include",
+    "text": "Some things were outside this project, and Mario should say so plainly. There is no in-house production planning or scheduling: production is outsourced and recorded as factory runs. Accounting and invoicing are installed only as a technical dependency and kept off the menu until the company sets them up. The sales app is not in the production deployment. Field sales and vehicle tracking ran in production in an earlier phase and were taken out on 12 November 2026, so they are not running today. There is no customer portal, online ordering, or real-time order or delivery tracking; the public website is the jobs site only. WhatsApp is used only through click-to-chat links that HR presses, and SMS sending was removed. There are no AI features, no bank transfer file, no direct filing with the authorities, no payslips for employees to view, and no native mobile app.",
+    "claims": [
+      "No in-house production planning or scheduling; outsourced production is recorded as factory runs.",
+      "Accounting and invoicing were not part of the project and are kept off the menu.",
+      "The sales app, field sales and vehicle tracking are not in the current production deployment; field sales and vehicle tracking ran in production in an earlier phase.",
+      "No customer portal, online ordering, or real-time order or delivery tracking; the public website is the jobs site only.",
+      "WhatsApp is used only as click-to-chat links that HR presses, and SMS sending was removed.",
+      "No AI features; the on-screen guide is scripted.",
+      "No bank transfer file and no direct electronic filing with tax or insurance authorities.",
+      "Employees cannot view their payslips in the system.",
+      "No native mobile app; the web system can be added to a phone's home screen.",
+      "The end-of-service gratuity is not calculated automatically.",
+      "No employee expense-claim or reimbursement module."
+    ],
+    "not_claims": [
+      "Do not say any item in this record is running in this project today; field sales and vehicle tracking did run in production in an earlier phase, so do not say they never existed or never went live.",
+      "Do not say these cannot be built; they were outside this project's scope."
+    ]
+  }
+]

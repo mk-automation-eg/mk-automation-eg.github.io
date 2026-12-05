@@ -14,6 +14,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the Mario 3.1 test reads the schema from before Mario 3.0 out of the history (git show 98fe422~1)
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22

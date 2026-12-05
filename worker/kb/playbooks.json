@@ -1,0 +1,828 @@
+[
+  {
+    "id": "playbook.industry-retail-chains",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Supermarkets and retail chains",
+    "text": "Retail chains run on many items, many branches and thin margins. Typical workflows: central or branch purchasing, receiving, transfers between a main warehouse and the branches, price changes, promotions, returns, daily cash closing at the point of sale, and shifts and payroll for staff spread across stores. Where it usually breaks: one branch runs out while another holds the same item; point of sale totals never quite match the books; prices differ between branches; expiry and shrinkage are found late; payroll is rebuilt by hand from fingerprint exports. The usual solution is a multi-branch ERP for stock, purchasing and sales, connected to the existing point of sale or replacing it, fingerprint attendance feeding payroll, a nightly reconciliation of sales, and a short morning summary for managers with low-stock alerts and transfer suggestions.",
+    "related_cases": ["retail-erp", "smb-erp"],
+    "discovery_questions": [
+      "How many branches do you have, and which point of sale software runs in each?",
+      "Do branches order from a central warehouse, or does each branch buy directly from suppliers?",
+      "How is payroll built from attendance today, and which devices record attendance?",
+      "Which number do you most wish you had every morning for each branch?"
+    ],
+    "risks": [
+      "Point of sale vendors sometimes restrict database or API access, so the connection is confirmed before it is promised.",
+      "Stock should be physically counted before it moves into the new system, and product codes and barcodes cleaned first.",
+      "Weighed items, promotions and price changes across branches need clear rules before go-live.",
+      "Payroll is an Enterprise-only Odoo app; on Community it needs custom or community modules in the scope."
+    ]
+  },
+  {
+    "id": "playbook.industry-manufacturing",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Manufacturing",
+    "text": "Manufacturers have to connect what sales promised with materials, production capacity, quality and delivery. Typical workflows: bills of materials, production orders, material requests and purchasing, batch or lot tracking, quality checks, finished goods stock, subcontracting and deliveries. Where it usually breaks: production plans live in spreadsheets that change faster than anyone can update them; material shortages appear on the shop floor instead of in a report; a complaint arrives and nobody can trace the batch; the real cost per unit is unknown because consumption and scrap are recorded late or not at all. The usual solution is an ERP that links orders, bills of materials, stock, production and quality per batch, with purchasing driven by material needs and dashboards for output and quality. Manufacturing is in Odoo Community, while the Quality, PLM and Barcode apps are Enterprise-only, so those needs are either licensed or built as targeted custom modules.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "Do you make to stock, to customer order, or both?",
+      "How do you record a batch and its quality checks today, and could you trace a complaint back to it?",
+      "Where do you first notice a material shortage: in a report, or on the production line?",
+      "How do you work out the real cost of one unit today?"
+    ],
+    "risks": [
+      "Bills of materials and units of measure must be accurate before go-live, or stock and cost figures drift from the start.",
+      "Shop-floor recording needs discipline: who records consumption, scrap and quality results, and when.",
+      "The costing method and stock valuation should be agreed with the accountant early, because they are hard to change later.",
+      "Quality, PLM and Barcode are Enterprise-only in Odoo; decide early whether to license them or build what is needed."
+    ]
+  },
+  {
+    "id": "playbook.industry-distribution-field-sales",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Distribution and field sales",
+    "text": "Distributors live on route coverage, customer credit and stock that moves every day. Typical workflows: sales reps visiting customers on routes, orders taken by phone or WhatsApp, customer price lists and discounts, credit limits, delivery from the warehouse or straight from a van, collections and returns. Where it usually breaks: reps phone orders to the office where they are retyped; credit limits are checked after the goods have left; van stock and the cash collected do not match the system; managers cannot see which customers were actually visited. The usual solution is an ERP covering sales, stock per warehouse and per van, price lists, credit control and collections, with the GPS positions of reps and vehicles inside it, and possibly a WhatsApp agent that lets regular customers reorder or check their balance. Because the official Odoo mobile apps are Enterprise-only, field access on Community is planned explicitly, through the phone's browser or a custom app.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "Do your reps only take orders, or do they also deliver and collect cash from a van?",
+      "How do reps send orders today, and do they have reliable mobile internet on their routes?",
+      "How are customer prices, discounts and credit limits decided and approved?"
+    ],
+    "risks": [
+      "If reps work without coverage, an app that works offline and syncs later is a larger build than a browser screen.",
+      "GPS tracking depends on the tracker provider giving access to its data, which is confirmed first.",
+      "Cash collected in the field needs clear controls and a daily reconciliation.",
+      "Customer records are often duplicated across reps and need cleaning before migration."
+    ]
+  },
+  {
+    "id": "playbook.industry-logistics-fleets",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Logistics and delivery fleets",
+    "text": "Logistics businesses promise customers a delivery, so they need to know where every vehicle and every carton is. Typical workflows: receiving and picking in warehouses, dispatch and vehicle assignment, delivery with proof of delivery, cash on delivery, returns, fuel and vehicle maintenance, and driver attendance. Where it usually breaks: dispatchers call drivers to find out where they are; physical stock and system stock drift apart; customers call to ask where their order is; cash on delivery is reconciled by hand at the end of the day. The usual solution combines stock moves recorded at each step in the ERP, live GPS positions from the trackers already in the vehicles, a simple driver app or screen for delivery status, and order status answered automatically on WhatsApp. Route optimisation is a separate, specialised problem; it is scoped on its own, never assumed.",
+    "related_cases": ["mfg-erp"],
+    "discovery_questions": [
+      "Do you run your own fleet, use outside couriers, or both?",
+      "Which GPS trackers or tracking provider do your vehicles use, and does the provider offer an API?",
+      "How are proof of delivery and cash on delivery recorded today?"
+    ],
+    "risks": [
+      "GPS providers differ in what data they share and may charge for API access.",
+      "Drivers adopt a new app only if it is simpler than a phone call, so it is tried with real drivers first.",
+      "Customer addresses are often unstructured, which limits automatic planning."
+    ]
+  },
+  {
+    "id": "playbook.industry-restaurants-cafes",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Restaurants and cafes",
+    "text": "Restaurants and cafes earn most at peak hours, exactly when the phone goes unanswered. Typical workflows: dine-in, takeaway and delivery orders, phone and WhatsApp orders, orders from delivery apps, the kitchen screen or printer, recipes and ingredient stock, daily cash closing, purchasing and staff shifts, often across several branches or a central kitchen. Where it usually breaks: lines are busy at peak time and orders are lost; orders written by hand are mistyped; bookings sit in notebooks and chats; food cost is unknown because ingredients are not deducted by recipe. The usual solution is a WhatsApp or phone agent that takes orders and bookings in Egyptian Arabic, prices them, confirms with the customer and sends them to the kitchen screen or point of sale, plus recipe-based stock and purchasing in the ERP. A simple menu bot is enough when customers only ask fixed questions such as opening hours.",
+    "related_cases": ["order-agents", "rasa-bot"],
+    "discovery_questions": [
+      "Where do your orders come from today: phone, WhatsApp, delivery apps or walk-in, and in roughly what mix?",
+      "Which point of sale or kitchen system do you use, and can it accept orders from outside?",
+      "Do you track ingredient stock and food cost by recipe today?"
+    ],
+    "risks": [
+      "Delivery apps allow integration only if they grant API access, so this is confirmed with each platform.",
+      "Menus with sizes, extras and combos must be modelled carefully before an agent can price orders correctly.",
+      "WhatsApp message fees and AI usage grow with order volume and are estimated on real numbers.",
+      "Peak-hour reliability matters most, so there must be a clear fallback to staff when anything fails."
+    ]
+  },
+  {
+    "id": "playbook.industry-clinics-healthcare",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Clinics and healthcare",
+    "text": "Clinics juggle doctors' schedules, patients and a front desk that spends the morning on the phone. Typical workflows: booking and rescheduling, reminders, check-in, patient files, billing by cash, insurance or company contracts, pharmacy or consumables stock, and staff shifts. Where it usually breaks: phones ring all morning; paper diaries and separate calendars cause empty slots and double bookings; no-shows are not followed up; shifts are planned without looking at tomorrow's bookings. The usual solution is WhatsApp booking into free slots with reminders, one schedule per doctor and room, patient files and billing in one system, and staff shifts planned from the bookings. An agent here books, reschedules and answers practical questions only; any medical question goes to clinic staff. Odoo's Appointments app is Enterprise-only, so booking on Community needs custom work or a dedicated booking component.",
+    "related_cases": [],
+    "discovery_questions": [
+      "How do patients book today, and how many doctors and rooms share the schedule?",
+      "How is a visit paid: cash, insurance, or contracts with companies?",
+      "What must be recorded in the patient file, and who is allowed to see it?"
+    ],
+    "risks": [
+      "Medical records are sensitive personal data; obligations under Egypt's data protection law should be confirmed with legal advice.",
+      "The agent must never give medical advice; clinical questions always go to staff.",
+      "Reminder messages on WhatsApp need the patient's opt-in and approved message templates.",
+      "Lab, imaging or insurance systems can be connected only if their vendors provide access."
+    ]
+  },
+  {
+    "id": "playbook.industry-hotels-hospitality",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Hotels and hospitality",
+    "text": "Hotels combine a front office that sells rooms with a back office that looks like any other business. Typical workflows: reservations from booking websites, phone and WhatsApp; room availability and rates; check-in and check-out; housekeeping; restaurants and cafes with their own point of sale; events; purchasing, stores and payroll. Where it usually breaks: guest inquiries on WhatsApp wait for staff; availability lives in one system while requests arrive in five places; outlet sales, stores and payroll sit in tools separate from accounting. Standard Odoo has no dedicated hotel front-office app, so hotels usually keep a specialised property management system and channel manager and connect them to an ERP for accounting, purchasing, stock and HR. A WhatsApp agent can answer guest questions and collect booking requests, while the property system stays the source of truth for availability.",
+    "related_cases": ["order-agents"],
+    "discovery_questions": [
+      "Which property management system and channel manager do you use, and do they offer an API?",
+      "Where does most of the time go today: guest communication and reservations, or the back office?",
+      "How many outlets, such as restaurants or cafes, have their own point of sale?"
+    ],
+    "risks": [
+      "Property management vendors control access to their data, so integration is confirmed with them first.",
+      "An agent must never confirm a room the property system has not reserved, or double bookings follow.",
+      "Seasonal peaks multiply message volume and fees.",
+      "Guest data is personal data and needs clear access and retention rules."
+    ]
+  },
+  {
+    "id": "playbook.industry-professional-services",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Professional services firms",
+    "text": "In consultancies and in law, accounting, engineering and agency firms, the product is people's time. Typical workflows: client intake and proposals, projects and tasks, time recording, billing by fixed fee, by the hour or on retainer, approvals for leave and expenses, and client documents. Where it usually breaks: work is assigned in chat groups and lost under the next message; approvals stall; nobody sees who has capacity; hours are worked but never billed; documents are scattered across email and shared drives. The usual solution is task assignment by workload, time recording linked to billing, one-tap approvals, a morning summary for managers, and possibly answers from internal documents with access control. Several Odoo apps such firms ask for, including Helpdesk, Planning, Sign, Documents and Approvals, are Enterprise-only, so the edition decision comes early, or the workflow is built as custom software.",
+    "related_cases": [],
+    "discovery_questions": [
+      "How do you bill clients: fixed fee, by the hour, or on a retainer?",
+      "Where are tasks assigned and followed up today?",
+      "Which approvals wait the longest, and who usually holds them?"
+    ],
+    "risks": [
+      "Time recording works only if people do it every day, so adoption needs management backing.",
+      "Client confidentiality requires access rules per client or matter, tested before launch.",
+      "Moving old documents needs a decision on what to migrate and what to archive."
+    ]
+  },
+  {
+    "id": "playbook.industry-education",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Education: schools, training centres and libraries",
+    "text": "Education businesses repeat the same administrative cycle every term. Typical workflows: registration and enrolment, fees and instalments, payment status, class schedules, attendance, resources and loans, certificates, and communication with students or parents. Where it usually breaks: registrations sit in spreadsheets; payment status is checked line by line; nobody knows who borrowed what or when it is due; the same questions about schedules, fees and documents arrive again every term. The usual solution is one system for registration, payments, schedules, resources and loans, with online registration that records payment status, and an assistant on WhatsApp or the website that answers common questions from approved, current information and passes everything else to staff. Standard ERP modules cover invoicing, payments and stock, while the academic side is often a custom application or a carefully chosen add-on.",
+    "related_cases": ["smb-erp"],
+    "discovery_questions": [
+      "What are you registering: students for a school year, trainees per course, or library members?",
+      "How are fees paid, and how do you check today who has paid?",
+      "Which questions do parents or students ask most often?"
+    ],
+    "risks": [
+      "Data about minors needs strict access rules and parental consent where it applies.",
+      "Online payments need a merchant account with a payment provider, arranged by the institution.",
+      "The assistant's information must be updated every term by a named owner.",
+      "Registration peaks put the system under load at predictable times, so it is tested before them."
+    ]
+  },
+  {
+    "id": "playbook.industry-trading-companies",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Trading, import and wholesale companies",
+    "text": "Trading companies buy, hold and resell, so their profit depends on true landed cost, stock availability and customer credit. Typical workflows: purchasing from local and foreign suppliers, shipments and customs clearance, receiving into warehouses, price lists per customer group, wholesale orders, deliveries, collections and returns. Where it usually breaks: freight, customs and exchange differences are added to cost in a spreadsheet, so real margins are guesses; reserved and available stock are confused; customer credit is checked after delivery; open shipments live in email threads. The usual solution is an ERP for purchasing, foreign-currency costs, landed costs, inventory, sales, credit control and collections, with tax and e-invoicing set up per company, and a dashboard of margins, stock age and receivables. The costing method and how exchange differences are booked are decided with the accountant before configuration.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Do you import, and how do freight, customs and exchange differences reach the item cost today?",
+      "Do you sell from stock, or buy back-to-back for each customer order?",
+      "How do you control customer credit and follow up collections?"
+    ],
+    "risks": [
+      "Currency movements and revaluation rules must be agreed with the accountant before configuration.",
+      "Open shipments and partial receipts at go-live need a clear cut-over plan.",
+      "E-invoicing obligations depend on the company's registration and are confirmed per company."
+    ]
+  },
+  {
+    "id": "playbook.industry-small-business-off-excel",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Small businesses moving off paper and Excel",
+    "text": "Small businesses usually run on the owner's memory, a few notebooks and some spreadsheets. Typical workflows: selling, buying, a small stock, customer and supplier balances, simple payroll and a daily cash count. Where it usually breaks: stock is counted on paper and never matches; customer debts live in a notebook; only the owner knows the real numbers; a lost file means lost history. The right first step is small: a standard ERP set up with the few modules the business needs, clean master data, training on its own products and customers, and one owner inside the company. Customisation is kept to a minimum because it adds cost and makes upgrades harder. Before switching, list the spreadsheets people open every day, clean products, customers and opening balances, and run the old files beside the new system for a short, defined period until the key figures match.",
+    "related_cases": ["smb-erp"],
+    "discovery_questions": [
+      "Which notebook or file would hurt most if it were lost today?",
+      "How many people would use the system, and on which devices?",
+      "What is the one report you wish you had every morning?"
+    ],
+    "risks": [
+      "If nobody inside the business owns the system, data entry slips and the old notebooks return.",
+      "Internet reliability decides between cloud hosting and a local server.",
+      "Scope tends to grow; a small first phase that goes live is worth more than a large one that never does."
+    ]
+  },
+  {
+    "id": "playbook.industry-multi-company-groups",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Multi-company groups",
+    "text": "Groups of companies share owners, and often staff, products and suppliers, but each legal entity keeps its own tax registration, accounts and obligations. Typical workflows: separate books per company, sales and purchases between group companies, shared services such as HR, purchasing or IT, and consolidated reporting for the owners. Where it usually breaks: intercompany invoices are recorded twice or never matched; the same customer or product exists in several versions; group reports are assembled by hand from separate systems; users see more than their company should. The usual solution is one ERP database with a multi-company set-up: separate companies for accounting and access, shared master data where it makes sense, record rules that isolate each company, and a reporting layer for the group view. Which entities are separate companies and which are only branches or warehouses is decided from reporting and tax needs first.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "Which entities are separate legal companies with their own tax registration, and which are branches?",
+      "Do the companies buy from or sell to each other, and how are those invoices matched today?",
+      "Who needs to see across companies, and who must see only one?"
+    ],
+    "risks": [
+      "Choosing the company structure before deciding how the group reports leads to rework.",
+      "Shared products and customers need one owner of master data, or duplicates return.",
+      "Access between companies must be tested so a user cannot read another company's restricted data.",
+      "Tax and e-invoicing set-up is done per company."
+    ]
+  },
+  {
+    "id": "playbook.role-ceo-owner",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: CEO or owner",
+    "text": "Owners care about control, visibility and growth without chaos. They want today's sales, stock and cash without calling anyone, a record of who approved what, and confidence that the business can open another branch without the back office collapsing. They worry about cost, about depending on a few key people, and about a project that never finishes. Explain value in their terms: decisions made on today's numbers instead of last month's, stock in the right branch, fewer people retyping data, approvals that do not wait on a desk, and a morning summary that arrives without asking. Keep it concrete and phased: the first problem to solve, what they will be able to test at the end of the first milestone, and a written scope and price before any commitment. Avoid technical detail unless asked; owners decide on outcomes and risk.",
+    "related_cases": ["mgmt-agent"],
+    "discovery_questions": [
+      "Which decision do you make every week with numbers you do not fully trust?",
+      "What would you like to see first thing every morning without asking anyone?",
+      "If this project succeeds, what will be different in the business, and how will you judge it?"
+    ],
+    "risks": [
+      "Projects slow down when the owner's backing fades after kick-off; a sponsor with authority is needed throughout.",
+      "Software cannot fix a process nobody has agreed on; some decisions belong to management first.",
+      "Expecting everything in the first phase delays the value of all of it."
+    ]
+  },
+  {
+    "id": "playbook.role-operations",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: operations manager",
+    "text": "Operations managers own the daily flow: stock, transfers, fulfilment, production, deliveries and the exceptions that interrupt them. They care about knowing of problems before customers do, fewer phone calls to chase status, and clear ownership of each step. They are wary of systems that add data entry for their teams without giving anything back. Explain value through their exceptions: low stock flagged with a transfer ready to approve, orders that move from one step to the next without retyping, live delivery status, and alerts when a figure looks wrong. Show how each step is recorded once, by the person who does it, and how they will see the whole picture. Involve them early in process mapping; they know where the workarounds are, and which rules are real and which are habits.",
+    "related_cases": ["retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "Where do you usually find out about a problem too late?",
+      "Which step in your day involves the most phone calls or retyping?",
+      "Which exceptions happen every week: shortages, returns, damaged goods or late deliveries?"
+    ],
+    "risks": [
+      "Floor teams resist extra data entry unless each step is simple and clearly useful to them.",
+      "Scanners, printers and network quality at each site affect adoption and are checked early.",
+      "Exceptions that are not designed for end up back on paper."
+    ]
+  },
+  {
+    "id": "playbook.role-finance-accounting",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: finance and accounting",
+    "text": "Finance teams care about figures that match on the first try, a faster month-end close, a full audit trail and tax compliance. Their daily pain is reconciliation: point of sale against the books, stock against its valuation, bank against receipts, and payroll against attendance. Explain value as fewer manual matches, every entry traceable to its source document, approvals recorded with their history, and reports built on reconciled data. Be precise about the edition: Odoo Invoicing is in both editions, while full Accounting is Enterprise-only, so on Community full accounting reports come from community or custom modules in the scope, or the company licenses Enterprise. Tax requirements, including VAT, withholding tax and the e-invoice and e-receipt systems, depend on the company's situation and registration and change over time, so they are confirmed with the company's accountant against official sources during analysis.",
+    "related_cases": ["web-apps", "retail-erp"],
+    "discovery_questions": [
+      "How long does the month-end close take today, and where does it usually stall?",
+      "Which reconciliations are still done by hand: point of sale, bank, stock or payroll?",
+      "Is the company registered on the e-invoice or e-receipt system, and how are documents submitted today?"
+    ],
+    "risks": [
+      "Opening balances must be agreed with the accountant before migration.",
+      "A new chart of accounts or costing method is hard to change after go-live.",
+      "Tax rules and rates change, so requirements are confirmed against official sources, never assumed."
+    ]
+  },
+  {
+    "id": "playbook.role-hr",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: HR manager",
+    "text": "HR managers care about accurate payroll, fewer disputes, clean employee records and less time spent answering the same questions. Their recurring pain is building payroll by hand from attendance exports, shifts, leave, overtime, lateness penalties, advances and deductions. Explain value as payroll calculated from fingerprint punches and approved leave rather than spreadsheets, every deduction traceable to its rule, leave and expense approvals with history, and employees able to check their leave balance without calling HR. In Odoo, Employees, Attendance and Time Off are in Community, while Payroll is Enterprise-only, so payroll on Community is built with community or custom modules. Labour, insurance and tax rules change, so the rules are written down with HR and accounting and confirmed against official sources. A parallel payroll run against the current method before switching builds trust in the new numbers.",
+    "related_cases": ["retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "How is attendance captured today, and how many devices and sites are involved?",
+      "Which payroll rules cause the most manual work: shifts, overtime, penalties or advances?",
+      "How do employees request leave and check their balance today?"
+    ],
+    "risks": [
+      "Payroll rules often live in one person's head and must be written down before they can be built.",
+      "Device connectivity and missing punches need a clear daily correction process.",
+      "Salary data is sensitive, so access must be limited and tested."
+    ]
+  },
+  {
+    "id": "playbook.role-it-manager",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: IT manager",
+    "text": "IT managers care about security, hosting, integrations, maintainability and not inheriting a system nobody can support. Speak to them specifically: where the system is hosted and who manages backups, updates and monitoring; how access is enforced through roles, access rights and record rules, with tests proving a user cannot read what is not theirs; how integrations retry, log and alert instead of failing silently; how custom code is tested, documented and handed over; and who owns that code, which should be agreed in writing. For AI features, explain that agents act with the requesting user's permissions through the application's own rules, never through a super-user account or raw database queries, and that every action is logged. Performance should be measured, not guessed: slow screens often come from missing indexes or record-by-record queries. Heavy customisation raises the cost of every future upgrade.",
+    "related_cases": ["odoobot", "rag-engine"],
+    "discovery_questions": [
+      "Where will the system be hosted, and who will handle backups, updates and monitoring?",
+      "Which systems must it connect to, and do they offer APIs or database access?",
+      "Which security requirements apply: single sign-on, VPN, audit logs, or where the data is stored?"
+    ],
+    "risks": [
+      "Shared admin accounts and integration accounts with too many rights are common gaps.",
+      "Integrations without monitoring fail silently, so alerts and reconciliation checks belong in the scope.",
+      "Unclear ownership of custom code causes problems later; it is defined in the project agreement."
+    ]
+  },
+  {
+    "id": "playbook.role-sales",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Role lens: sales manager",
+    "text": "Sales managers care about speed to quote, correct prices, a visible pipeline and knowing what each rep is doing. Their pain is quotations that take too long because someone must check stock and the customer's price list, leads lost between WhatsApp, email and notebooks, and discounts approved informally. Explain value as quotations built from the right price list with live stock, every lead captured with its next step, discount approvals on record, and figures by rep, customer and branch without asking an analyst. An AI agent can prepare a quotation from a short WhatsApp or chat message, matched to the real customer and product, and save it only after the rep confirms. Reps adopt a CRM when it saves them time, so start with the steps they repeat most and keep data entry light.",
+    "related_cases": ["odoobot", "mgmt-agent"],
+    "discovery_questions": [
+      "What does a rep check before sending a quotation, and how long does it usually take?",
+      "Where do your leads come from, and where do they get lost?",
+      "How are discounts approved today, and by whom?"
+    ],
+    "risks": [
+      "If the CRM feels like reporting for management only, reps stop updating it.",
+      "Complex price lists and discount rules must be written down before configuration.",
+      "Customer data is often duplicated across reps and needs cleaning."
+    ]
+  },
+  {
+    "id": "playbook.impl-discovery-requirements",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Discovery and requirements",
+    "text": "Discovery is about understanding the problem before choosing a solution. Meet management and the people who actually do the work, map how the process runs today, list what slows it down, and agree what to solve first. Useful inputs are the process described in the client's own words, the users and roles involved, the branches, the systems and files in use, the data that would have to move, and examples of the documents and reports used today. The output is a short summary of problems and priorities, then requirements the client signs off, and a written scope with milestones, timeline and price before anyone commits. When the scope is still uncertain, a short paid discovery phase that produces that written scope is the safer route. In conversation, ask one question at a time and follow the answer rather than a script.",
+    "related_cases": [],
+    "discovery_questions": [
+      "What made you start looking for a solution now?",
+      "Who would use the system every day, in which roles and branches?",
+      "Which three problems should the first phase solve?",
+      "Who will make the final decision, and who should join the next conversation?"
+    ],
+    "risks": [
+      "Requirements gathered only from management miss how the work really happens.",
+      "Starting from a product name instead of the problem leads to the wrong scope.",
+      "Unclear decision makers slow every later step."
+    ]
+  },
+  {
+    "id": "playbook.impl-process-analysis",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Process analysis",
+    "text": "Process analysis follows the real work, step by step, before anything is designed. For one representative flow, such as an order, a purchase or a payroll month, record who does each step, which document or system they use, where the work waits, where data is typed again, and which exceptions occur. Then separate the rules that are genuinely part of the business from habits that exist only because the old tools were weak. Rank the steps by time spent and by the risk of mistakes. Rule-based steps can be automated; steps that need judgement stay with a person, supported by a summary that lets them decide quickly. Agree measures before building, such as the effort to close the month or the number of manual matches, so the result can be compared with the starting point.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Can you walk me through one order, from the first request to the final report?",
+      "Where does the work wait for someone, and for what?",
+      "Which steps exist only because the current tools cannot do them?"
+    ],
+    "risks": [
+      "Automating a broken process makes the mistakes faster.",
+      "Exceptions skipped during analysis end up back on paper.",
+      "The people who run the process must be available for workshops, or the map reflects assumptions."
+    ]
+  },
+  {
+    "id": "playbook.impl-solution-architecture-options",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Solution options: standard ERP, customisation or custom software",
+    "text": "There are four broad options, often combined. Standard ERP configuration fits when the process resembles how most companies in the sector work; it is the cheapest to run and upgrade. Standard ERP plus targeted custom modules fits when a few rules, devices or reports are genuinely different, and each custom module should carry automated tests. Custom software fits when the process is where the company competes, or no package can follow it without constant workarounds; it needs an owner inside the company and a maintenance budget. Keeping an existing system and connecting it fits when it works well and the real problem is retyping between systems. For an existing system, review the code, data and hosting first, and compare the cost of extending it against replacing it over the next few years. Configure first, customise where it pays, and build from scratch only when nothing else fits.",
+    "related_cases": ["smb-erp", "retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "Is your process close to how most companies in your sector work, or is it where you compete?",
+      "Do you already run a system worth keeping, and what does it do well?",
+      "Who will look after the system after launch?"
+    ],
+    "risks": [
+      "Customising too early adds cost and makes upgrades harder.",
+      "Custom software without an internal owner and a maintenance budget ages quickly.",
+      "Edition gaps, such as Enterprise-only Odoo apps, should be found before an option is chosen."
+    ]
+  },
+  {
+    "id": "playbook.impl-data-migration",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Data migration from Excel and legacy systems",
+    "text": "Data migration is often the slowest part of a project and the one people underestimate. Decide what moves: master data such as products, customers, suppliers, employees and the chart of accounts; opening balances for stock, receivables, payables and accounts; open documents such as unpaid invoices and open orders; and how much history is truly needed inside the new system. Clean before moving: one name and code per product, correct tax numbers and contacts, no duplicates. Map old fields to new ones, run test imports on a copy, and check totals against the source. Stock should be physically counted before it is migrated, and opening balances agreed with the accountant. At cut-over, freeze entries in the old system, run the final import, and compare key figures for a short, defined period before retiring the old files. Bad data moved into a new system is still bad data.",
+    "related_cases": ["smb-erp"],
+    "discovery_questions": [
+      "Where does each kind of data live today: spreadsheets, an old system or paper?",
+      "How much history do you need inside the new system, and what can stay archived?",
+      "Can the old system export to Excel or CSV, or would database access be needed?"
+    ],
+    "risks": [
+      "Dirty or duplicated data delays go-live more than any screen does.",
+      "Opening balances not agreed with the accountant cause disputes after launch.",
+      "Some legacy systems export poorly or restrict access, so this is checked early."
+    ]
+  },
+  {
+    "id": "playbook.impl-integration-checklist",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Integrations: what to confirm before promising one",
+    "text": "An integration can be promised only after the other system has been checked. Confirm the vendor, the version and where it runs; how its data can be reached, whether through a documented API, webhooks, read access to its database, scheduled file exports, or not at all; whether the vendor or owner permits that access and on what terms, since some charge for it or restrict it; the direction of each data flow and which system is the source of truth for each field; volume and timing, real time or scheduled; and whether a test environment exists. Every link should retry on failure, log errors, alert a named person, and be reconciled regularly so both sides still agree. Typical links are point of sale, accounting software, fingerprint devices, GPS trackers, payment providers, WhatsApp providers and partner systems, each with its own checks.",
+    "related_cases": ["retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "Which systems should share data, and where is the same data typed twice today?",
+      "For each system, who is the vendor, and do you have API documentation or database access?",
+      "Does the data need to move instantly, or is a scheduled sync enough?"
+    ],
+    "risks": [
+      "A vendor may refuse, delay or charge for access, so nothing is promised before that is known.",
+      "A vendor update can change a database structure and break a link that reads it directly.",
+      "Two-way sync needs clear rules for conflicts.",
+      "A link without monitoring can stop silently."
+    ]
+  },
+  {
+    "id": "playbook.impl-integration-pos",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Point of sale integration",
+    "text": "The first decision is whether to keep the existing point of sale or replace it. Odoo's Point of Sale app is in Community and shares products, prices and stock with the ERP directly, which removes the integration altogether. Keeping the current point of sale makes sense when it works well, is tied to hardware or fiscal set-up, and staff know it; then it must be connected, usually through the vendor's API, read access to its local or cloud database, or exported files. Products and prices normally flow from the ERP to the point of sale, while sales, returns and payment methods flow back. A sound design writes a day into the ERP only when it matches the point of sale's own shift totals, and flags differences while they are small. Timing can be near real time or nightly, depending on how stock is managed.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "Which point of sale software does each branch use, and is it the same everywhere?",
+      "Where is its data stored, and can you get an API or read access to its database?",
+      "Where are prices changed today: in the point of sale, the ERP, or both?"
+    ],
+    "risks": [
+      "Vendor terms may forbid direct database access, so the allowed route is confirmed first.",
+      "Branches that go offline need a catch-up process that does not count sales twice.",
+      "Different product codes in the point of sale and the ERP must be mapped before go-live.",
+      "Whether the e-receipt system applies depends on the company's registration and is checked separately."
+    ]
+  },
+  {
+    "id": "playbook.impl-integration-fingerprint",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Fingerprint and attendance device integration",
+    "text": "Attendance devices differ widely. Some offer a network protocol or SDK, some a vendor cloud with an API, and some only a USB or file export. Confirm the brand, model and firmware of every device, whether each branch has a stable network, and how punches are collected today. A common pattern is a small agent at each branch that reads the local devices and sends punches to the ERP over an outbound connection, so the devices never need to be exposed to the internet. Employee IDs on the devices must match HR records, device clocks must stay synchronised, and missing or duplicate punches need a daily correction process. Payroll depends on the attendance rules being written down: grace periods, lateness penalties, overtime, shifts that cross midnight, and approved leave. A parallel payroll run against the current method before switching catches the gaps.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "Which device brand and model do you use, and are the devices connected to the network?",
+      "How are punches collected and checked today?",
+      "Which attendance rules affect pay: lateness, overtime, night shifts, or others?"
+    ],
+    "risks": [
+      "Old or unsupported device models may need replacing or a manual export step.",
+      "Network outages at a branch delay punches, so the design must catch up without duplicates.",
+      "Labour rules are confirmed with HR and accounting, never assumed."
+    ]
+  },
+  {
+    "id": "playbook.impl-integration-whatsapp",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "WhatsApp Business API and providers",
+    "text": "Automated WhatsApp messaging should use the official WhatsApp Business Platform, either directly through Meta's Cloud API or through a business solution provider that adds tools and support. Before promising anything, confirm the phone number to use and whether it can move to the API, Meta business verification and display name approval, and that the business itself owns the account. Within the customer service window, which lasts twenty-four hours from the customer's last message, the business can reply with any message; outside it, messages the business starts, such as reminders or alerts, need pre-approved templates and the customer's opt-in. Meta's message charges follow pricing rules that change, and providers add their own fees, so both are estimated on real volume. Automating the regular WhatsApp app or WhatsApp Web with unofficial tools breaks WhatsApp's terms and risks the number being banned.",
+    "related_cases": ["mgmt-agent", "order-agents"],
+    "discovery_questions": [
+      "Do you already have a WhatsApp Business number, and is it on the app or the API?",
+      "Will the business start conversations, such as reminders and alerts, or mostly reply to customers?",
+      "Roughly how many conversations do you handle on a busy day?"
+    ],
+    "risks": [
+      "Verification and template approval are controlled by Meta and can take time outside anyone's control.",
+      "Moving an existing number to the API can change how staff use it on their phones, so the switch is planned.",
+      "Policy violations or a low quality rating can restrict an account.",
+      "Message fees change and are paid to Meta and the provider."
+    ]
+  },
+  {
+    "id": "playbook.impl-integration-accounting-einvoicing",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Accounting software and e-invoicing",
+    "text": "Many companies keep a separate accounting package next to their operations. There are two clean options: move accounting into the ERP so every document posts automatically, or keep the accounting package and send it summarised entries from the ERP on an agreed schedule. The second option depends on the package's import or API capabilities and on a careful mapping of accounts, taxes and cost centres, and it must make posting the same transaction in both systems impossible. E-invoicing and e-receipts with the Egyptian Tax Authority depend on each company's registration. Set-up is done per company, with the company's own registration details, credentials and signing arrangements, and current requirements are confirmed with the company's accountant against official sources during analysis. Any tax authority integration is scoped work for each company, not a ready-made connector.",
+    "related_cases": ["web-apps"],
+    "discovery_questions": [
+      "Will accounting move into the new system, or must your current accounting software stay?",
+      "Is the company registered on the e-invoice or e-receipt system, and how are documents submitted today?",
+      "Who is the accountant or tax adviser the rules would be confirmed with?"
+    ],
+    "risks": [
+      "Tax rules and technical requirements change, so they are rechecked during analysis.",
+      "Signing credentials belong to the company and must be kept secure by it.",
+      "Running two accounting systems without clear rules leads to double entries."
+    ]
+  },
+  {
+    "id": "playbook.impl-testing-uat",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Testing and user acceptance",
+    "text": "Testing has layers. Custom code carries automated tests that run on every change, so later work does not break what already works. Access rules are tested on purpose: a user in one branch cannot read another branch's restricted data, and unauthorised users cannot run protected operations. Integrations are tested with realistic volumes and failure cases. Then key users run user acceptance testing on a copy of their own data, using real scenarios such as a sale, a return, a transfer, a purchase and a payroll month, and sign off against agreed criteria. Issues are triaged: blockers are fixed before go-live, while new wishes become change requests. A go-live rehearsal, including a trial data migration, catches problems while they are still cheap. Testing on invented data hides exactly the cases that fail in real life.",
+    "related_cases": ["retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "Who in each department knows the work well enough to test it with real cases?",
+      "Which scenarios must work perfectly on the first day?",
+      "What would make you decide not to go live yet?"
+    ],
+    "risks": [
+      "Key users who are too busy to test become the main cause of delay.",
+      "New requests presented as defects stretch the scope, so they are logged as change requests.",
+      "Access rules left untested are the most common hidden gap."
+    ]
+  },
+  {
+    "id": "playbook.impl-training-go-live",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Training and go-live",
+    "text": "People learn faster when training uses their own products, customers and documents, so train department by department, close to go-live, and pair it with short written guides. Key users trained more deeply become the first line of help for colleagues. Before go-live, check readiness: data migrated and verified, users and access rights set, devices and integrations connected, opening balances agreed, and support arranged. Choose the switch date away from seasonal peaks and closing pressure, freeze entries in the old tools, and run the final migration. For a short, defined period, compare key figures between the old files and the new system; when they match, retire the spreadsheets for good. Stay close through the first month-end close and the first payroll run, because that is where hidden gaps appear.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Which department or branch could go first?",
+      "Is there a quieter period for the switch, away from peak season and closing?",
+      "Who inside the company will own the system and answer colleagues' questions?"
+    ],
+    "risks": [
+      "Training given too early is forgotten by go-live.",
+      "Old spreadsheets kept indefinitely split the truth into two places.",
+      "Going live during a peak season multiplies the pressure on every gap."
+    ]
+  },
+  {
+    "id": "playbook.impl-support-after-go-live",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Support after go-live",
+    "text": "After launch, the work shifts from building to keeping the system healthy and useful. Typical needs are answers to user questions, fixes for defects, small changes as people use the system, monitoring of integrations, backups, security updates, performance as data grows, and planning upgrades, since Odoo releases a new major version roughly every year and custom modules must be moved forward with it. Support and maintenance are a separate, optional agreement, priced on their own. Make it clear in writing: who inside the company collects questions and approves changes, how requests are logged and prioritised, what counts as a defect and what is a change request, and who watches backups and integration alerts. A named internal owner who keeps the data clean matters as much as the external support team.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Who inside the company will collect questions and approve changes after launch?",
+      "Do you have someone to manage the server, backups and updates, or should that be part of support?",
+      "Which integrations would stop the business if they failed?"
+    ],
+    "risks": [
+      "Small undocumented changes pile up and make upgrades harder.",
+      "Postponed upgrades become larger and costlier later.",
+      "Without monitoring, a failed backup or sync is discovered only when it is needed."
+    ]
+  },
+  {
+    "id": "playbook.impl-common-risks",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Common implementation risks",
+    "text": "Most system projects that struggle do so for a handful of reasons, and naming them early is part of good advice. Data quality: duplicated products, wrong balances and missing codes delay go-live more than any screen. Unclear requirements: rules that live in someone's head surface late and change the scope. User adoption: a system that adds work without giving anything back gets bypassed. Hardware and connectivity: fingerprint devices, scanners, printers and branch networks fail at the worst moment if they are not checked. Licences and editions: an Enterprise-only feature or a paid add-on discovered late changes the plan. Third parties: vendor access to data, WhatsApp verification and payment providers are outside the project's control. Key people: when one person decides or knows everything, the project waits for them. Each risk has a simple mitigation if it is raised at the start.",
+    "related_cases": [],
+    "discovery_questions": [
+      "What went wrong in previous system projects here, if anything?",
+      "Who can make process decisions quickly when a question comes up?",
+      "Are the devices and network at each branch in good shape today?"
+    ],
+    "risks": [
+      "Data cleaning is often the slowest part and needs the client's own people.",
+      "Scope growth without change requests erodes both the timeline and the budget.",
+      "Third-party approvals and access can delay work regardless of the team's effort."
+    ]
+  },
+  {
+    "id": "playbook.ai-agent-erp-actions-approval",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "What an AI agent connected to an ERP can safely do",
+    "text": "An agent connected to an ERP takes a request in chat or WhatsApp, works out what is asked, finds the matching records, checks what the user may see or do, and then answers or prepares an action. Reading figures within the user's permissions is low risk. Writing is different: quotations, orders, transfers and purchase requests change business records, so the agent shows a complete summary and saves only after an explicit confirmation. Sensitive actions, such as payments, price changes or deletions, are best left out or routed to a named approver. The agent acts as the requesting user through the ERP's own access rights and record rules, never through an all-powerful account or direct database queries; every action, including failures, is logged, and anything outside its scope goes to a person. Good first uses: stock and sales figures, quotations confirmed before saving, order status, and a morning summary.",
+    "related_cases": ["odoobot", "mgmt-agent"],
+    "discovery_questions": [
+      "Which questions or tasks take your team's time most often?",
+      "Which actions would you allow it to prepare, and who must approve them?",
+      "Who should it hand over to when it cannot help?"
+    ],
+    "risks": [
+      "Language models can misunderstand; confirmation before every write is what keeps records correct.",
+      "Customers may try to push the agent beyond its role, so its rights must never exceed those of the user it acts for.",
+      "AI model usage fees grow with volume and are estimated before launch."
+    ]
+  },
+  {
+    "id": "playbook.ai-data-access-control",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "AI agents and data access control",
+    "text": "An agent is only as safe as the rules it runs under. First, know who is asking: staff can be tied to their ERP login, while customers are usually identified by phone number and should only ever see their own orders and balances, with extra verification before sensitive details. Second, the agent inherits that person's permissions, including branch and company restrictions, so a user in one branch gets answers only about what that branch may see; this should be tested, with read and write permissions checked separately. For answers from documents, access filtering happens inside the search itself, not after the answer is written. Integration accounts get only the rights they need. Finally, check the AI provider's terms on data retention and training use, and keep data the model does not need, such as salaries or medical details, out of it.",
+    "related_cases": ["rag-engine", "odoobot"],
+    "discovery_questions": [
+      "Who will talk to the agent: customers, staff, managers, or all three?",
+      "How will the agent know who is asking: their phone number, their ERP login, or something else?",
+      "Is any data off-limits for an AI service, such as salaries or patient records?"
+    ],
+    "risks": [
+      "Shared or reassigned phone numbers can expose a customer's data without extra verification.",
+      "Documents stored with the wrong permissions will be answered with the wrong permissions.",
+      "Conversation logs contain personal data and need a retention rule."
+    ]
+  },
+  {
+    "id": "playbook.ai-evaluation",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Evaluating an AI agent before and after launch",
+    "text": "An agent should be measured on real questions from the business before it talks to a single customer. Build a test set from actual messages, anonymised, including Egyptian dialect, spelling variations and mixed Arabic and English, each with the expected answer, the expected record match, or the expected refusal or handover. Measure correct answers, correct customer and product matching, correct refusals, and permission tests. For answers from documents, measure retrieval and answer faithfulness separately, so a failure can be traced to the search or to the answer. Run the set on every change and block changes that make results worse. Launch with internal staff or on one channel first, review conversations regularly, and add every new failure to the test set. Good scores on prepared examples can hide the way real users actually write.",
+    "related_cases": ["rag-engine", "rasa-bot"],
+    "discovery_questions": [
+      "Can you share real, anonymised questions that customers or staff ask today?",
+      "What would a wrong answer cost in your business?",
+      "Who on your team can review conversations after launch?"
+    ],
+    "risks": [
+      "Testing on invented questions overstates quality.",
+      "Prices, products and policies change, so answers drift unless the test set is kept current.",
+      "Without a named reviewer, failures repeat unnoticed."
+    ]
+  },
+  {
+    "id": "playbook.ai-whatsapp-agents-vs-chatbots",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "WhatsApp AI agents vs menu chatbots",
+    "text": "Both answer customers on WhatsApp; the difference is what happens after the first question. A menu or intent-based chatbot matches a message to a fixed list and replies with a prepared answer or menu. It is predictable and cheap to run, and it suits a short list of common questions such as opening hours or prices. An AI agent connected to the business system understands free text, including Egyptian dialect and mixed Arabic and English, reads live data such as stock, order status or a balance, prepares orders or bookings that are saved after confirmation, and hands over to a person outside its scope. Rule of thumb: a few fixed questions with no system behind them need only a simple chatbot; orders, bookings, stock or account questions need an agent; many sensitive actions need strict confirmation, logging and handover, launched on one channel first. Budget for AI usage and WhatsApp message fees.",
+    "related_cases": ["rasa-bot", "order-agents", "mgmt-agent"],
+    "discovery_questions": [
+      "What do customers ask or do most often on WhatsApp today?",
+      "Do the answers depend on live data such as stock, prices or order status?",
+      "What should happen when a customer asks something outside that list?"
+    ],
+    "risks": [
+      "Menu bots frustrate customers who write freely, while agents need confirmation and handover to stay safe.",
+      "AI usage and message fees grow with volume and are estimated on real numbers.",
+      "WhatsApp's business policies apply to both, including opt-in for messages the business starts."
+    ]
+  },
+  {
+    "id": "playbook.ai-voice-agents",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Voice agents for phone calls",
+    "text": "A voice agent answers the phone, understands the caller, checks or records something in the business system, and replies by speech. It fits calls that are frequent and structured: taking orders at peak hours, order status, bookings, and simple questions outside working hours. The chain usually has more parts than a chat agent, including the phone line or telephony provider, speech recognition, the language model, the business system and speech synthesis, and each part adds delay and possible errors. Egyptian dialect, background noise, names, addresses and numbers are the hard cases, so the agent reads back the key details, such as items, quantities and address, and saves only after the caller confirms. Every call needs a clear path to a person. Callers should be told when a call is answered automatically or recorded, and running costs include telephony, speech and model usage. This is general knowledge about voice agents, not a description of MK Automation's delivered voice agent, whose confirmed scope is voice communication with customers: never present these uses as something it did.",
+    "related_cases": ["order-agents"],
+    "discovery_questions": [
+      "What are most of your calls about, and when are the busiest times?",
+      "Which phone system do you use now, and can calls be forwarded to another line?",
+      "Which details must be confirmed back to the caller before anything is saved?"
+    ],
+    "risks": [
+      "Recognition errors are higher with noise and dialect, so read-back confirmation is essential.",
+      "Connecting existing phone lines depends on the telephony provider's options.",
+      "Some callers will always want a person, so the transfer must be simple and reliable."
+    ]
+  },
+  {
+    "id": "playbook.ai-rag-company-documents",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Answers from company documents (RAG)",
+    "text": "Retrieval-augmented generation lets an assistant answer from a company's own policies, manuals, contracts and product sheets, citing the passage it used. The pipeline reads documents, including scanned Arabic files that need text recognition, splits them into passages, searches them by meaning and by keywords, reranks the best matches, and writes an answer only from what it found. When the answer is not in the documents, it should say so instead of guessing. Access control belongs inside the search, so people only retrieve passages from documents they may see. It can be combined with read-only queries on a database, so one question can use both a policy and a sales figure. Quality is measured on real questions, with retrieval and answer faithfulness scored separately. The usual failures come from the documents themselves: outdated versions, contradictions and missing permissions.",
+    "related_cases": ["rag-engine"],
+    "discovery_questions": [
+      "Which documents would people ask about most, and where are they stored today?",
+      "Are some documents restricted to certain roles, branches or departments?",
+      "How often do these documents change, and who keeps them current?"
+    ],
+    "risks": [
+      "Outdated or conflicting documents produce confident wrong answers, so each document set needs an owner.",
+      "Poor scans reduce text recognition quality, especially for Arabic.",
+      "Permissions on the source documents must be right before they are indexed."
+    ]
+  },
+  {
+    "id": "playbook.commercial-cost-drivers",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "What drives the cost of a project",
+    "text": "Cost follows scope and assumptions, which is why quotes for the same idea differ so much. The main drivers are: scope, meaning which modules, processes, screens and reports are included; how far the process differs from the standard, since configuring a standard ERP costs far less than building every screen; integrations, as each system or device adds design, testing and monitoring; data migration, meaning how much data, from how many sources and how clean; branches, companies, users and roles, each needing set-up, access rules and tests; training, by the number of teams and locations; and quality expectations such as automated tests, documentation and a staging environment. Often forgotten: data cleaning, hosting, backups and monitoring, support after launch, and third-party fees. Surprises usually come from data and integrations, rarely from screens. Exact figures come only from a written scope.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Which modules or processes must the first phase cover?",
+      "How many systems and devices must connect to the new system?",
+      "How much data has to move, and how clean is it?"
+    ],
+    "risks": [
+      "Comparing quotes built on different assumptions is misleading, so the scopes are compared first.",
+      "Hosting, AI model usage, WhatsApp message fees and any third-party licences are paid to their providers and continue after launch.",
+      "An integration or data source discovered late changes the estimate."
+    ]
+  },
+  {
+    "id": "playbook.commercial-what-a-quote-needs",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "What a reliable quote needs",
+    "text": "A quote is only as good as the information behind it. A fair estimate needs the process as it runs today, described in the company's own words; who will use the system, with which roles and in which branches; the systems and devices to connect; the data that must move and how clean it is; and examples of the documents and reports in use, such as an invoice, a payroll sheet or a management report. Priorities for the first phase and constraints such as hosting preferences or an Odoo edition already licensed also matter. The result should be a written scope split into milestones, each ending with something the client can test, plus the timeline and price. A fixed price per milestone suits a clear scope; an uncertain scope is better served by a short paid discovery phase first. Changes are quoted as change requests before they are built.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Can you describe the process in your own words, from the first request to the final report?",
+      "Who will use the system, with which roles and in which branches?",
+      "Could you share examples of the documents or reports you use today?"
+    ],
+    "risks": [
+      "A vague scope produces a wide estimate or an expensive surprise later.",
+      "Integrations and data sources not mentioned at the start are the usual cause of change requests.",
+      "Unwritten business rules discovered during the build change the scope."
+    ]
+  },
+  {
+    "id": "playbook.commercial-phased-delivery",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "How phased delivery works",
+    "text": "Large systems are delivered in phases and milestones rather than in one launch. Each milestone delivers working software the client can test, so problems are found early and direction can change before it becomes expensive. The first phase usually targets the problem that hurts most, such as sales and stock or HR and payroll, often with one department or branch as a pilot; other departments, branches, integrations and AI features follow. Each milestone has its own written scope, timeline and price, and work starts only after approval. A rehearsal before each go-live, and a short parallel run that compares the old and new systems, keep risk low. Dependencies decide the order: payroll needs attendance, reports need reconciled data, and an AI agent needs clean records to answer from. A smaller first phase that goes live is worth more than a large one that never does.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Which problem, if solved first, would make the biggest difference?",
+      "Which department or branch could act as the pilot?",
+      "Are there business dates to plan around, such as the start of the fiscal year or a peak season?"
+    ],
+    "risks": [
+      "A first phase that tries to cover everything loses the benefit of phasing.",
+      "Old and new systems running side by side during phases may need temporary links.",
+      "Later phases depend on the data discipline built in the first."
+    ]
+  },
+  {
+    "id": "playbook.commercial-no-timeline-before-scope",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Why there is no fixed timeline before the scope",
+    "text": "A timeline given before the scope is a guess, and a guess easily becomes a broken promise. Duration depends on the number of processes and screens, how much is custom, the integrations and how cooperative each vendor is, the volume and cleanliness of the data, the number of branches and roles, and how quickly the client's team can join workshops, make decisions and test. A small internal tool and a company-wide platform are very different projects. Some steps are outside anyone's control, such as vendor access to data, WhatsApp verification or a payment provider's approval. The honest path is discovery first, then a written scope that states the timeline for each milestone before the client commits. In conversation, explain what affects timing and help the visitor prepare, without quoting a duration.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Is there a business date driving this, and what happens if it moves?",
+      "Who on your side can join workshops and testing, and how much of their time is available?",
+      "How ready is the data that would have to move?"
+    ],
+    "risks": [
+      "Client-side delays in data, decisions and testing are the most common reason timelines slip.",
+      "Third-party approvals and vendor access are outside the project team's control.",
+      "Scope added during the build moves dates unless it is handled as change requests."
+    ]
+  },
+  {
+    "id": "playbook.odoo-community-vs-enterprise",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Odoo Community vs Enterprise",
+    "text": "Odoo comes in two editions. Community is open source under the LGPL v3 licence and has no per-user subscription; Enterprise is a paid subscription per user with more apps, and Odoo also offers a free plan limited to one app. Enterprise-only apps include full Accounting (Invoicing is in both editions), Payroll, Studio, the mobile apps, Helpdesk, Planning, Sign, Documents, Knowledge, Quality, PLM, Barcode, Subscriptions, Rental, Appointments and Approvals. Sales, purchasing, inventory, manufacturing, point of sale, CRM, invoicing, employees, attendance and time off are in Community. Neither edition makes a project free: hosting, implementation, customisation and support cost money either way. To decide, list the apps needed, mark the Enterprise-only ones, and compare the Enterprise subscription for the expected users against the custom work needed to cover the same gaps on Community, over the same multi-year period. Editions change, so confirm on Odoo's site.",
+    "related_cases": [],
+    "discovery_questions": [
+      "Which apps do you need now, and which later?",
+      "How many people will log in, and is that number growing?",
+      "Do you need full accounting reports, payroll, Studio or the mobile apps out of the box?"
+    ],
+    "risks": [
+      "An Enterprise-only feature discovered after the decision changes the plan, so the list is checked early.",
+      "Community modules from third parties vary in quality and are reviewed before use.",
+      "Enterprise modules may be used only with a valid subscription.",
+      "E-invoicing set-up depends on the company's registration, whatever the edition."
+    ]
+  },
+  {
+    "id": "playbook.odoo-multi-branch-company-warehouse",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Odoo branches: warehouses, companies or both",
+    "text": "Odoo can run many branches in one database, and the model chosen affects stock, accounting, access and reports. A branch can be a warehouse inside one company, which keeps accounting together and makes transfers simple, or its own company in a multi-company set-up, which separates accounting and access more strictly. Many businesses mix the two; the choice depends on how the business reports, how it pays tax and how independent each branch is. Next, decide whether branches order from a central warehouse or buy directly, use reordering rules so low stock creates a purchase suggestion in time, and agree who approves transfers. Branch staff see their own branch and managers see more, enforced with access rights and record rules and tested. Point of sale and attendance data need a defined route into the ERP and a nightly reconciliation that catches differences while they are small.",
+    "related_cases": ["retail-erp"],
+    "discovery_questions": [
+      "Does each branch have its own tax registration and accounts, or does one company report for all?",
+      "Do branches order from a central warehouse, or buy directly from suppliers?",
+      "What should a branch manager see, and what must stay hidden from them?"
+    ],
+    "risks": [
+      "Choosing the branch model before deciding how to report leads to costly changes later.",
+      "Giving everyone access to everything to save set-up time is hard to undo.",
+      "Migrating stock without a physical count carries old errors into the new system.",
+      "Point of sale data left outside the ERP keeps branch figures unreliable."
+    ]
+  },
+  {
+    "id": "playbook.odoo-standard-modules",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "Standard Odoo modules and how to start",
+    "text": "Odoo is a set of apps that share one database, so a sale reduces stock, creates an invoice and appears in reports without retyping. Community includes sales, CRM, purchasing, inventory, manufacturing, point of sale, invoicing, employees, attendance and time off; Enterprise adds apps such as full accounting, payroll, quality, barcode, helpdesk, planning, appointments and Studio. A good start installs only the apps that solve the first problems, then configures them before anything is customised: price lists, units of measure, taxes, routes, reordering rules, approval steps, users and access rights. Some settings, such as the costing method, taxes and the branch structure, are hard to change later and deserve a deliberate decision. Companies already on Odoo often get more from reviewing their current set-up, fixing slow screens and reports, and adding automation than from installing more apps.",
+    "related_cases": ["smb-erp"],
+    "discovery_questions": [
+      "Which departments must work in the system in the first phase?",
+      "Which reports do you need from the first day?",
+      "Do you already use Odoo or any of its apps today, and which version?"
+    ],
+    "risks": [
+      "Installing many apps at once overwhelms users and spreads training thin.",
+      "Settings like the costing method and taxes are hard to change once transactions exist.",
+      "An app assumed to be in Community may be Enterprise-only, so the editions list is checked."
+    ]
+  },
+  {
+    "id": "playbook.odoo-when-to-customise",
+    "case": null,
+    "status": "GENERAL_KNOWLEDGE",
+    "title": "When Odoo customisation is worth it",
+    "text": "Customisation pays when the standard genuinely cannot express the business: approvals, pricing or branch rules the standard screens cannot follow; devices or systems Odoo does not support out of the box, such as fingerprint readers or an existing point of sale database; a workflow where the company competes and a generic screen would slow the team down; or reports that must combine data in ways the standard reports cannot. It does not pay for habits from old tools, cosmetic preferences, features that configuration already covers, or an Enterprise app that is cheaper to license than to rebuild. Custom modules should go through Odoo's own data layer and access rules, carry automated tests and be documented, because each major Odoo version requires them to be moved forward. The usual right answer is standard Odoo plus a few targeted custom modules, not a system rebuilt from zero.",
+    "related_cases": ["retail-erp", "mfg-erp"],
+    "discovery_questions": [
+      "What can you not do in the system today, and how do you work around it?",
+      "Is this rule genuinely different in your sector, or a habit from older tools?",
+      "What would it cost the business if this step stayed manual?"
+    ],
+    "risks": [
+      "Each customisation adds work to every future upgrade.",
+      "Ownership and licensing of the custom code are agreed in writing before work starts.",
+      "Third-party modules used as shortcuts may be poorly maintained."
+    ]
+  }
+]

@@ -4558,6 +4558,11 @@
               void Je(Ee[n].opened, [[Ee[n].menu, "n:start"]])
             );
           }
+          if ("retry" === e) {
+            // asks the same question again, once the AI may be back
+            const api = document.getElementById("mario").dataset.api;
+            return void (api && mLastQ && (Xe(mLastQ, !0), mAsk(api, mLastQ)));
+          }
           if (e.startsWith("goto:")) rt(e.slice(5));
           else if (e.startsWith("go:")) location.href = e.slice(3);
           else if (e.startsWith("contact:")) toContact();
@@ -4599,23 +4604,24 @@
           [Ee[n].menu, "n:start"],
         ]));
   }
-  // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs); when it cannot answer,
-  // the built-in replies take over, so the visitor never sees an error
+  // Mario's AI replies come from the Worker in worker/ (MARIO_API in src/layout.mjs). When it cannot answer, Mario
+  // says so plainly and offers the team (the form keeps the question, WhatsApp, the menu): a scripted reply is never
+  // passed off as an answer to the question
   const mHist = [];
   // a random id per page visit groups one conversation on the admin page; it says nothing about the visitor
   const mConv = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
-  let mBusy = !1;
+  let mBusy = !1, mLastQ = "";
   async function mAsk(api, q, voice) {
-    if (mBusy) return void mLocal(q);
+    if (mBusy) return void Je(mAct[n].wait, []);
     (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
-    for (; mHist.length > 12; ) mHist.shift();
+    for (; mHist.length > 20; ) mHist.shift();
     const dots = document.createElement("div");
     (dots.className = "mm typing"),
       (dots.innerHTML = "<i></i><i></i><i></i>"),
       Ne.appendChild(dots),
       Ue(),
       We.classList.add("talk");
-    let a = "";
+    let a = "", status = 0;
     try {
       const c = new AbortController(),
         k = setTimeout(() => c.abort(), 2e4),
@@ -4625,13 +4631,19 @@
           body: JSON.stringify({ v: 2, messages: mHist, lang: n, conv: mConv, page: location.pathname, voice: !!voice }),
           signal: c.signal,
         });
-      clearTimeout(k);
+      clearTimeout(k), (status = r.status);
       const j = await r.json().catch(() => ({}));
       r.ok && "string" == typeof j.reply && (a = j.reply.trim());
+      // the Worker removed sensitive values (an ID, a card, a password...) from the question: the page keeps the
+      // cleaned copy, so they are not sent again with the next message or in a request to the team
+      r.ok && "string" == typeof j.q && mHist.length && (mHist[mHist.length - 1].content = j.q.slice(0, 800));
     } catch (e) {}
     const shown = mShow(a);
-    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text))
-      return mHist.pop(), void mLocal(q);
+    if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
+      // the question goes with the visitor to the form, so nothing they wrote is lost
+      mHist.pop(), (mLastQ = q), (marioNote = !marioNote ? q : marioNote.includes(q) ? marioNote : marioNote + "\n" + q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
+      return void Je(429 === status ? mAct[n].busy : mAct[n].down, [[mAct[n].retry, "retry"], [s[n].talk, "contact:-1"], ["WhatsApp", "wa"]]);
+    }
     mHist.push({ role: "assistant", content: shown.text.slice(0, 800) }),
       mkTrack("mario-ai-reply"),
       // the conversation is the way forward: only an in-page demo becomes a button, nothing that leaves the chat for a form or page
@@ -4644,28 +4656,38 @@
     en: {
       go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
       check: "Here is your request. Shall I send it to the team?",
-      name: "Name", company: "Company", phone: "Phone", need: "Needs",
+      name: "Name", company: "Company", phone: "Phone", email: "Email", need: "Needs",
       send: "Yes, send it", edit: "Edit something",
-      sent: (l) => `Done, your request is with the team. One of our consultants will call you on ${l.phone}.`,
+      sent: (l) => `Done, your request is with the team. One of our consultants will contact you on ${l.phone || l.email}.`,
       failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
       editMsg: "Sure, tell me what to change.",
+      down: "Sorry, my AI answers are unavailable right now because of a temporary technical problem, so I can't study your question properly. Your question is kept: you can send it to the team with the form, message us on WhatsApp, or try again in a little while.",
+      busy: "That's a lot of messages in a short time. Please wait a minute and try again, or send your request to the team directly.",
+      wait: "One moment, I'm still answering your last message.",
+      retry: "Try again",
       subject: "New request from Mario on the website",
     },
     ar: {
       go: "جرّب السيستم هنا 👇 ولما تخلص دوس عليّا نكمّل كلامنا.",
       check: "ده طلبك، أبعته للفريق؟",
-      name: "الاسم", company: "الشركة", phone: "الموبايل", need: "محتاج",
+      name: "الاسم", company: "الشركة", phone: "الموبايل", email: "الإيميل", need: "محتاج",
       send: "أيوه ابعته", edit: "عايز أعدّل",
-      sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيكلمك على ${l.phone}.`,
+      sent: (l) => `تمام، طلبك وصل للفريق. حد من استشاريينا هيتواصل معاك على ${l.phone || l.email}.`,
       failed: "مقدرتش أبعته دلوقتي. دوس واتساب والفريق هيوصله كلامك على طول.",
       editMsg: "تحت أمرك، قولّي أعدّل إيه.",
+      down: "معلش، الردود الذكية مش متاحة دلوقتي بسبب مشكلة تقنية مؤقتة، فمش هقدر أدرس سؤالك صح. سؤالك محفوظ: تقدر تبعته للفريق من الفورم، أو تكلمنا واتساب، أو تجرّب تاني بعد شوية.",
+      busy: "رسايل كتير ورا بعض في وقت قصير. استنى دقيقة وجرّب تاني، أو ابعت طلبك للفريق مباشرة.",
+      wait: "لحظة، لسه بردّ على رسالتك اللي فاتت.",
+      retry: "جرّب تاني",
       subject: "طلب جديد من ماريو على الموقع",
     },
   };
   // the demo opens in the page, the chat steps aside, and Mario points at it from his bubble
   let mGuideUntil = 0; // while Mario points at a demo he stays on screen, even though the page scrolls down to it
+  // only the demo's own tabs: a name such as "constructor" would otherwise pass the lookup
+  const mTab = (k) => Object.prototype.hasOwnProperty.call(s[n].demo.tabs, k) && s[n].demo.tabs[k];
   function mGo(k) {
-    if (!s[n].demo.tabs[k]) return;
+    if (!mTab(k)) return;
     (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
     st(), rt("#dpanel"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
@@ -4684,7 +4706,7 @@
     const T = mAct[n], box = document.createElement("div"), list = document.createElement("dl");
     box.className = "mm mlead";
     box.append(Object.assign(document.createElement("p"), { textContent: T.check }));
-    for (const [k, v] of [[T.name, l.name], [T.company, l.company], [T.phone, l.phone], [T.need, l.summary]])
+    for (const [k, v] of [[T.name, l.name], [T.company, l.company], [T.phone, l.phone], [T.email, l.email], [T.need, l.summary]])
       v && list.append(Object.assign(document.createElement("dt"), { textContent: k }), Object.assign(document.createElement("dd"), { textContent: v }));
     const row = document.createElement("div"), yes = document.createElement("button"), edit = document.createElement("button");
     row.className = "mrow";
@@ -4693,37 +4715,36 @@
     edit.onclick = () => { box.remove(), Je(T.editMsg, []), Be.focus(); };
     yes.onclick = async () => {
       (yes.disabled = edit.disabled = !0), row.remove();
+      // sending can take a few seconds: Mario shows he is on it, the way he does while he thinks
+      const dots = document.createElement("div");
+      (dots.className = "mm typing"), (dots.innerHTML = "<i></i><i></i><i></i>"), Ne.appendChild(dots), Ue();
       const ok = await mSendLead(l);
-      ok && mkTrack("mario-lead");
+      dots.remove(), mkTrack(ok ? "mario-lead" : "mario-lead-failed");
       Je(ok ? T.sent(l) : T.failed, ok ? [[Ee[n].menu, "n:start"]] : [["WhatsApp", "wa"], [Ee[n].menu, "n:start"]]);
     };
   }
   async function mSendLead(l) {
     const root = document.getElementById("mario"), T = mAct[n];
     const said = mHist.filter((m) => "user" === m.role).map((m) => "- " + m.content).join("\n");
-    const message = (l.summary + "\n\n" + said).slice(0, 2900);
+    // the handoff summary Mario prepared for the team, then the visitor's own words
+    const message = (l.summary + (l.brief ? "\n\n" + l.brief : "") + "\n\n" + said).slice(0, 2900);
     const wait = () => (window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(2e4) : void 0);
-    let ok = !1;
-    try {
-      const r = await fetch("https://api.web3forms.com/submit", {
+    // both at once: the email to the team and the owner's admin list; either one arriving counts as sent
+    const [form, own] = await Promise.allSettled([
+      fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, solution: l.need, message }),
+        body: JSON.stringify({ access_key: root.dataset.form, subject: T.subject, from_name: "MK Automation website", name: l.name, company: l.company, phone: l.phone, email: l.email, solution: l.need, message }),
         signal: wait(),
-      });
-      const j = await r.json().catch(() => ({}));
-      ok = r.ok && (!0 === j.success || "true" === j.success);
-    } catch (e) {}
-    try {
-      const r = await fetch(new URL("lead", root.dataset.api), {
+      }).then(async (r) => { const j = await r.json().catch(() => ({})); return r.ok && (!0 === j.success || "true" === j.success); }),
+      fetch(new URL("lead", root.dataset.api), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
+        body: JSON.stringify({ source: "mario", name: l.name, company: l.company, phone: l.phone, email: l.email, need: l.need, message, details: "Mario chat " + mConv, page: location.pathname, lang: n }),
         signal: wait(),
-      });
-      ok = ok || r.ok;
-    } catch (e) {}
-    return ok;
+      }).then((r) => r.ok),
+    ]);
+    return ("fulfilled" === form.status && form.value) || ("fulfilled" === own.status && own.value);
   }
   // The AI may end its reply with "SHOW: <path>" for a matching demo, case study or solution. Only known paths
   // become buttons, with our own labels, so nothing the AI writes is ever put in the page as HTML or a link.
@@ -4738,7 +4759,8 @@
     // the model sometimes writes these at the end of a sentence, or gives GO a page path: every one leaves the text,
     // and only known targets are acted on
     const text = reply
-      .replace(/(^|[ \t])LEAD:[ \t]*(\{[^{}]*\})?/gim, (_, s, j) => (j && (lead = lead || mLead(j)), s))
+      // the whole request line leaves the text, even one cut short or not readable, so no details show as raw text
+      .replace(/(^|[ \t])LEAD:[ \t]*(.*)$/gim, (_, s, j) => (j && (lead = lead || mLead(j.trim())), s))
       .replace(/(^|[ \t])GO:[ \t]*(\S*)/gim, (_, s, p) => ((p = /^\/#demo-([a-z]+)$/.exec(p)) && (go = go || p[1]), s))
       .replace(/(^|[ \t])SHOW:[ \t]*(.*)$/gim, (_, s, list) => (paths.push(...list.split(/[\s,]+/)), s))
       .trim();
@@ -4749,7 +4771,7 @@
       const kind = m && (m[1] ? "demo" : m[2]);
       if (!kind || used[kind] || chips.length >= 2) continue;
       if (kind === "demo") {
-        const name = s[n].demo.tabs[m[1]];
+        const name = mTab(m[1]);
         if (!name) continue;
         chips.push([s[n].tryDemo + ": " + name, "demo:" + m[1]]);
       } else chips.push([mShowLabels[n][kind], "go:" + ("ar" === n ? "/ar" : "") + "/" + kind + "/" + m[3] + "/"]);
@@ -4757,15 +4779,22 @@
     }
     return { text, chips: chips.slice(0, 3), go, lead };
   }
-  // a request the AI prepared: only a name and a phone number with enough digits make it a request
+  // a request the AI prepared: only a name and a phone number with enough digits, or a valid email, make it a request
   function mLead(json) {
     let o;
     try { o = JSON.parse(json); } catch (e) { return null; }
     const str = (v, max) => ("string" == typeof v ? v.trim().slice(0, max) : "");
-    const phone = str(o.phone, 30).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    const l = { name: str(o.name, 120), company: str(o.company, 160), phone, need: mNeeds.includes(o.need) ? o.need : "not-sure", summary: str(o.summary, 300) };
-    if (l.name.length < 2 || phone.replace(/\D/g, "").length < 8) return null;
+    let phone = str(o.phone, 30).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    let email = str(o.email, 160);
+    phone.replace(/\D/g, "").length < 8 && (phone = "");
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || (email = "");
+    const l = { name: str(o.name, 120), company: str(o.company, 160), phone, email, need: mNeeds.includes(o.need) ? o.need : "not-sure", summary: str(o.summary, 300) };
+    if (l.name.length < 2 || !(phone || email)) return null;
     l.company.length < 2 && (l.company = "ar" === n ? "مش مذكورة" : "Not given");
+    // what Mario learned in the chat, for the team: only what the visitor said, empty fields left out
+    l.brief = [["Stage", o.stage], ["Industry", o.industry], ["Challenge", o.challenge], ["Business impact", o.impact], ["Current systems", o.systems],
+      ["First direction", o.solution], ["Related case study", o.case], ["Integrations", o.integrations], ["Open questions", o.pending], ["Timeline", o.timeline], ["Role", o.role], ["Solution confidence", o.confidence]]
+      .map(([k, v]) => [k, str(v, 240)]).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
     return l;
   }
   // Mario hears: the visitor records a question, Whisper in the Worker writes it down, Mario answers in text
@@ -4908,13 +4937,22 @@
           !0,
         ));
   };
-  // Mario says hello two seconds after the first page of a visit opens in each language, on phones too
+  // Mario says hello two seconds after the first page of a visit opens in each language; on phones he waits until
+  // the reader has scrolled past the hero, so the greeting never covers it
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted-" + n);
     sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
-  greeted || setTimeout(pt, 2e3);
+  const heroEl = t("#hero");
+  if (greeted);
+  else if (innerWidth < 768 && heroEl) {
+    const heroIo = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
+      heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
+    });
+    heroIo.observe(heroEl);
+  } else setTimeout(pt, 2e3);
   // once a visit, when the reader stops after scrolling a screen or more, Mario offers help; on phones he steps back
   // on screen for it, since he hides while they scroll down
   let nudged = null;

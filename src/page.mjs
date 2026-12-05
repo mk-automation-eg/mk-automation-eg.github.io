@@ -38,7 +38,8 @@ export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const mario = marioTpl
     .replace('id="mario"', `id="mario"${MARIO_API ? ` data-api="${esc(MARIO_API)}" data-form="${esc(FORM_KEY)}"` : ''}`)
     .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
-    .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask));
+    .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask))
+    .replace('{{aiNote}}', esc(c.m.aiNote)).replace('{{aiNoteLink}}', esc(c.m.aiNoteLink)).replace('{{privacyHref}}', ar ? '/ar/privacy/' : '/privacy/');
   const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
@@ -52,6 +53,7 @@ ${header(s, '/')}
       <div>
         <p class="s-eyebrow"><i></i>${c.eyebrow}</p>
         <h1>${c.h1}</h1>
+        <p class="s-trustline s-who">${c.who}</p>
         <p class="s-lead">${c.lead}</p>
         <div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>
@@ -60,7 +62,7 @@ ${header(s, '/')}
         <p class="s-trustline">${c.trustLine}</p>
         <p class="s-alt">${c.orWa} <a id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a></p>
       </div>
-      <div class="scene" id="scene">
+      <div class="scene" id="scene" data-sample>
         <div class="rig" id="rig">
           <div class="erp" aria-hidden="true">
             <div class="erp-bar"><span class="wdots"><i></i><i></i><i></i></span><b>${c.mock.app}</b><span>${c.mock.crumb}</span></div>

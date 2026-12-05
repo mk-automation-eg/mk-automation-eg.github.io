@@ -8,11 +8,24 @@ compatibility_date = "2026-11-01"
 [ai]
 binding = "AI"
 
+# the daily clean-up (mario.js scheduled): conversations past CHAT_RETENTION_DAYS, expired brakes, old health counters.
+# Cron Triggers are on the Free plan (5 per account).
+[triggers]
+crons = ["17 3 * * *"]
+
 [vars]
+# production refuses to answer with AI until the D1 binding and a strong RATE_SALT secret (32+ characters) are in place
+# (limits.js configProblems); local runs and tests have no ENVIRONMENT and use a development salt
+ENVIRONMENT = "production"
 # only these pages may use the Worker (comma separated)
 ALLOWED_ORIGINS = "https://mk-automation-eg.github.io"
 # the GoatCounter site code; the visits report on /admin also needs the secret GOATCOUNTER_TOKEN (a read-only API key)
 GOATCOUNTER_SITE = "mkautomation"
+# Sales Intelligence Center (intel.js): off until migrations/0004-sales-intel.sql has run on mk-leads. On with
+# SALES_INTEL = "1"; off again by removing the line and deploying (the tables stay, nothing is lost). Sales staff who
+# sign in through Cloudflare Access are listed in the SALES_EMAILS var (comma separated): they see the requests and
+# this center only, never the conversations, deletions or health.
+# SALES_INTEL = "1"
 
 # The lead list (D1 database). Create it once with `npx wrangler d1 create mk-leads`, paste the database_id it
 # prints below, then create the table: `npx wrangler d1 execute mk-leads --remote --file=schema.sql`
@@ -27,3 +40,54 @@ database_id = "750a969b-3068-40e8-9384-37629a93d2a8"
 #   ACCESS_AUD    the Application Audience (AUD) tag of the Access application that protects /admin
 #   ADMIN_EMAILS  the email(s) allowed in, comma separated
 # Visits report: GOATCOUNTER_TOKEN, a GoatCounter API key that can only read statistics.
+
+# ---- Staging: a separate Worker (mk-mario-staging) and a separate database, so tests never touch production. A preview
+# version of mk-mario would use the production database, so it is not used for testing. Nothing here exists until the
+# owner approves these steps (all on the Free plan, no cost):
+#   npx wrangler d1 create mk-leads-staging            then paste its database_id below
+#   npx wrangler d1 execute mk-leads-staging --remote --env staging --file=schema.sql
+#   npx wrangler secret put RATE_SALT --env staging     (and EVAL_KEY, plus evaluation keys if approved)
+#   npx wrangler deploy --env staging                   -> https://mk-mario-staging.<account>.workers.dev
+# Remove it afterwards with: npx wrangler delete --env staging, npx wrangler d1 delete mk-leads-staging
+[env.staging]
+name = "mk-mario-staging"
+
+# Workers AI's free daily neurons belong to the whole account, shared with production. The owner approved (2 December
+# 2026) about 220 neurons for the meaning search on staging (building its index, then one embedding per question), so
+# the binding is on and the Workers AI chat and voice models are off (PROVIDERS_OFF below): no Llama answers here.
+# Off: the threshold calibration and the hidden v2 run of 3 December 2026 are done. Turn on again only with the
+# owner's approval of a neuron amount; Workers AI's daily neurons are shared with production:
+# On only for the real-model evaluation of 3 December 2026 (existing configuration, 6,854 neurons that day, checked in
+# the account's analytics between batches), then off again:
+# On again 4 December 2026 (reliability remediation) for the embeddings of the new records and dev3 and a 9-conversation
+# after-remediation run (cap 4,000 neurons), then off again. On once more 4 December 2026 (stabilization) for the Dev4
+# question embeddings and 4 conversations, 2 of them through the model (cap 1,200 neurons), then off again. On once more
+# 4 December 2026 (production readiness) for 11 conversations, 9 through the model (cap 2,500 neurons, 2,161
+# used) and a rollback drill, then off again. On 5 December 2026 (owner: use the day's allowance) for the Dev6
+# embeddings and 14 Llama conversations, then off again. On 5 December 2026 (closure) for the dev8 and frozen Dev7 embeddings and at most 6 Llama
+# conversations (cap 1,500 neurons; used about 1,847, over the cap: 8 Llama requests), then off again:
+# [env.staging.ai]
+# binding = "AI"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+# the site's origin as in production, plus the local page the staging browser tests serve (no public staging site)
+ALLOWED_ORIGINS = "https://mk-automation-eg.github.io,http://127.0.0.1:8797"
+GOATCOUNTER_SITE = "mkautomation"
+# the remote tests send hundreds of signed brake probes and records-only searches (no model is called); production
+# keeps the default 400 signed evaluation requests a day
+EVAL_DAILY_BUDGET = "2000"
+# the binding is for the meaning search only (see above). For a real-model evaluation on the existing Workers AI
+# binding (no extra keys), turn the binding on, drop "workers-ai" here and add EVAL_SHARED_QUOTA = "1"
+PROVIDERS_OFF = "workers-ai,workers-ai-whisper"
+# SALES_INTEL = "1" for a Sales Intelligence test on staging (real-eval/intel-staging.mjs, 3 December 2026)
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "mk-leads-staging"
+database_id = "a92484f4-91cd-4759-b535-c39ea8896764"
+
+[env.staging.triggers]
+# production's schedule (verified on 2 December 2026 with a 10-minute schedule: runs at 10:50 and 11:00 UTC deleted
+# only the synthetic old rows)
+crons = ["17 3 * * *"]
