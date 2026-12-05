@@ -54,11 +54,12 @@ check(/not a promise that data never leaves/.test(AI_DATA_PRIVACY_POLICY.limits)
 check(!/fine[-_ ]?tun|\.train\(|training job/i.test(['mario.js', 'rag.js', 'persona.js', 'guard.js'].map((f) => readFileSync(new URL(`../worker/${f}`, import.meta.url), 'utf8')).join('\n')), 'no code trains or fine-tunes a model');
 for (const p of [SYSTEM, SYSTEM_LITE]) check(p.includes('AI data policy (a policy, not a service)') && !/We do not provide these:[^\n]*Training AI models/.test(p), 'the prompt keeps the policy out of the services');
 
-// 3. UNKNOWN stays UNKNOWN
-for (const id of ['crm-platforms', 'third-party-bi-tools', 'industrial-automation', 'call-centre-staffing', 'odoo-partnership']) {
+// 3. the former UNKNOWN items, decided by the owner on 5 December 2026: four offered, the Odoo partnership not
+for (const [id, status, says] of [['crm-platforms', 'CONFIRMED_OFFERED', /offers this with its own team/], ['third-party-bi-tools', 'CONFIRMED_OFFERED', /offers this with its own team/],
+  ['industrial-automation', 'CONFIRMED_OFFERED', /offers this with its own team/], ['call-centre-staffing', 'CONFIRMED_OFFERED', /offers this with its own team/], ['odoo-partnership', 'CONFIRMED_NOT_OFFERED', /does not provide this/]]) {
   const c = CAPABILITIES.find((x) => x.id === id);
   const r = rec(`capability.${id}`);
-  check(c && c.status === 'UNKNOWN' && (!r || (r.status === 'UNKNOWN' && r.text.startsWith('Not confirmed either way'))), `${id} stays UNKNOWN, with no yes or no decision record`);
+  check(c && c.status === status && c.source === 'owner' && r && r.status === 'OWNER_CONFIRMED' && says.test(r.text) && !r.text.startsWith('Not confirmed either way'), `${id} is ${status} by the owner, with a decision record saying so`);
 }
 
 // 4. the voice agent: voice communication with customers, never orders

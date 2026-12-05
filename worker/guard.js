@@ -50,12 +50,14 @@ const WE_DID = /(عملنا|عملناه|عملناها|نفّذنا|نفذنا|
 const DENY = /\b(?:not|don'?t|do not|doesn'?t|does not|never|isn'?t|aren'?t|can'?t|cannot|won'?t|instead of|rather than|msh|mesh|mish|mosh|la2|mabn\w*sh|mbn\w*sh)\b|(?<![؀-ۿ])(?:مش|مو|ما|لا|مفيش|مافيش|بدل|بدال|مبن\S*ش|منب\S*ش|مبت\S*ش)(?![ء-ي])/i;
 const W = '(?<![؀-ۿ])';
 // the UNKNOWN capabilities (worker/capabilities.js) by the names visitors use for them, from the catalog itself
-const UNSURE_TERMS = new RegExp(CAPABILITIES.filter((c) => c.status === 'UNKNOWN').map((c) => c.aliases.source).join('|'), 'gi');
+const UNSURE_TERMS = new RegExp(CAPABILITIES.filter((c) => c.status === 'UNKNOWN').map((c) => c.aliases.source).join('|') || '(?!)', 'gi');
 // a clause that offers the service ("we can", "نقدر") or refuses it (DENY); a question to the visitor ("do you use
 // Power BI?") or a neutral mention ("many companies use Salesforce") is neither
 const WE_CAN = /\b(?:we|our team|n2dar|ne2dar|bn3ml|hn3ml|e7na|ehna)\b|(?:نقدر|بنعمل|هنعمل|بنقدم|نقدم|فريقنا|إحنا|احنا)/i;
 // an uncertainty statement, or a condition the team checks first, passes
 const UNSURE_OK = /confirm|check|verify|review|not sure|feasib|نتأكد|يتأكد|تتأكد|يأكد|يؤكد|نأكد|نراجع|يراجع|مش مؤكد|غير مؤكد|مش متأكد|مش بتأكد|مش بيأكد|mesh mt2kd|msh m2kd|net2kd/i;
+// the owner (5 December 2026): MK Automation is not an official Odoo partner; it builds on Odoo Community
+const ODOO_PARTNER = new RegExp(String.raw`\bwe(?:'re|\s+are)\s+(?:an?\s+)?(?:official|certified|authori[sz]ed|gold|silver|ready)?\s*odoo\s+partners?\b|\b(?:an?\s+)?(?:official|certified|authori[sz]ed|gold|silver)\s+odoo\s+partners?\b|${W}(?:شريك|شركاء)\s+(?:لـ\s*)?(?:أودو|اودو|odoo)(?![ء-ي])|${W}(?:شريك|شركاء)\s+(?:رسمي|رسميين|معتمد|معتمدين)\s+(?:لـ\s*|ل)?(?:أودو|اودو|odoo)`, 'gi');
 const CLAIMS = [
   // selling or supplying hardware
   [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:sell|supply)\\s+(?:you\\s+)?(?:the\\s+|any\\s+)?(?:\\w+\\s+)?(?:fingerprint|biometric|attendance|pos|cameras?|cctv|computers?|laptops?|pcs?|devices?|hardware|machines?|routers?|network)|${W}(?:بنبيع|نبيع|هنبيع|بنورّ?د|نورّ?د|هنورّ?د)\\s*(?:لك|ليك|لكم|لحضرتك)?\\s*(?:ال)?(?:أجهزة|اجهزة|جهاز|ماكين|مكن|كاميرات|كمبيوتر|لابتوب|راوتر|سويتش|كاشير|طابعات)`, 'gi')],
@@ -298,8 +300,13 @@ const RULES = [
   {
     // the owner's capability decisions (worker/capabilities.js): a reply that claims a service we do not provide, a
     // partner's service as our own team's, or a compatibility or scale we never promise earns one rewrite
-    id: 'capability', critical: false, why: 'it claimed something MK Automation does not do; follow WHAT MK AUTOMATION DOES: we integrate compatible devices but never sell hardware or promise every device works, we build payroll and accounting software but never process salaries, books or taxes for clients, we implement Odoo or ERPNext, never SAP, Oracle or Dynamics, design and marketing come through a partner company, never our own team, we offer no security testing or audits, we train a client\'s employees on the systems we deliver, never public courses, and we do not build AAA games; the delivered voice agent only talks with customers by voice (it does not take, record, look up or manage orders), and a clinic project has been delivered',
+    id: 'capability', critical: false, why: 'it claimed something MK Automation does not do; follow WHAT MK AUTOMATION DOES: we integrate compatible devices but never sell hardware or promise every device works, we build payroll and accounting software but never process salaries, books or taxes for clients, we implement Odoo or ERPNext, never SAP, Oracle or Dynamics, design and marketing come through a partner company, never our own team, we offer no security testing or audits, we train a client\'s employees on the systems we deliver, never public courses, and we do not build AAA games; we are not an official Odoo partner (we build on Odoo Community); the delivered voice agent only talks with customers by voice (it does not take, record, look up or manage orders), and a clinic project has been delivered',
     test: (s) => CLAIMS.some(([re, skip, always]) => [...s.matchAll(re)].some((m) => { const c = clauseAt(s, m.index, m[0].length); return (always || !DENY.test(c)) && !(skip && skip.test(c)); })),
+  },
+  {
+    // critical: a claim that survives the rewrite is cut, never sent
+    id: 'odoo-partner', critical: true, why: 'it said MK Automation is an official Odoo partner; it is not: we build on Odoo Community with our own team, with no Odoo Enterprise per-user subscription',
+    test: (s) => [...s.matchAll(ODOO_PARTNER)].some((m) => !DENY.test(clauseAt(s, m.index, m[0].length))),
   },
   {
     // a service the owner has not confirmed either way (UNKNOWN in worker/capabilities.js) is neither promised nor

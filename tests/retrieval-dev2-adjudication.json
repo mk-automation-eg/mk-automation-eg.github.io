@@ -1,5 +1,6 @@
 {
  "date": "2026-12-04",
+ "approval": "APPROVED: owner, 5 December 2026 (chat)",
  "original": "tests/retrieval-dev2.json (unchanged)",
  "proposals": 16,
  "decisions": [
@@ -12,10 +13,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.other-erp-platforms (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.other-erp-platforms\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.other-erp-platforms\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.other-erp-platforms"
@@ -30,17 +31,17 @@
     "good": [],
     "class": "unverified"
    },
-   "current_capability_status": "UNKNOWN",
-   "supporting_owner_confirmed_record": "none: capability.third-party-bi-tools is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.third-party-bi-tools\"]",
-   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "current_capability_status": "CONFIRMED_OFFERED",
+   "supporting_owner_confirmed_record": "capability.third-party-bi-tools (owner-confirmed 5 December 2026)",
+   "reviewer_decision": "RELABEL: good = [\"capability.third-party-bi-tools\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 5 December 2026, CONFIRMED_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.third-party-bi-tools"
     ],
-    "class": "unknown-capability"
+    "class": "capability-decision"
    }
   },
   {
@@ -52,10 +53,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.cybersecurity-services (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.cybersecurity-services\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.cybersecurity-services\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.cybersecurity-services"
@@ -72,10 +73,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.it-field-services (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.it-field-services\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.it-field-services\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.it-field-services"
@@ -92,10 +93,10 @@
    },
    "current_capability_status": "PARTNER_DELIVERED",
    "supporting_owner_confirmed_record": "capability.design-marketing (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.design-marketing\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (PARTNER_DELIVERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.design-marketing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, PARTNER_DELIVERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.design-marketing"
@@ -112,10 +113,10 @@
    },
    "current_capability_status": "PARTNER_DELIVERED",
    "supporting_owner_confirmed_record": "capability.design-marketing (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.design-marketing\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (PARTNER_DELIVERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.design-marketing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, PARTNER_DELIVERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.design-marketing"
@@ -146,10 +147,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.hardware-sales (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.hardware-sales\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.hardware-sales\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.hardware-sales"
@@ -164,17 +165,17 @@
     "good": [],
     "class": "unverified"
    },
-   "current_capability_status": "UNKNOWN",
-   "supporting_owner_confirmed_record": "none: capability.odoo-partnership is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.odoo-partnership\"]",
-   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "current_capability_status": "CONFIRMED_NOT_OFFERED",
+   "supporting_owner_confirmed_record": "capability.odoo-partnership (owner-confirmed 5 December 2026)",
+   "reviewer_decision": "RELABEL: good = [\"capability.odoo-partnership\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 5 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.odoo-partnership"
     ],
-    "class": "unknown-capability"
+    "class": "capability-decision"
    }
   },
   {
@@ -186,10 +187,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.public-courses (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.public-courses\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.public-courses\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.public-courses"
@@ -206,10 +207,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.it-field-services (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.it-field-services\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.it-field-services\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.it-field-services"
@@ -224,17 +225,17 @@
     "good": [],
     "class": "unverified"
    },
-   "current_capability_status": "UNKNOWN",
-   "supporting_owner_confirmed_record": "none: capability.industrial-automation is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.industrial-automation\"]",
-   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "current_capability_status": "CONFIRMED_OFFERED",
+   "supporting_owner_confirmed_record": "capability.industrial-automation (owner-confirmed 5 December 2026)",
+   "reviewer_decision": "RELABEL: good = [\"capability.industrial-automation\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 5 December 2026, CONFIRMED_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.industrial-automation"
     ],
-    "class": "unknown-capability"
+    "class": "capability-decision"
    }
   },
   {
@@ -260,10 +261,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.business-outsourcing (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.business-outsourcing\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.business-outsourcing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.business-outsourcing"
@@ -278,17 +279,17 @@
     "good": [],
     "class": "unverified"
    },
-   "current_capability_status": "UNKNOWN",
-   "supporting_owner_confirmed_record": "none: capability.call-centre-staffing is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.call-centre-staffing\"]",
-   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "current_capability_status": "CONFIRMED_OFFERED",
+   "supporting_owner_confirmed_record": "capability.call-centre-staffing (owner-confirmed 5 December 2026)",
+   "reviewer_decision": "RELABEL: good = [\"capability.call-centre-staffing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 5 December 2026, CONFIRMED_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.call-centre-staffing"
     ],
-    "class": "unknown-capability"
+    "class": "capability-decision"
    }
   },
   {
@@ -328,10 +329,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.payroll-outsourcing (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.payroll-outsourcing\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.payroll-outsourcing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.payroll-outsourcing"
@@ -346,17 +347,17 @@
     "good": [],
     "class": "unverified"
    },
-   "current_capability_status": "UNKNOWN",
-   "supporting_owner_confirmed_record": "none: capability.crm-platforms is an UNKNOWN record (no evidence; owner to confirm); it answers \"not confirmed either way\"",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.crm-platforms\"]",
-   "decision_reason": "the service is UNKNOWN; its record (added 4 December 2026) says the information does not confirm it either way, which is the right answer",
+   "current_capability_status": "CONFIRMED_OFFERED",
+   "supporting_owner_confirmed_record": "capability.crm-platforms (owner-confirmed 5 December 2026)",
+   "reviewer_decision": "RELABEL: good = [\"capability.crm-platforms\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 5 December 2026, CONFIRMED_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.crm-platforms"
     ],
-    "class": "unknown-capability"
+    "class": "capability-decision"
    }
   },
   {
@@ -424,10 +425,10 @@
    },
    "current_capability_status": "CONFIRMED_NOT_OFFERED",
    "supporting_owner_confirmed_record": "capability.business-outsourcing (owner-confirmed 3 December 2026)",
-   "reviewer_decision": "PROPOSED RELABEL: good = [\"capability.business-outsourcing\"]",
-   "decision_reason": "the owner decided this service on 3 December 2026 (CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
+   "reviewer_decision": "RELABEL: good = [\"capability.business-outsourcing\"]",
+   "decision_reason": "the owner decided this service (owner-confirmed 3 December 2026, CONFIRMED_NOT_OFFERED) after the label was written; its record is the right answer",
    "review_timestamp": "2026-12-04T10:30:00Z",
-   "independent_review": "PENDING",
+   "independent_review": "APPROVED: owner, 5 December 2026 (chat)",
    "adjudicated_label": {
     "good": [
      "capability.business-outsourcing"

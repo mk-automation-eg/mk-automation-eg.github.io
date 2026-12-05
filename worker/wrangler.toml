@@ -8,6 +8,11 @@ compatibility_date = "2026-11-01"
 [ai]
 binding = "AI"
 
+# Workers Logs: feeds the "mk-mario production errors" monitor in Cloudflare Monitors (email alert, 5 December 2026).
+# The worker logs only provider names, failure kinds and checks, never a visitor's message.
+[observability]
+enabled = true
+
 # the daily clean-up (mario.js scheduled): conversations past CHAT_RETENTION_DAYS, expired brakes, old health counters.
 # Cron Triggers are on the Free plan (5 per account).
 [triggers]
