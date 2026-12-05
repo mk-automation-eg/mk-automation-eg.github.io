@@ -4805,6 +4805,7 @@
         unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
         blocked: "The microphone is blocked in your browser. You can type your question instead.",
         short: "That was very short. Please speak a little longer.",
+        busy: "Voice is resting for now. Please type your question and I'll answer right away.",
       },
       ar: {
         mic: "كلّم ماريو بصوتك",
@@ -4813,6 +4814,7 @@
         unclear: "مقدرتش أسمعك كويس. ممكن تعيد كلامك أو تكتبه؟",
         blocked: "الميكروفون مقفول في المتصفح. ممكن تكتب سؤالك بدل كده.",
         short: "التسجيل قصير أوي. اتكلم شوية أطول.",
+        busy: "الصوت واقف شوية دلوقتي. اكتبلي سؤالك وهرد عليك على طول.",
       },
     };
   let mRec = null;
@@ -4853,7 +4855,8 @@
         });
       clearTimeout(k);
       const j = await r.json().catch(() => ({}));
-      r.ok && "string" == typeof j.text && (text = j.text.trim());
+      // a limit reached (429, 503) is not unclear speech: the visitor is told to type instead
+      r.ok ? "string" == typeof j.text && (text = j.text.trim()) : (429 === r.status || 503 === r.status) && (text = null);
     } catch (e) {}
     return dots.remove(), We.classList.remove("talk"), text;
   }
@@ -4891,7 +4894,7 @@
         const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
         const text = await mHear(api, blob);
-        text ? (Xe(text, !0), mAsk(api, text, !0)) : Xe(mVoice[n].unclear);
+        null === text ? Xe(mVoice[n].busy) : text ? (Xe(text, !0), mAsk(api, text, !0)) : Xe(mVoice[n].unclear);
       }),
       // "listening" shows once the recorder really records, so the first words are not lost
       (rec.onstart = () => mMicUi(!0)),

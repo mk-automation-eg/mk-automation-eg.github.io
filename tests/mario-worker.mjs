@@ -127,8 +127,20 @@ globalThis.fetch = async (url, init) => { sttForm = init.body; return said('ما
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === '' && /أودو/.test(sttForm.get('prompt')) && !/عايز|بكام|مخزن|فروع/.test(sttForm.get('prompt')), 'the prompt is names only, and an echo of it means nothing was heard');
 globalThis.fetch = async () => said('عندي محل ملابس وعايز أعرف المبيعات كل يوم');
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'عندي محل ملابس وعايز أعرف المبيعات كل يوم', "a visitor's own sentence is kept as said");
+// the English pages let Whisper tell the language (Arabic speech forced to English came back as nonsense); Arabic stays Arabic
+globalThis.fetch = async (url, init) => { sttForm = init.body; return said('عايز أبلكيشن للمطعم'); };
+await transcribe(env(), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000);
+check(!sttForm.has('language') && /أودو/.test(sttForm.get('prompt')) && /Odoo/.test(sttForm.get('prompt')), 'English page: no forced language, a bilingual names prompt');
+await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000);
+check(sttForm.get('language') === 'ar', 'Arabic page: Arabic stays forced');
 globalThis.fetch = async () => said('هو بكام؟');
 check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7200000)) === 'هو بكام؟', 'a short question that is also in the prompt is kept');
+// Gemini hears first when its key is set (Egyptian Arabic reads far better); busy, it hands over to Whisper
+let gem = null;
+globalThis.fetch = async (url, init) => { if (String(url).includes(':generateContent')) { gem = JSON.parse(init.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: ' عايز أبلكيشن للمطعم بتاعي ' }] } }] }), { status: 200 }); } return said('من ويسبر'); };
+check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000)) === 'عايز أبلكيشن للمطعم بتاعي' && gem.contents[0].parts[1].inline_data.mime_type === 'audio/webm', 'Gemini transcribes first, the recording sent as it is');
+globalThis.fetch = async (url) => (String(url).includes(':generateContent') ? new Response('{}', { status: 429 }) : said('من ويسبر'));
+check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 9e6)) === 'من ويسبر', 'Gemini busy hands over to Whisper');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');
 check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status === 413, 'recordings over 2 MB must be refused');
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());

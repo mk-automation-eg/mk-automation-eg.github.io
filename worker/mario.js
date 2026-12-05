@@ -325,6 +325,9 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
 // stored, cached or logged, and dropped when the request ends. The transcript goes back to the page, which sends it
 // as an ordinary message, so it is redacted like any typed message before a model sees it.
 export const STT = [
+  // Gemini understands Egyptian Arabic and mixed Arabic and English far better than Whisper (owner, 5 December 2026:
+  // the voice still reads badly); Whisper stays behind it for when Gemini is busy or its daily allowance is used up
+  { name: 'gemini-stt', kind: 'gemini', model: 'gemini-3.5-flash-lite', privacy: GEMINI_FREE },
   { name: 'groq-whisper-v3', kind: 'groq', model: 'whisper-large-v3', privacy: GROQ },
   { name: 'groq-whisper-turbo', kind: 'groq', model: 'whisper-large-v3-turbo', privacy: GROQ },
   { name: 'workers-ai-whisper', kind: 'cloudflare', model: '@cf/openai/whisper-large-v3-turbo', privacy: WORKERS_AI },
@@ -336,7 +339,12 @@ const AUDIO = { maxBytes: 2 * 1024 * 1024, types: { webm: 'webm', mp4: 'mp4', mp
 const HINTS = {
   ar: 'ماريو، إم كي أوتوميشن، أودو Odoo، ERP، واتساب WhatsApp.',
   en: 'Mario, MK Automation, Odoo, ERP, WhatsApp.',
+  any: 'Mario, MK Automation, Odoo, ERP, WhatsApp، ماريو، أودو، واتساب.',
 };
+// the English pages are the site's front door, and most visitors there speak Egyptian Arabic: forcing English made
+// Whisper turn their Arabic into English nonsense (owner, 5 December 2026). The Arabic pages keep Arabic; the English
+// ones let Whisper tell the language
+const spoken = (lang) => (lang === 'ar' ? { language: 'ar', prompt: HINTS.ar } : { language: null, prompt: HINTS.any });
 // what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
 const PHANTOMS = [/ترجمة نانسي قنقر/, /اشتركوا في القناة/, /شكرا للمشاهدة/, /^(شكرا|thank you|thanks for watching)[.!\s]*$/i, /^[\s.!؟?…]*$/];
 
@@ -347,10 +355,27 @@ function toBase64(buf) {
   return btoa(s);
 }
 
+const LISTEN = 'Transcribe exactly what the speaker says, word for word, in the language and dialect spoken. Egyptian Arabic stays Egyptian in Arabic letters (عايز، إزاي، بكام); English words and names stay in English letters (Odoo, ERP, WhatsApp, Power BI). Names you may hear: Mario, MK Automation. Do not answer, translate, correct or add anything. Output only the words; if there is no clear speech, output nothing.';
+async function heardByGemini(p, env, audio, ext) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), LIMITS.timeoutMs);
+  try {
+    const body = { contents: [{ parts: [{ text: LISTEN }, { inline_data: { mime_type: 'audio/' + (ext === 'm4a' ? 'aac' : ext), data: toBase64(audio) } }] }], generationConfig: { temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: 'minimal' } } };
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${p.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: ctrl.signal });
+    if (!r.ok) throw Object.assign(new Error('status ' + r.status), { status: r.status, retryAfter: Number(r.headers.get('retry-after')) || 0 });
+    let data;
+    try { data = await r.json(); } catch { throw Object.assign(new Error('invalid'), { kind: 'invalid' }); }
+    return ((((data.candidates || [])[0] || {}).content || {}).parts || []).map((x) => x.text || '').join('');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function hear(p, env, audio, ext, lang) {
+  if (p.kind === 'gemini') return heardByGemini(p, env, audio, ext);
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
-    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), language: lang, initial_prompt: HINTS[lang], vad_filter: true }), LIMITS.timeoutMs);
+    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), ...(spoken(lang).language ? { language: spoken(lang).language } : {}), initial_prompt: spoken(lang).prompt, vad_filter: true }), LIMITS.timeoutMs);
     return r && r.text;
   }
   const key = env.GROQ_API_KEY;
@@ -358,8 +383,8 @@ async function hear(p, env, audio, ext, lang) {
   const form = new FormData();
   form.append('file', new Blob([audio], { type: 'audio/' + ext }), 'voice.' + ext);
   form.append('model', p.model);
-  form.append('language', lang);
-  form.append('prompt', HINTS[lang]);
+  if (spoken(lang).language) form.append('language', spoken(lang).language);
+  form.append('prompt', spoken(lang).prompt);
   form.append('response_format', 'json');
   form.append('temperature', '0');
   const ctrl = new AbortController();
@@ -378,7 +403,7 @@ async function hear(p, env, audio, ext, lang) {
 export async function transcribe(env, audio, ext, lang, now = Date.now(), events = []) {
   for (const p of STT) {
     if ((cooldown.get(p.name) || 0) > now) continue;
-    if (p.kind === 'groq' ? !env.GROQ_API_KEY : !env.AI) continue;
+    if (!{ groq: env.GROQ_API_KEY, gemini: env.GEMINI_API_KEY, cloudflare: env.AI }[p.kind]) continue;
     if (!allowed(env, p)) continue; // the same privacy switches as for text (PROVIDERS_OFF, NO_TRAINING_PROVIDERS)
     if (!(await spend(env, p.name, now))) { events.push(`cap:${p.name}`); continue; }
     try {
@@ -386,7 +411,7 @@ export async function transcribe(env, audio, ext, lang, now = Date.now(), events
       // an empty or phantom result is an answer too: the recording held no clear speech, so don't ask the next model
       // Whisper may also give back part of its own prompt when it hears nothing clear (long parts only: a visitor
       // may really say "هو بكام")
-      const echo = text.length > 15 && HINTS[lang].includes(text.replace(/[.،,!؟?]+$/, ''));
+      const echo = text.length > 15 && spoken(lang).prompt.includes(text.replace(/[.،,!؟?]+$/, ''));
       return echo || PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
     } catch (e) {
       if (e.skip) continue;
