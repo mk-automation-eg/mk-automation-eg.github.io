@@ -70,9 +70,9 @@ export function solCard(s, x) {
         </li>`;
 }
 
-// an industry card with its own accent colour
+// an industry card; every card shares the site accent
 export function indCard(s, d) {
-  return `<li class="ind-card" style="--acc:${d.accent}"><a href="${indHref(s, d.id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${d.card}</span><em>${s.indOpen}${icon('arrow')}</em></a></li>`;
+  return `<li class="ind-card"><a href="${indHref(s, d.id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${d.card}</span><em>${s.indOpen}${icon('arrow')}</em></a></li>`;
 }
 
 // a project card for grids (hub, related work); the whole card opens the case study
@@ -146,7 +146,7 @@ export function solutionPage(s, x, opts, after = '') {
   ${sec('what-h', '', s.solWhat, `<ul class="pg-feats">${x.what.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   ${sec('caps-h', '', s.solCaps, `<ul class="pg-caps">${x.caps.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
   ${sec('uses-h', '', s.solUses, `<ul class="pg-uses">${x.uses.map(([id, p]) => { const d = indBy(s, id); return `<li style="--acc:${d.accent}"><a href="${indHref(s, id)}"><span class="s-ico">${icon(d.icon)}</span><b>${d.name}</b><span>${p}</span></a></li>`; }).join('')}</ul>`, true)}
-  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
+  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid fill">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
   ${sec('how-h', '', s.solHow, numbered(x.approach), true)}
   <section class="s-sec" id="faq" aria-labelledby="faq-h">
     <div class="s-wrap">
@@ -163,7 +163,7 @@ export function industriesPage(s, opts) {
   const path = '/industries/';
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.indKicker, path]]),
     { '@type': 'ItemList', itemListElement: s.industries.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + indHref(s, d.id).slice(1), name: d.name })) }] };
-  const group = (id, h, p, list, alt) => sec(id, '', h, `<ul class="ind-grid">${list.map((d) => indCard(s, d)).join('')}</ul>`, alt, p);
+  const group = (id, h, p, list, alt) => sec(id, '', h, `<ul class="ind-grid fill">${list.map((d) => indCard(s, d)).join('')}</ul>`, alt, p);
   const main = `${pageHero(s, [[s.home, '/'], [s.indKicker, path]], s.indKicker, s.indH1, s.indLead, ctas(s))}
   ${group('exp-h', s.indExp, s.indExpP, s.industries.filter((d) => d.exp), true)}
   ${group('can-h', s.indCan, s.indCanP, s.industries.filter((d) => !d.exp), false)}
@@ -195,7 +195,7 @@ export function industryPage(s, d, opts) {
   ${sec('flow-h', '', s.indFlow, stepList('ind-flow'), true)}
   ${sec('sol-h', '', s.indSolutions, `<ul class="pg-grid">${d.solutions.map((k) => solCard(s, solBy(s, k))).join('')}</ul>`)}
   ${sec('impl-h', '', s.indImpl, numbered(d.impl.map((x) => [x, ''])), true)}
-  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
+  ${projects.length ? sec('rel-h', '', s.related, `<ul class="pj-grid fill">${projects.map((p) => projCard(s, p)).join('')}</ul>`) : ''}
   ${endCta(s, { btn: d.cta, wa: d.wa })}
   </div>`;
   return page(s, path, { title: d.title, desc: d.desc, ld, wa: d.wa }, main, opts);
@@ -221,11 +221,11 @@ export function projectsPage(s, opts) {
       </div>
       <div id="pjList">
         <div class="pj-cat" id="live"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
-        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
         <div class="pj-cat"><h3 class="pj-cath">${s.pjCatProto}</h3><p class="pj-catp">${s.pjCatProtoP}</p>
-        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'proto').map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'proto').map((p) => projCard(s, p)).join('')}</ul></div>
         <div class="pj-cat"><h3 class="pj-cath">${s.pjCatOpen}</h3><p class="pj-catp">${s.pjCatOpenP}</p>
-        <ul class="pj-grid">${s.projects.filter((p) => p.status === 'open').map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'open').map((p) => projCard(s, p)).join('')}</ul></div>
       </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
       <p class="sk-note">${s.sampleNote}</p>
