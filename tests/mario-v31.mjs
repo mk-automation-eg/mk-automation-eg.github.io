@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { cooldown, failures } from '../worker/mario.js';
-import { resetState, state, visitorId, day } from '../worker/limits.js';
+import { resetState, state, visitorId, day, BRAKES } from '../worker/limits.js';
 import { redact, classify } from '../worker/privacy.js';
 
 const failed = [];
@@ -236,10 +236,10 @@ r = await worker.fetch(voice(3 * 1024 * 1024, '10.1.0.4'), env({ DB }));
 check(r.status === 413, 'a recording over 2 MB is refused before it is read');
 fresh();
 const vid = await visitorId(env(), '10.1.0.9', Date.now());
-DB.db.prepare('INSERT INTO counters (k, n, until) VALUES (?, ?, ?)').run(`v:${vid}:${day(Date.now())}`, 20, Date.now() + 864e5);
+DB.db.prepare('INSERT INTO counters (k, n, until) VALUES (?, ?, ?)').run(`v:${vid}:${day(Date.now())}`, BRAKES.voicePerDay, Date.now() + 864e5);
 globalThis.fetch = async () => new Response(JSON.stringify({ text: 'سؤال' }));
 r = await worker.fetch(voice(2000, '10.1.0.9'), env({ DB }));
-check(r.status === 429, 'more than 20 recordings a day from one visitor are refused');
+check(r.status === 429, 'more than the daily recordings (BRAKES.voicePerDay) from one visitor are refused');
 
 // ---- 7. retention, deletion and the sales follow-up
 DB = d1();

@@ -14,7 +14,7 @@
 //             (how long, how many requests were refused), then NORMAL.
 //   MISCONFIGURED  production without the D1 binding or a strong RATE_SALT: AI answers pause and the admin page says why.
 const MIN = 60000, DAY = 864e5;
-export const BRAKES = { perMinute: 8, perDay: 80, perConversation: 40, leadsPerDay: 5, voicePerDay: 20, aiPerDay: 1500, voicePerSiteDay: 300, evalPerDay: 400 };
+export const BRAKES = { perMinute: 8, perDay: 80, perConversation: 40, leadsPerDay: 5, voicePerDay: 40, aiPerDay: 1500, voicePerSiteDay: 300, evalPerDay: 400 };
 // own daily caps for the providers whose free allowance is shared or small (estimates, see README): Workers AI text
 // shares the 10,000 daily neurons with the meaning search and voice (about 135 neurons per answer), OpenRouter's free
 // models allow 50 requests a day. PROVIDER_BUDGETS (JSON, e.g. {"gemini":900}) changes or adds caps.
