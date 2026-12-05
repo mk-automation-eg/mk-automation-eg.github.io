@@ -377,7 +377,7 @@ for (const path of ['/', '/ar/']) {
   const ids = await page.$$eval('main > section', (x) => x.map((e) => e.id));
   if (ids.join() !== 'hero,services,work,demos,odoo,faq,contact') fail(path, 'home sections are ' + ids.join());
   if (await page.locator('main .s-kicker, main .s-eyebrow').count()) fail(path, 'a label sits above a home heading');
-  if (await page.$$eval('main > section', (x) => x.some((e) => ['auto', 'hidden'].includes(getComputedStyle(e).contentVisibility)))) fail(path, 'a home section is drawn only when it comes near');
+  if (await page.$$eval('main > section', (x) => x.some((e) => getComputedStyle(e).contentVisibility === 'hidden' || (getComputedStyle(e).contentVisibility === 'auto' && !['odoo', 'faq', 'contact'].includes(e.id))))) fail(path, 'a home section other than odoo, faq or contact is drawn only when it comes near');
   const faq = page.locator('#faq .s-faq details');
   if ((await faq.count()) !== 3) fail(path, `${await faq.count()} home questions, expected 3`);
   if (await page.locator('#faq .s-faq details[open]').count()) fail(path, 'a home question is open by default');

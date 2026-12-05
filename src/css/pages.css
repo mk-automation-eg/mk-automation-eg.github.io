@@ -3161,3 +3161,11 @@ html[dir="rtl"] .rd-q legend {
 .hp-quote figcaption {
   color: var(--c-dim);
 }
+
+/* Long sections below the fold skip layout until they come near; their text stays in the page. */
+#odoo,
+#faq,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

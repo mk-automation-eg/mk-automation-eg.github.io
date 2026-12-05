@@ -76,7 +76,7 @@ working (`aria-busy="true"`) shows a progress cursor. Minimum height 50px (42px 
 
 - Only `transform` and `opacity` animate. Demo bars grow with `scaleX/scaleY` from a `--v` value.
 - Every animation has a `prefers-reduced-motion: reduce` fallback, and every section's text is in the HTML, visible
-  without JavaScript. Nothing is laid out late (`content-visibility` is not used).
+  without JavaScript. Only long sections far below the fold (`#odoo`, `#faq`, `#contact` on home) use `content-visibility: auto`.
 - Mario greets once a visit, after the hero is scrolled past, and steps aside on phones while the contact form is on screen.
 
 ## Arabic and English
