@@ -1805,13 +1805,13 @@ html[lang="ar"] .cs-side h3 {
 .odoo-band {
   background: radial-gradient(800px 400px at 0% 0%, color-mix(in srgb, var(--c-teal) 10%, transparent), transparent 60%);
 }
-.odoo {
+.s-wrap.odoo {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 44px;
   align-items: center;
 }
-.odoo h2 {
+.s-wrap.odoo h2 {
   margin: 0 0 16px;
   font: 700 clamp(30px, 4vw, 46px)/1.15 var(--f-head);
   letter-spacing: -0.02em;
@@ -2134,7 +2134,7 @@ html[lang="ar"] .arch b {
 
 @media (max-width: 1080px) {
   .finder,
-  .odoo,
+  .s-wrap.odoo,
   .team {
     grid-template-columns: minmax(0, 1fr);
   }
