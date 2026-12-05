@@ -16,7 +16,7 @@ export default {
   waHello: 'Hi MK Automation, I would like a website for my business.',
   waFor: (b) => `Hi MK Automation, I would like a website like the ${b} example for my business.`,
   kicker: 'Websites for small businesses',
-  h1: 'A website that brings you <em>customers on WhatsApp</em>',
+  h1: 'A website that brings you customers on WhatsApp',
   lead: 'Arabic and English websites for restaurants, clinics, shops and service companies. They open fast on any phone, show up when people search on Google, and put a WhatsApp button on every page.',
   ctaExamples: 'See live examples',
   heroPoints: ['Arabic and English', 'Made for phones first', 'Set up on Google Maps and Search'],

@@ -82,7 +82,7 @@ export function odooUsersBand(s, e, alt = false) {
   const o = e.odooUsers;
   return `<section class="s-sec${alt ? ' alt' : ''} ou" id="odoo-users" aria-labelledby="ou-h">
     <div class="s-wrap ou-in">
-      <div><p class="s-kicker">${o.kicker}</p><h2 id="ou-h">${o.h}</h2><p>${o.p}</p><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${o.btn}</a></div>
+      <div><h2 id="ou-h">${o.h}</h2><p>${o.p}</p><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${o.btn}</a></div>
       <ul class="pg-ticks">${o.items.map((x) => `<li>${x}</li>`).join('')}</ul>
     </div>
   </section>`;
@@ -106,10 +106,13 @@ export function pricingPage(s, e, opts) {
     </div>
   </section>
   ${sec('eng-h', s.engKicker, s.engH, `<ul class="eng fill">${s.eng.map((x) => `<li><span class="s-ico">${icon(x.k)}</span><h3>${x.h}</h3><dl><dt>${s.engWho}</dt><dd>${x.who}</dd><dt>${s.engInc}</dt><dd>${x.inc}</dd><dt>${s.engGet}</dt><dd>${x.get}</dd><dt>${s.engHow}</dt><dd>${x.how}</dd></dl></li>`).join('')}</ul>`, true, s.engP)}
-  <section class="s-sec" aria-labelledby="call-h">
+  <section class="s-sec" id="faq" aria-labelledby="faq-h">
+    <div class="s-wrap hp-faq"><div class="s-head"><h2 id="faq-h">${r.faqH}</h2></div>${faqBlock(r.faq)}</div>
+  </section>
+  <section class="s-sec alt" aria-labelledby="call-h">
     <div class="s-wrap"><div class="ws-end"><div><h2 id="call-h">${r.callH}</h2><p>${r.callP}</p></div><div class="s-cta"><a class="s-btn primary" href="${waLink(r.callWa)}" target="_blank" rel="noopener" data-track="call-click">${waSvg}${r.callBtn}</a></div></div></div>
   </section>`;
-  return page(s, r.path, { title: r.title, desc: r.desc, ld: ldFor(s, trail) }, main, opts);
+  return page(s, r.path, { title: r.title, desc: r.desc, ld: ldFor(s, trail, [faqLd(s, SITE + href(s.lang, r.path).slice(1), r.faq)]) }, main, opts);
 }
 
 // ------------------------------------------------------------------ tools
@@ -117,7 +120,7 @@ export function toolsBand(s, e) {
   const card = (path, h, p) => `<li><a href="${href(s.lang, path)}"><b>${h}</b><span>${p}</span>${icon('arrow')}</a></li>`;
   return `<section class="s-sec alt" id="tools" aria-labelledby="tools-h">
     <div class="s-wrap">
-      <div class="s-head"><p class="s-kicker">${e.toolsKicker}</p><h2 id="tools-h">${e.toolsH}</h2><p>${e.toolsP}</p></div>
+      <div class="s-head"><h2 id="tools-h">${e.toolsH}</h2><p>${e.toolsP}</p></div>
       <ul class="tools">
         ${card(e.rd.path, e.rd.h1, e.rd.desc)}
         ${card(e.roi.path, e.roi.h1, e.roi.desc)}

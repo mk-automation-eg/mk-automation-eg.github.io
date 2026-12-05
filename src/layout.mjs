@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs';
 export const SITE = 'https://mk-automation-eg.github.io/';
 export const WA = '201202853088';
 export const PHONE = '+20 120 285 3088';
-export const MAIL = 'marwanashraf410@gmail.com';
+// The email shown on every page, in the structured data, in llms.txt and to Mario. When the company domain is ready,
+// put its address in COMPANY_MAIL (for example hello@<domain>) and rebuild: every place switches at once.
+export const COMPANY_MAIL = '';
+export const MAIL = COMPANY_MAIL || 'marwanashraf410@gmail.com';
 // Web3Forms access keys are public by design: the key only lets a form send mail to the owner's inbox.
 export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
 // GoatCounter site code (cookie-free page counts). Empty = no analytics script at all.
