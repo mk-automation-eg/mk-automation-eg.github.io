@@ -2646,7 +2646,7 @@
         if ("reset" === t)
           return void (e.innerHTML =
             E(a.invT) +
-            `<div class="tw"><table class="grid"><thead><tr>${a.cols.map((e) => `<th>${e}</th>`).join("")}</tr></thead><tbody>${P.map((e, t) => `<tr><td class="mono">${e[0]}</td><td>${e[1]}</td><td>${a.due[t]}</td><td class="num">${e[2]}</td><td><span class="tag ${e[3]}">${a.st[e[3]].replace("{d}", e[4] || "")}</span></td></tr>`).join("")}</tbody></table></div><div class="qline">${a.q0}</div>`);
+            `<div class="tw"><table class="grid"><thead><tr>${a.cols.map((e) => `<th>${e}</th>`).join("")}</tr></thead><tbody>${P.map((e, t) => `<tr><td class="mono">${e[0]}</td><td class="wrap">${e[1]}</td><td>${a.due[t]}</td><td class="num">${e[2]}</td><td><span class="tag ${e[3]}">${a.st[e[3]].replace("{d}", e[4] || "")}</span></td></tr>`).join("")}</tbody></table></div><div class="qline">${a.q0}</div>`);
         const o = e.querySelectorAll("tbody tr");
         o.forEach((e) => e.classList.remove("hl", "hl2")),
           "ov" === t &&

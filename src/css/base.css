@@ -3565,3 +3565,18 @@ html[dir="rtl"] .min .mmic svg {
     box-shadow: 0 0 0 6px var(--p-c4320a40);
   }
 }
+/* the invoice grid fits its panel: customer names wrap instead of pushing the amount out of view */
+table.grid td.wrap {
+  white-space: normal;
+  min-width: 96px;
+}
+.sys table.grid td,
+.sys table.grid th {
+  padding-inline: 8px;
+}
+/* the Odoo screen carries a five-column grid, so it takes the wider share of the demo */
+@media (min-width: 721px) {
+  .duo:has(.chat.odoo) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
