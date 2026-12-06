@@ -20,10 +20,9 @@
     // what the visitor told Mario on the home page (sessionStorage, this visit only) starts the description
     try { const m = sessionStorage.getItem('mk-desc'); if (m && !$('#cDesc').value) { $('#cDesc').value = m; form.dataset.fromMario = '1'; } sessionStorage.removeItem('mk-desc'); } catch {}
     const say = (cls, text) => { status.className = 'fstatus ' + cls; status.textContent = text; status.hidden = false; status.focus(); };
-    // the five required fields, then the optional email (checked only when filled in)
+    // the four required fields, then the optional email (checked only when filled in)
     const checks = [
       ['#cName', (v) => v.length >= 2],
-      ['#cCompany', (v) => v.length >= 2],
       ['#cPhone', (v) => v.replace(/\D/g, '').length >= 8],
       ['#cNeed', (v) => v !== ''],
       ['#cDesc', (v) => v.length >= 10],

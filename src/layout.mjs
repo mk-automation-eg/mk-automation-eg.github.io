@@ -73,7 +73,7 @@ export function csp(cspHash) {
 }
 
 // <head> for every page. `path` is the English path ('/', '/solutions/erp-odoo/'); the Arabic twin is /ar + path.
-export function head(s, { path, title, desc, ld, inlineScript, cspHash, og }) {
+export function head(s, { path, title, desc, ld, inlineScript, cspHash, og, type = 'website' }) {
   const ar = s.lang === 'ar';
   const url = SITE + href(s.lang, path).slice(1);
   const ogImg = SITE + (og || s.og);
@@ -97,7 +97,7 @@ export function head(s, { path, title, desc, ld, inlineScript, cspHash, og }) {
 <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
 <meta property="og:site_name" content="MK Automation">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -134,6 +134,7 @@ export function orgLd(s) {
     description: s.ldDesc,
     email: MAIL,
     telephone: '+' + WA,
+    contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+' + WA, email: MAIL, availableLanguage: ['ar', 'en'] },
     address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
     areaServed: [{ '@type': 'City', name: 'Cairo' }, { '@type': 'Country', name: 'Egypt' }],
     knowsLanguage: ['ar', 'en'],

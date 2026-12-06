@@ -7,7 +7,7 @@ import { visits } from './visits.js';
 import { take, leadChecks, count, health, retentionDays, contactId, day, readCapped, parseJson } from './limits.js';
 
 const STATUSES = ['new', 'contacted', 'proposal', 'won', 'lost'];
-const FIELDS = { name: [2, 120], company: [2, 160], phone: [0, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
+const FIELDS = { name: [2, 120], company: [0, 160], phone: [0, 30], email: [0, 160], need: [0, 60], message: [0, 3000], details: [0, 600], page: [0, 200], lang: [0, 2] };
 
 const reply = (body, status, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 

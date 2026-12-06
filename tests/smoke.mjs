@@ -209,7 +209,7 @@ for (const path of [...inner, ...inner.map((p) => '/ar' + p)]) {
       const ar = path.startsWith('/ar/');
       // an empty form shows an error next to each of the five required fields, none for the optional email, and sends nothing
       await page.click('#pjForm button[type=submit]');
-      for (const id of ['eCName', 'eCCompany', 'eCPhone', 'eCNeed', 'eCDesc']) if (!(await page.textContent('#' + id))) fail(where, `no error next to ${id.slice(2)}`);
+      for (const id of ['eCName', 'eCPhone', 'eCNeed', 'eCDesc']) if (!(await page.textContent('#' + id))) fail(where, `no error next to ${id.slice(2)}`);
       if (await page.textContent('#eCEmail')) fail(where, 'optional email shows an error when empty');
       if (sent !== null) fail(where, 'empty form was sent');
       // optional fields: the exact branch ranges and the "not sure" service option exist
@@ -269,7 +269,7 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   const submit = async () => { await page.click('#pjForm button[type=submit]'); await page.waitForTimeout(250); };
   while (await page.evaluate(() => performance.now()) < 3000) await page.waitForTimeout(200);
   // each required field missing on its own: an error next to it, focus moves there, nothing is sent
-  for (const [sel, err] of [['#cName', 'eCName'], ['#cCompany', 'eCCompany'], ['#cPhone', 'eCPhone'], ['#cNeed', 'eCNeed'], ['#cDesc', 'eCDesc']]) {
+  for (const [sel, err] of [['#cName', 'eCName'], ['#cPhone', 'eCPhone'], ['#cNeed', 'eCNeed'], ['#cDesc', 'eCDesc']]) {
     await fillValid();
     if (sel === '#cNeed') await page.selectOption(sel, ''); else await page.fill(sel, '');
     await submit();
@@ -277,6 +277,9 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
     if ((await page.getAttribute(sel, 'aria-invalid')) !== 'true') fail(where, `${sel} not marked invalid`);
     if (!(await page.evaluate((s) => document.activeElement === document.querySelector(s), sel))) fail(where, `focus not moved to ${sel}`);
   }
+  // the company name is optional: left empty, it is never marked as an error
+  await fillValid(); await page.fill('#cCompany', ''); await page.fill('#cPhone', '12ab'); await submit();
+  if ((await page.getAttribute('#cCompany', 'aria-invalid')) === 'true') fail(where, 'empty company marked invalid');
   // a wrong phone and a wrong optional email are caught; the email error opens "More details"
   await fillValid(); await page.fill('#cPhone', '12ab'); await submit();
   if (!(await page.textContent('#eCPhone'))) fail(where, 'short phone number accepted');
@@ -362,7 +365,9 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   const all = await events();
   const leaks = all.filter((x) => /Analytics Person|Secret Co|111 222|Private challenge|@/.test(x));
   if (leaks.length) fail('analytics', 'personal data in events: ' + leaks.join(', '));
-  if (!all.every((x) => /^[a-z-]+(:[\w/-]+)?$/.test(x))) fail('analytics', 'unexpected event names: ' + all.join(', '));
+  if (!all.every((x) => /^[a-z-]+(:[\w/-]+)*$/.test(x))) fail('analytics', 'unexpected event names: ' + all.join(', '));
+  // field speed: graded LCP and CLS reach the counter when a page is hidden, as grades only
+  for (const v of ["lcp", "cls"]) if (!all.some((x) => new RegExp(`^vital:${v}:(good|needs-work|poor):/`).test(x))) fail("analytics", `no ${v} grade sent`);
   await ctx.close();
   // live counting is on with the owner's GoatCounter code, and the privacy page says so
   for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('data-goatcounter="https://mkautomation.goatcounter.com/count"')) fail(p, 'GoatCounter script missing');

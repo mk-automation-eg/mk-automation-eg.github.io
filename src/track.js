@@ -30,3 +30,34 @@ document.querySelectorAll('#pjForm').forEach((f) => f.addEventListener('focusin'
   if (document.readyState === 'complete') mkTrack(ev, true);
   else addEventListener('load', () => mkTrack(ev, true), { once: true });
 })();
+
+// a visitor who works a demo (presses a button inside it), counted once per demo per page view
+(() => {
+  const seen = new Set();
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#dstage button')) return;
+    const tab = document.querySelector('#demos .tab[aria-selected="true"]');
+    const k = tab ? tab.dataset.k : '';
+    if (k && !seen.has(k)) { seen.add(k); mkTrack('demo-action:' + k); }
+  });
+})();
+
+// field speed from real visitors: LCP, CLS and INP, each graded good, needs-work or poor by Google's thresholds,
+// sent once when the page is hidden (the grade only, never a raw timing)
+(() => {
+  if (!('PerformanceObserver' in window)) return;
+  const v = { lcp: 0, cls: 0, inp: 0 };
+  const watch = (type, fn, extra) => { try { new PerformanceObserver((l) => l.getEntries().forEach(fn)).observe({ type, buffered: true, ...extra }); } catch {} };
+  watch('largest-contentful-paint', (e) => { v.lcp = e.startTime; });
+  watch('layout-shift', (e) => { if (!e.hadRecentInput) v.cls += e.value; });
+  watch('event', (e) => { if (e.interactionId) v.inp = Math.max(v.inp, e.duration); }, { durationThreshold: 40 });
+  const grade = (x, good, poor) => (x <= good ? 'good' : x <= poor ? 'needs-work' : 'poor');
+  let sent = false;
+  addEventListener('visibilitychange', () => {
+    if (sent || document.visibilityState !== 'hidden') return;
+    sent = true;
+    if (v.lcp) mkTrack('vital:lcp:' + grade(v.lcp, 2500, 4000), true);
+    mkTrack('vital:cls:' + grade(v.cls, 0.1, 0.25), true);
+    if (v.inp) mkTrack('vital:inp:' + grade(v.inp, 200, 500), true);
+  });
+})();

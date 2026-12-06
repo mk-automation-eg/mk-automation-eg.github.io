@@ -3613,7 +3613,7 @@ table.grid td.wrap {
 }
 .dstage .sys > .st .sample {
   margin-inline-start: auto;
-  background: color-mix(in srgb, var(--c-white) 18%, transparent);
+  background: var(--p-5b4a86);
   color: var(--c-white);
 }
 .dstage .pipe {
@@ -3687,4 +3687,10 @@ table.grid td.wrap {
 }
 .dstage .sys :is(.ops-av, .av) {
   background: var(--p-71639e) !important;
+}
+
+/* a link inside an answer is underlined, not told apart by colour alone */
+.s-faq p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
