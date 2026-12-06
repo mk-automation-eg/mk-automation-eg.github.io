@@ -199,6 +199,8 @@ async function logChange(env, make) {
     (await import('./intel.js')).clearCache();
   } catch { await count(env, ['intel:audit-failed']).catch(() => {}); }
 }
+// "owner-confirmed 3 December 2026" -> "2026-12-03"; '' when the entry carries no date
+const decidedOn = (v) => { const m = /(\d{1,2} [A-Z][a-z]+ \d{4})/.exec(v || ''); const t = m ? Date.parse(m[1] + ' UTC') : NaN; return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : ''; };
 // what a sales user may open: the page, the requests and their follow-up, and the Sales Intelligence Center
 const SALES_OK = (method, path) => (method === 'GET' && /^\/admin\/?$/.test(path)) || (method === 'GET' && path === '/admin/api/leads')
   || (method === 'POST' && /^\/admin\/api\/leads\/\d+(\/progress)?$/.test(path)) || path.startsWith('/admin/api/intel/');
@@ -248,7 +250,10 @@ export async function admin(request, env, url) {
       // which providers the privacy switches leave on, and why the others are off, for the health view
       const { PROVIDERS, STT, allowed } = await import('./mario.js');
       const routing = [...PROVIDERS, ...STT].map((p) => ({ name: p.name, on: allowed(env, p), trains: p.privacy ? p.privacy.trains : 'unknown', plan: p.privacy ? p.privacy.plan : '' }));
-      return reply({ ...(await health(env)), routing, noTraining: env.NO_TRAINING_PROVIDERS === '1' }, 200);
+      // the owner's decisions as Mario follows them (capabilities.js), read-only: no secret and no visitor data
+      const { CAPABILITIES } = await import('./capabilities.js');
+      const decisions = CAPABILITIES.map((c) => ({ name: c.name, status: c.status, source: c.source, decided: decidedOn(c.verified) }));
+      return reply({ ...(await health(env)), routing, noTraining: env.NO_TRAINING_PROVIDERS === '1', decisions }, 200);
     } catch { return reply({ error: 'health tables missing' }, 503); }
   }
   if (url.pathname === '/admin/api/forget' && request.method === 'POST') {

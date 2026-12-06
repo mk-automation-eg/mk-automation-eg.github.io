@@ -199,14 +199,17 @@ export const latencyBand = (ms) => { const b = BANDS.find((x) => ms < x); return
 // what the admin page's health view shows: the last 14 days of counters, the providers resting now, this instance's
 // operating mode and what is missing from the configuration
 export async function health(env, now = Date.now()) {
-  const [ev, st] = await env.DB.batch([
+  // today's attempts per capped provider (spend): a key range on the primary key, so it reads only those rows
+  const [ev, st, used] = await env.DB.batch([
     env.DB.prepare('SELECT day, name, n, tin, tout, ms FROM events WHERE day >= ? ORDER BY day DESC, name').bind(day(now - 13 * DAY)),
     env.DB.prepare('SELECT name, until, kind, fails FROM provider_state'),
+    env.DB.prepare("SELECT k, n FROM counters WHERE k >= 'p:' AND k < 'p;' AND k LIKE ?").bind(`%:${day(now)}`),
   ]);
   return {
     now, budgets: budgets(env), mode: state.mode, problems: configProblems(env), retention: retentionDays(env),
     providerBudgets: { ...PROVIDER_BUDGETS, ...(() => { try { return env.PROVIDER_BUDGETS ? JSON.parse(env.PROVIDER_BUDGETS) : {}; } catch { return {}; } })() },
     events: ev.results || [], providers: st.results || [],
+    quota: ((used && used.results) || []).map((r) => ({ name: r.k.slice(2, -11), n: r.n })),
   };
 }
 

@@ -470,10 +470,10 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => loadVisits(Number(b.dataset.d)); });
 
   // ---- Mario's health: counters only (who answered, failures, brakes, requests), never conversation text
-  let hLoaded = false;
+  let hLoaded = false, hGotOnce = false, hLast = null;
   async function loadHealth() {
     hLoaded = true;
-    $('#hbody').replaceChildren(...skeleton([92, 220, 220]));
+    if (!hGotOnce) { $('#hbody').replaceChildren(...skeleton([92, 220, 160, 160, 220, 220, 260])); $('#dels').replaceChildren(...skeleton([60])); }
     try {
       const r = await fetch('/admin/api/health', { headers: { accept: 'application/json' } });
       const h = await r.json();
@@ -530,11 +530,119 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
         rank('حدود المزوّدين اليومية (ردود النهارده)', caps, '—'),
         rank('الطلبات (14 يوم)', by('lead:', (k) => ({ saved: 'اتسجلت', duplicate: 'مكررة اتشالت', limited: 'اتوقفت بالحد', invalid: 'بيانات ناقصة', 'high-intent': 'جاهز يبدأ', qualified: 'مؤهل', exploratory: 'بيستكشف', 'not qualified yet': 'لسه مش واضح' })[k] || k), 'لسه مفيش طلبات.'),
       );
-      $('#hbody').replaceChildren(kpis, st, perf, grid);
+      hGotOnce = true; hLast = Date.now();
+      const stamp = el('p', 'note'); stamp.id = 'hStamp'; stamp.textContent = 'آخر تحديث: ' + new Date(hLast).toLocaleTimeString('ar-EG-u-nu-latn', { timeStyle: 'medium' });
+      $('#hbody').replaceChildren(stamp, kpis, st, voiceCard(h, sum, today), fixedCard(sum, today), perf, grid, checksCard(h), quotaCard(h, sum, today), decisionsCard(h));
       loadDeletions();
     } catch (e) {
-      $('#hbody').replaceChildren(el('p', 'err', 'مقدرتش أجيب صحة ماريو. لو أول مرة، شغّل ملف الترحيل migrations/0003-mario-3.sql على قاعدة البيانات.'));
+      // a failed refresh keeps whatever last rendered correctly, with a warning on top, instead of a misleading blank page
+      if (hGotOnce) { const old = $('#hStamp'); if (old) old.replaceWith(el('p', 'alert', 'آخر تحديث فشل، البيانات اللي فاضلة من قبل كده (' + new Date(hLast).toLocaleTimeString('ar-EG-u-nu-latn', { timeStyle: 'medium' }) + ').')); }
+      else $('#hbody').replaceChildren(el('p', 'err', 'مقدرتش أجيب صحة ماريو. لو أول مرة، شغّل ملف الترحيل migrations/0003-mario-3.sql على قاعدة البيانات.'));
     }
+  }
+  // ---- voice: understood, unclear and unavailable (today and 14 days) and each transcription provider's record
+  function voiceCard(h, sum, today) {
+    const c = el('div', 'card'); c.id = 'hvoice'; c.style.marginTop = '12px'; c.append(el('h3', '', 'الأسئلة بالصوت'));
+    const ok = (d) => sum((x) => x === 'voice:ok', d), empty = (d) => sum((x) => x === 'voice:empty', d), na = (d) => sum((x) => x === 'voice:unavailable', d);
+    const rate = (d) => { const t = ok(d) + empty(d); return t ? Math.round(100 * empty(d) / t) : 0; };
+    const k = el('div', 'kpis');
+    k.append(...[
+      ['اتفهمت النهارده', num(ok(today)), '#34d3a9', num(ok()) + ' في آخر 14 يوم'],
+      ['مش واضحة النهارده', num(empty(today)), '#f2b134', num(empty()) + ' في 14 يوم · ' + rate() + '٪ من المسموع'],
+      ['الصوت مش متاح النهارده', num(na(today)), na(today) ? '#ff8f8f' : '#7d8ea3', num(na()) + ' في 14 يوم'],
+    ].map(kpi));
+    c.append(k);
+    // about one in five unclear is the owner's line; a handful of recordings is too few to judge
+    const hot = ok(today) + empty(today) >= 5 && rate(today) > 20 ? rate(today) + '٪ النهارده' : ok() + empty() >= 10 && rate() > 20 ? rate() + '٪ في آخر 14 يوم' : '';
+    if (hot) c.append(el('p', 'alert', 'نسبة الكلام اللي مااتفهمش ' + hot + '، أعلى من 20٪. راجع أعطال مزوّدي الصوت تحت، وجرّب تسجيل من موبايل في مكان فيه دوشة.'));
+    const stt = (h.routing || []).filter((x) => /whisper/.test(x.name)).map((x) => x.name);
+    const ul = el('ul', 'rank'); ul.style.marginTop = '12px';
+    for (const p of stt) {
+      const heard = sum((x) => x === 'voice:by:' + p), failed = sum((x) => x.startsWith('fail:' + p + ':')), capped = sum((x) => x === 'cap:' + p);
+      const li = el('li'); li.append(el('span', '', p + ' · سمع ' + num(heard) + (capped ? ' · وصل لحده اليومي ' + num(capped) + ' مرة' : '')), el('b', failed ? 'late' : '', num(failed) + ' عطل'));
+      ul.append(li);
+    }
+    c.append(el('p', 'note', 'مزوّدين الصوت بالترتيب (آخر 14 يوم): كام تسجيل سمعه كل واحد، وكام مرة وقع.'), ul);
+    const limited = sum((x) => x === 'limited:voice' || x === 'limited:voice-budget'), bad = sum((x) => x === 'voice:bad-audio');
+    if (limited || bad) c.append(el('p', 'note', (limited ? num(limited) + ' تسجيل وقف عند حد الصوت اليومي. ' : '') + (bad ? num(bad) + ' تسجيل نوعه أو حجمه مش مقبول.' : '')));
+    return c;
+  }
+  // ---- the reviewed fixed replies that went out because no model could answer (all providers down, or the day's budget)
+  function fixedCard(sum, today) {
+    const c = el('div', 'card'); c.id = 'hfixed'; c.style.marginTop = '12px'; c.append(el('h3', '', 'ردود ثابتة (الليميت خلص)'));
+    const all = (d) => sum((x) => x === 'ok:approved-answer' || x === 'ok:approved-answer:budget', d), budget = (d) => sum((x) => x === 'ok:approved-answer:budget', d);
+    const k = el('div', 'kpis');
+    k.append(...[
+      ['النهارده', num(all(today)), '#a78bfa', num(budget(today)) + ' منهم بعد ما الميزانية اليومية خلصت'],
+      ['آخر 14 يوم', num(all()), '#a78bfa', num(budget()) + ' منهم بعد ما الميزانية خلصت'],
+    ].map(kpi));
+    c.append(k, el('p', 'note', 'لما مفيش موديل متاح، ماريو بيبعت الرد اللي راجعناه بنفس كلامه بدل ما يقول "مش متاح".'));
+    return c;
+  }
+  // ---- the guard checks: every rule by its Arabic name and how often it fired (14 days); the owner's rules always show
+  const RULE = {
+    'odoo-partner': 'قال إننا شريك رسمي لأودو', capability: 'خدمة مش بنقدمها', 'project-detail': 'تفصيلة مشروع مش عندنا', price: 'سعر أو مبلغ',
+    brevity: 'رد طويل من غير ما الزائر يطلب شرح', gender: 'كلام بصيغة المؤنث', wording: '"المعلومات المتاحة" بدل "الفريق هيأكد"',
+    'time-promise': 'وعد بمدة أو ميعاد', guarantee: 'ضمان', percent: 'نسبة مش موثقة', 'case-number': 'رقم عن مشروع مش موثق', sent: 'قال إن الطلب اتبعت',
+    privacy: 'وعد إن البيانات مش بتخرج', voice: 'كلمة إنت رفضتها', absolute: 'نتيجة مطلقة', hosting: 'استضافة كخدمة', 'unknown-capability': 'خدمة لسه مستنية قرارك',
+    'project-count': 'عدد مشاريع أكتر من الموثق', 'project-feature': 'ميزة مش في المشروع', 'project-claim': 'حاجة مش في المشروع', 'support-terms': 'شروط الدعم',
+    testimonial: 'اسم عميل أو شهادة', 'internal-terms': 'كلام عن طريقة شغل ماريو', leak: 'كرر تعليماته', 'asks-own-project': 'سأل الزائر عن مشروعنا',
+    language: 'لغة غير لغة الزائر', questions: 'أكتر من سؤال', 'self-intro': 'عرّف نفسه من غير داعي', 'not-live': 'نسي يقول إن الجزء مش شغال النهارده',
+    downgrade: 'قلل من مشروع اتسلم', prepared: 'قال الطلب جاهز من غير طلب', 'commitment-opening': 'بدأ بـ"أكيد" على سؤال ضمان', lead: 'طلب ناقص', 'lead-missing': 'مجهزش الطلب',
+  };
+  const OWNER_RULES = ['odoo-partner', 'capability', 'project-detail', 'price', 'brevity', 'gender', 'wording'];
+  function checksCard(h) {
+    const n = {}; for (const e of h.events) if (e.name.startsWith('check:')) n[e.name.slice(6)] = (n[e.name.slice(6)] || 0) + e.n;
+    const ids = [...new Set([...OWNER_RULES, ...Object.keys(n)])].sort((a, b) => (n[b] || 0) - (n[a] || 0));
+    const c = rank('مراجعة الردود: كل قاعدة اشتغلت كام مرة (14 يوم)', ids.map((id) => ({ name: (RULE[id] || id) + ' · ' + id, n: n[id] || 0 })), '—');
+    c.id = 'hchecks'; c.style.marginTop = '12px';
+    const rw = h.events.filter((e) => e.name === 'rewritten').reduce((a, e) => a + e.n, 0);
+    c.append(el('p', 'note', 'الرد اللي بيكسر قاعدة بيتكتب تاني مرة واحدة' + (rw ? ' (' + num(rw) + ' مرة في 14 يوم)' : '') + '، واللي يفضل غلط بعدها بيتشال أو بيتصلح قبل ما الزائر يشوفه.'));
+    return c;
+  }
+  // ---- each provider's use today against its own daily cap, and Workers AI's shared daily allowance
+  function quotaCard(h, sum, today) {
+    const c = el('div', 'card'); c.id = 'hquota'; c.style.marginTop = '12px'; c.append(el('h3', '', 'الحصص النهارده'));
+    const used = {}; for (const q of h.quota || []) used[q.name] = q.n;
+    const caps = h.providerBudgets || {};
+    const names = (h.routing || []).filter((x) => x.on).map((x) => x.name);
+    const ul = el('ul', 'rank');
+    for (const p of names) {
+      const cap = caps[p];
+      // a capped provider counts every try; the others show their answers and failures today
+      const n = cap ? used[p] || 0 : sum((x) => x === 'ok:' + p || x === 'ok:' + p + ':est' || x === 'voice:by:' + p || x.startsWith('fail:' + p + ':'), today);
+      const li = el('li'), bar = el('i'); bar.style.width = (cap ? Math.min(100, 100 * n / cap) : 0) + '%';
+      li.append(bar, el('span', '', p + (cap ? ' · من ' + num(cap) + ' في اليوم' : ' · من غير حد يومي عندنا (حصة المزوّد نفسه)')), el('b', cap && n >= cap ? 'late' : '', num(n)));
+      ul.append(li);
+    }
+    c.append(ul);
+    const text = used['workers-ai'] || 0, whisper = used['workers-ai-whisper'] || 0;
+    c.append(el('p', 'note', 'Workers AI النهارده: ' + num(text) + ' محاولة رد (حوالي 135 نيورون للرد، يعني تقريبًا ' + num(text * 135) + ') و' + num(whisper) + ' تسجيل صوت، والبحث بالمعنى بياخد من نفس الحصة. الحصة 10,000 نيورون في اليوم ومشتركة بين الموقع الحقيقي والـ staging، والرقم الدقيق في لوحة Cloudflare.'));
+    return c;
+  }
+  // ---- what Mario says yes or no to, from worker/capabilities.js (read-only: a change goes through the team)
+  const STATUS_AR = { CONFIRMED_OFFERED: ['بنقدمها بفريقنا', '#34d3a9'], PARTNER_DELIVERED: ['عن طريق شركة شريكة', '#33bdf2'], CONDITIONAL: ['بعد دراسة فنية', '#f2b134'],
+    DEMONSTRATED: ['اتعملت في مشروع أكاديمي بس', '#a78bfa'], CONFIRMED_NOT_OFFERED: ['مش بنقدمها', '#ff8f8f'], UNKNOWN: ['مستنية قرارك', '#93a9c2'] };
+  const SAYS = { CONFIRMED_OFFERED: 'أيوه، فريقنا بيعملها', PARTNER_DELIVERED: 'بنوفرها عن طريق شركة شريكة متخصصة', CONDITIONAL: 'ممكن، بعد ما الفريق يدرسها فنيًا',
+    DEMONSTRATED: 'اتعملت في مشروع أكاديمي، ومش خدمة معروضة', CONFIRMED_NOT_OFFERED: 'لأ، وبيقترح البديل', UNKNOWN: 'الفريق هيأكدها مع العميل' };
+  function decisionsCard(h) {
+    const c = el('div', 'card'); c.id = 'hdecisions'; c.style.marginTop = '12px';
+    c.append(el('h3', '', 'قراراتك اللي ماريو ماشي عليها'), el('p', 'note', 'للقراية بس. لتغيير قرار، كلّم الفريق.'));
+    const rows = (h.decisions || []).slice().sort((a, b) => (a.source === 'owner' ? 0 : 1) - (b.source === 'owner' ? 0 : 1));
+    const t = el('div', 'tbl'), table = el('table'), head = el('tr');
+    for (const x of ['الخدمة', 'الحالة', 'ماريو بيقول', 'اتقرر']) head.append(el('th', '', x));
+    table.append(head);
+    for (const d of rows) {
+      const tr = el('tr'), st = STATUS_AR[d.status] || [d.status, '#93a9c2'], pill = el('span', 'pill st', st[0]);
+      pill.style.setProperty('--s', st[1]);
+      const name = el('td', '', d.name); name.dir = 'ltr'; name.style.textAlign = 'right';
+      const date = d.decided ? new Date(d.decided).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' }) : '—';
+      const s1 = el('td'); s1.append(pill);
+      tr.append(name, s1, el('td', '', SAYS[d.status] || ''), el('td', '', date + (d.source === 'owner' ? ' · قرارك' : ' · من الموقع والمشاريع')));
+      table.append(tr);
+    }
+    t.append(table); c.append(t);
+    return c;
   }
   // the deletion log: counts and the outside copies still to delete by hand, never the deleted contact
   async function loadDeletions() {
