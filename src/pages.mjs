@@ -251,36 +251,46 @@ export function caseStudyPage(s, p, opts) {
     p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemoSample}</a>` : '',
     p.code ? `<a class="s-btn ghost" href="${p.code}" target="_blank" rel="noopener">${s.pjCode}</a>` : '',
   ].join('');
-  const story = [
+  const glance = [
     [s.pjChallenge, `<p>${p.challenge}</p>`],
-    [s.pjPrev, `<p>${p.prev}</p>`],
     [s.pjSolution, `<p>${p.solution}</p>`],
+    [s.pjStatusH, `<p>${s.pjStatus[p.status]}</p><p>${p.indName}</p>`],
+    [s.pjEvidence, p.results.length ? `<ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p>${s.pjNoResult}</p>`],
+  ];
+  const story = [
+    [s.pjPrev, `<p>${p.prev}</p>`],
     [s.pjApproach, `<p>${p.approach}</p>`],
     [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
     [s.pjInteg, p.integ && p.integ.length ? `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.pjNoInteg}</p>`],
   ];
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], `${p.indName} · ${s.pjStatus[p.status]}`, p.name, p.summary, ctas(s, links, '', s.ctaCase, wa))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], '', p.name, p.summary, ctas(s, links, '', s.ctaCase, wa))}
+  <section class="s-sec" aria-labelledby="ov-h">
+    <div class="s-wrap">
+      <h2 class="cs-h" id="ov-h">${s.pjGlance}</h2>
+      <ul class="cs-glance">${glance.map(([h, body]) => `<li><h3>${h}</h3>${body}</li>`).join('')}</ul>
+    </div>
+  </section>
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
     <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
-  <section class="s-sec" aria-labelledby="ov-h">
-    <div class="s-wrap cs-grid">
-      <div class="cs-story">
-        <h2 class="cs-h" id="ov-h">${s.pjOverview}</h2>
-        ${story.map(([h, body], i) => `<div class="cs-step"><span>${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3>${body}</div>`).join('')}
-      </div>
-      <div class="cs-side">
-        <h3>${s.pjFilterInd}</h3><p>${p.indName}</p>
-        <h3>${s.pjResult}</h3>${p.results.length ? `<ul class="pj-res">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>` : `<p>${s.pjNoResult}</p>`}
+  <section class="s-sec" aria-labelledby="dt-h">
+    <div class="s-wrap">
+      <h2 class="cs-h" id="dt-h">${s.pjMoreDetail}</h2>
+      <details class="cs-story">
+        <summary>${s.pjShow}</summary>
+        <div class="cs-grid"><div>
+  ${story.map(([h, body], i) => `<div class="cs-step"><span>${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3>${body}</div>`).join('')}
+        </div><div class="cs-side">
         <h3>${s.pjTech}</h3><p class="pj-tech">${p.tech.map((x) => `<bdi>${x}</bdi>`).join('')}</p>
         <h3>${s.pjRelated}</h3><ul class="cs-sols">${p.sol.map((k) => `<li><a href="${solHref(s, k)}">${solBy(s, k).short}</a></li>`).join('')}</ul>
-      </div>
+        </div></div>
+      </details>
     </div>
   </section>
   ${p.arch ? sec('arch-h', '', s.pjArch, archDiagram(p.arch), true) : ''}
   ${others.length ? sec('more-h', '', s.pjMore, `<ul class="pj-grid">${others.map((q) => projCard(s, q)).join('')}</ul>`) : ''}
   ${endCta(s, { btn: s.ctaCase, wa })}`;
-  return page(s, path, { title: `${p.name} | ${s.pjKicker} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld, wa }, main, opts);
+  return page(s, path, { title: `${p.name} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld, wa, type: 'article' }, main, opts);
 }
 
 // ------------------------------------------------------------------ about
@@ -357,7 +367,7 @@ export function contactPage(s, opts) {
         <div class="fstatus" id="pjStatus" role="status" tabindex="-1" hidden></div>
         <div class="row">
           ${input('cName', 'name', f.name, 'autocomplete="name" maxlength="120"', f.errName)}
-          ${input('cCompany', 'company', f.company, 'autocomplete="organization" maxlength="160"', f.errCompany)}
+          <div class="field"><label for="cCompany">${f.company} <span class="opt">(${f.optional})</span></label><input id="cCompany" name="company" autocomplete="organization" maxlength="160"></div>
         </div>
         <div class="row">
           ${input('cPhone', 'phone', f.phone, 'type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30" placeholder="+20 10 0000 0000"', f.errPhone)}

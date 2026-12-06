@@ -4980,8 +4980,9 @@
   function yt(e) {
     n = e;
     const o = s[e];
-    (document.documentElement.lang = e),
-      (document.documentElement.dir = "ar" === e ? "rtl" : "ltr"),
+    // rewriting lang and dir with the same value still restyles the whole page, so only a real switch writes them
+    document.documentElement.lang !== e && (document.documentElement.lang = e),
+      document.documentElement.dir !== ("ar" === e ? "rtl" : "ltr") && (document.documentElement.dir = "ar" === e ? "rtl" : "ltr"),
       r &&
         document.querySelectorAll("[data-t]").forEach((e) => {
           const t = o[e.dataset.t];
@@ -5025,7 +5026,17 @@
             .join("") +
           `<button type="button" class="snd" id="snd" aria-pressed="${O}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>${e.sound}</button>`;
       })(),
-      te($, !1),
+      // on page load the lab draws only once it nears the screen, so its layout work stays out of the first paint
+      (function () {
+        const st = t("#dstage");
+        if (r || !("IntersectionObserver" in window)) return te($, !1);
+        const io = new IntersectionObserver((en) => {
+          if (!en.some((x) => x.isIntersecting)) return;
+          io.disconnect();
+          st.childElementCount || te($, !1);
+        }, { rootMargin: "800px 0px" });
+        io.observe(st);
+      })(),
       Fe.forEach(clearTimeout),
       (Fe = []),
       (t("#mName").textContent = Ee[n].name),
