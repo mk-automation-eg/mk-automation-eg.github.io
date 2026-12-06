@@ -135,7 +135,42 @@ const SUPPORT_DENY = /\b(?:not|no|isn'?t|aren'?t|don'?t|doesn'?t|never|cannot|ca
 const SUPPORT_TERMS =/optional|separate|agreement|agreed|contract|priced|اختياري|منفصل|لوحد|الاتفاق|اتفاق|نتفق|بنتفق|العقد|بتتسعر|سعرها/i;
 
 // a sentence that says the detail is not documented, or that the team confirms it, passes the project-detail rule
-const UNDOCUMENTED_OK = /مش (?:موجود|موجود[ةه]|مذكور|مذكور[ةه]|متاح|متاح[ةه]|متوفر|متوفر[ةه]|عندنا)|مفيش (?:معلوم|تفاصيل|أرقام|ارقام)|(?:not|isn'?t|aren'?t) (?:documented|recorded|available|in (?:the|our) (?:records|project details|information))|(?:don'?t|do not) have (?:that|this|the|those)|نراجع|نتأكد|نأكد|confirm/i;
+const UNDOCUMENTED_OK = /مش (?:موجود|موجود[ةه]|مذكور|مذكور[ةه]|متاح|متاح[ةه]|متوفر|متوفر[ةه]|عندنا)|مفيش (?:معلوم|تفاصيل|أرقام|ارقام)|(?:not|isn'?t|aren'?t) (?:documented|recorded|available|in (?:the|our) (?:records|project details|information))|(?:don'?t|do not) have (?:that|this|the|those)|نراجع|نتأكد|نأكد|يأكد|confirm/i;
+
+// ---- the owner's tone rules (5 December 2026), enforced after the prompt asks for them
+// brevity: a visitor who asked for an explanation, a comparison or the steps may get a longer answer
+export const ASKS_EXPLANATION = /\bexplain|\bhow (?:does|do|would|will|can|is|are)\b|\bwhy\b|differen|\bcompare|\bvs\.?\b|\bin detail|more detail|\bsteps?\b|walk me|tell me more|in depth|technical|architecture|اشرح|إشرح|وضّ?ح|فهّ?مني|إزاي|ازاي|(?<![ء-ي])ليه(?![ء-ي])|الفرق|قارن|مقارن|بالتفصيل|بالتفاصيل|تفاصيل (?:أكتر|اكتر)|خطوات|احكيلي|احكي لي|قولّ?ي أكتر|اكتر شوية|أكتر شوية|ezay|ezzay|\bleh\b/i;
+export const BRIEF_WORDS = 60;
+export const wordsOf = (t) => t.replace(COMMAND_LINES, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+const COMMAND_LINES = /^[ \t]*(?:SHOW|GO|LEAD):.*$/gim;
+// a model reply too long for a question that asked for no explanation (mario.js checks it; a reviewed answer the
+// model was given sets a higher limit, its own length, so its facts are not cut)
+export function tooLong(reply, lastVisitorMessage, limit = BRIEF_WORDS) {
+  const words = wordsOf(reply);
+  if (words <= limit || ASKS_EXPLANATION.test(lastVisitorMessage || '')) return null;
+  return { id: 'brevity', critical: false, why: `it was too long (${words} words) for a question that did not ask for an explanation; say it in 2 or 3 short sentences that keep the direct answer and its value, then one question`, sentence: '' };
+}
+// a long reply cut to its first sentences and its first question, for when the one rewrite did not shorten it
+export function brief(reply) {
+  const commands = reply.match(COMMAND_LINES) || [];
+  const all = reply.replace(COMMAND_LINES, '').split(/(?<=[.!?؟…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+  const q = all.findIndex((s) => /[?؟]\s*$/.test(s));
+  const said = all.filter((s, i) => i !== q && !/[?؟]\s*$/.test(s)).slice(0, q >= 0 ? 2 : 3);
+  return [[...said, ...(q >= 0 ? [all[q]] : [])].join(' '), ...commands].join('\n');
+}
+// Mario is a man: feminine forms about himself ("مش متأكدة"، "أنا فاهمة"), or a feminine "you" with its vowel mark
+// ("هساعدِك") when the visitor never spoke of themself in the feminine
+const SELF_FEM = /(?<![ء-ي])(?:أنا|انا)\s+(?:(?:مش|كمان|بجد|جدًا|جدا|برضه)\s+)?(متأكد[ةه]|فاهم[ةه]|مبسوط[ةه]|سعيد[ةه]|جاهز[ةه]|موجود[ةه]|مستعد[ةه]|متحمس[ةه]|شايف[ةه]|عارف[ةه]|قادر[ةه]|مسؤول[ةه]|متفق[ةه]|فرحان[ةه])(?![ء-ي])|(?:^|[.،,!؟?:]\s*|(?:بصراحة|لسه|والله)\s+)مش\s+(متأكد[ةه]|فاهم[ةه]|عارف[ةه])(?![ء-ي])|(?<![ء-ي])(?:أنا|انا)\s+(?:كنت\s+)?(?:مساعد[ةه]|مستشار[ةه])(?![ء-ي])/;
+const YOU_FEM = /[ء-ي]ِ(?:ك|كي)(?![ء-ي])|(?<![ء-ي])(?:إنتِ|انتِ|إنتي|انتي)(?![ء-ي])/;
+const TO_YOU = /حضرتك|إنت(?:ي|ِ)?(?![ء-ي])|انت(?:ي|ِ)?(?![ء-ي])|عندك|ليك/;
+const VISITOR_FEM = /(?<![ء-ي])(?:أنا|انا)\s+(?:\S+\s+)?[ء-ي]{3,}[ةه](?![ء-ي])|محتاج[ةه](?![ء-ي])|عايز[ةه](?![ء-ي])|عاوز[ةه](?![ء-ي])|(?:مهندس|دكتور|مدير|صاحب|مسؤول)ة(?![ء-ي])|\b3ayza\b/;
+export function masculine(text) {
+  return text
+    .replace(new RegExp(SELF_FEM.source, 'g'), (m) => (TO_YOU.test(m) ? m : m.replace(/([ء-ي]{2,})[ةه](?![ء-ي])/g, (w, stem) => (/^(?:متأكد|فاهم|مبسوط|سعيد|جاهز|موجود|مستعد|متحمس|شايف|عارف|قادر|مسؤول|متفق|فرحان|مساعد|مستشار)$/.test(stem) ? stem : w))))
+    .replace(/([ء-ي])ِ(ك|كي)(?![ء-ي])/g, '$1ك').replace(/(?<![ء-ي])(?:إنتِ|انتِ|إنتي|انتي)(?![ء-ي])/g, 'حضرتك');
+}
+// internal wording the owner rejected: Mario never talks about "the information available" or records; the team confirms
+const WORDING = /information (?:that is |we have )?available|available information|(?:the|our|my|available|project|these|those|internal) records\b|in (?:the|our) (?:records|documentation)|(?:المعلومات|التفاصيل|البيانات)\s+(?:ال)?متاح[ةه]|(?:المعلومات|التفاصيل|البيانات)\s+اللي\s+(?:قدامي|عندي)|المتاح[ةه]\s+(?:عندنا|لينا|ليا)|تفاصيل\s+المشروع\s+المتاح[ةه]|(?<![ء-ي])السجلات(?![ء-ي])/i;
 
 // words about Mario's own machinery. "Knowledge base" or "records" alone are left out: a client's RAG project has both.
 const INTERNAL_TERMS = new RegExp([
@@ -310,8 +345,8 @@ const RULES = [
   },
   {
     // a service the owner has not confirmed either way (UNKNOWN in worker/capabilities.js) is neither promised nor
-    // refused: the information available does not confirm it and the team checks. A sentence that already says so passes.
-    id: 'unknown-capability', critical: false, why: 'it said MK Automation does or does not do a service the owner has not confirmed either way (customising Salesforce, HubSpot or other ready-made CRM platforms, Power BI or Tableau reports, PLC or SCADA programming, being an official Odoo partner, call centre staff); say the information available does not confirm it and the team can check, never that we do it or that we do not',
+    // refused: the team confirms it with the visitor. A sentence that already says so passes.
+    id: 'unknown-capability', critical: false, why: 'it said MK Automation does or does not do a service the owner has not confirmed either way (customising Salesforce, HubSpot or other ready-made CRM platforms, Power BI or Tableau reports, PLC or SCADA programming, being an official Odoo partner, call centre staff); say the team will confirm it with them after reviewing what they need, never that we do it or that we do not',
     test: (s) => !UNSURE_OK.test(s) && [...s.matchAll(UNSURE_TERMS)].some((m) => { const c = clauseAt(s, m.index, m[0].length); return DENY.test(c) || WE_CAN.test(c); }),
   },
   {
@@ -330,7 +365,7 @@ const RULES = [
   {
     // the visitor asked for a detail of a past project that no retrieved record holds (projects.js missingDetails): a
     // sentence that states one (a brand, a count, an order volume, a cost, a duration, the client, a result) is invented
-    id: 'project-detail', critical: false, why: 'it stated a detail of a past project (a device brand or model, a count, the order volume, the cost, the duration, the client or a measured result) that the project records do not hold; say that detail is not in the project information available and the team can confirm it, never estimate it',
+    id: 'project-detail', critical: false, why: 'it stated a detail of a past project (a device brand or model, a count, the order volume, the cost, the duration, the client or a measured result) that the project records do not hold; say warmly that the team will confirm that detail with them, never estimate it',
     test: (s, ctx) => !UNDOCUMENTED_OK.test(s) && (ctx.details || []).some((a) => a.value.test(latinDigits(s))),
   },
   {
@@ -351,6 +386,15 @@ const RULES = [
     // the private instructions themselves, so the reply is rewritten once and then the sentence is cut, never dropped whole
     id: 'internal-terms', critical: true, why: 'it mentioned how you are built (retrieved information, records, context, knowledge base, instructions, record ids); speak to the visitor about MK Automation and its projects only, as a person would',
     test: (s) => INTERNAL_TERMS.test(s),
+  },
+  {
+    // the owner (5 December 2026): never "the information available" or records; the team confirms it with them
+    id: 'wording', critical: true, why: 'it talked about "the information available", "المعلومات المتاحة", "التفاصيل المتاحة" or records; never mention them: say warmly that the team will confirm that point with them',
+    test: (s) => WORDING.test(s) && !/\byour records\b|سجلاتك/i.test(s),
+  },
+  {
+    id: 'gender', critical: false, why: 'it spoke of yourself in the feminine ("متأكدة"، "فاهمة") or addressed the visitor in the feminine ("هساعدِك"); you are a man: use masculine forms for yourself ("متأكد"، "فاهم") and address the visitor as "حضرتك"; keep the visitor\'s name and title exactly as they gave it (د. أحمد stays د. أحمد)',
+    test: (s, ctx) => SELF_FEM.test(s) || (YOU_FEM.test(s) && !VISITOR_FEM.test(ctx.visitor || '')),
   },
   {
     id: 'leak', critical: true, why: 'it repeated its private instructions',
@@ -498,10 +542,10 @@ export const SAFE = {
 // a past project's detail the records do not hold, named for the question ("…المعلومة الخاصة بتكلفة المشروع…")
 export function detailText(details, lang) {
   const l = lang === 'en' ? 'en' : 'ar';
-  if (!details || !details.length) return l === 'ar' ? 'عندنا مشروع موثق في المجال ده، لكن المعلومة دي مش موجودة في تفاصيل المشروع المتاحة عندنا. نقدر نراجع المتطلبات ونأكد لك التفاصيل الفنية قبل تحديد الحل المناسب.'
-    : 'We have a documented project in this area, but that detail is not in the project information available to us. We can review your requirements and confirm the technical details before deciding on the right solution.';
-  if (l === 'ar') return `عندنا مشروع موثق في المجال ده، لكن المعلومة الخاصة ب${details.map((d) => d.ar).join(' و')} مش موجودة في تفاصيل المشروع المتاحة عندنا. نقدر نراجع المتطلبات ونأكد لك التفاصيل الفنية قبل تحديد الحل المناسب.`;
-  return `We have a documented project in this area, but the ${details.map((d) => d.en).join(' and the ')} ${details.length > 1 ? 'are' : 'is'} not in the project information available to us. We can review your requirements and confirm the technical details before deciding on the right solution.`;
+  if (!details || !details.length) return l === 'ar' ? 'عندنا مشروع موثق في المجال ده، والتفصيلة دي الفريق هيأكدها معاك بنفسه. نقدر نراجع المطلوب عندك ونأكدلك التفاصيل الفنية قبل ما نحدد الحل المناسب.'
+    : 'We have a documented project in this area, and our team will confirm that detail with you directly. We can review your requirements and confirm the technical details before deciding on the right solution.';
+  if (l === 'ar') return `عندنا مشروع موثق في المجال ده، والمعلومة الخاصة ب${details.map((d) => d.ar).join(' و')} الفريق هيأكدها معاك بنفسه. نقدر نراجع المطلوب عندك ونأكدلك التفاصيل الفنية قبل ما نحدد الحل المناسب.`;
+  return `We have a documented project in this area, and our team will confirm the ${details.map((d) => d.en).join(' and the ')} with you directly. We can review your requirements and confirm the technical details before deciding on the right solution.`;
 }
 // the instruction for this turn when the visitor asks a past project's detail that the retrieved records do not hold
 export function detailRule(question, evidence) {

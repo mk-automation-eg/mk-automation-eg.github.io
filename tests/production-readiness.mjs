@@ -71,12 +71,12 @@ check(!approvedAnswer('مشروع تتبع العربيات اللي عملتو�
 {
   const brand = 'في مشروع المصنع، أجهزة الـ GPS اللي على العربيات كانت ماركة إيه؟';
   const { out, calls, system } = await run(['ماركة أو موديل الأجهزة مش موجودة عندي، والفريق يأكدها في الاجتماع.'], brand, GPS);
-  check(out && out.provider !== 'approved-answer' && calls >= 1 && system.includes('Reviewed answer: keep these facts') && /ماركة أو موديل الأجهزة مش موجودة/.test(system), `GPS brand -> the model answers with the fixed detail answer as a record (calls ${calls})`);
+  check(out && out.provider !== 'approved-answer' && calls >= 1 && system.includes('Reviewed answer: keep these facts') && /ماركة أو موديل الأجهزة الفريق هيأكدها/.test(system), `GPS brand -> the model answers with the fixed detail answer as a record (calls ${calls})`);
   // a model that invents the brand anyway is still caught: the reviewed words are not evidence for the detail
   const made = await run(['الأجهزة كانت Teltonika.', 'الأجهزة كانت Teltonika FMB920.'], brand, GPS);
   check(made.out && !/Teltonika/.test(made.out.text), `GPS brand: an invented brand never goes out ("${made.out && made.out.text}")`);
   const down = await run([null], brand, GPS);
-  check(down.out && down.out.provider === 'approved-answer' && /ماركة أو موديل الأجهزة مش موجودة/.test(down.out.text) && !/Teltonika/.test(down.out.text), 'GPS brand -> the fixed detail answer as it is when every provider fails');
+  check(down.out && down.out.provider === 'approved-answer' && /ماركة أو موديل الأجهزة الفريق هيأكدها/.test(down.out.text) && !/Teltonika/.test(down.out.text), 'GPS brand -> the fixed detail answer as it is when every provider fails');
 }
 check(detailAnswer('How long did the clinic project you delivered take?', [rec('project.clinic')])?.text.startsWith('We have a documented project'), 'the English detail answer for a plain English question');
 check(!detailAnswer('في مشروع المصنع، أجهزة الـ GPS كانت ماركة إيه؟', [rec('mfg-erp.vehicle-gps-tracking')]), 'no project record retrieved: no fixed answer (never "we have a documented project" without one)');

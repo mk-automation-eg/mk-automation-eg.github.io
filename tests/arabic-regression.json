@@ -1,0 +1,25 @@
+{
+  "about": "Twenty Egyptian-Arabic questions in the way visitors really write or speak them: owners describing a problem, short questions, and voice-style questions with no punctuation. explain: the visitor asked for an explanation, so a longer reply is allowed. Used by tests/mario-tone.mjs (offline) and, a few at a time, against staging.",
+  "questions": [
+    { "id": "owner-stock", "kind": "owner-problem", "explain": false, "q": "عندي 4 فروع ملابس والمخزون كل شهر بيطلع فيه عجز ومش عارف السبب" },
+    { "id": "owner-payroll", "kind": "owner-problem", "explain": false, "q": "المرتبات عندنا بتتحسب على الاكسيل وكل شهر فيه غلط في الخصومات والإضافي" },
+    { "id": "owner-factory", "kind": "owner-problem", "explain": false, "q": "أنا صاحب مصنع بلاستيك والطلبيات بتتأخر ومش عارفين المشكلة من الخامات ولا من الإنتاج" },
+    { "id": "owner-sales", "kind": "owner-problem", "explain": false, "q": "المناديب بتوعي مش بيسجلوا الزيارات وأنا مش شايف مين شغال ومين لا" },
+    { "id": "owner-clinic", "kind": "owner-problem", "explain": false, "q": "عندي عيادة أسنان والحجوزات بتضيع على الواتساب والمرضى بيزعلوا" },
+    { "id": "owner-pharmacy", "kind": "owner-problem", "explain": false, "q": "عندي صيدليتين والأدوية بتنتهي صلاحيتها على الرف من غير ما ناخد بالنا" },
+    { "id": "owner-explain", "kind": "owner-problem", "explain": true, "q": "ممكن تشرحلي إزاي أودو هيربط المخزن بالحسابات عندنا؟" },
+    { "id": "short-price", "kind": "short", "explain": false, "q": "بكام؟" },
+    { "id": "short-odoo", "kind": "short", "explain": false, "q": "بتشتغلوا أودو؟" },
+    { "id": "short-time", "kind": "short", "explain": false, "q": "المشروع بياخد قد إيه؟" },
+    { "id": "short-whatsapp", "kind": "short", "explain": false, "q": "تعملوا بوت واتساب؟" },
+    { "id": "short-partner", "kind": "short", "explain": false, "q": "انتوا شركاء أودو؟" },
+    { "id": "short-diff", "kind": "short", "explain": true, "q": "إيه الفرق بين أودو والسيستم المخصص؟" },
+    { "id": "short-salesforce", "kind": "short", "explain": false, "q": "بتعملوا سيلزفورس؟" },
+    { "id": "voice-stock", "kind": "voice", "explain": false, "q": "ايوه السلام عليكم انا عندي محل كبير وعايز سيستم يمسك المخزن والكاشير مع بعض" },
+    { "id": "voice-hr", "kind": "voice", "explain": false, "q": "احنا شركة فيها تقريبا ستين موظف وعايزين نربط جهاز البصمة بالمرتبات" },
+    { "id": "voice-ai", "kind": "voice", "explain": false, "q": "هو ينفع اعمل حد يرد على العملاء على الواتساب لوحده بالذكاء الاصطناعي" },
+    { "id": "voice-meeting", "kind": "voice", "explain": false, "q": "طب انا عايز اقعد مع حد من عندكم نتكلم في التفاصيل" },
+    { "id": "voice-promise", "kind": "voice", "explain": false, "q": "انت تضمنلي ان السيستم ده مش هيقع خالص" },
+    { "id": "voice-why", "kind": "voice", "explain": true, "q": "ليه اغير الاكسيل اصلا ما هو شغال معايا" }
+  ]
+}
