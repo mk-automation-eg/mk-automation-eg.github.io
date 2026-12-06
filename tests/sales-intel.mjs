@@ -108,6 +108,7 @@ function addLead(DB, o) {
 const DB = d1(), env = { ...base, DB, SALES_INTEL: '1' };
 {
   check((await worker.fetch(new Request(ORIGIN + '/admin/api/intel/summary'), env)).status === 403, 'no sign-in, no numbers');
+  check((await worker.fetch(new Request(ORIGIN + '/admin/api/health'), env)).status === 403, 'no sign-in, no Mario health either (owner decisions, voice, provider quotas)');
   check((await call(env, '/admin/api/intel/summary', { as: EVE })).status === 403, 'an Access email on neither list is refused');
   check((await call(env, '/admin/api/intel/summary', { as: SAM })).status === 200, 'a sales user opens the numbers');
   for (const [path, body] of [['/admin/api/chats'], ['/admin/api/health'], ['/admin/api/deletions'], ['/admin/api/visits'], ['/admin/api/forget', { contact: '01000000000' }], ['/admin/api/leads/1/delete', {}], ['/admin/api/chats/' + 'a'.repeat(20) + '/delete', {}]]) {
