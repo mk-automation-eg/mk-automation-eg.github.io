@@ -4584,9 +4584,11 @@
       e.preventDefault();
       const t = Be.value.trim();
       if (!t) return;
-      (Be.value = ""), Xe(t, !0);
+      // a transcript the visitor sends (edited or not) is still a voice question
+      const heard = !!mHeard;
+      (mHeard = ""), (Be.value = ""), Xe(t, !0);
       const api = document.getElementById("mario").dataset.api;
-      api ? mAsk(api, t) : mLocal(t);
+      api ? mAsk(api, t, heard) : mLocal(t);
     });
   // Mario's built-in replies: keywords open a topic; anything else is kept for the contact page
   function mLocal(t) {
@@ -4800,8 +4802,8 @@
     mVoice = {
       en: {
         mic: "Speak to Mario",
-        stop: "Stop and send",
-        listening: "Listening… tap the mic again to send",
+        stop: "Stop recording",
+        listening: "Listening… tap the mic again when you finish",
         unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
         blocked: "The microphone is blocked in your browser. You can type your question instead.",
         short: "That was very short. Please speak a little longer.",
@@ -4809,15 +4811,16 @@
       },
       ar: {
         mic: "كلّم ماريو بصوتك",
-        stop: "وقّف وابعت",
-        listening: "بسمعك… دوس على المايك تاني عشان تبعت",
+        stop: "وقّف التسجيل",
+        listening: "بسمعك… دوس على المايك تاني لما تخلص",
         unclear: "مقدرتش أسمعك كويس. ممكن تعيد كلامك أو تكتبه؟",
         blocked: "الميكروفون مقفول في المتصفح. ممكن تكتب سؤالك بدل كده.",
         short: "التسجيل قصير أوي. اتكلم شوية أطول.",
         busy: "الصوت واقف شوية دلوقتي. اكتبلي سؤالك وهرد عليك على طول.",
       },
     };
-  let mRec = null;
+  let mRec = null,
+    mHeard = "";
   mMic.hidden = !(
     document.getElementById("mario").dataset.api &&
     navigator.mediaDevices &&
@@ -4894,7 +4897,10 @@
         const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
         const text = await mHear(api, blob);
-        null === text ? Xe(mVoice[n].busy) : text ? (Xe(text, !0), mAsk(api, text, !0)) : Xe(mVoice[n].unclear);
+// the transcript goes into the box, so the visitor can fix a misheard word before sending
+        if (null === text) return void Xe(mVoice[n].busy);
+        if (!text) return void Xe(mVoice[n].unclear);
+        (mHeard = text), (Be.value = text), Be.focus();
       }),
       // "listening" shows once the recorder really records, so the first words are not lost
       (rec.onstart = () => mMicUi(!0)),

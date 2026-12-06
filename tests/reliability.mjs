@@ -378,7 +378,7 @@ const run = async (replies, q, records = []) => {
     const ctx = context([q], KB_TEXT, ev);
     check(ctx.details.some((d) => d.id === attr), `project detail asked and absent from the records: ${attr} ("${q.slice(0, 50)}")`, 'project grounding');
     check(problems(bad, ctx, q).some((p) => p.id === 'project-detail'), `invented ${attr} is flagged: "${bad}"`, 'project grounding');
-    const honest = /[؀-ۿ]/.test(q) ? 'المعلومة دي مش موجودة في تفاصيل المشروع المتاحة عندنا، والفريق يقدر يأكدها.' : 'That detail is not in the project information available to us; the team can confirm it.';
+    const honest = /[؀-ۿ]/.test(q) ? 'المعلومة دي الفريق هيأكدها معاك بنفسه.' : 'Our team will confirm that detail with you directly.';
     check(!problems(honest, ctx, q).some((p) => p.id === 'project-detail'), `saying ${attr} is not documented passes`, 'project grounding');
   }
   // the right project answer is not rejected because some other detail is absent
@@ -397,8 +397,8 @@ const run = async (replies, q, records = []) => {
   // the fixed answer names the missing detail, in both languages
   const dctx = context([D[0][0]], KB_TEXT, GPS_EV);
   const dfix = fallback(D[0][1], problems(D[0][1], dctx, D[0][0]), 'ar', dctx.details);
-  check(dfix.includes('المعلومة الخاصة بماركة أو موديل الأجهزة مش موجودة في تفاصيل المشروع المتاحة عندنا') && !/Teltonika/.test(dfix), 'fixed answer (Arabic) names the missing detail and drops the invented brand', 'project grounding');
-  check(detailText(missingDetails('How much did the website you built cost?'), 'en').includes('the project cost is not in the project information available to us'), 'fixed answer (English) names the missing detail', 'project grounding');
+  check(dfix.includes('المعلومة الخاصة بماركة أو موديل الأجهزة الفريق هيأكدها معاك') && !/Teltonika/.test(dfix), 'fixed answer (Arabic) names the missing detail and drops the invented brand', 'project grounding');
+  check(detailText(missingDetails('How much did the website you built cost?'), 'en').includes('our team will confirm the project cost with you'), 'fixed answer (English) names the missing detail', 'project grounding');
   // the instruction before the model writes, and the no-answer flag in retrieval
   const p = prepare([{ role: 'user', content: D[0][0] }], ['mfg-erp.vehicle-gps-tracking', 'project.manufacturer-erp'].map(rec))[0].content;
   check(/device brand or model of a past project/.test(p) && /never estimate/.test(p), 'the missing-detail instruction reaches the model', 'project grounding');

@@ -380,7 +380,7 @@ const LABEL = {
   AVAILABLE_CAPABILITY: 'a service we offer, not a delivered project',
   OWNER_CONFIRMED: 'the owner’s decision on what MK Automation does and does not do; follow it exactly, even when no other record fits',
   GENERAL_KNOWLEDGE: 'general know-how, not our own experience',
-  UNKNOWN: 'not confirmed either way: say the information available does not confirm it and the team can review the requirement; never say we do it, never say we do not',
+  UNKNOWN: 'not confirmed either way: say the team will confirm it with them after reviewing the requirement; never say we do it, never say we do not',
 };
 export const formatRecords = (list) => list.map((r) => [
   `[${r.id}] ${r.title} (${LABEL[r.status] || r.status}${r.url ? `, page ${r.url}` : r.case ? `, project ${r.case}` : ''})`,

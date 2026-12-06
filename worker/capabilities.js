@@ -185,9 +185,9 @@ export const STATUS_POLICY = {
   PARTNER_DELIVERED: { approved: 'it is arranged through a specialised partner company', prohibited: 'that our own team does it' },
   CONDITIONAL: { approved: 'it is possible only after a feasibility or technical assessment', prohibited: 'that it is promised or certain' },
   CONFIRMED_NOT_OFFERED: { approved: 'we do not provide it, and the verified alternative', prohibited: 'that we provide it' },
-  UNKNOWN: { approved: 'the information available does not confirm it, and the team can review the requirement', prohibited: 'that we do it, and that we do not do it',
-    ar: 'المعلومات المتاحة عندنا مش بتأكد إن الخدمة دي ضمن خدماتنا حاليًا. نقدر نراجع متطلباتك والفريق الفني يؤكد إمكانية تنفيذها. محتاج تعمل بيها إيه تحديدًا؟',
-    en: 'Our current service information does not confirm that we offer this specific service. Our team can review the requirement and confirm feasibility. What would you need it to do?' },
+  UNKNOWN: { approved: 'the team confirms it with the visitor after reviewing the requirement', prohibited: 'that we do it, and that we do not do it',
+    ar: 'الخدمة دي الفريق الفني هيأكدها معاك بعد ما يراجع المطلوب بالظبط، علشان تاخد إجابة مظبوطة. محتاج تعمل بيها إيه تحديدًا؟',
+    en: 'Our team will confirm this one with you once they review exactly what you need, so you get an accurate answer. What would you need it to do?' },
 };
 const ORDER = ['UNKNOWN', 'CONFIRMED_NOT_OFFERED', 'PARTNER_DELIVERED', 'CONDITIONAL', 'DEMONSTRATED', 'CONFIRMED_OFFERED'];
 // the entries a message is about, the most restrictive status first ("Salesforce CRM" is about crm-platforms before
@@ -197,7 +197,7 @@ export const capabilitiesIn = (text) => CAPABILITIES.map((c) => [c, (c.aliases.e
 // the instruction for this reply, decided before the model writes: only for entries that are not simply offered
 export function capabilityRule(text) {
   const SAY = {
-    UNKNOWN: (c) => `${c.name} is not confirmed either way: say the information available does not confirm that we offer it and that the team can review the requirement and confirm feasibility; never say we do it and never say we do not${c.alternatives ? `; you may mention ${c.alternatives}` : ''}`,
+    UNKNOWN: (c) => `${c.name} is not confirmed either way: say the team will confirm it with them after reviewing the requirement; never say we do it and never say we do not${c.alternatives ? `; you may mention ${c.alternatives}` : ''}`,
     CONFIRMED_NOT_OFFERED: (c) => `${c.name} is not offered: say plainly we do not provide it${c.alternatives ? ` and offer ${c.alternatives}` : ''}`,
     PARTNER_DELIVERED: (c) => `${c.name} comes through a specialised partner company, never our own team`,
     CONDITIONAL: (c) => `${c.name} is possible only after a feasibility and technical assessment, never promised (${c.restrictions})`,

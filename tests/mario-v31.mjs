@@ -223,6 +223,7 @@ r = await worker.fetch(voice(), env({ DB }));
 body = await r.json();
 check(r.status === 200 && stt.length === 2 && body.text.length > 0, 'a failed transcription moves to the next model');
 check(!JSON.stringify(rows(DB, 'SELECT * FROM chat_turns')).includes('2900') && rows(DB, "SELECT n FROM events WHERE name = 'voice:ok'")[0]?.n === 1, 'the recording and its transcript are not stored; only a count is');
+check(rows(DB, "SELECT name FROM events WHERE name LIKE 'voice:by:%'").length === 1, 'the transcription provider that heard it is counted, for the voice health card');
 check(redact([{ role: 'user', content: body.text }]).messages[0].content.includes('[NATIONAL_ID REMOVED]'), 'a transcript is redacted like a typed message when the page sends it');
 fresh();
 globalThis.fetch = async () => new Response(JSON.stringify({ text: '  ' }));
