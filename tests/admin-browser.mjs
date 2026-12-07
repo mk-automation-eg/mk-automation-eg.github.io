@@ -81,8 +81,10 @@ try {
   if (process.env.SHOTS) {
     mkdirSync(process.env.SHOTS, { recursive: true });
     await page.screenshot({ path: process.env.SHOTS + '/admin-health-390.png', fullPage: true });
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.screenshot({ path: process.env.SHOTS + '/admin-health-1440.png', fullPage: true });
+    for (const w of [768, 1024, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.screenshot({ path: process.env.SHOTS + '/admin-health-' + w + '.png', fullPage: true });
+    }
     await page.setViewportSize({ width: 390, height: 844 });
   }
   await page.click('.out');

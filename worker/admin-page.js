@@ -84,6 +84,15 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
   .tbl th, .tbl td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; }
   .tbl th { color: var(--dim); font-weight: 600; background: var(--panel2); }
   .tbl tr:last-child td { border-bottom: 0; }
+  @media (max-width: 560px) {
+    #hdecisions .tbl { overflow-x: visible; border: 0; background: transparent; }
+    #hdecisions table { min-width: 0; display: block; }
+    #hdecisions thead { display: none; }
+    #hdecisions tbody { display: block; }
+    #hdecisions tr { display: block; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 10px; padding: 4px 12px; }
+    #hdecisions td { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; }
+    #hdecisions td::before { content: attr(data-label); color: var(--dim); font-weight: 600; flex-shrink: 0; }
+  }
   .linkbtn { font: inherit; font-weight: 600; color: var(--brand); background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-align: start; }
   .pill.p { color: var(--p); border-color: var(--p); }
   .late { color: var(--bad); }
@@ -629,8 +638,9 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     const c = el('div', 'card'); c.id = 'hdecisions'; c.style.marginTop = '12px';
     c.append(el('h3', '', 'قراراتك اللي ماريو ماشي عليها'), el('p', 'note', 'للقراية بس. لتغيير قرار، كلّم الفريق.'));
     const rows = (h.decisions || []).slice().sort((a, b) => (a.source === 'owner' ? 0 : 1) - (b.source === 'owner' ? 0 : 1));
+    const LABELS = ['الخدمة', 'الحالة', 'ماريو بيقول', 'اتقرر'];
     const t = el('div', 'tbl'), table = el('table'), head = el('tr');
-    for (const x of ['الخدمة', 'الحالة', 'ماريو بيقول', 'اتقرر']) head.append(el('th', '', x));
+    for (const x of LABELS) head.append(el('th', '', x));
     table.append(head);
     for (const d of rows) {
       const tr = el('tr'), st = STATUS_AR[d.status] || [d.status, '#93a9c2'], pill = el('span', 'pill st', st[0]);
@@ -638,7 +648,9 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
       const name = el('td', '', d.name); name.dir = 'ltr'; name.style.textAlign = 'right';
       const date = d.decided ? new Date(d.decided).toLocaleDateString('ar-EG-u-nu-latn', { dateStyle: 'medium' }) : '—';
       const s1 = el('td'); s1.append(pill);
-      tr.append(name, s1, el('td', '', SAYS[d.status] || ''), el('td', '', date + (d.source === 'owner' ? ' · قرارك' : ' · من الموقع والمشاريع')));
+      const cells = [name, s1, el('td', '', SAYS[d.status] || ''), el('td', '', date + (d.source === 'owner' ? ' · قرارك' : ' · من الموقع والمشاريع'))];
+      cells.forEach((cell, i) => { cell.dataset.label = LABELS[i]; });
+      tr.append(...cells);
       table.append(tr);
     }
     t.append(table); c.append(t);
