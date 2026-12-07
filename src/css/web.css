@@ -465,7 +465,7 @@
   margin-inline: auto 14px;
   border-radius: 50%;
   background: var(--c-wa);
-  color: var(--c-white);
+  color: var(--p-053a1d);
   box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--c-black) 35%, transparent);
 }
 .w-fab svg {
