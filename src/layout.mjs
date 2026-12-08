@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 
 export const SITE = 'https://mk-automation-eg.github.io/';
 export const WA = '201202853088';
+// TODO(owner): a booking link (T10), for example a Cal.com page. Until it exists the call buttons open WhatsApp.
 export const PHONE = '+20 120 285 3088';
 // The email shown on every page, in the structured data, in llms.txt and to Mario. When the company domain is ready,
 // put its address in COMPANY_MAIL (for example hello@<domain>) and rebuild: every place switches at once.
+// TODO(owner): the company domain and its address (T5)
 export const COMPANY_MAIL = '';
 export const MAIL = COMPANY_MAIL || 'marwanashraf410@gmail.com';
 // Web3Forms access keys are public by design: the key only lets a form send mail to the owner's inbox.
@@ -135,6 +137,7 @@ export function orgLd(s) {
     email: MAIL,
     telephone: '+' + WA,
     contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: '+' + WA, email: MAIL, availableLanguage: ['ar', 'en'] },
+    // TODO(owner): street address, commercial register and tax numbers (T9), here and in the footer
     address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
     areaServed: [{ '@type': 'City', name: 'Cairo' }, { '@type': 'Country', name: 'Egypt' }],
     knowsLanguage: ['ar', 'en'],

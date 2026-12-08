@@ -5,7 +5,7 @@
         <div class="mchips" id="mbubChips"></div>
       </div>
       <div class="mshade" id="mshade" hidden></div>
-      <div class="mpanel" id="mpanel" role="dialog" aria-label="{{mario}}" hidden>
+      <div class="mpanel" id="mpanel" role="dialog" aria-labelledby="mName" tabindex="-1" hidden>
         <div class="mph">
           <svg viewBox="12 0 96 78" class="robot" aria-hidden="true">
             <line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round" />
@@ -29,8 +29,9 @@
           <div><b id="mName">Mario</b><small id="mSub"></small></div>
           <button type="button" class="mx" id="mClose" aria-label="{{close}}">×</button>
         </div>
-        <div class="mmsgs" id="mmsgs" aria-live="polite"></div>
+        <div class="mmsgs" id="mmsgs" role="log" aria-live="polite" aria-label="{{log}}"></div>
         <div class="mchips" id="mchips"></div>
+        <div class="mrecbar" id="mrecbar" hidden><span id="mrecT" role="timer">0:00</span><meter id="mrecL" min="0" max="0.2" aria-hidden="true"></meter><button type="button" class="mchip" id="mrecX">{{recCancel}}</button></div>
         <form class="min" id="mform">
           <input id="mtext" autocomplete="off" maxlength="300" aria-label="{{askAny}}" /><button type="button" class="mmic" id="mmic" aria-label="{{mic}}" aria-pressed="false" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -40,6 +41,10 @@
             </svg>
           </button>
         </form>
+        <div class="macts" id="macts">
+          <a class="mchip" id="mactWa" href="{{waHref}}" target="_blank" rel="noopener" data-track="whatsapp-click">{{waShort}}</a>
+          <a class="mchip" id="mactCt" href="{{contactHref}}">{{ctaPrimary}}</a>
+        </div>
         <p class="mnote">{{aiNote}} <a href="{{privacyHref}}">{{aiNoteLink}}</a></p>
       </div>
       <button type="button" class="mbtn" id="mbtn" aria-label="{{ask}}" aria-controls="mpanel" aria-expanded="false">

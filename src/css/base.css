@@ -2294,7 +2294,8 @@ html[dir="rtl"] .mbtn {
 }
 .min button {
   flex: none;
-  width: 42px;
+  width: 44px;
+  min-height: 44px;
   border: 0;
   border-radius: 12px;
   background: var(--cyan);
@@ -2306,6 +2307,47 @@ html[dir="rtl"] .mbtn {
 .min button svg {
   width: 18px;
   height: 18px;
+}
+/* a way to the team that is always there, whatever Mario answered */
+.macts {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 8px;
+  background: var(--p-f6f9fb);
+}
+.macts .mchip {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  text-align: center;
+  line-height: 1.25;
+  animation: none;
+}
+.macts.pulse .mchip {
+  animation: pop 0.6s ease-out;
+}
+/* while a recording runs, the time and the level sit above the box with a way to drop it */
+.mrecbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 0;
+  background: var(--p-f6f9fb);
+  color: var(--ink);
+  font: 500 13px var(--f-body);
+}
+.mrecbar[hidden] {
+  display: none;
+}
+.mrecbar meter {
+  flex: 1;
+  min-width: 0;
+}
+.mrecbar .mchip {
+  min-height: 44px;
 }
 .mnote {
   margin: 0;
@@ -2344,12 +2386,15 @@ html[dir="rtl"] .min button svg {
   }
   .mpanel {
     inset: auto 0 0 0;
-    height: min(82vh, 640px);
-    height: min(82dvh, 640px);
+    height: min(92vh, 720px);
+    height: min(92dvh, 720px);
     border-radius: 22px 22px 0 0;
     animation: sheetUp 0.38s cubic-bezier(0.2, 0.9, 0.3, 1);
     padding-bottom: env(safe-area-inset-bottom, 0);
     background: var(--p-f6f9fb);
+  }
+  html.mario-open {
+    overflow: hidden;
   }
   .mario.open .mbtn, .mario.open .mbub {
     display: none;
@@ -2357,7 +2402,7 @@ html[dir="rtl"] .min button svg {
   .mshade {
     position: fixed;
     inset: 0;
-    background: var(--p-071a2e73);
+    background: rgba(4, 8, 15, 0.78);
     animation: fadeIn 0.25s ease-out;
   }
   .mph {

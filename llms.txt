@@ -31,7 +31,7 @@
 - [Restaurant reservation assistant](https://mk-automation-eg.github.io/projects/rasa-bot/) (Prototype): An Arabic and English chat assistant that checks table availability and books it, built to test conversation design before production agents.
 
 ## Insights
-- [Odoo Community vs Enterprise: what Egyptian businesses should know](https://mk-automation-eg.github.io/insights/odoo-community-vs-enterprise/): The real differences between Odoo Community and Odoo Enterprise: licence, per-user subscription, which apps are Enterprise-only, and how to decide. With official sources.
+- [Odoo Community vs Enterprise: what Egyptian businesses should know](https://mk-automation-eg.github.io/insights/odoo-community-vs-enterprise/): The real differences between Odoo Community and Odoo Enterprise: licence, per-user subscription, which apps are Enterprise-only, and how to decide.
 - [When does your company need a custom ERP?](https://mk-automation-eg.github.io/insights/when-you-need-a-custom-erp/): Signs that spreadsheets and separate tools are holding your company back, when a standard ERP is enough, and when customisation is worth it.
 - [How AI agents can work inside Odoo](https://mk-automation-eg.github.io/insights/ai-agents-inside-odoo/): What an AI agent connected to Odoo can safely do, how permissions and confirmation work, and where the limits are.
 - [What to check before replacing Excel with an ERP](https://mk-automation-eg.github.io/insights/replacing-excel-with-erp/): A practical checklist for companies moving from spreadsheets to an ERP: data, ownership, processes, training and go-live.

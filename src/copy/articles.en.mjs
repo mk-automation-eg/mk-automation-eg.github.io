@@ -2,8 +2,8 @@
 export default [
   {
     slug: 'odoo-community-vs-enterprise',
-    title: 'Odoo Community vs Enterprise: What Egyptian Businesses Should Know | MK Automation',
-    desc: 'The real differences between Odoo Community and Odoo Enterprise: licence, per-user subscription, which apps are Enterprise-only, and how to decide. With official sources.',
+    title: 'Odoo Community vs Enterprise | MK Automation',
+    desc: 'The real differences between Odoo Community and Odoo Enterprise: licence, per-user subscription, which apps are Enterprise-only, and how to decide.',
     h1: 'Odoo Community vs Enterprise: what Egyptian businesses should know',
     lead: 'Odoo comes in two editions. Community is open source and has no per-user subscription; Enterprise is a paid subscription with more apps. Which one is right depends on the apps you need and how much you plan to customise.',
     minutes: 6,
@@ -177,7 +177,7 @@ export default [
   },
   {
     slug: 'replacing-excel-with-erp',
-    title: 'What to Check Before Replacing Excel With an ERP | MK Automation',
+    title: 'Before Replacing Excel With an ERP | MK Automation',
     desc: 'A practical checklist for companies moving from spreadsheets to an ERP: data, ownership, processes, training and go-live.',
     h1: 'What to check before replacing Excel with an ERP',
     lead: 'Spreadsheets are flexible, which is why companies keep them too long. Moving to an ERP goes well when you prepare a few things first.',
@@ -215,7 +215,7 @@ export default [
   },
   {
     slug: 'odoo-multi-branch',
-    title: 'Odoo Multi-Branch Management: What Businesses Should Know | MK Automation',
+    title: 'Odoo Multi-Branch Management | MK Automation',
     desc: 'How branches can be modelled in Odoo, what to decide about stock, access and reporting, and common mistakes to avoid.',
     h1: 'Odoo multi-branch management: what businesses should know',
     lead: 'Odoo can run many branches in one database, but there is more than one way to model them. The choice affects stock, accounting, access and reports, so it is worth making on purpose.',
@@ -318,7 +318,7 @@ export default [
   },
   {
     slug: 'estimating-custom-software-cost',
-    title: 'How to Estimate the Cost of Custom Software Development | MK Automation',
+    title: 'How to Estimate Custom Software Cost | MK Automation',
     desc: 'What actually drives the cost of a custom software or ERP project, the costs people forget, and how to get an estimate you can trust.',
     h1: 'How to estimate the cost of custom software development',
     lead: 'Ask five companies for a price on the same idea and you will get five very different numbers. Most of that gap comes from what each one assumed. Here is how to make the assumptions visible.',

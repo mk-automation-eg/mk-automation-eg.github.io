@@ -109,40 +109,12 @@ for (const path of ['/', '/ar/']) {
     await page.close();
   }
 }
-// websites page: every sample site, both devices, and the sample cart
-for (const path of ['/websites/', '/ar/websites/']) {
-  for (const width of [320, 390, 1366]) {
-    const where = `${path} @${width}`;
-    const page = await browser.newPage({ viewport: { width, height: 820 } });
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
-    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-    await page.goto(base + path, { waitUntil: 'load' });
-    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
-    if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
-    const missing = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
-      .map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
-    if (missing.length) fail(where, 'links to missing ids ' + [...new Set(missing)].join(' '));
-    for (const dev of ['phone', 'desktop']) {
-      await page.click(`.ws-dev [data-dev="${dev}"]`);
-      for (const biz of await page.$$eval('.ws-tab', (t) => t.map((b) => b.dataset.biz))) {
-        await page.click(`.ws-tab[data-biz="${biz}"]`);
-        const ok = await page.evaluate((biz) => {
-          const shown = [...document.querySelectorAll('#wsPanel .ws-site')].filter((s) => !s.hidden);
-          const screen = document.querySelector('.ws-screen');
-          return shown.length === 1 && shown[0].dataset.biz === biz && shown[0].getBoundingClientRect().width <= screen.clientWidth + 1;
-        }, biz);
-        if (!ok) fail(where, `sample ${biz} on ${dev} not shown or wider than its screen`);
-      }
-    }
-    await page.click('.ws-tab[data-biz="shop"]');
-    await page.click('#wsPanel .ws-site[data-biz="shop"] .w-add');
-    const count = await page.textContent('#wsPanel .ws-site[data-biz="shop"] .w-count');
-    if (count !== '1') fail(where, `cart shows ${count} after adding one item`);
-    if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
-    await page.close();
-  }
+// the retired website examples page leads to the web solution page
+for (const pre of ['', '/ar']) {
+  const page = await browser.newPage();
+  await page.goto(`${base}${pre}/websites/`);
+  await page.waitForURL(`${base}${pre}/solutions/web-mobile/`, { timeout: 5000 }).catch(() => fail(pre + '/websites/', 'does not lead to the web solution page'));
+  await page.close();
 }
 
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
@@ -418,7 +390,7 @@ for (const path of ['/', '/ar/']) {
   if ((await page.getAttribute('#mario', 'data-api')) !== MARIO_HOST + '/chat') fail(path, 'Mario AI is not switched on in the published build');
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   await page.click('#mbtn');
-  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
+  await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
   await page.fill('#mtext', 'عندي 5 فروع ومحتاج نظام مخزون');
   await page.press('#mtext', 'Enter');
   await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm:not(.me):not(.typing)')].some((m) => m.textContent.includes('رد تجريبي')), null, { timeout: 8000 }).catch(() => fail(path, 'Mario did not show the AI reply'));
@@ -458,6 +430,35 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// phones: the menu and Mario's sheet hold the page still and take the focus
+for (const path of ['/', '/ar/', '/contact/', '/ar/projects/']) {
+  const where = `${path} phone`;
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + path, { waitUntil: 'load' });
+  const locked = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
+  await page.click('#menuBtn');
+  if (!(await locked())) fail(where, 'open menu: the page scrolls');
+  if (!(await page.evaluate(() => document.activeElement.closest('#nav')))) fail(where, 'open menu does not take the focus');
+  await page.keyboard.press('Escape');
+  if ((await locked()) || !(await page.evaluate(() => document.activeElement.id === 'menuBtn'))) fail(where, 'Escape does not close the menu');
+  await page.click('#menuBtn');
+  await page.mouse.click(195, 800);
+  if (await locked()) fail(where, 'a tap outside does not close the menu');
+  if (await page.locator('#mbtn').count()) {
+    await page.click('#mbtn');
+    await page.waitForTimeout(500);
+    if (!(await locked())) fail(where, 'open Mario: the page scrolls');
+    for (let k = 0; k < 14; k++) {
+      await page.keyboard.press('Tab');
+      if (!(await page.evaluate(() => document.activeElement.closest('#mpanel')))) { fail(where, 'Tab leaves the Mario sheet'); break; }
+    }
+    if (!(await page.isVisible('#mactWa')) || !(await page.isVisible('#mactCt'))) fail(where, 'Mario has no way to the team');
+    await page.keyboard.press('Escape');
+    if (await locked()) fail(where, 'the page stays locked after Mario closes');
+  }
+  await page.close();
+}
+
 // Mario stays with the reader on phones: visible while they scroll down, floating along, then still again
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -490,7 +491,7 @@ for (const path of ['/', '/ar/']) {
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
   await page.click('#mbtn');
-  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+  await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 });
   await ask('وريني نظام المصانع', 'تعالى أوريك، هفتحلك العرض دلوقتي.\nGO: /#demo-factory');
   await page.waitForTimeout(4500);
   if ((await page.locator('#tabs .tab[aria-selected="true"]').getAttribute('data-k')) !== 'factory') fail('/ar/ mario go', 'Mario did not open the factory demo');
@@ -546,7 +547,7 @@ for (const path of ['/', '/ar/']) {
     await page.goto(base + '/ar/', { waitUntil: 'load' });
     await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
     await page.click('#mbtn');
-    await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+    await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 });
   };
   const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
   const LEAD = 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"منى","company":"","phone":"01155667788","need":"erp-odoo","summary":"مخزون الفروع"}';
@@ -605,6 +606,23 @@ for (const path of ['/', '/ar/']) {
   await page.goto(base + '/ar/', { waitUntil: 'load' });
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; document.getElementById('mmic').hidden = false; });
   await page.click('#mbtn');
+  // cancel uploads nothing
+  await page.click('#mmic');
+  await page.waitForTimeout(1200);
+  await page.click('#mrecX');
+  await page.waitForTimeout(600);
+  if (heard || (await page.inputValue('#mtext'))) fail('/ar/ voice', 'a cancelled recording was sent');
+  // a silent microphone: nothing is uploaded and the box stays empty
+  await page.evaluate(() => {
+    window.realMic = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+  });
+  await page.click('#mmic');
+  await page.waitForTimeout(1500);
+  await page.click('#mmic');
+  await page.waitForTimeout(1500);
+  if (heard || (await page.inputValue('#mtext'))) fail('/ar/ voice', 'silence was sent as speech');
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.realMic.bind(navigator.mediaDevices); });
   await page.click('#mmic');
   await page.waitForTimeout(1500);
   if ((await page.getAttribute('#mmic', 'aria-pressed')) !== 'true') fail('/ar/ voice', 'microphone does not show it is recording');
@@ -627,7 +645,7 @@ for (const path of ['/', '/ar/']) {
 // opening message. Home and contact use the general one; each solution, industry and case study page has its own,
 // in the page's language, used by every WhatsApp link on that page.
 const { WA } = await import(new URL('../src/layout.mjs', import.meta.url));
-const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img', 'showcase']);
+const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img', 'showcase', 'websites']);
 const routes = (dir = '') => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory()
   ? (skipDirs.has(e.name) ? [] : routes(dir + e.name + '/')) : e.name === 'index.html' ? ['/' + dir] : []);
 const allRoutes = routes();
@@ -640,7 +658,7 @@ const own = new Map();
 for (const p of allRoutes) {
   const lang = p.startsWith('/ar/') ? 'ar' : 'en';
   const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
-  if (!links.length) { if (!p.endsWith('/websites/')) fail(p, 'no WhatsApp link'); continue; }
+  if (!links.length) { fail(p, 'no WhatsApp link'); continue; }
   if (links.some(([n]) => n !== '/' + WA)) fail(p, 'a WhatsApp link goes to another number');
   const texts = links.map(([, x]) => x);
   if (texts.some((x) => !x)) fail(p, 'a WhatsApp link opens without a message');

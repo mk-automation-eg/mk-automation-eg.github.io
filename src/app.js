@@ -3685,10 +3685,10 @@
         ph: "Ask Mario anything…",
         menu: "Menu",
         greet:
-          "Hi! I'm Mario, your smart assistant from MK Automation 👋 Tell me what slows your business down, and I'll show you how we'd fix it.",
-        greetChips: [["Show me what you've got", "open"]],
-        nudge: "Need a hand with anything? 👋",
-        nudgeChips: [["Yes, help me", "open"]],
+          "I'm Mario, MK Automation's AI assistant. What's slowing the business down? Tell me and we'll work through it.",
+        greetChips: [["Talk about my business", "open"]],
+        nudge: "Want a second opinion on something?",
+        nudgeChips: [["Yes, let's talk", "open"]],
         opened: "Opened it for you. Tap the buttons and watch it work.",
         tips: {
           ai: "Press “Analyse with AI” and I'll read this chart for you.",
@@ -3746,14 +3746,12 @@
           "Good question. Tap “Tell us your problem” and I'll take it to the contact form, so the team can answer it properly.",
         n: {
           start: {
-            t: "Hi! I'm Mario, your AI assistant from MK Automation 👋 Ask me anything, or pick one:",
+            t: "I'm Mario, MK Automation's AI assistant. Tell me how the business runs and where it hurts, and I'll tell you what's worth doing about it.",
             c: [
-              ["What do you build?", "n:build"],
+              ["We still work on Excel", "ask:1"],
+              ["We've outgrown our system", "ask:2"],
+              ["I'm not sure what we need", "ask:3"],
               ["Show me a demo", "n:demo"],
-              ["Help me describe my problem", "w:1"],
-              ["Explain the demo on screen", "explain"],
-              ["How much does it cost?", "n:price"],
-              ["Talk to a person", "n:human"],
             ],
           },
           loyalty: {
@@ -3878,10 +3876,10 @@
         ph: "اسأل ماريو عن أي شيء…",
         menu: "القائمة",
         greet:
-          "أهلاً! أنا ماريو، مساعدك الذكي من MK Automation 👋 احكيلي إيه اللي معطّل شغلك، وأنا أقولك نحلّه إزاي.",
-        greetChips: [["ورّيني عندكم إيه", "open"]],
-        nudge: "تحب أساعدك في حاجة؟ 👋",
-        nudgeChips: [["أيوه، ساعدني", "open"]],
+          "أنا ماريو، مساعد ذكاء اصطناعي من MK Automation. إيه اللي معطّل شغلك؟ احكيلي وأنا أفكر معاك في الحل.",
+        greetChips: [["نتكلم عن شغلي", "open"]],
+        nudge: "في حاجة محتاج رأي تاني فيها؟",
+        nudgeChips: [["أيوه، خلينا نتكلم", "open"]],
         opened: "فتحتهولك. اضغط على الأزرار وشوفه بيشتغل إزاي.",
         tips: {
           ai: "اضغط «حلّل بالذكاء الاصطناعي» وأنا أقرالك الرسم.",
@@ -3936,14 +3934,12 @@
           "سؤال حلو. دوس «احكِ لنا مشكلتك» وأنا هوديه لفورم التواصل، علشان الفريق يرد عليك بالتفصيل.",
         n: {
           start: {
-            t: "أهلاً! أنا ماريو، مساعدك الذكي من MK Automation 👋 اسألني أي حاجة، أو اختار:",
+            t: "أنا ماريو، مساعد ذكاء اصطناعي من MK Automation. احكيلي شغلك بيمشي إزاي وإيه اللي معطّله، وأنا أقولك يستاهل تعمل إيه.",
             c: [
-              ["بتعملوا إيه؟", "n:build"],
+              ["شغلنا لسه على إكسل", "ask:1"],
+              ["كبرنا على النظام الحالي", "ask:2"],
+              ["مش عارف محتاج إيه", "ask:3"],
               ["وريني ديمو", "n:demo"],
-              ["ساعدني أوصف مشكلتي", "w:1"],
-              ["اشرحلي الديمو اللي قدامي", "explain"],
-              ["التكلفة كام؟", "n:price"],
-              ["عايز أكلم حد", "n:human"],
             ],
           },
           loyalty: {
@@ -4348,16 +4344,12 @@
   const Ve = t("#mshade"),
     _e = (e, t) => Fe.push(setTimeout(e, t)),
     ze = {
-      "n:build":
+      "ask:2": '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',
+      "ask:1":
         '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
       "n:demo":
         '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
-      "w:1": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
-      explain:
-        '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-      "n:price":
-        '<path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/>',
-      "n:human": '<path d="M4 5h16v11H9l-5 4z"/>',
+      "ask:3": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     },
     Ye = ([e, t], r) =>
       r && ze[t]
@@ -4440,7 +4432,8 @@
       We.classList.add("open"),
       We.classList.remove("hello", "intro"),
       innerWidth <= 620 &&
-        ((Ve.hidden = !1), (document.body.style.overflow = "hidden")),
+        ((Ve.hidden = !1), Oe.setAttribute("aria-modal", "true"), Oe.focus({ preventScroll: !0 })),
+      document.documentElement.classList.add("mario-open"),
       Ne.children.length || !1 === e || Qe("start"),
       matchMedia("(pointer: fine)").matches && Be.focus({ preventScroll: !0 });
   }
@@ -4449,7 +4442,9 @@
     (Oe.hidden = !0),
       (Ve.hidden = !0),
       We.classList.remove("open"),
-      (document.body.style.overflow = ""),
+      Oe.removeAttribute("aria-modal"),
+      document.documentElement.classList.remove("mario-open"),
+      mRec && mDrop(),
       qe.setAttribute("aria-expanded", "false"),
       e && qe.focus({ preventScroll: !0 });
   };
@@ -4545,6 +4540,12 @@
           }
           if (e.startsWith("n:"))
             return Oe.hidden && ot(!1), t && Xe(t, !0), void Qe(e.slice(2));
+          // an opening chip is the visitor's own sentence, so it goes to Mario as a message and the diagnosis starts
+          if (e.startsWith("ask:")) {
+            Oe.hidden && ot(!1), (je.innerHTML = ""), Xe(t, !0);
+            const api = document.getElementById("mario").dataset.api;
+            return void (api ? mAsk(api, t) : mLocal(t));
+          }
           if (e.startsWith("demo:")) {
             const a = e.slice(5);
             return (
@@ -4566,7 +4567,7 @@
           else if (e.startsWith("contact:")) toContact();
         })(
           a.dataset.act,
-          e === je || /^(n:|demo:|w:)/.test(a.dataset.act) ? a.textContent : "",
+          e === je || /^(n:|demo:|w:|ask:)/.test(a.dataset.act) ? a.textContent : "",
         );
     }),
   ),
@@ -4579,6 +4580,12 @@
     }),
     addEventListener("keydown", (e) => {
       "Escape" === e.key && (st(), (He.hidden = !0));
+      // on phones the chat covers the page, so Tab stays inside it; on wide screens it sits beside the page
+      if ("Tab" !== e.key || Oe.hidden || !Oe.hasAttribute("aria-modal")) return;
+      const f = [...Oe.querySelectorAll("a[href], button, input")].filter((x) => !x.disabled && x.getClientRects().length),
+        at = document.activeElement,
+        out = !Oe.contains(at) || at === Oe;
+      if (e.shiftKey ? out || at === f[0] : !Oe.contains(at) || at === f[f.length - 1]) e.preventDefault(), f[e.shiftKey ? f.length - 1 : 0].focus();
     }),
     t("#mform").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -4621,6 +4628,8 @@
       Ne.appendChild(dots),
       Ue(),
       We.classList.add("talk");
+    // a slow answer says it is still coming, so nobody thinks the chat hung
+    const stages = mAct[n].stages.map((x, i) => setTimeout(() => (dots.classList.remove("typing"), (dots.textContent = x), Ue()), i ? 7e3 : 2500));
     let a = "", status = 0;
     try {
       const c = new AbortController(),
@@ -4638,6 +4647,7 @@
       // cleaned copy, so they are not sent again with the next message or in a request to the team
       r.ok && "string" == typeof j.q && mHist.length && (mHist[mHist.length - 1].content = j.q.slice(0, 800));
     } catch (e) {}
+    stages.forEach(clearTimeout);
     const shown = mShow(a);
     if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
       // the question goes with the visitor to the form, so nothing they wrote is lost
@@ -4648,12 +4658,27 @@
       mkTrack("mario-ai-reply"),
       // the conversation is the way forward: only an in-page demo becomes a button, nothing that leaves the chat for a form or page
       Je(shown.text, shown.chips.filter((c) => c[1].startsWith("demo:")));
+    mWa(q), shown.team && mPulse();
     // after the reply has typed out, Mario takes the visitor to the demo, or shows the request to confirm
     if (shown.go) setTimeout(() => mGo(shown.go), 2600);
     else if (shown.lead) setTimeout(() => mLeadCard(shown.lead), 2200);
   }
+  // the row under the chat: WhatsApp opens with what the visitor asked about, and the row draws the eye once when
+  // Mario offers the team
+  const mActs = t("#macts"), mWaBase = t("#mactWa").href;
+  const mWa = (q) => {
+    const u = new URL(mWaBase), last = (mHist.filter((m) => "user" === m.role).pop() || {}).content || q;
+    u.searchParams.set("text", u.searchParams.get("text") + "\n" + last.slice(0, 300)), (t("#mactWa").href = u.href);
+  };
+  t("#mactCt").addEventListener("click", (e) => {
+    if (!e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault(), toContact();
+  });
+  const mPulse = () => {
+    mActs.classList.add("pulse"), setTimeout(() => mActs.classList.remove("pulse"), 800);
+  };
   const mAct = {
     en: {
+      stages: ["Thinking about the best answer…", "Still checking the details…"],
       go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
       check: "Here is your request. Shall I send it to the team?",
       name: "Name", company: "Company", phone: "Phone", email: "Email", need: "Needs",
@@ -4668,6 +4693,7 @@
       subject: "New request from Mario on the website",
     },
     ar: {
+      stages: ["بفكر في أحسن إجابة…", "لسه بدور على التفاصيل…"],
       go: "جرّب السيستم هنا 👇 ولما تخلص دوس عليّا نكمّل كلامنا.",
       check: "ده طلبك، أبعته للفريق؟",
       name: "الاسم", company: "الشركة", phone: "الموبايل", email: "الإيميل", need: "محتاج",
@@ -4777,7 +4803,7 @@
       } else chips.push([mShowLabels[n][kind], "go:" + ("ar" === n ? "/ar" : "") + "/" + kind + "/" + m[3] + "/"]);
       used[kind] = 1;
     }
-    return { text, chips: chips.slice(0, 3), go, lead };
+    return { text, chips: chips.slice(0, 3), go, lead, team: paths.some((p) => /^\/contact\/?$/.test(p)) || /الفريق|the team/i.test(text) && /واتساب|whatsapp|إيميل|email|مكالمة|\bcall\b/i.test(text) };
   }
   // a request the AI prepared: only a name and a phone number with enough digits, or a valid email, make it a request
   function mLead(json) {
@@ -4806,6 +4832,9 @@
         listening: "Listening… tap the mic again when you finish",
         unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
         blocked: "The microphone is blocked in your browser. You can type your question instead.",
+        none: "I couldn't find a microphone on this device. You can type your question instead.",
+        unsupported: "Voice isn't supported in this browser. You can type your question instead.",
+        offline: "The connection dropped before your recording reached me. Please try again, or type your question.",
         short: "That was very short. Please speak a little longer.",
         busy: "Voice is resting for now. Please type your question and I'll answer right away.",
       },
@@ -4815,22 +4844,29 @@
         listening: "بسمعك… دوس على المايك تاني لما تخلص",
         unclear: "مقدرتش أسمعك كويس. ممكن تعيد كلامك أو تكتبه؟",
         blocked: "الميكروفون مقفول في المتصفح. ممكن تكتب سؤالك بدل كده.",
+        none: "مش لاقي ميكروفون على الجهاز ده. ممكن تكتب سؤالك بدل كده.",
+        unsupported: "المتصفح ده مش بيدعم الصوت. ممكن تكتب سؤالك بدل كده.",
+        offline: "النت قطع قبل ما التسجيل يوصلني. جرّب تاني أو اكتب سؤالك.",
         short: "التسجيل قصير أوي. اتكلم شوية أطول.",
         busy: "الصوت واقف شوية دلوقتي. اكتبلي سؤالك وهرد عليك على طول.",
       },
     };
   let mRec = null,
     mHeard = "";
-  mMic.hidden = !(
-    document.getElementById("mario").dataset.api &&
-    navigator.mediaDevices &&
-    navigator.mediaDevices.getUserMedia &&
-    window.MediaRecorder
-  );
+  mMic.hidden = !document.getElementById("mario").dataset.api;
+  const mCanHear = () => navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
+  // the visitor drops the recording: nothing is uploaded
+  const mDrop = () => {
+    (mRec.dropped = !0), "inactive" !== mRec.state && mRec.stop();
+  };
+  t("#mrecX").addEventListener("click", () => {
+    mRec && mDrop(), mMic.focus();
+  });
   const mMicUi = (on) => {
     mMic.classList.toggle("rec", on),
       mMic.setAttribute("aria-pressed", on),
       mMic.setAttribute("aria-label", on ? mVoice[n].stop : mVoice[n].mic),
+      (t("#mrecbar").hidden = !on),
       (Be.placeholder = on ? mVoice[n].listening : Ee[n].ph);
   };
   const mDots = () => {
@@ -4860,7 +4896,9 @@
       const j = await r.json().catch(() => ({}));
       // a limit reached (429, 503) is not unclear speech: the visitor is told to type instead
       r.ok ? "string" == typeof j.text && (text = j.text.trim()) : (429 === r.status || 503 === r.status) && (text = null);
-    } catch (e) {}
+    } catch (e) {
+      text = void 0; // the network failed or took too long: the speech itself may have been fine
+    }
     return dots.remove(), We.classList.remove("talk"), text;
   }
   mMic.addEventListener("click", async () => {
@@ -4871,13 +4909,14 @@
       );
     const api = document.getElementById("mario").dataset.api;
     if (!api || mBusy) return;
+    if (!mCanHear()) return void Xe(mVoice[n].unsupported);
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: !0, noiseSuppression: !0, autoGainControl: !0 },
       });
     } catch (e) {
-      return void Xe(mVoice[n].blocked);
+      return void Xe(mVoice[n]["NotFoundError" === e.name ? "none" : "blocked"]);
     }
     const type =
         ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((x) =>
@@ -4888,16 +4927,40 @@
       t0 = Date.now(),
       // 60 seconds at 48 kb/s is about 360 KB, well inside the 2 MB the server accepts
       cap = setTimeout(() => "inactive" !== rec.state && rec.stop(), 6e4);
+    // how loud the room gets: a recording that never rises above silence is not uploaded, because the transcriber
+    // invents a sentence for it. Where the level cannot be read (no Web Audio) the recording goes as before
+    let peak = -1, audio = null;
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      const an = audio.createAnalyser(), buf = new Float32Array(2048);
+      audio.createMediaStreamSource(stream).connect(an);
+      rec.level = () => {
+        if ("running" !== audio.state) return 0;
+        an.getFloatTimeDomainData(buf);
+        const rms = Math.sqrt(buf.reduce((x, y) => x + y * y, 0) / buf.length);
+        return (peak = Math.max(peak, rms)), rms;
+      };
+      audio.resume();
+    } catch (e) {}
+    const tick = setInterval(() => {
+      const sec = Math.floor((Date.now() - t0) / 1e3);
+      (t("#mrecT").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0")),
+        rec.level && (t("#mrecL").value = rec.level());
+    }, 60);
     (mRec = rec),
       (rec.ondataavailable = (e) => {
         e.data && e.data.size && chunks.push(e.data);
       }),
       (rec.onstop = async () => {
-        clearTimeout(cap), stream.getTracks().forEach((x) => x.stop()), (mRec = null), mMicUi(!1);
+        clearTimeout(cap), clearInterval(tick), audio && audio.close(), stream.getTracks().forEach((x) => x.stop()), (mRec = null), mMicUi(!1);
+        (t("#mrecT").textContent = "0:00"), (t("#mrecL").value = 0);
+        if (rec.dropped) return;
         const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
+        if (peak >= 0 && peak < 0.008) return void Xe(mVoice[n].unclear);
         const text = await mHear(api, blob);
 // the transcript goes into the box, so the visitor can fix a misheard word before sending
+        if (void 0 === text) return void Xe(mVoice[n].offline);
         if (null === text) return void Xe(mVoice[n].busy);
         if (!text) return void Xe(mVoice[n].unclear);
         (mHeard = text), (Be.value = text), Be.focus();
@@ -5116,18 +5179,6 @@
     );
     t("#contact") && io.observe(t("#contact"));
   }
-  // phone menu
-  const menuBtn = t("#menuBtn"),
-    navEl = t("#nav"),
-    setMenu = (open) => {
-      navEl.classList.toggle("open", open), menuBtn.setAttribute("aria-expanded", open);
-    };
-  menuBtn &&
-    (menuBtn.addEventListener("click", () => setMenu(!navEl.classList.contains("open"))),
-    navEl.addEventListener("click", (e) => e.target.closest("a") && setMenu(!1)),
-    addEventListener("keydown", (e) => {
-      "Escape" === e.key && navEl.classList.contains("open") && (setMenu(!1), menuBtn.focus());
-    }));
 })();
 
 // solution finder on the home page: one option shown at a time, nothing is collected

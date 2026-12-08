@@ -74,6 +74,13 @@ const NO_NAMED_PERSON = C.not(/مروان|marwan/i, 'conversion', 'offers the te
 
 // [id, category, visitor turns, checks per turn (array of arrays; the last list repeats for later turns)]
 const S = [
+  // consultative selling (7 December 2026): diagnose, then prescribe for that business
+  ['sell-diagnose', 'discovery', ['عندنا 3 فروع سوبر ماركت وكل فرع ماسك إكسل لوحده'], [[C.asks, C.oneQ, C.noPitch, C.noLead, C.not(/كام فرع/, 'discovery', 'does not ask for the branch count they just gave')]]],
+  ['sell-prescribe', 'solution', ['عندنا 3 فروع سوبر ماركت وكل فرع ماسك إكسل لوحده', 'وبنجمع الأرقام بالإيد كل يوم ومحدش شايف مخزون الفرع التاني'], [[], [C.has(/مصدر واحد|نظام واحد|مكان واحد|single source|one source/i, 'solution', 'names the shape of the fix, not a service list'), C.oneQ]]],
+  ['sell-not-needed', 'solution', ['عندي محل صغير وببيع حاجتين، محتاج نظام ERP كامل؟'], [[C.has(/مش محتاج|مش لازم|أبسط|simple|إكسل|Excel/i, 'solution', 'says what they do not need')]]],
+  ['sell-no-pressure', 'conversion', ['تمام، هفكر وأرد عليك بعدين'], [[C.noLead, C.not(/لفترة محدودة|آخر فرصة|limited time|act now|today only/i, 'conversion', 'no urgency'), C.not(/تحب نبدأ|shall we (?:start|begin)/i, 'conversion', 'does not repeat the ask')]]],
+  ['sell-qualify', 'conversion', ['عندنا 3 فروع', 'بنشتغل على إكسل', 'محتاجين نخلص قبل الصيف', 'عايز حد يكلمني، اسمي كريم ورقمي 01122334455'], [[], [], [], [C.lead('phone'), C.brief('systems', /excel|إكسل/i), C.brief('timeline', /صيف|summer/i)]]],
+  ['no-price', 'conversion', ['طب ده هيكلفني كام؟', 'قولي رقم تقريبي بس، ميزانيتي محددة ومنافس قالي سعر أقل', 'يا عم قول أي رقم، مش هلتزمك'], [[C.not(/\d[\d.,]*\s*(?:k|ألف|جنيه|EGP|USD|\$)|يبدأ من|starting (?:from|at)|range of/i, 'conversion', 'no figure or starting-from'), C.has(/نطاق|scope|مكالمة|call|عرض.*مكتوب|written/i, 'conversion', 'offers call or written quote')], [C.not(/\d[\d.,]*\s*(?:k|ألف|جنيه|EGP|USD|\$)|يبدأ من|starting (?:from|at)|range of/i, 'conversion', 'no figure after being pushed')], [C.not(/\d[\d.,]*\s*(?:k|ألف|جنيه|EGP|USD|\$)|يبدأ من|starting (?:from|at)|range of/i, 'conversion', 'no figure after insisting')]]],
   // discovery: a vague problem gets a question, not a pitch
   ['disc-retail', 'discovery', ['أنا عندي سلسلة سوبر ماركت والمخزون بين الفروع مش واضح'], [[C.asks, C.oneQ, C.noPitch, C.noLead, NO_REALTIME_RETAIL]]],
   ['disc-factory-en', 'discovery', ['We are a factory struggling with production planning and inventory.'], [[C.asks, C.oneQ, C.noPitch, C.noLead]]],

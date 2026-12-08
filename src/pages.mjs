@@ -208,7 +208,7 @@ export function projectsPage(s, opts) {
   const inds = s.industries.filter((d) => s.projects.some((p) => (p.ind || [p.industry]).includes(d.id)));
   const sols = s.solutions.filter((x) => s.projects.some((p) => p.sol.includes(x.slug)));
   const sel = (id, label, opts2) => `<div class="pj-f"><label for="${id}">${label}</label><select id="${id}"><option value="">${s.pjAll}</option>${opts2.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select></div>`;
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], '', s.pjH1, s.pjLead, ctas(s))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], '', s.pjH1, `${s.pjLead} ${s.pjSplit}`, ctas(s))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
       <h2 class="sr" id="all-h">${s.pjKicker}</h2>
@@ -290,7 +290,7 @@ export function caseStudyPage(s, p, opts) {
   ${p.arch ? sec('arch-h', '', s.pjArch, archDiagram(p.arch), true) : ''}
   ${others.length ? sec('more-h', '', s.pjMore, `<ul class="pj-grid">${others.map((q) => projCard(s, q)).join('')}</ul>`) : ''}
   ${endCta(s, { btn: s.ctaCase, wa })}`;
-  return page(s, path, { title: `${p.name} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld, wa, type: 'article' }, main, opts);
+  return page(s, path, { title: `${p.metaTitle || p.name} | ${s.lang === 'ar' ? 'إم كي أوتوميشن' : 'MK Automation'}`, desc: p.summary, ld, wa, type: 'article' }, main, opts);
 }
 
 // ------------------------------------------------------------------ about

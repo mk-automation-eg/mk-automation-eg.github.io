@@ -35,8 +35,8 @@ export const PROVIDERS = [
   // the other fallbacks take a shorter prompt (size) to stay inside their free limits. Providers retire models: when
   // one answers 404, list the current ones (Groq's /openai/v1/models, `npx wrangler ai models list`, OpenRouter's /api/v1/models).
   // The reasoning models get more tokens, since their thinking is counted in max_tokens.
-  { name: 'groq-gpt-oss', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_effort: 'low', max_tokens: 1000 }, privacy: GROQ },
-  { name: 'groq-qwen', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'qwen/qwen3.8-27b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_format: 'hidden', max_tokens: 1000 }, privacy: GROQ },
+  { name: 'groq-gpt-oss', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_effort: 'low', max_tokens: 750 }, privacy: GROQ },
+  { name: 'groq-qwen', ...OPENAI_STYLE('https://api.groq.com/openai/v1/chat/completions', 'qwen/qwen3.8-27b', 'GROQ_API_KEY'), size: 'micro', tpm: 8000, extra: { reasoning_format: 'hidden', max_tokens: 750 }, privacy: GROQ },
   { name: 'openrouter', ...OPENAI_STYLE('https://openrouter.ai/api/v1/chat/completions', 'google/gemma-4-31b-it:free', 'OPENROUTER_API_KEY'), size: 'lite', dailyQuota: true, privacy: OPENROUTER_FREE },
   // last: its free daily allowance (neurons) also pays for the meaning search, which matters more
   { name: 'workers-ai', kind: 'cloudflare', model: '@cf/meta/llama-4-scout-17b-16e-instruct', size: 'lite', privacy: WORKERS_AI },
@@ -49,8 +49,8 @@ export function allowed(env, p) {
 }
 
 // chainMs: the page gives up after 20 seconds, so the whole chain (first answer and any rewrite) stops trying new
-// providers after 15; rewriteBefore: a first answer slower than this is checked and cut, not rewritten
-const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 12000, chainMs: 15000, requestMs: 17000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
+// providers after 11 (one slow provider gets 6, a recording 12: hearing takes longer); rewriteBefore: a first answer slower than this is checked and cut, not rewritten
+const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 6000, sttMs: 12000, chainMs: 11000, requestMs: 16000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
 export const cooldown = new Map(); // provider name -> time it may be tried again (this instance, plus what D1 says)
 export const failures = new Map(); // provider name -> failures in a row, for the circuit breaker
 const visits = new Map(); // visitor -> recent request times: the brake for local development without D1
@@ -354,6 +354,25 @@ const spoken = (lang) => (lang === 'ar' ? { language: 'ar', prompt: HINTS.ar } :
 // what Whisper sometimes "hears" in silence or noise; such a result means nothing was understood
 const PHANTOMS = [/ترجمة نانسي قنقر/, /اشتركوا في القناة/, /شكرا للمشاهدة/, /^(شكرا|thank you|thanks for watching)[.!\s]*$/i, /^[\s.!؟?…]*$/];
 
+// silence and noise come back as our own hint words ("MK Automation"), or as Mario speaking ("معاك ماريو… سيب رقمك"):
+// words only a model would put in the visitor's mouth (T20, 7 December 2026)
+const HINT_WORDS = new Set('mario mk automation odoo erp whatsapp power bi no_speech ماريو إم ام كي أوتوميشن اوتوميشن أودو اودو واتساب'.split(' '));
+const AS_MARIO = /NO_SPEECH|معاك(?:م)? ماريو|(?:أنا|انا) ماريو|\b(?:i'?m|i am|this is) mario\b|سيب (?:لنا |لينا )?رقم/i;
+export const phantom = (text) => PHANTOMS.some((re) => re.test(text)) || AS_MARIO.test(text) || text.toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter(Boolean).every((w) => HINT_WORDS.has(w));
+// a 16-bit WAV can be measured here: below this level it holds no speech. The page's own recordings are compressed,
+// so the page measures them itself before it uploads (app.js)
+export function silentWav(audio) {
+  const v = new DataView(audio);
+  if (v.byteLength < 46 || v.getUint32(0) !== 0x52494646 || v.getUint16(34, true) !== 16) return false;
+  let loudest = 0;
+  for (let i = 44; i + 1 < v.byteLength; i += 4096) {
+    let sum = 0, n = 0;
+    for (let j = i; j < i + 4096 && j + 1 < v.byteLength; j += 2) { const x = v.getInt16(j, true) / 32768; sum += x * x; n++; }
+    loudest = Math.max(loudest, Math.sqrt(sum / n));
+  }
+  return loudest < 0.004;
+}
+
 function toBase64(buf) {
   const bytes = new Uint8Array(buf);
   let s = '';
@@ -361,10 +380,10 @@ function toBase64(buf) {
   return btoa(s);
 }
 
-const LISTEN = 'Transcribe exactly what the speaker says, word for word, in the language and dialect spoken. Egyptian Arabic stays Egyptian in Arabic letters (عايز، إزاي، بكام); English words and names stay in English letters (Odoo, ERP, WhatsApp, Power BI). Names you may hear: Mario, MK Automation. Do not answer, translate, correct or add anything. Output only the words; if there is no clear speech, output nothing.';
+const LISTEN = 'Transcribe exactly what the speaker says, word for word, in the language and dialect spoken. Egyptian Arabic stays Egyptian in Arabic letters (عايز، إزاي، بكام); English words and names stay in English letters (Odoo, ERP, WhatsApp, Power BI). Names you may hear: Mario, MK Automation. Names you may hear are not a reason to write them. Do not answer, translate, correct or add anything. Output only the words; if the recording is silent, noise or has no clear speech, output exactly NO_SPEECH.';
 async function heardByGemini(p, env, audio, ext) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), LIMITS.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), LIMITS.sttMs);
   try {
     const body = { contents: [{ parts: [{ text: LISTEN }, { inline_data: { mime_type: 'audio/' + (ext === 'm4a' ? 'aac' : ext), data: toBase64(audio) } }] }], generationConfig: { temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: 'minimal' } } };
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${p.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: ctrl.signal });
@@ -381,7 +400,7 @@ async function hear(p, env, audio, ext, lang) {
   if (p.kind === 'gemini') return heardByGemini(p, env, audio, ext);
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
-    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), ...(spoken(lang).language ? { language: spoken(lang).language } : {}), initial_prompt: spoken(lang).prompt, vad_filter: true }), LIMITS.timeoutMs);
+    const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), ...(spoken(lang).language ? { language: spoken(lang).language } : {}), initial_prompt: spoken(lang).prompt, vad_filter: true }), LIMITS.sttMs);
     return r && r.text;
   }
   const key = env.GROQ_API_KEY;
@@ -394,7 +413,7 @@ async function hear(p, env, audio, ext, lang) {
   form.append('response_format', 'json');
   form.append('temperature', '0');
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), LIMITS.timeoutMs);
+  const timer = setTimeout(() => ctrl.abort(), LIMITS.sttMs);
   try {
     const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: form, signal: ctrl.signal });
     if (!r.ok) throw Object.assign(new Error('status ' + r.status), { status: r.status, retryAfter: Number(r.headers.get('retry-after')) || 0 });
@@ -407,6 +426,7 @@ async function hear(p, env, audio, ext, lang) {
 }
 
 export async function transcribe(env, audio, ext, lang, now = Date.now(), events = []) {
+  if (ext === 'wav' && silentWav(audio)) return '';
   for (const p of STT) {
     if ((cooldown.get(p.name) || 0) > now) continue;
     if (!{ groq: env.GROQ_API_KEY, gemini: env.GEMINI_API_KEY, cloudflare: env.AI }[p.kind]) continue;
@@ -419,7 +439,7 @@ export async function transcribe(env, audio, ext, lang, now = Date.now(), events
       // may really say "هو بكام")
       const echo = text.length > 15 && spoken(lang).prompt.includes(text.replace(/[.،,!؟?]+$/, ''));
       events.push(`voice:by:${p.name}`);
-      return echo || PHANTOMS.some((re) => re.test(text)) ? '' : text.slice(0, LIMITS.chars);
+      return echo || phantom(text) ? '' : text.slice(0, LIMITS.chars);
     } catch (e) {
       if (e.skip) continue;
       const kind = failureKind(e), fails = (failures.get(p.name) || 0) + 1;

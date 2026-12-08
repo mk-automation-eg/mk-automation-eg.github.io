@@ -20,7 +20,7 @@ Every page exists in English and in Arabic under `/ar/`, and the language switch
 | `/pricing/` | Packages, what drives cost, separated cost items, engagement models, free 30-minute call |
 | `/tools/erp-readiness/`, `/tools/roi-calculator/` | Free tools; both run in the browser and send nothing |
 | `/insights/` and `/insights/<slug>/` | Articles |
-| `/about/`, `/contact/`, `/privacy/`, `/websites/` | Company, project inquiry form, privacy policy, website examples |
+| `/about/`, `/contact/`, `/privacy/` | Company, project inquiry form, privacy policy. `/websites/` leads to `/solutions/web-mobile/` |
 
 Links like `/#demo-retail` open that demo on the home page. `/contact/?need=<solution slug>` preselects the solution.
 
@@ -282,6 +282,8 @@ the human review; 5. the Cron run shows as `cleanup:runs` on the health view the
 5. Production: `npx wrangler deploy --env=""` (the empty `--env` targets production now that `wrangler.toml` also
    defines `staging`; without it Wrangler warns), or upload a clean version (no `EVAL_` vars) and
    `npx wrangler versions deploy --env=""` it; note the version it replaces. The Cron Trigger is deployed with it.
+   Then warm the search index: send one throwaway question to the new version and wait for its answer, so the first
+   real visitor does not pay for building it.
 6. Publish the site, then on the live site: one Arabic and one English question answered, a sensitive value removed
    with the notice, `/admin` "صحة ماريو" shows NORMAL counters and no configuration problem, a test request confirmed
    twice appears once.

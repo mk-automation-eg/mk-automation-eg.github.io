@@ -1316,9 +1316,20 @@ html[dir="rtl"] .tab[aria-selected="true"] {
     align-items: stretch;
     gap: 2px;
     padding: 10px 20px 20px;
-    background: color-mix(in srgb, var(--c-bg) 97%, transparent);
+    background: var(--c-bg);
     border-bottom: 1px solid var(--c-stroke);
     display: none;
+    max-height: calc(100vh - var(--c-head));
+    max-height: calc(100dvh - var(--c-head));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* dims the page below; a fixed layer would be trapped inside the header's backdrop-filter */
+    box-shadow: 0 0 0 100vmax rgba(4, 8, 15, 0.72);
+    clip-path: inset(0 -100vmax -100vmax);
+  }
+  /* html alone: overflow on body too would unstick the sticky header */
+  html.nav-open {
+    overflow: hidden;
   }
   .s-nav.open {
     display: flex;
@@ -1673,7 +1684,7 @@ html[lang="ar"] .s-hero h1 {
   border-inline-start-color: var(--p-c6831b);
 }
 .erp-kpis .warn b {
-  color: var(--p-c6831b);
+  color: #a0660e;
 }
 .erp-t {
   background: var(--c-white);
@@ -1691,7 +1702,7 @@ html[lang="ar"] .s-hero h1 {
 }
 .st.rd {
   background: var(--p-eee6f5);
-  color: var(--p-71639e);
+  color: #5e5189;
 }
 .s-hero .dash {
   background: var(--c-white);
@@ -1716,7 +1727,7 @@ html[lang="ar"] .s-hero h1 {
 }
 .s-hero .dash-flow span {
   background: var(--p-eee6f5);
-  color: var(--p-71639e);
+  color: #5e5189;
 }
 .s-hero .dash-flow i {
   background: var(--p-71639e);
@@ -1731,4 +1742,12 @@ html[lang="ar"] .s-hero h1 {
   font-size: 10.5px;
   letter-spacing: -2px;
   color: var(--p-53bdeb);
+}
+
+@media (pointer: coarse) {
+  .wa-btn,
+  .snd,
+  .s-btn.sm {
+    min-height: 44px;
+  }
 }
