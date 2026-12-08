@@ -1744,59 +1744,10 @@ html[lang="ar"] .s-hero h1 {
   color: var(--p-53bdeb);
 }
 
-/* phones: the two ways to reach the team stay at the bottom of every page */
-.s-mbar {
-  display: none;
-}
-@media (max-width: 860px) {
-  .s-mbar {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: calc(56px + env(safe-area-inset-bottom, 0px));
-    padding: 0 16px env(safe-area-inset-bottom, 0px);
-    background: var(--c-bg);
-    border-top: 1px solid var(--c-stroke);
-  }
-  .s-mbar .s-btn {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 6px 10px;
-    font-size: 15px;
-    white-space: nowrap;
-  }
-  @media (max-width: 359px) {
-    .s-mbar {
-      padding-inline: 10px;
-    }
-    .s-mbar .s-btn {
-      padding-inline: 6px;
-      font-size: 13.5px;
-    }
-  }
-  html.nav-open .s-mbar,
-  html.mario-open .s-mbar {
-    display: none;
-  }
-  .s-footer {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-  }
-  html {
-    scroll-padding-bottom: 64px;
-  }
-}
 @media (pointer: coarse) {
   .wa-btn,
   .snd,
   .s-btn.sm {
     min-height: 44px;
-  }
-}
-@media print {
-  .s-mbar {
-    display: none;
   }
 }

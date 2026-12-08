@@ -3748,9 +3748,10 @@
           start: {
             t: "I'm Mario, MK Automation's AI assistant. Tell me how the business runs and where it hurts, and I'll tell you what's worth doing about it.",
             c: [
-              ["Most of our work still runs on Excel", "ask:1"],
-              ["We've grown and the current system can't keep up", "ask:2"],
-              ["I'm not sure what we actually need", "ask:3"],
+              ["We still work on Excel", "ask:1"],
+              ["We've outgrown our system", "ask:2"],
+              ["I'm not sure what we need", "ask:3"],
+              ["Show me a demo", "n:demo"],
             ],
           },
           loyalty: {
@@ -3935,9 +3936,10 @@
           start: {
             t: "أنا ماريو، مساعد ذكاء اصطناعي من MK Automation. احكيلي شغلك بيمشي إزاي وإيه اللي معطّله، وأنا أقولك يستاهل تعمل إيه.",
             c: [
-              ["معظم شغلنا لسه على إكسل", "ask:1"],
-              ["الشركة كبرت والنظام مش ماشي معاها", "ask:2"],
-              ["مش متأكد إحنا محتاجين إيه", "ask:3"],
+              ["شغلنا لسه على إكسل", "ask:1"],
+              ["كبرنا على النظام الحالي", "ask:2"],
+              ["مش عارف محتاج إيه", "ask:3"],
+              ["وريني ديمو", "n:demo"],
             ],
           },
           loyalty: {
@@ -4342,16 +4344,12 @@
   const Ve = t("#mshade"),
     _e = (e, t) => Fe.push(setTimeout(e, t)),
     ze = {
-      "n:build":
+      "ask:2": '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',
+      "ask:1":
         '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
       "n:demo":
         '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
-      "w:1": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
-      explain:
-        '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-      "n:price":
-        '<path d="M20 12l-8 8-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.2"/>',
-      "n:human": '<path d="M4 5h16v11H9l-5 4z"/>',
+      "ask:3": '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     },
     Ye = ([e, t], r) =>
       r && ze[t]

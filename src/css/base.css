@@ -2378,7 +2378,7 @@ html[dir="rtl"] .min button svg {
   }
   .mbub {
     inset-inline: auto 12px;
-    bottom: calc(154px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(98px + env(safe-area-inset-bottom, 0));
     max-width: min(260px, calc(100vw - 24px));
     font-size: 15.5px;
     padding: 14px 16px;
@@ -3738,11 +3738,4 @@ table.grid td.wrap {
 .s-faq p a {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* Mario stands above the phone contact bar (src/css/site.css .s-mbar) */
-@media (max-width: 860px) {
-  .mario {
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-  }
 }

@@ -203,8 +203,7 @@ export function footer(s, path, wa = '') {
     </div>
     <div class="s-fine"><span>${ar ? '© 2026 <bdi dir="ltr">MK Automation</bdi> · إم كي أوتوميشن' : '© 2026 MK Automation'}</span><span>${s.odooNote}</span></div>
   </div>
-</footer>
-<div class="s-mbar" role="group" aria-label="${esc(s.footCt)}"><a class="s-btn primary" href="${waLink(wa || s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waShort}</a><a class="s-btn ghost" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a></div>`;
+</footer>`;
 }
 
 // closing call to action used at the end of inner pages

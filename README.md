@@ -20,7 +20,7 @@ Every page exists in English and in Arabic under `/ar/`, and the language switch
 | `/pricing/` | Packages, what drives cost, separated cost items, engagement models, free 30-minute call |
 | `/tools/erp-readiness/`, `/tools/roi-calculator/` | Free tools; both run in the browser and send nothing |
 | `/insights/` and `/insights/<slug>/` | Articles |
-| `/about/`, `/contact/`, `/privacy/`, `/websites/` | Company, project inquiry form, privacy policy, website examples |
+| `/about/`, `/contact/`, `/privacy/` | Company, project inquiry form, privacy policy. `/websites/` leads to `/solutions/web-mobile/` |
 
 Links like `/#demo-retail` open that demo on the home page. `/contact/?need=<solution slug>` preselects the solution.
 

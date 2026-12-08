@@ -109,40 +109,12 @@ for (const path of ['/', '/ar/']) {
     await page.close();
   }
 }
-// websites page: every sample site, both devices, and the sample cart
-for (const path of ['/websites/', '/ar/websites/']) {
-  for (const width of [320, 390, 1366]) {
-    const where = `${path} @${width}`;
-    const page = await browser.newPage({ viewport: { width, height: 820 } });
-    const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
-    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-    await page.goto(base + path, { waitUntil: 'load' });
-    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
-    if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
-    const missing = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
-      .map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));
-    if (missing.length) fail(where, 'links to missing ids ' + [...new Set(missing)].join(' '));
-    for (const dev of ['phone', 'desktop']) {
-      await page.click(`.ws-dev [data-dev="${dev}"]`);
-      for (const biz of await page.$$eval('.ws-tab', (t) => t.map((b) => b.dataset.biz))) {
-        await page.click(`.ws-tab[data-biz="${biz}"]`);
-        const ok = await page.evaluate((biz) => {
-          const shown = [...document.querySelectorAll('#wsPanel .ws-site')].filter((s) => !s.hidden);
-          const screen = document.querySelector('.ws-screen');
-          return shown.length === 1 && shown[0].dataset.biz === biz && shown[0].getBoundingClientRect().width <= screen.clientWidth + 1;
-        }, biz);
-        if (!ok) fail(where, `sample ${biz} on ${dev} not shown or wider than its screen`);
-      }
-    }
-    await page.click('.ws-tab[data-biz="shop"]');
-    await page.click('#wsPanel .ws-site[data-biz="shop"] .w-add');
-    const count = await page.textContent('#wsPanel .ws-site[data-biz="shop"] .w-count');
-    if (count !== '1') fail(where, `cart shows ${count} after adding one item`);
-    if (errors.length) fail(where, 'errors: ' + [...new Set(errors)].join(' | '));
-    await page.close();
-  }
+// the retired website examples page leads to the web solution page
+for (const pre of ['', '/ar']) {
+  const page = await browser.newPage();
+  await page.goto(`${base}${pre}/websites/`);
+  await page.waitForURL(`${base}${pre}/solutions/web-mobile/`, { timeout: 5000 }).catch(() => fail(pre + '/websites/', 'does not lead to the web solution page'));
+  await page.close();
 }
 
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
@@ -458,15 +430,14 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
-// phones: the menu and Mario's sheet hold the page still and take the focus, and the contact bar steps aside for both
-for (const path of ['/', '/ar/', '/contact/', '/ar/websites/']) {
+// phones: the menu and Mario's sheet hold the page still and take the focus
+for (const path of ['/', '/ar/', '/contact/', '/ar/projects/']) {
   const where = `${path} phone`;
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + path, { waitUntil: 'load' });
   const locked = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
-  if (!(await page.isVisible('.s-mbar'))) fail(where, 'no contact bar');
   await page.click('#menuBtn');
-  if (!(await locked()) || (await page.isVisible('.s-mbar'))) fail(where, 'open menu: the page scrolls or the contact bar shows');
+  if (!(await locked())) fail(where, 'open menu: the page scrolls');
   if (!(await page.evaluate(() => document.activeElement.closest('#nav')))) fail(where, 'open menu does not take the focus');
   await page.keyboard.press('Escape');
   if ((await locked()) || !(await page.evaluate(() => document.activeElement.id === 'menuBtn'))) fail(where, 'Escape does not close the menu');
@@ -476,7 +447,7 @@ for (const path of ['/', '/ar/', '/contact/', '/ar/websites/']) {
   if (await page.locator('#mbtn').count()) {
     await page.click('#mbtn');
     await page.waitForTimeout(500);
-    if (!(await locked()) || (await page.isVisible('.s-mbar'))) fail(where, 'open Mario: the page scrolls or the contact bar shows');
+    if (!(await locked())) fail(where, 'open Mario: the page scrolls');
     for (let k = 0; k < 14; k++) {
       await page.keyboard.press('Tab');
       if (!(await page.evaluate(() => document.activeElement.closest('#mpanel')))) { fail(where, 'Tab leaves the Mario sheet'); break; }
@@ -674,7 +645,7 @@ for (const path of ['/', '/ar/', '/contact/', '/ar/websites/']) {
 // opening message. Home and contact use the general one; each solution, industry and case study page has its own,
 // in the page's language, used by every WhatsApp link on that page.
 const { WA } = await import(new URL('../src/layout.mjs', import.meta.url));
-const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img', 'showcase']);
+const skipDirs = new Set(['node_modules', '.git', '.github', 'src', 'tests', 'docs', 'brand', 'fonts', 'img', 'showcase', 'websites']);
 const routes = (dir = '') => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => e.isDirectory()
   ? (skipDirs.has(e.name) ? [] : routes(dir + e.name + '/')) : e.name === 'index.html' ? ['/' + dir] : []);
 const allRoutes = routes();
@@ -687,7 +658,7 @@ const own = new Map();
 for (const p of allRoutes) {
   const lang = p.startsWith('/ar/') ? 'ar' : 'en';
   const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
-  if (!links.length) { if (!p.endsWith('/websites/')) fail(p, 'no WhatsApp link'); continue; }
+  if (!links.length) { fail(p, 'no WhatsApp link'); continue; }
   if (links.some(([n]) => n !== '/' + WA)) fail(p, 'a WhatsApp link goes to another number');
   const texts = links.map(([, x]) => x);
   if (texts.some((x) => !x)) fail(p, 'a WhatsApp link opens without a message');

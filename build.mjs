@@ -93,6 +93,11 @@ for (const [f, t] of Object.entries(html)) {
   const art = nodes.find((n) => ['Article', 'BlogPosting'].includes(n['@type']));
   if (art && h1 && art.headline !== h1.replace(/<[^>]+>/g, '')) fail(`headline "${art.headline}" differs from the page title`);
 }
+// the website examples page is not published: its address leads to the web solution page, and Mario keeps what it says
+// about the service (the KB below). To bring it back, remove these lines and restore its links.
+const kbHtml = { ...html };
+const moved = ['websites/index.html', 'ar/websites/index.html'];
+for (const f of moved) delete html[f];
 const pages = Object.keys(html);
 
 // sitemap: every English page with its Arabic twin; lastmod is the page's dateModified, else the build date
@@ -203,11 +208,11 @@ function dropHidden(h) {
 }
 const kbRecords = [];
 const seen = new Set();
-for (const f of Object.keys(html)) {
+for (const f of Object.keys(kbHtml)) {
   if (!/^(?:index\.html|(?:solutions|industries|projects|insights|pricing|about|egypt|websites)\/)/.test(f)) continue;
-  const main = dropHidden((/<main[^>]*>([\s\S]*?)<\/main>/.exec(html[f]) || [])[1] || '');
+  const main = dropHidden((/<main[^>]*>([\s\S]*?)<\/main>/.exec(kbHtml[f]) || [])[1] || '');
   if (!main) continue;
-  const url = '/' + f.replace(/index\.html$/, '');
+  const path = '/' + f.replace(/index\.html$/, ''), url = moved.includes(f) ? '/solutions/web-mobile/' : path;
   const page = plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(main) || ['', ''])[1]);
   // record ids count the sections, and the evaluation sets refer to them: the sample-site titles (.w-h) still count
   main.split(/(?=<h[23][\s>]|<p class="w-h")/i).forEach((sec, i) => {
@@ -219,7 +224,7 @@ for (const f of Object.keys(html)) {
       // the example designs and demo screens hold made-up prices and figures, which are not MK Automation facts
       if (text.length < 80 || seen.has(text) || /\d\s*(?:EGP|LE|USD)\b/.test(text) || /\bSample data\b/.test(text)) continue;
       seen.add(text);
-      kbRecords.push({ id: `site${url.replace(/\/$/, '').replace(/\//g, '.') || '.home'}.${i}${j ? '.' + j / 160 : ''}`, status: 'PUBLISHED', url, title: [page, head].filter(Boolean).join(' / '), text });
+      kbRecords.push({ id: `site${path.replace(/\/$/, '').replace(/\//g, '.') || '.home'}.${i}${j ? '.' + j / 160 : ''}`, status: 'PUBLISHED', url, title: [page, head].filter(Boolean).join(' / '), text });
     }
   });
 }
@@ -265,6 +270,10 @@ for (const p of pages) {
   out[p] = html[p]
     .replace(/((?:app|web)\.js\?v=)[0-9a-f]+/g, `$1${v}`)
     .replace(/(style\.css\?v=)[0-9a-f]+/g, `$1${v}`);
+}
+for (const f of moved) {
+  const to = `/${f.startsWith('ar/') ? 'ar/' : ''}solutions/web-mobile/`;
+  out[f] = `<!doctype html><meta charset="utf-8"><title>MK Automation</title><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${to.slice(1)}"><meta http-equiv="refresh" content="0; url=${to}"><a href="${to}">MK Automation</a>\n`;
 }
 
 let stale = [];
