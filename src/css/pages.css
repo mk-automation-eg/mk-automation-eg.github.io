@@ -2732,8 +2732,8 @@ html[dir="rtl"] .rd-q legend {
 }
 .rd-opts input {
   accent-color: var(--c-brand);
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
 }
 .rd-act {
   margin-top: 20px;

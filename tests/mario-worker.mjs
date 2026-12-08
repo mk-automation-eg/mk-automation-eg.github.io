@@ -141,6 +141,20 @@ globalThis.fetch = async (url, init) => { if (String(url).includes(':generateCon
 check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000)) === 'عايز أبلكيشن للمطعم بتاعي' && gem.contents[0].parts[1].inline_data.mime_type === 'audio/webm', 'Gemini transcribes first, the recording sent as it is');
 globalThis.fetch = async (url) => (String(url).includes(':generateContent') ? new Response('{}', { status: 429 }) : said('من ويسبر'));
 check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 9e6)) === 'من ويسبر', 'Gemini busy hands over to Whisper');
+// silence and noise never become a sentence the visitor did not say (T20)
+for (const t of ['MK Automation', 'NO_SPEECH', 'ماريو، أودو.', 'ازي حضرتك يا فندم معاك ماريو من MK Automation لو حابب تستفسر عن Odoo أو ERP System سيب رقم الواتساب بتاعك.']) {
+  globalThis.fetch = async () => said(t);
+  check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 2e7)) === '', `an invented transcript is dropped: ${t}`);
+}
+for (const t of ['ماريو، بتعملوا أودو؟', 'Do you do Odoo ERP?', 'عايز ERP']) {
+  globalThis.fetch = async () => said(t);
+  check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 2e7)) === t, `a real question naming us is kept: ${t}`);
+}
+const wav = (amp) => { const n = 48000, b = new DataView(new ArrayBuffer(44 + n * 2)); b.setUint32(0, 0x52494646); b.setUint16(34, 16, true); for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.sin(i / 8) * amp, true); return b.buffer; };
+let sttAsked = 0;
+globalThis.fetch = async () => { sttAsked++; return said('كلام'); };
+check((await transcribe(env(), wav(0), 'wav', 'ar', Date.now() + 2e7)) === '' && !sttAsked, 'a silent recording is not sent to any model');
+check((await transcribe(env(), wav(6000), 'wav', 'ar', Date.now() + 2e7)) === 'كلام' && sttAsked === 1, 'an audible recording is');
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');
 check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status === 413, 'recordings over 2 MB must be refused');
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());

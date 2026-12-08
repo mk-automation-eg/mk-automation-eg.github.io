@@ -1,7 +1,7 @@
 export default {
   lang: 'en',
   title: 'Website Design for Small Businesses in Egypt | MK Automation',
-  desc: 'Arabic and English websites for restaurants, clinics, shops and gyms in Egypt. Fast on phones, easy to find on Google, with WhatsApp ordering and booking. See live examples.',
+  desc: 'Arabic and English websites for restaurants, clinics, shops and gyms in Egypt. Fast on phones, easy to find on Google, with WhatsApp ordering and booking.',
   og: 'img/og-web.jpg',
   ogAlt: 'MK Automation: websites for small businesses in Egypt',
   skip: 'Skip to content',

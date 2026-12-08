@@ -418,7 +418,7 @@ for (const path of ['/', '/ar/']) {
   if ((await page.getAttribute('#mario', 'data-api')) !== MARIO_HOST + '/chat') fail(path, 'Mario AI is not switched on in the published build');
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   await page.click('#mbtn');
-  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
+  await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 }); // the greeting has finished typing
   await page.fill('#mtext', 'عندي 5 فروع ومحتاج نظام مخزون');
   await page.press('#mtext', 'Enter');
   await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm:not(.me):not(.typing)')].some((m) => m.textContent.includes('رد تجريبي')), null, { timeout: 8000 }).catch(() => fail(path, 'Mario did not show the AI reply'));
@@ -458,6 +458,36 @@ for (const path of ['/', '/ar/']) {
   await ctx.close();
 }
 
+// phones: the menu and Mario's sheet hold the page still and take the focus, and the contact bar steps aside for both
+for (const path of ['/', '/ar/', '/contact/', '/ar/websites/']) {
+  const where = `${path} phone`;
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + path, { waitUntil: 'load' });
+  const locked = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');
+  if (!(await page.isVisible('.s-mbar'))) fail(where, 'no contact bar');
+  await page.click('#menuBtn');
+  if (!(await locked()) || (await page.isVisible('.s-mbar'))) fail(where, 'open menu: the page scrolls or the contact bar shows');
+  if (!(await page.evaluate(() => document.activeElement.closest('#nav')))) fail(where, 'open menu does not take the focus');
+  await page.keyboard.press('Escape');
+  if ((await locked()) || !(await page.evaluate(() => document.activeElement.id === 'menuBtn'))) fail(where, 'Escape does not close the menu');
+  await page.click('#menuBtn');
+  await page.mouse.click(195, 800);
+  if (await locked()) fail(where, 'a tap outside does not close the menu');
+  if (await page.locator('#mbtn').count()) {
+    await page.click('#mbtn');
+    await page.waitForTimeout(500);
+    if (!(await locked()) || (await page.isVisible('.s-mbar'))) fail(where, 'open Mario: the page scrolls or the contact bar shows');
+    for (let k = 0; k < 14; k++) {
+      await page.keyboard.press('Tab');
+      if (!(await page.evaluate(() => document.activeElement.closest('#mpanel')))) { fail(where, 'Tab leaves the Mario sheet'); break; }
+    }
+    if (!(await page.isVisible('#mactWa')) || !(await page.isVisible('#mactCt'))) fail(where, 'Mario has no way to the team');
+    await page.keyboard.press('Escape');
+    if (await locked()) fail(where, 'the page stays locked after Mario closes');
+  }
+  await page.close();
+}
+
 // Mario stays with the reader on phones: visible while they scroll down, floating along, then still again
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -490,7 +520,7 @@ for (const path of ['/', '/ar/']) {
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
   const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
   await page.click('#mbtn');
-  await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+  await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 });
   await ask('وريني نظام المصانع', 'تعالى أوريك، هفتحلك العرض دلوقتي.\nGO: /#demo-factory');
   await page.waitForTimeout(4500);
   if ((await page.locator('#tabs .tab[aria-selected="true"]').getAttribute('data-k')) !== 'factory') fail('/ar/ mario go', 'Mario did not open the factory demo');
@@ -546,7 +576,7 @@ for (const path of ['/', '/ar/']) {
     await page.goto(base + '/ar/', { waitUntil: 'load' });
     await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; });
     await page.click('#mbtn');
-    await page.locator('.mchip[data-act="n:build"]').waitFor({ timeout: 8000 });
+    await page.locator('.mchip[data-act="ask:1"]').waitFor({ timeout: 8000 });
   };
   const ask = async (q, text) => { reply = text; await page.fill('#mtext', q); await page.press('#mtext', 'Enter'); };
   const LEAD = 'جهّزتلك الطلب، أكّده تحت.\nLEAD: {"name":"منى","company":"","phone":"01155667788","need":"erp-odoo","summary":"مخزون الفروع"}';
@@ -605,6 +635,23 @@ for (const path of ['/', '/ar/']) {
   await page.goto(base + '/ar/', { waitUntil: 'load' });
   await page.evaluate(() => { document.getElementById('mario').dataset.api = 'https://mario.test/chat'; document.getElementById('mmic').hidden = false; });
   await page.click('#mbtn');
+  // cancel uploads nothing
+  await page.click('#mmic');
+  await page.waitForTimeout(1200);
+  await page.click('#mrecX');
+  await page.waitForTimeout(600);
+  if (heard || (await page.inputValue('#mtext'))) fail('/ar/ voice', 'a cancelled recording was sent');
+  // a silent microphone: nothing is uploaded and the box stays empty
+  await page.evaluate(() => {
+    window.realMic = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = async () => new AudioContext().createMediaStreamDestination().stream;
+  });
+  await page.click('#mmic');
+  await page.waitForTimeout(1500);
+  await page.click('#mmic');
+  await page.waitForTimeout(1500);
+  if (heard || (await page.inputValue('#mtext'))) fail('/ar/ voice', 'silence was sent as speech');
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.realMic.bind(navigator.mediaDevices); });
   await page.click('#mmic');
   await page.waitForTimeout(1500);
   if ((await page.getAttribute('#mmic', 'aria-pressed')) !== 'true') fail('/ar/ voice', 'microphone does not show it is recording');

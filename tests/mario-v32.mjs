@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import worker, { cooldown, failures } from '../worker/mario.js';
 import { resetState } from '../worker/limits.js';
-import { problems } from '../worker/guard.js';
+import { problems, context } from '../worker/guard.js';
 import { retrieve } from '../worker/rag.js';
 
 const failed = [];
@@ -24,6 +24,13 @@ check(problems('With a local model your data never leaves your servers.', ctx, '
 check(!ids('A local model can keep the processing inside when the whole setup is designed for it, so the data never leaves your servers.').includes('privacy'), 'a conditional local-model statement is fine');
 check(ids('أنا ماريو، مساعد ذكاء اصطناعي. المرتبات محتاجة نفهم الأول.', 'المرتبات بتتأخر').includes('self-intro'), 'an unasked AI self-introduction is flagged');
 check(!ids('أنا ماريو، مساعد ذكاء اصطناعي من MK Automation، مش بني آدم.', 'انت بني آدم؟').includes('self-intro') && !ids('أهلًا! أنا ماريو، مساعد ذكاء اصطناعي.', 'السلام عليكم').includes('self-intro'), 'saying it when asked or greeted is fine');
+check(ids('العرض ده لفترة محدودة، احجز دلوقتي.').includes('pressure') && ids('Only 3 places left, act now.').includes('pressure'), 'urgency and scarcity are flagged');
+check(!ids('مفيش مشكلة نراجع احتياجك الأول، ولو مناسب نكمل، والتصميم النهائي بعد مراجعة التفاصيل.').includes('pressure') && !ids('أقدر أجهّزلك عرض سعر مكتوب بعد المكالمة.').includes('pressure'), 'a calm next step and a written quote are not pressure');
+for (const t of ['السعر يبدأ من 5000 جنيه', 'حوالي 50 ألف للنظام', 'It starts from $2,000 per month', 'Typically in the range of 10k to 15k', 'EGP 8000 per branch', 'بيبدأ من 20 ألف', 'بيبدأ من ٢٠ ألف']) check(ids(t).includes('price'), `a stated price is flagged: ${t}`);
+for (const t of ['السعر بيتحدد حسب نطاق الشغل، وأول مكالمة 30 دقيقة مجانية.', 'أقدر أجهّزلك عرض سعر مكتوب بعد المكالمة، لـ 3 فروع و10 مستخدمين.', 'الحل يبدأ من توحيد بيانات المخزون.', 'كل موظف يشوف في حدود صلاحياته بس.', 'لو عندكم 10 ألف فاتورة في الشهر، الإدخال بالإيد صعب.', 'We start from how the work runs today.']) check(!ids(t).includes('price'), `not a price: ${t}`);
+for (const t of ['ابعتلنا على info@mkautomation.com وهنرد عليك.', 'You can visit https://mkautomation.com for more.', 'موقعنا mk-automation.eg.', 'Call us on +20 100 555 1234.']) check(ids(t).includes('contact'), `an invented contact is flagged: ${t}`);
+for (const t of ['كلّمنا واتساب +20 120 285 3088 أو marwanashraf410@gmail.com.', 'WhatsApp us on +20 120 285 3088.', 'We can connect an ASP.NET application.']) check(!ids(t).includes('contact'), `our own contact passes: ${t}`);
+check(!problems('أيوه، بنربط مع monday.com لو فيه API.', context(['بنشتغل على monday.com'], ''), 'بنشتغل على monday.com').some((p) => p.id === 'contact'), 'a domain the visitor named may be said back');
 
 // 2. search: an unrelated question is flagged weak, a real one is not; reranking puts the titled record first
 for (const q of ['عايز حد يصمملي ديكور شقة', 'How much does a wedding photographer cost?']) check((await retrieve({}, null, q)).weak, `an unrelated question is flagged weak: ${q}`);

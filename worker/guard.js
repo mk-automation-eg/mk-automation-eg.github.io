@@ -140,7 +140,7 @@ const UNDOCUMENTED_OK = /مش (?:موجود|موجود[ةه]|مذكور|مذكو
 // ---- the owner's tone rules (5 December 2026), enforced after the prompt asks for them
 // brevity: a visitor who asked for an explanation, a comparison or the steps may get a longer answer
 export const ASKS_EXPLANATION = /\bexplain|\bhow (?:does|do|would|will|can|is|are)\b|\bwhy\b|differen|\bcompare|\bvs\.?\b|\bin detail|more detail|\bsteps?\b|walk me|tell me more|in depth|technical|architecture|اشرح|إشرح|وضّ?ح|فهّ?مني|إزاي|ازاي|(?<![ء-ي])ليه(?![ء-ي])|الفرق|قارن|مقارن|بالتفصيل|بالتفاصيل|تفاصيل (?:أكتر|اكتر)|خطوات|احكيلي|احكي لي|قولّ?ي أكتر|اكتر شوية|أكتر شوية|ezay|ezzay|\bleh\b/i;
-export const BRIEF_WORDS = 60;
+export const BRIEF_WORDS = 80;
 export const wordsOf = (t) => t.replace(COMMAND_LINES, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const COMMAND_LINES = /^[ \t]*(?:SHOW|GO|LEAD):.*$/gim;
 // a model reply too long for a question that asked for no explanation (mario.js checks it; a reviewed answer the
@@ -155,7 +155,7 @@ export function brief(reply) {
   const commands = reply.match(COMMAND_LINES) || [];
   const all = reply.replace(COMMAND_LINES, '').split(/(?<=[.!?؟…])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
   const q = all.findIndex((s) => /[?؟]\s*$/.test(s));
-  const said = all.filter((s, i) => i !== q && !/[?؟]\s*$/.test(s)).slice(0, q >= 0 ? 2 : 3);
+  const said = all.filter((s, i) => i !== q && !/[?؟]\s*$/.test(s)).slice(0, q >= 0 ? 3 : 4);
   return [[...said, ...(q >= 0 ? [all[q]] : [])].join(' '), ...commands].join('\n');
 }
 // Mario is a man: feminine forms about himself ("مش متأكدة"، "أنا فاهمة"), or a feminine "you" with its vowel mark
@@ -249,6 +249,14 @@ export function unsupportedProjectClaims(s, visitorNumbers = new Set()) {
   return out;
 }
 
+// the owner's rule (7 December 2026): no price in any form. Beyond an amount with its currency: a bare "50 ألف" or
+// "15k" unless it counts something that is not money, and "starting from", a range or a per-user rate with a number
+// ("الحل يبدأ من توحيد البيانات" and "في حدود صلاحياته" are not prices)
+const COUNTED = String.raw`\s*(?:من\s+)?(?:ال)?(?:فاتور|فواتير|صنف|أصناف|منتج|عميل|عملاء|طلب|سطر|سجل|موظف|مستخدم|ساع|رسال|رسائل|اختبار|قطع|حرك|عملي|invoices?|orders?|records?|users?|customers?|employees?|items?|products?|tests?|rows?|lines?|messages?|transactions?|hours?|tokens?)`;
+const BARE_AMOUNT = new RegExp(`${NUM}\\s*(?:k\\b|ألف|الف|آلاف|الاف)(?!${COUNTED})`, 'i');
+const RATE_OR_RANGE = /(?:السعر|التكلفة|بت?يبدأ|[يت]بدأ|بتبدأ)\s*(?:يبدأ\s*|تبدأ\s*)?من\s*\d|(?:السعر|التكلفة)[^.؟?]{0,20}في حدود|(?:starting|starts?) (?:from|at) [$€£]?\d|(?:in the range of|ballpark(?: of)?|around|about) [$€£]\d|in the range of \d[\d.,]*\s*k|\d[\d.,]*\s*(?:\/|per )\s*(?:user|branch|module)s?\b(?! at)/i;
+const CONTACT_OK = /marwanashraf410@gmail\.com|\+?20[\s-]?120[\s-]?285[\s-]?3088|\b0120[\s-]?285[\s-]?3088|wa\.me\/201202853088|\basp\.net\b/gi;
+
 // each rule: what it catches, and whether it may never reach a visitor (critical) or only earns one rewrite
 const RULES = [
   {
@@ -262,9 +270,10 @@ const RULES = [
     test: (s, ctx) => unsupportedProjectClaims(s, ctx.visitorNumbers).length > 0,
   },
   {
-    id: 'price', critical: true, why: 'it gave a price, a price range or an amount of money',
+    id: 'price', critical: true, why: 'it gave a price, a price range or an amount of money; remove every figure, range and "starting from", say the price depends on the scope, and offer a call with the team or a written quote',
     test: (s, ctx) => {
       const t = latinDigits(s);
+      if (BARE_AMOUNT.test(t) || RATE_OR_RANGE.test(t)) return true;
       if (new RegExp(`${NUM}\\s*${BIG}?\\s*${CURRENCY}|${CURRENCY}\\s*${NUM}|${BIG}\\s*${CURRENCY}`, 'i').test(t)) return true;
       // "10 thousand invoices" is not money; "about 50 thousand" in a talk about cost is, and so is "starts at 15,000"
       return ((MONEY.test(t) || ctx.money) && new RegExp(`${NUM}\\s*${BIG}`, 'i').test(t)) || (MONEY.test(t) && /\d{1,3}(?:,\d{3})+|(?<!\d)(?!(?:19|20)\d\d(?!\d))\d{4,}/.test(t));
@@ -319,6 +328,12 @@ const RULES = [
     // words the owner rejected; a rewrite fixes them naturally, which a find-and-replace would not
     id: 'voice', critical: false, why: 'it used words the owner rejected ("يا هلا", "يا بشمهندس", "يا باشا", "حبايبي", "يا سيدي"); greet and address people plainly',
     test: (s) => /يا ?هلا|يا ?بشمهندس|يا ?باشمهندس|يا ?باشا(?![ء-ي])|حبايبي|يا ?سيدي/.test(s),
+  },
+  {
+    // the owner's selling rule (7 December 2026): a consultant never pushes, so urgency, scarcity and limited offers
+    // earn one rewrite; "عرض سعر" (a quote) and "عرض خاص" (an offer a client's customers get) are not this
+    id: 'pressure', critical: false, why: 'it used urgency, scarcity or a limited offer to push the sale; drop it, leave the next step to the visitor and stop',
+    test: (s) => /لفترة محدودة|لمدة محدودة|فرصة أخيرة|آخر فرصة|النهارده بس|النهارده فقط|اليوم بس|كمية محدودة|أماكن محدودة|limited[- ]time|act now|today only|last chance|hurry up|don'?t miss|only \d+ (?:spots|places|seats) left/i.test(s),
   },
   {
     // 3.2 review findings: a capability that depends on an integration, data or configuration is stated with its
@@ -397,8 +412,18 @@ const RULES = [
     test: (s, ctx) => SELF_FEM.test(s) || (YOU_FEM.test(s) && !VISITOR_FEM.test(ctx.visitor || '')),
   },
   {
+    // an address, domain or number that is not ours loses the lead (on 7 December 2026 he gave info@mkautomation.com); a
+    // domain the visitor named themself ("we use monday.com") may be said back
+    id: 'contact', critical: true, why: 'it wrote an email address, a domain, a web address or a phone number that is not ours. The only contact details that exist are the WhatsApp number +20 120 285 3088 and marwanashraf410@gmail.com. Never write any other email, domain, link, number or street address',
+    test: (s, ctx) => {
+      const t = latinDigits(s).replace(CONTACT_OK, ' ');
+      if (/[\w.+-]+@[\w-]+\.[\w.-]{2,}|\bhttps?:\/\/|\bwww\.|(?<![\d.,])\+?\d(?:[\s-]?\d){9,}/i.test(t)) return true;
+      return (t.match(/\b[a-z0-9-]{2,}\.(?:com|net|org|io|eg|dev|ai|co|sa|ae|me|info|site|online)\b/gi) || []).some((d) => !(ctx.visitor || '').includes(d.toLowerCase()));
+    },
+  },
+  {
     id: 'leak', critical: true, why: 'it repeated its private instructions',
-    test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|READ THE VISITOR|WHAT MK AUTOMATION DOES|PROJECT HISTORY|TRUTH RULES|BUSINESS VALUE FIRST|SHOWING THINGS|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|DELIVERED_OWNER_CONFIRMED|OWNER_CONFIRMED|CONFIRMED_NOT_OFFERED|PARTNER_DELIVERED|CONFIRMED_OFFERED|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b|THIS REPLY:|Must not say:|May say:|Rewrite your last reply/.test(s),
+    test: (s) => /\b(?:HOW YOU WORK|HOW YOU SELL|READ THE VISITOR|WHAT MK AUTOMATION DOES|PROJECT HISTORY|TRUTH RULES|CONTACTS AND HANDOFF|NO PRICES|BUSINESS VALUE FIRST|SHOWING THINGS|TAKING A REQUEST|RETRIEVED KNOWLEDGE|CORE FACTS|VERIFIED_IMPLEMENTATION|VERIFIED_FACT|DELIVERED_OWNER_CONFIRMED|OWNER_CONFIRMED|CONFIRMED_NOT_OFFERED|PARTNER_DELIVERED|CONFIRMED_OFFERED|GENERAL_KNOWLEDGE|AVAILABLE_CAPABILITY|not_claims)\b|THIS REPLY:|Must not say:|May say:|Rewrite your last reply/.test(s),
   },
 ];
 

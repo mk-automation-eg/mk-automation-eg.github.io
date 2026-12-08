@@ -48,7 +48,9 @@ export function renderPage(c, s, e, { inlineScript, cspHash }) {
     .replace('id="mario"', `id="mario"${MARIO_API ? ` data-api="${esc(MARIO_API)}" data-form="${esc(FORM_KEY)}"` : ''}`)
     .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
     .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask))
-    .replace('{{aiNote}}', esc(c.m.aiNote)).replace('{{aiNoteLink}}', esc(c.m.aiNoteLink)).replace('{{privacyHref}}', ar ? '/ar/privacy/' : '/privacy/');
+    .replace('{{aiNote}}', esc(c.m.aiNote)).replace('{{aiNoteLink}}', esc(c.m.aiNoteLink)).replace('{{privacyHref}}', ar ? '/ar/privacy/' : '/privacy/')
+    .replace('{{log}}', esc(c.m.log)).replace('{{recCancel}}', esc(c.m.recCancel)).replace('{{email}}', esc(c.m.email)).replace('{{mail}}', MAIL)
+    .replace('{{waHref}}', esc(waLink(s.waHello))).replace('{{waShort}}', esc(s.waShort)).replace('{{contactHref}}', href(s.lang, '/contact/')).replace('{{ctaPrimary}}', esc(s.ctaPrimary));
   const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}

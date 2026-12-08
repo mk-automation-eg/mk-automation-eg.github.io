@@ -108,8 +108,8 @@ ${pages.map((f) => {
 </urlset>
 `;
 
-// src/track.js (visitor action counting) goes in front of both page scripts
-const trackJs = readFileSync('src/track.js', 'utf8');
+// src/track.js (visitor action counting) and src/menu.js (phone menu) go in front of both page scripts
+const trackJs = readFileSync('src/track.js', 'utf8') + readFileSync('src/menu.js', 'utf8');
 const js = (await transform(trackJs + readFileSync('src/app.js', 'utf8').replace('"__MAIL__"', JSON.stringify(MAIL)), {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
 })).code;
@@ -123,6 +123,7 @@ const [purged] = await new PurgeCSS().purge({
     ...pages.map((f) => ({ raw: html[f], extension: 'html' })),
     { raw: readFileSync('src/app.js', 'utf8'), extension: 'js' },
     { raw: readFileSync('src/web.js', 'utf8'), extension: 'js' },
+    { raw: readFileSync('src/menu.js', 'utf8'), extension: 'js' },
   ],
   css: [{ raw: cssParts.map((f) => readFileSync(f, 'utf8')).join('\n') }],
   keyframes: true,
@@ -208,8 +209,9 @@ for (const f of Object.keys(html)) {
   if (!main) continue;
   const url = '/' + f.replace(/index\.html$/, '');
   const page = plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(main) || ['', ''])[1]);
-  main.split(/(?=<h[23][\s>])/i).forEach((sec, i) => {
-    const head = plain((/<h[23][^>]*>([\s\S]*?)<\/h[23]>/i.exec(sec) || ['', ''])[1]);
+  // record ids count the sections, and the evaluation sets refer to them: the sample-site titles (.w-h) still count
+  main.split(/(?=<h[23][\s>]|<p class="w-h")/i).forEach((sec, i) => {
+    const head = plain((/<(h[23]|p class="w-h")[^>]*>([\s\S]*?)<\/(?:h[23]|p)>/i.exec(sec) || ['', '', ''])[2]);
     const words = plain(sec).split(' ');
     // long sections become overlapping pieces of about 180 words
     for (let j = 0; j < words.length; j += 160) {

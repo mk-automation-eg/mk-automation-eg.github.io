@@ -25,10 +25,10 @@ function sampleSite(c, b, i) {
   return `<div class="ws-site ${b.theme}" data-biz="${b.id}"${i ? ' hidden' : ''}>
   <div class="w-nav"><b class="w-brand">${b.name}</b><span class="w-links">${b.nav.map((n) => `<span>${n}</span>`).join('')}</span><span class="w-btn sm">${b.navBtn}${b.cart ? ' <i class="w-count">0</i>' : ''}</span></div>
   <div class="w-hero">
-    <div class="w-copy"><small class="w-tag">${b.tag}</small><h3>${b.h}</h3><p>${b.p}</p><div class="w-ctas"><span class="w-btn">${b.cta}</span><span class="w-btn wa">${waSvg}${b.wa}</span></div></div>
+    <div class="w-copy"><small class="w-tag">${b.tag}</small><p class="w-h">${b.h}</p><p>${b.p}</p><div class="w-ctas"><span class="w-btn">${b.cta}</span><span class="w-btn wa">${waSvg}${b.wa}</span></div></div>
     <div class="w-art"><svg viewBox="0 0 120 120" aria-hidden="true">${art[b.art]}</svg></div>
   </div>
-  <div class="w-cards"><h4>${b.cardsH}</h4><div class="w-grid">${b.cards
+  <div class="w-cards"><p class="w-ch">${b.cardsH}</p><div class="w-grid">${b.cards
     .map(([t, d, p]) => `<div class="w-card"><div class="w-thumb"></div><b>${t}</b><span>${d}</span><em>${p}</em>${b.cart ? `<button type="button" class="w-add" tabindex="-1">${c.addCart}</button>` : ''}</div>`)
     .join('')}</div></div>
   <div class="w-info">${b.info.map(([k, v]) => `<div><small>${k}</small><span>${v}</span></div>`).join('')}</div>

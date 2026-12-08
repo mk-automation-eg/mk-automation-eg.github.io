@@ -1,15 +1,8 @@
-// Script for every page except home: phone menu, the project inquiry form, project filters,
+// Script for every page except home: the project inquiry form, project filters,
 // and on the websites page the sample-site switcher (business and device) and the sample cart.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-
-  // phone menu
-  const menuBtn = $('#menuBtn'), nav = $('#nav');
-  const setMenu = (open) => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); };
-  menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
 
   // project inquiry form (contact page): checked here, then sent to Web3Forms
   const form = $('#pjForm');

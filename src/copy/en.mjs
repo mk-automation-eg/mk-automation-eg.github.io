@@ -1,8 +1,8 @@
 // Home page text (English). Navigation, footer, solutions, industries, projects, why and process live in site.en.mjs.
 export default {
   lang: 'en',
-  title: 'MK Automation | Software Engineering and Business Automation in Egypt',
-  desc: 'MK Automation designs and builds ERP systems, AI agents for WhatsApp, business automation, integrations and web apps for companies in Egypt and the Gulf. Try the live demos.',
+  title: 'MK Automation | Software and Business Automation in Egypt',
+  desc: 'MK Automation builds ERP systems, AI agents for WhatsApp, business automation, integrations and web apps for companies in Egypt and the Gulf. Try the demos.',
   ldCatalog: 'MK Automation solutions',
   og: 'img/og.jpg',
   h1: 'Your business has grown. Your systems should grow with it.',
@@ -76,6 +76,9 @@ export default {
   m: {
     close: 'Close',
     mario: 'Mario',
+    log: 'Conversation with Mario',
+    recCancel: 'Cancel',
+    email: 'Email',
     askAny: 'Ask Mario anything…',
     send: 'Send',
     ask: 'Ask Mario',
