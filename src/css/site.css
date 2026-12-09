@@ -1684,7 +1684,7 @@ html[lang="ar"] .s-hero h1 {
   border-inline-start-color: var(--p-c6831b);
 }
 .erp-kpis .warn b {
-  color: #a0660e;
+  color: var(--p-c6831b);
 }
 .erp-t {
   background: var(--c-white);
@@ -1702,7 +1702,7 @@ html[lang="ar"] .s-hero h1 {
 }
 .st.rd {
   background: var(--p-eee6f5);
-  color: #5e5189;
+  color: var(--p-71639e);
 }
 .s-hero .dash {
   background: var(--c-white);
@@ -1727,7 +1727,7 @@ html[lang="ar"] .s-hero h1 {
 }
 .s-hero .dash-flow span {
   background: var(--p-eee6f5);
-  color: #5e5189;
+  color: var(--p-71639e);
 }
 .s-hero .dash-flow i {
   background: var(--p-71639e);
@@ -1745,8 +1745,6 @@ html[lang="ar"] .s-hero h1 {
 }
 
 @media (pointer: coarse) {
-  .wa-btn,
-  .snd,
   .s-btn.sm {
     min-height: 44px;
   }
