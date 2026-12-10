@@ -31,7 +31,23 @@ export const art = (k) => arts[k] || arts.erp;
 // interface sketches for case studies (HTML so text stays crisp; all numbers are sample data)
 const sketches = {
   erp: (s) => `<div class="sk sk-erp"><div class="sk-bar"><i></i><i></i><i></i><b>${s.erp[0]}</b></div><table><tbody>${s.erp[1].map(([a, b, c], i) => `<tr${i === 1 ? ' class="on"' : ''}><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('')}</tbody></table></div>`,
-  dash: (s) => `<div class="sk sk-dash"><div class="sk-kpis">${s.dash[0].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div><div class="sk-bars">${[46, 70, 58, 88, 64, 96, 78].map((h) => `<i style="height:${h}%"></i>`).join('')}</div></div>`,
+  // a small app title bar (window dots + a chart glyph, like a real BI tool), KPI chips with a trend arrow each,
+  // and a smooth trend line over a shaded area with one callout badge at its peak — all sample data
+  dash: (s) => {
+    const H = [52, 78, 64, 92, 70, 98, 82], n = H.length, w = 280, pad = 14, cw = w - pad * 2;
+    const pts = H.map((h, i) => [pad + (i * cw) / (n - 1), 94 - (h / 100) * 74]);
+    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const area = `${line} L${pts[n - 1][0].toFixed(1)} 98 L${pts[0][0].toFixed(1)} 98 Z`;
+    const peak = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
+    return `<div class="sk sk-dash">
+      <div class="sk-bar"><i></i><i></i><i></i><svg class="sk-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div>
+      <div class="sk-kpis">${s.dash[0].map(([k, v], i) => `<div><small>${k}</small><b>${v}</b><em class="${i === 1 ? 'dn' : 'up'}"><svg viewBox="0 0 10 10"><path d="M1 ${i === 1 ? '3' : '7'}L5 ${i === 1 ? '7' : '3'}L9 ${i === 1 ? '3' : '7'}"/></svg></em></div>`).join('')}</div>
+      <svg class="sk-chart" viewBox="0 0 ${w} 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="area" d="${area}"/><path class="line" d="${line}"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4"/>`).join('')}
+        <g class="peak" transform="translate(${peak[0].toFixed(1)} ${(peak[1] - 9).toFixed(1)})"><rect x="-16" y="-10" width="32" height="16" rx="7"/><text x="0" y="1.5" text-anchor="middle" direction="ltr">+18%</text></g>
+      </svg>
+    </div>`;
+  },
   chat: (s) => `<div class="sk sk-chat">${s.chat.map(([me, t]) => `<p class="${me ? 'me' : ''}">${t}</p>`).join('')}</div>`,
   web: (s) => `<div class="sk sk-web"><div class="sk-bar"><i></i><i></i><i></i></div><div class="sk-hero"><b>${s.web[0]}</b><span>${s.web[1]}</span><em>${s.web[2]}</em></div><div class="sk-cards"><i></i><i></i><i></i></div></div>`,
   code: (s) => `<div class="sk sk-code"><div class="sk-bar"><i></i><i></i><i></i><b>eval</b></div><pre dir="ltr">${s.code.join('\n')}</pre></div>`,
