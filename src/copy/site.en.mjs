@@ -51,29 +51,7 @@ export default {
   footCt: 'Contact',
   city: 'Cairo, Egypt',
   odooNote: 'Odoo is a trademark of Odoo S.A. MK Automation is an independent company.',
-  sampleNote: 'Illustration with sample data',
-  sk: {
-    erp: [
-      'Payroll · November',
-      [
-        ['Branch 1', 'Attendance synced', '312'],
-        ['Branch 4', 'Payroll ready', '48'],
-        ['Branch 7', 'Shifts planned', '36'],
-        ['Warehouse', 'Transfers', '12'],
-      ],
-    ],
-    dash: [
-      [['Output', '4,820'], ['Batches passed', '98%'], ['On route', '14']],
-    ],
-    chat: [
-      [1, 'How were sales in Branch 3 yesterday?'],
-      [0, '412K, 8% above last Tuesday.'],
-      [1, 'Any stock alerts?'],
-      [0, 'Water is low in Branch 4. A transfer is ready to approve.'],
-    ],
-    web: ['Order online', 'Fresh every day, delivered hot', 'Order now'],
-    code: ['faithfulness       {{m.faithfulness}}', 'answer_relevancy   {{m.relevancy}}', 'hit@5 (reranked)   1.00', 'access_leaks       0'],
-  },
+  sampleNote: 'Screenshot of a live Odoo system with demo data',
   solHubTitle: 'Custom Software, ERP and AI Solutions | MK Automation',
   solHubDesc: 'Custom software development, Odoo ERP, AI agents, business automation, web and mobile apps, dashboards and system integration by MK Automation in Cairo.',
   solHubKicker: 'Solutions',
@@ -165,17 +143,6 @@ export default {
         'A discovery call, then a short workshop that produces a written scope, timeline and price.',
       ],
       visual: 'erp',
-      sk: {
-        erp: [
-          'Requests · This week',
-          [
-            ['Purchasing', 'Waiting approval', '9'],
-            ['Maintenance', 'Open jobs', '23'],
-            ['Finance', 'Approved today', '41'],
-            ['Stores', 'Delivered', '17'],
-          ],
-        ],
-      },
       wa: 'Hello, the ready-made software we tried doesn’t fit the way we work. I’d like to talk about a system built for our company.',
     },
     {
@@ -428,13 +395,6 @@ export default {
         'List the five tasks your team repeats most; we estimate which ones to automate first.',
       ],
       visual: 'chat',
-      sk: {
-        chat: [
-          [0, 'Purchase request 214: 40 cartons of water for Branch 4, total 6,200. Approve?'],
-          [1, 'Approve'],
-          [0, 'Approved. The supplier order is sent and the branch has been told.'],
-        ],
-      },
       wa: 'Hello, our team loses a lot of time on approvals and repeated tasks. I’d like to see what we can automate.',
     },
     {
@@ -565,11 +525,6 @@ export default {
         'List the decisions you make weekly and the numbers behind them.',
       ],
       visual: 'dash',
-      sk: {
-        dash: [
-          [['Sales today', '1.24M'], ['Gross margin', '31%'], ['Stock alerts', '3']],
-        ],
-      },
       wa: 'Hello, I’d like daily reports and dashboards for our company that I can rely on. Can we talk?',
     },
     {
@@ -637,17 +592,6 @@ export default {
         'List your systems and where data is typed twice; we map the links that save most time.',
       ],
       visual: 'erp',
-      sk: {
-        erp: [
-          'Sync · Last hour',
-          [
-            ['Point of sale', 'Sales imported', '1,326'],
-            ['Fingerprint', 'Punches synced', '418'],
-            ['WhatsApp', 'Messages', '96'],
-            ['Bank', 'Payments matched', '57'],
-          ],
-        ],
-      },
       wa: 'Hello, we use several systems that don’t share data. I’d like to talk about connecting them.',
     },
   ],
@@ -1054,14 +998,6 @@ export default {
       results: ['All reached production'],
       tech: ['LLMs', 'Voice AI', 'WhatsApp', 'ERP integration'],
       demo: 'rest',
-      sk: {
-        chat: [
-          [1, 'Two chicken shawarma and a Pepsi, please'],
-          [0, '2 chicken shawarma + 1 Pepsi = 215. Confirm?'],
-          [1, 'Yes'],
-          [0, 'Sent to the kitchen. Ready in about 25 minutes.'],
-        ],
-      },
       prev: 'Orders and bookings arrived by chat and were written down by hand, and customer calls waited for staff.',
       integ: ['WhatsApp', 'Phone line', 'The client’s own system'],
       arch: [
@@ -1115,12 +1051,6 @@ export default {
           ['Sales', 'Stock', 'Bookings', 'Accounting'],
         ],
       ],
-      sk: {
-        erp: [
-          'Today',
-          [['Cinema', 'Seats booked', '184'], ['Library', 'Books on loan', '62'], ['Shop', 'Items in stock', '1,240'], ['Shop', 'Running low', '7']],
-        ],
-      },
     },
     {
       id: 'web-apps',
@@ -1213,14 +1143,6 @@ export default {
       features: ['Quotations and orders from chat', 'Matches real customers and products', 'Totals with tax computed by Odoo', 'Saves only after confirmation'],
       results: ['{{m.odoobotTests}} automated tests in CI'],
       tech: ['Odoo 16', 'LLaMA 3.3', 'Groq', 'Python'],
-      sk: {
-        chat: [
-          [1, 'Quotation for Ahmed, 5 units of Product A'],
-          [0, 'Customer Ahmed Ali (#12), Product A (#88). Total with tax 5,700. Save?'],
-          [1, 'Yes'],
-          [0, 'Quotation S00042 saved.'],
-        ],
-      },
       code: 'https://github.com/Marwankhater/AI_bot_for_odoo16',
       prev: 'Simple requests took many clicks through Odoo screens.',
       integ: ['Odoo 16 chat', 'Language model via Groq'],
@@ -1279,14 +1201,6 @@ export default {
           ['SQLite'],
         ],
       ],
-      sk: {
-        chat: [
-          [1, 'I want a table for four tomorrow at 8'],
-          [0, 'A table for four is free tomorrow at 8 pm. Shall I book it?'],
-          [1, 'Yes'],
-          [0, 'Booked. See you tomorrow at 8.'],
-        ],
-      },
     },
   ],
   whyKicker: 'Why MK Automation',

@@ -1066,152 +1066,25 @@ html[lang="ar"] .story dt {
   font-size: 13px;
 }
 
-/* interface sketches (sample data) */
+/* screenshots of a real system with sample data */
 .sk-wrap {
   border-radius: 16px;
   padding: 14px;
   background: radial-gradient(140% 120% at 0% 0%, color-mix(in srgb, var(--c-brand) 12%, transparent), transparent 60%), var(--p-0a1322);
   border: 1px solid var(--c-stroke);
 }
-.sk {
-  border-radius: 12px;
-  background: var(--c-panel2);
-  border: 1px solid var(--c-stroke2);
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--c-text);
-}
-.sk-bar {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--c-stroke);
-}
-.sk-bar i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c-stroke2);
-}
-.sk-bar b {
-  margin-inline-start: 8px;
-  font-weight: 600;
-  font-size: 12.5px;
-}
-.sk-erp table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.sk-erp td {
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--c-stroke);
-  color: var(--c-dim);
-}
-.sk-erp td.n {
-  text-align: end;
-  color: var(--c-text);
-  font-weight: 600;
-}
-.sk-erp tr.on td {
-  background: color-mix(in srgb, var(--c-brand) 10%, transparent);
-  color: var(--c-text);
-}
-.sk-dash {
-  padding: 14px;
-}
-.sk-kpis {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.sk-kpis small {
+.shot {
   display: block;
-  color: var(--c-dim);
-  font-size: 11.5px;
-}
-.sk-kpis b {
-  font: 700 18px var(--f-head);
-}
-.sk-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  height: 90px;
-  margin-top: 14px;
-}
-.sk-bars i {
-  flex: 1;
-  border-radius: 5px 5px 2px 2px;
-  background: linear-gradient(180deg, var(--c-brand), color-mix(in srgb, var(--c-brand) 35%, transparent));
-}
-.sk-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px;
-  background: var(--p-0f1d30);
-}
-.sk-chat p {
-  max-width: 82%;
-  margin: 0;
-  padding: 8px 11px;
-  border-radius: 12px;
-  background: var(--c-panel2);
-  border: 1px solid var(--c-stroke);
-  line-height: 1.5;
-}
-.sk-chat p.me {
-  align-self: flex-end;
-  background: color-mix(in srgb, var(--c-teal) 16%, transparent);
-  border-color: color-mix(in srgb, var(--c-teal) 30%, transparent);
-}
-.sk-web .sk-hero {
-  display: grid;
-  gap: 6px;
-  padding: 18px 14px;
-}
-.sk-web .sk-hero b {
-  font: 700 18px var(--f-head);
-}
-.sk-web .sk-hero span {
-  color: var(--c-dim);
-}
-.sk-web .sk-hero em {
-  justify-self: start;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: var(--c-teal);
-  color: var(--p-03111c);
-  font-style: normal;
-  font-weight: 600;
-}
-.sk-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 0 14px 14px;
-}
-.sk-cards i {
-  height: 46px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--c-line) 12%, transparent);
-}
-.sk-code pre {
-  margin: 0;
-  padding: 14px;
-  font: 500 13px/1.8 ui-monospace, "Cascadia Code", Consolas, monospace;
-  color: var(--c-teal);
-  white-space: pre-wrap;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--c-stroke2);
 }
 
 /* project cards with a sketch on top; the whole card opens the case study */
 .pj .sk-wrap {
   margin: -6px -6px 16px;
   padding: 10px;
-}
-.pj .sk {
-  font-size: 12px;
 }
 .pj h3 a {
   color: inherit;
@@ -1520,9 +1393,6 @@ ol.ind-flow li::before {
   max-width: 760px;
   margin: 0 auto;
   padding: 22px;
-}
-.cs-vis .sk {
-  font-size: 15px;
 }
 .cs-vis .sk-note {
   text-align: center;
@@ -2942,15 +2812,15 @@ html[dir="rtl"] .rd-q legend {
   aspect-ratio: 16 / 10;
   overflow: hidden;
 }
-.pj .sk-in,
-.story-vis .sk-in {
+.pj .shot,
+.story-vis .shot {
   height: 100%;
-  -webkit-mask-image: linear-gradient(180deg, var(--c-black) 78%, transparent);
-  mask-image: linear-gradient(180deg, var(--c-black) 78%, transparent);
+  object-fit: cover;
+  object-position: top left;
 }
-.pj .sk,
-.story-vis .sk {
-  min-height: 100%;
+[dir="rtl"] .pj .shot,
+[dir="rtl"] .story-vis .shot {
+  object-position: top right;
 }
 .cs-vis .sk-wrap {
   aspect-ratio: auto;

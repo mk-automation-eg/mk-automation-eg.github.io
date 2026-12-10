@@ -28,16 +28,6 @@ arts.chart = arts.data;
 
 export const art = (k) => arts[k] || arts.erp;
 
-// interface sketches for case studies (HTML so text stays crisp; all numbers are sample data)
-const sketches = {
-  erp: (s) => `<div class="sk sk-erp"><div class="sk-bar"><i></i><i></i><i></i><b>${s.erp[0]}</b></div><table><tbody>${s.erp[1].map(([a, b, c], i) => `<tr${i === 1 ? ' class="on"' : ''}><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('')}</tbody></table></div>`,
-  dash: (s) => `<div class="sk sk-dash"><div class="sk-kpis">${s.dash[0].map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div><div class="sk-bars">${[46, 70, 58, 88, 64, 96, 78].map((h) => `<i style="height:${h}%"></i>`).join('')}</div></div>`,
-  chat: (s) => `<div class="sk sk-chat">${s.chat.map(([me, t]) => `<p class="${me ? 'me' : ''}">${t}</p>`).join('')}</div>`,
-  web: (s) => `<div class="sk sk-web"><div class="sk-bar"><i></i><i></i><i></i></div><div class="sk-hero"><b>${s.web[0]}</b><span>${s.web[1]}</span><em>${s.web[2]}</em></div><div class="sk-cards"><i></i><i></i><i></i></div></div>`,
-  code: (s) => `<div class="sk sk-code"><div class="sk-bar"><i></i><i></i><i></i><b>eval</b></div><pre dir="ltr">${s.code.join('\n')}</pre></div>`,
-};
-// `d` is the language's sample data (site copy `sk`), optionally overridden per project
-// with a label it is announced as one image (for example "Illustration with sample data: <project>"); without one it is decorative
-export const sketch = (kind, d, label = '') => (label
-  ? `<div class="sk-wrap" role="img" aria-label="${label.replace(/"/g, '&quot;')}"><div class="sk-in" aria-hidden="true">${sketches[kind](d)}</div></div>`
-  : `<div class="sk-wrap" aria-hidden="true"><div class="sk-in">${sketches[kind](d)}</div></div>`);
+// real screenshots of a running Odoo system with Odoo's own demo data, one per kind and language (img/shots)
+const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'chat' };
+export const sketch = (kind, lang, label = '') => `<div class="sk-wrap"><img class="shot" src="/img/shots/${SHOTS[kind] || 'erp'}-${lang}.jpg" width="1500" height="938" loading="lazy" decoding="async" alt="${label.replace(/"/g, '&quot;')}"></div>`;
