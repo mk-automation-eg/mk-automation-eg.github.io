@@ -2650,7 +2650,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 @supports (overflow: clip) {
-  body {
+  html, body {
     overflow-x: clip;
   }
 }
