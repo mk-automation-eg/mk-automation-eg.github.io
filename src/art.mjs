@@ -32,4 +32,12 @@ export const art = (k) => arts[k] || arts.erp;
 // a kind maps to its default screen; a project may name its own (stock, mrp, invoices, order, booking)
 const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking' };
 // `hero` is for a screenshot in the first screen: load it at once, it is what paints first
-export const sketch = (kind, lang, label = '', hero = false) => `<div class="sk-wrap"><img class="shot" src="/img/shots/${SHOTS[kind] || 'erp'}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}"></div>`;
+// screens Odoo also lays out for a phone: small screens get that copy, so the text stays readable
+const PHONE_SHOTS = new Set(['erp', 'stock', 'invoices']);
+export const sketch = (kind, lang, label = '', hero = false) => {
+  const name = SHOTS[kind] || 'erp';
+  const img = `<img class="shot" src="/img/shots/${name}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}">`;
+  return PHONE_SHOTS.has(name)
+    ? `<div class="sk-wrap sk-phone"><picture><source media="(max-width: 640px)" srcset="/img/shots/${name}-${lang}-m.jpg" width="900" height="1440">${img}</picture></div>`
+    : `<div class="sk-wrap">${img}</div>`;
+};
