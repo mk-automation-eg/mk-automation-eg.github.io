@@ -1094,8 +1094,19 @@ html[lang="ar"] .story dt {
   border-radius: 50%;
   background: var(--c-stroke2);
 }
-.sk-bar b {
+.sk-bar-ico {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
   margin-inline-start: 8px;
+  color: var(--c-dim);
+}
+.sk-bar-ico svg {
+  width: 100%;
+  height: 100%;
+}
+.sk-bar b {
+  margin-inline-start: 4px;
   font-weight: 600;
   font-size: 12.5px;
 }
@@ -1119,11 +1130,6 @@ html[lang="ar"] .story dt {
 }
 .sk-dash {
   padding-bottom: 14px;
-}
-.sk-dash .sk-bar-ico {
-  width: 15px;
-  height: 15px;
-  color: var(--c-dim);
 }
 .sk-dash .sk-kpis {
   padding: 14px 14px 0;
@@ -1198,12 +1204,11 @@ html[lang="ar"] .story dt {
   fill: var(--p-03111c);
   font: 700 7px var(--f-head);
 }
-.sk-chat {
+.sk-msgs {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  background: var(--p-0f1d30);
 }
 .sk-chat p {
   max-width: 82%;

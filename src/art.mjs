@@ -1,5 +1,6 @@
 // Small drawn visuals: one illustration per solution area, and interface sketches for case studies.
 // All decorative (aria-hidden); case-study sketches carry a visible "sample data" label where they are used.
+import { icon } from './layout.mjs';
 const C = { b: '#33BDF2', t: '#3AD6B5', a: '#F2B134', s: 'rgba(150,180,215,.28)', p: '#122036', d: '#0d1727', w: '#eaf1f8' };
 
 const svg = (body) => `<svg class="art" viewBox="0 0 240 140" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -29,10 +30,12 @@ arts.chart = arts.data;
 export const art = (k) => arts[k] || arts.erp;
 
 // interface sketches for case studies (HTML so text stays crisp; all numbers are sample data)
+// every sketch opens with the same app title bar (window dots, the site's icon for its kind, an optional title),
+// so they read as screens of one system
+const head = (k, title = '') => `<div class="sk-bar"><i></i><i></i><i></i><span class="sk-bar-ico">${icon(k)}</span>${title ? `<b>${title}</b>` : ''}</div>`;
 const sketches = {
-  erp: (s) => `<div class="sk sk-erp"><div class="sk-bar"><i></i><i></i><i></i><b>${s.erp[0]}</b></div><table><tbody>${s.erp[1].map(([a, b, c], i) => `<tr${i === 1 ? ' class="on"' : ''}><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('')}</tbody></table></div>`,
-  // a small app title bar (window dots + a chart glyph, like a real BI tool), KPI chips with a trend arrow each,
-  // and a smooth trend line over a shaded area with one callout badge at its peak — all sample data
+  erp: (s) => `<div class="sk sk-erp">${head('erp', s.erp[0])}<table><tbody>${s.erp[1].map(([a, b, c], i) => `<tr${i === 1 ? ' class="on"' : ''}><td>${a}</td><td>${b}</td><td class="n">${c}</td></tr>`).join('')}</tbody></table></div>`,
+  // KPI chips with a trend arrow each, and a trend line over a shaded area with one callout at its peak
   dash: (s) => {
     const H = [52, 78, 64, 92, 70, 98, 82], n = H.length, w = 280, pad = 14, cw = w - pad * 2;
     const pts = H.map((h, i) => [pad + (i * cw) / (n - 1), 94 - (h / 100) * 74]);
@@ -40,7 +43,7 @@ const sketches = {
     const area = `${line} L${pts[n - 1][0].toFixed(1)} 98 L${pts[0][0].toFixed(1)} 98 Z`;
     const peak = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
     return `<div class="sk sk-dash">
-      <div class="sk-bar"><i></i><i></i><i></i><svg class="sk-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></div>
+      ${head('chart')}
       <div class="sk-kpis">${s.dash[0].map(([k, v], i) => `<div><small>${k}</small><b>${v}</b><em class="${i === 1 ? 'dn' : 'up'}"><svg viewBox="0 0 10 10"><path d="M1 ${i === 1 ? '3' : '7'}L5 ${i === 1 ? '7' : '3'}L9 ${i === 1 ? '3' : '7'}"/></svg></em></div>`).join('')}</div>
       <svg class="sk-chart" viewBox="0 0 ${w} 100" preserveAspectRatio="none" aria-hidden="true">
         <path class="area" d="${area}"/><path class="line" d="${line}"/>${pts.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4"/>`).join('')}
@@ -48,9 +51,9 @@ const sketches = {
       </svg>
     </div>`;
   },
-  chat: (s) => `<div class="sk sk-chat">${s.chat.map(([me, t]) => `<p class="${me ? 'me' : ''}">${t}</p>`).join('')}</div>`,
-  web: (s) => `<div class="sk sk-web"><div class="sk-bar"><i></i><i></i><i></i></div><div class="sk-hero"><b>${s.web[0]}</b><span>${s.web[1]}</span><em>${s.web[2]}</em></div><div class="sk-cards"><i></i><i></i><i></i></div></div>`,
-  code: (s) => `<div class="sk sk-code"><div class="sk-bar"><i></i><i></i><i></i><b>eval</b></div><pre dir="ltr">${s.code.join('\n')}</pre></div>`,
+  chat: (s) => `<div class="sk sk-chat">${head('agents')}<div class="sk-msgs">${s.chat.map(([me, t]) => `<p class="${me ? 'me' : ''}">${t}</p>`).join('')}</div></div>`,
+  web: (s) => `<div class="sk sk-web">${head('web')}<div class="sk-hero"><b>${s.web[0]}</b><span>${s.web[1]}</span><em>${s.web[2]}</em></div><div class="sk-cards"><i></i><i></i><i></i></div></div>`,
+  code: (s) => `<div class="sk sk-code">${head('code', 'eval')}<pre dir="ltr">${s.code.join('\n')}</pre></div>`,
 };
 // `d` is the language's sample data (site copy `sk`), optionally overridden per project
 // with a label it is announced as one image (for example "Illustration with sample data: <project>"); without one it is decorative
