@@ -78,7 +78,7 @@ export function indCard(s, d) {
 export function projCard(s, p) {
   const inds = p.ind || [p.industry];
   return `<li class="pj" data-ind="${inds.join(' ')}" data-sol="${p.sol.join(' ')}" data-tech="${p.tech.map((t) => esc(t)).join('|')}">
-          ${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}
+          ${sketch(p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}
           <div class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></div>
           <h3><a href="${pjHref(s, p.id)}">${p.name}</a></h3>
           <p>${p.summary}</p>
@@ -92,7 +92,7 @@ export function projCard(s, p) {
 export function projStory(s, p, i, compact = false) {
   const steps = [[s.pjChallenge, p.challenge], [s.pjApproach, p.approach], [s.pjSolution, p.solution]];
   return `<article class="story${i % 2 ? ' flip' : ''}" aria-labelledby="st-${p.id}">
-        <div class="story-vis">${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p></div>
+        <div class="story-vis">${sketch(p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p></div>
         <div class="story-txt">
           <p class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></p>
           <h3 id="st-${p.id}">${p.name}</h3>
@@ -134,7 +134,7 @@ export function solutionPage(s, x, opts, after = '') {
     x.extra ? `<a class="s-btn ghost" href="${href(s.lang, x.extra[0])}">${x.extra[1]}</a>` : '',
   ].join('');
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.short, path]], x.name, x.h1, x.lead,
-    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta, x.wa), `${sketch(x.visual, { ...s.sk, ...(x.sk || {}) }, `${s.sampleNote}: ${x.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p>`)}
+    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta, x.wa), `${sketch(x.visual, s.lang, `${s.sampleNote}: ${x.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p>`)}
   ${x.glance ? sec('glance-h', '', s.glanceH, `<table class="cost-t glance"><tbody>${x.glance.map((v, i) => `<tr><th scope="row">${s.glanceRows[i]}</th><td>${v}</td></tr>`).join('')}</tbody></table>`) : ''}
   ${sec('prob-h', '', s.solProblems, `<ul class="pg-probs">${x.problems.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="ours-h">
@@ -271,7 +271,7 @@ export function caseStudyPage(s, p, opts) {
     </div>
   </section>
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
-    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.visual, { ...s.sk, ...(p.sk || {}) }, `${s.sampleNote}: ${p.name}`)}<p class="sk-note">${s.sampleNote}</p></div>
+    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
   <section class="s-sec" aria-labelledby="dt-h">
     <div class="s-wrap">
