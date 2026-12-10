@@ -2825,6 +2825,17 @@ html[dir="rtl"] .rd-q legend {
 .cs-vis .sk-wrap {
   aspect-ratio: auto;
 }
+/* the picture wrapper takes no box, so the screenshot sizes as before */
+.sk-wrap picture {
+  display: contents;
+}
+/* on a phone these frames show Odoo's phone layout, which is portrait */
+@media (max-width: 640px) {
+  .pj .sk-phone,
+  .story-vis .sk-phone {
+    aspect-ratio: 4 / 5;
+  }
+}
 /* answer-first summary on service pages */
 .glance th {
   width: 26%;
