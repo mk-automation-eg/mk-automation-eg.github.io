@@ -29,5 +29,7 @@ arts.chart = arts.data;
 export const art = (k) => arts[k] || arts.erp;
 
 // real screenshots of a running Odoo system with Odoo's own demo data, one per kind and language (img/shots)
-const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'chat' };
-export const sketch = (kind, lang, label = '') => `<div class="sk-wrap"><img class="shot" src="/img/shots/${SHOTS[kind] || 'erp'}-${lang}.jpg" width="1500" height="938" loading="lazy" decoding="async" alt="${label.replace(/"/g, '&quot;')}"></div>`;
+// a kind maps to its default screen; a project may name its own (stock, mrp, invoices, order, booking)
+const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking' };
+// `hero` is for a screenshot in the first screen: load it at once, it is what paints first
+export const sketch = (kind, lang, label = '', hero = false) => `<div class="sk-wrap"><img class="shot" src="/img/shots/${SHOTS[kind] || 'erp'}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}"></div>`;
