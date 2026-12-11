@@ -352,7 +352,7 @@ for (const path of ['/', '/ar/']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + path, { waitUntil: 'load' });
   const ids = await page.$$eval('main > section', (x) => x.map((e) => e.id));
-  if (ids.join() !== 'hero,services,work,demos,odoo,faq,contact') fail(path, 'home sections are ' + ids.join());
+  if (ids.join() !== 'hero,services,demos,work,odoo,faq,contact') fail(path, 'home sections are ' + ids.join());
   if (await page.locator('main .s-kicker, main .s-eyebrow').count()) fail(path, 'a label sits above a home heading');
   if (await page.$$eval('main > section', (x) => x.some((e) => getComputedStyle(e).contentVisibility === 'hidden' || (getComputedStyle(e).contentVisibility === 'auto' && !['odoo', 'faq', 'contact'].includes(e.id))))) fail(path, 'a home section other than odoo, faq or contact is drawn only when it comes near');
   const faq = page.locator('#faq .s-faq details');

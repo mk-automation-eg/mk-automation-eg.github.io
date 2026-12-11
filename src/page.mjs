@@ -122,19 +122,7 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec alt" id="work" aria-labelledby="work-h">
-    <div class="s-wrap">
-      <div class="s-head">
-        <h2 id="work-h">${c.workH}</h2>
-        <p>${c.workP.replace('{n}', c.featured.length)}</p>
-      </div>
-      <div class="stories">${c.featured.map((id, i) => projStory(s, s.projects.find((p) => p.id === id), i, true)).join('')}
-      </div>${trustBlock(s)}
-      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/projects/')}#live">${c.workAll}</a></p>
-    </div>
-  </section>
-
-  <section class="s-sec" id="demos" aria-labelledby="demos-h">
+  <section class="s-sec alt" id="demos" aria-labelledby="demos-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="demos-h">${c.demoH}</h2>
@@ -152,6 +140,18 @@ ${header(s, '/')}
         <p>${c.labCta}</p>
         <a class="s-btn ghost" id="labWa" href="${href(s.lang, '/contact/')}">${c.labBtn}</a>
       </div>
+    </div>
+  </section>
+
+  <section class="s-sec" id="work" aria-labelledby="work-h">
+    <div class="s-wrap">
+      <div class="s-head">
+        <h2 id="work-h">${c.workH}</h2>
+        <p>${c.workP.replace('{n}', c.featured.length)}</p>
+      </div>
+      <div class="stories">${c.featured.map((id, i) => projStory(s, s.projects.find((p) => p.id === id), i, true)).join('')}
+      </div>${trustBlock(s)}
+      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/projects/')}#live">${c.workAll}</a></p>
     </div>
   </section>
 

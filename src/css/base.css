@@ -199,7 +199,7 @@
 }
 .sample {
   display: inline-block;
-  font: 500 11.5px var(--f-body);
+  font: 500 12px var(--f-body);
   color: var(--muted);
   background: var(--p-f0f4f7);
   padding: 1px 8px;
@@ -247,7 +247,7 @@
 }
 .chat .ch small, .msg time {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .cav {
   flex: none;
@@ -290,7 +290,7 @@
 }
 .msg time {
   text-align: end;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--p-667781);
 }
 .msg.typing {
@@ -570,7 +570,7 @@ tr.hl2 td {
 }
 .tag {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 1px 8px;
   border-radius: 99px;
@@ -591,7 +591,7 @@ tr.hl2 td {
   color: var(--muted);
 }
 .qline {
-  font: 11.5px/1.6 var(--mono);
+  font: 12px/1.6 var(--mono);
   direction: ltr;
   text-align: left;
   background: var(--p-f6f8fa);
@@ -718,7 +718,7 @@ td.up {
 }
 .toast em, .tx p b {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--p-7fd3ee);
 }
 .look .sent, .plan td.ai, .tx p b {
@@ -873,7 +873,7 @@ html[dir="rtl"] .pbar i, html[dir="rtl"] .pl::after {
   justify-content: flex-end;
   height: 100%;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .hours i {
   display: block;
@@ -937,7 +937,7 @@ html[dir="rtl"] .pbar i, html[dir="rtl"] .pl::after {
   overflow: hidden;
 }
 .pn small {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--p-9fb8cb);
   white-space: nowrap;
   max-width: 64px;
@@ -1033,7 +1033,7 @@ html[dir="rtl"] .pbar i, html[dir="rtl"] .pl::after {
   stroke: var(--c-white);
 }
 .toast time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--p-7e9ab0);
   align-self: flex-start;
 }
@@ -1097,7 +1097,7 @@ html[dir="rtl"] .pbar i, html[dir="rtl"] .pl::after {
   flex: 1;
   min-width: 0;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 6px 2px;
   background: var(--p-f1f5f8);
   color: var(--muted);
@@ -1611,7 +1611,7 @@ html[dir="rtl"] .pgb i {
 }
 .tier {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--p-475569);
   background: linear-gradient(90deg, var(--p-e2e8f0), var(--p-f8fafc));
@@ -1819,7 +1819,7 @@ html[dir="rtl"] .pgb i {
   font-variant-numeric: tabular-nums;
 }
 .br small {
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 html[lang="ar"] .br small {
@@ -2353,7 +2353,7 @@ html[dir="rtl"] .mbtn {
   margin: 0;
   padding: 0 12px 10px;
   background: var(--p-f6f9fb);
-  font: 400 11.5px/1.5 var(--f-body);
+  font: 400 12px/1.5 var(--f-body);
   color: var(--p-52626f);
 }
 .mnote a {
@@ -2719,12 +2719,9 @@ h1, h2, h3 {
 .apps :focus-visible, .call :focus-visible, .mph :focus-visible {
   outline-color: var(--p-7fd3ee);
 }
-section[id] {
-  scroll-margin-top: 76px;
-}
 .ai-chip {
   display: inline-block;
-  font: 600 10.5px/1.6 var(--f-body);
+  font: 600 12px/1.6 var(--f-body);
   color: var(--c-white);
   background: var(--cyan-d);
   padding: 0 6px;
@@ -3382,9 +3379,6 @@ fieldset.field {
     max-width: 560px;
     height: 500px;
     margin-inline: auto;
-  }
-  section[id] {
-    scroll-margin-top: 112px;
   }
   .toast.fixed {
     top: calc(108px + env(safe-area-inset-top, 0));
