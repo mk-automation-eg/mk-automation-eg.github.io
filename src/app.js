@@ -1860,7 +1860,7 @@
     hc1: "How did we do yesterday?",
     hc2: "1.24M EGP in sales. This week is 6% up on last week, and Branch 3 did best.",
     hc3: "Why is water running low in Branch 4?",
-    hc4: "It's selling 40% faster than usual since Thursday. I prepared a transfer of 120 cartons from the warehouse.",
+    hc4: "It’s selling 40% faster than usual since Thursday. I prepared a transfer of 120 cartons from the warehouse.",
     hcBtn: "Approve the transfer",
     hcDone: "Sent to the warehouse",
     erpApp: "Inventory",

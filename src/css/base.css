@@ -2449,7 +2449,7 @@ html[dir="rtl"] .min button svg {
   .mshade {
     position: fixed;
     inset: 0;
-    background: rgba(4, 8, 15, 0.78);
+    background: color-mix(in srgb, var(--p-04080f) 78%, transparent);
     animation: fadeIn 0.25s ease-out;
   }
   .mph {
