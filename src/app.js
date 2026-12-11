@@ -245,7 +245,7 @@
             n: {
               m0: {
                 b: [
-                  "Good morning, it's Mario. Yesterday in short:\nSales: 1.24M EGP, and this week is 6% up on last week\nAttendance: 412 of 436\nWater in Branch 4 is running low",
+                  "Good morning, it's Mario. Yesterday in short:\nSales: 1.24M EGP, and this week is 6% up on last week\nAttendance: 422 of 436\nWater in Branch 4 is running low",
                 ],
                 fx: {
                   s: ["sales", "hr", "stock"],
@@ -585,7 +585,7 @@
           odoo: {
             av: "M",
             name: "Mario",
-            sub: "AI assistant inside Odoo 16",
+            sub: "AI assistant inside Odoo",
             t0: 630,
             start: "o0",
             invT: "Customer invoices",
@@ -1175,7 +1175,7 @@
             n: {
               m0: {
                 b: [
-                  "صباح الخير، معاك ماريو. ملخص امبارح:\nالمبيعات: 1.24 مليون جنيه، والأسبوع ده أعلى 6% من اللي قبله\nالحضور: 412 من 436\nالمياه في فرع 4 قربت تخلص",
+                  "صباح الخير، معاك ماريو. ملخص امبارح:\nالمبيعات: 1.24 مليون جنيه، والأسبوع ده أعلى 6% من اللي قبله\nالحضور: 422 من 436\nالمياه في فرع 4 قربت تخلص",
                 ],
                 fx: {
                   s: ["sales", "hr", "stock"],
@@ -1500,7 +1500,7 @@
           odoo: {
             av: "M",
             name: "ماريو",
-            sub: "مساعد ذكي داخل Odoo 16",
+            sub: "مساعد ذكي داخل أودو",
             t0: 630,
             start: "o0",
             invT: "فواتير العملاء",
@@ -2341,7 +2341,7 @@
     sumBtn: "Send the morning summary",
     sumT: "Sent to the manager on WhatsApp",
     sum: (w) =>
-      `Good morning ☀️\n46 of 52 at work, 2 late, 3 on leave.\n11 tasks due today, 1 overdue: the fire safety file.\n${w ? (w === 1 ? "1 request is" : w + " requests are") + " waiting for you." : "No requests waiting for you."}`,
+      `Good morning ☀️\n49 of 52 at work, 2 of them late, 3 on leave.\n11 tasks due today, 1 overdue: the fire safety file.\n${w ? (w === 1 ? "1 request is" : w + " requests are") + " waiting for you." : "No requests waiting for you."}`,
     time: "9:30 AM",
   };
   s.ar.demo.ops = {
@@ -2378,9 +2378,36 @@
     sumBtn: "أرسل ملخص الصباح",
     sumT: "وصل للمدير على واتساب",
     sum: (w) =>
-      `صباح الخير ☀️\n46 من 52 في العمل، 2 متأخران، 3 في إجازة.\n11 مهمة مطلوبة اليوم، ومهمة متأخرة: ملف الأمن والسلامة.\n${w ? (w === 1 ? "طلب واحد ينتظر" : w === 2 ? "طلبان ينتظران" : w + " طلبات تنتظر") + " موافقتك." : "لا توجد طلبات تنتظرك."}`,
+      `صباح الخير ☀️\n49 من 52 في العمل، منهم 2 متأخران، و3 في إجازة.\n11 مهمة مطلوبة اليوم، ومهمة متأخرة: ملف الأمن والسلامة.\n${w ? (w === 1 ? "طلب واحد ينتظر" : w === 2 ? "طلبان ينتظران" : w + " طلبات تنتظر") + " موافقتك." : "لا توجد طلبات تنتظرك."}`,
     time: "9:30 ص",
   };
+  // Ask Odoo: due dates counted back from today, so overdue and not-due invoices stay true on any day
+  {
+    const late = [34, 21, 12, -6, -10];
+    const day = (n) => new Date(Date.now() - n * 864e5);
+    for (const [l, loc] of [["en", "en-GB"], ["ar", "ar-EG-u-nu-latn"]]) {
+      const o = s[l].demo.odoo;
+      o.due = late.map((n) => day(n).toLocaleDateString(loc, { day: "numeric", month: "short" }));
+      const first = day(late[0]).toLocaleDateString(loc, { day: "numeric", month: "long" });
+      o.n.o3.b = o.n.o3.b.map((x) => x.replace(/17 (October|أكتوبر)/, first));
+    }
+  }
+  // booking and factory demos: real days from today, never a date in the past
+  const dayAt = (n) => new Date(Date.now() + n * 864e5),
+    monAhead = (8 - new Date().getDay()) % 7 || 7,
+    fmtDay = (d, loc, o) => d.toLocaleDateString(loc, o),
+    factoryReady = fmtDay(dayAt(monAhead + 3), "en-GB", { day: "numeric", month: "short" }),
+    factoryDue = fmtDay(dayAt(monAhead + 6), "en-GB", { day: "numeric", month: "short" });
+  for (const [l, loc] of [["en", "en-GB"], ["ar", "ar-EG-u-nu-latn"]]) {
+    const swap = (v, pairs) => JSON.parse(pairs.reduce((t, [a, b]) => t.split(a).join(b), JSON.stringify(v))),
+      wd = fmtDay(dayAt(2), loc, { weekday: "long" }),
+      dm = (n) => fmtDay(dayAt(monAhead + n), loc, { day: "numeric", month: l === "ar" ? "long" : "short" }),
+      d = s[l].demo;
+    d.book = swap(d.book, l === "ar" ? [["يوم الحد", "يوم " + wd], ["الأحد", wd]] : [["Sunday", wd]]);
+    const f = l === "ar" ? [["6 ديسمبر", dm(6)], ["3 ديسمبر", dm(3)]] : [["6 Dec", dm(6)], ["3 Dec", dm(3)]];
+    d.factory = swap(d.factory, f);
+    d.toasts.factory2 = swap(d.toasts.factory2, f);
+  }
   // demo picker groups, in the order they appear
   const demoGroups = {
     en: ["ERP and operations", "AI agents for your customers", "Management and clinics", "Apps"],
@@ -2704,8 +2731,9 @@
         (n += e ? 60 : 420);
     s && S(s, n);
   }
+  // sound stays off until the visitor turns it on
   let I = null,
-    O = !0;
+    O = !1;
   function N(e) {
     if (O)
       try {
@@ -3002,7 +3030,7 @@
   function Y(t) {
     const a = s[n].demo.factory,
       o = a.mats;
-    t.innerHTML = `<div class="sys">${E(a.title)}${q("factory")}\n      <div class="fx-card"><h4>${a.order}<span class="verdict" id="fv">${a.vq}</span></h4><p class="fx-p">${a.orderD}</p></div>\n      <div class="fx-card"><h4>${a.matT}</h4>${o.map(([e, t, o, s], n) => `<div class="mat" data-i="${n}"><span>${e}</span><span class="ms">${a.need} ${t.toLocaleString("en-US")} ${s}</span><span class="mb"><i></i></span><span class="mv"></span></div>`).join("")}<div class="fx-ai" hidden></div></div>\n      <div class="fx-card locked" id="fplan"><h4>${a.planT}</h4><div class="plan-steps">${a.plan.map(([e, t]) => `<div class="pstep"><b>${e}</b><span>${t}</span></div>`).join("")}</div><div class="pgb"><i></i></div><span class="pc">0 / 500 ${a.units}</span></div>\n      <div class="fx-card locked" id="fdel"><h4>${a.delT}</h4><p class="fx-p" id="fdelT">${a.delWait}</p></div>\n      <div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.ask}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>sale.order · 500 shelving units · due 6 Dec</div></div></div>`;
+    t.innerHTML = `<div class="sys">${E(a.title)}${q("factory")}\n      <div class="fx-card"><h4>${a.order}<span class="verdict" id="fv">${a.vq}</span></h4><p class="fx-p">${a.orderD}</p></div>\n      <div class="fx-card"><h4>${a.matT}</h4>${o.map(([e, t, o, s], n) => `<div class="mat" data-i="${n}"><span>${e}</span><span class="ms">${a.need} ${t.toLocaleString("en-US")} ${s}</span><span class="mb"><i></i></span><span class="mv"></span></div>`).join("")}<div class="fx-ai" hidden></div></div>\n      <div class="fx-card locked" id="fplan"><h4>${a.planT}</h4><div class="plan-steps">${a.plan.map(([e, t]) => `<div class="pstep"><b>${e}</b><span>${t}</span></div>`).join("")}</div><div class="pgb"><i></i></div><span class="pc">0 / 500 ${a.units}</span></div>\n      <div class="fx-card locked" id="fdel"><h4>${a.delT}</h4><p class="fx-p" id="fdelT">${a.delWait}</p></div>\n      <div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.ask}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>sale.order · 500 shelving units · due ${factoryDue}</div></div></div>`;
     const r = t.querySelector(".sys"),
       i = t.querySelector('[data-a="go"]'),
       l = t.querySelector("#fv"),
@@ -3086,7 +3114,7 @@
                   : (h.classList.remove("locked"),
                     h.classList.add("ready"),
                     (r.querySelector("#fdelT").textContent = "✓ " + a.delOk),
-                    G(r, "stock.picking · delivery ready · Thu 3 Dec"),
+                    G(r, `stock.picking · delivery ready · Thu ${factoryReady}`),
                     B(r, "factory2"),
                     at("factory"),
                     (i.textContent = a.again),
@@ -3171,10 +3199,10 @@
   }
   function X(t) {
     const a = s[n].demo.hrd;
-    let o = 412;
+    let o = 421;
     const r = ([e, t, o, s], n) =>
       `<li class="${n ? "you" : ""}"><span class="av" style="background:${n ? "#0A2540" : "#0A86B8"}">${e[0]}</span><span>${e} · ${t}</span><span class="t">${o}</span><em class="${s}">${a.st[s]}</em></li>`;
-    t.innerHTML = `<div class="sys">${E(a.title)}${q("hr")}\n      <div class="ck hrk"><div><span>${a.k[0]}</span><b>436</b></div><div><span>${a.k[1]}</span><b class="hw">412</b></div><div><span>${a.k[2]}</span><b>9</b></div><div><span>${a.k[3]}</span><b>14</b></div></div>\n      <div class="fx-card"><h4>${a.todayT}<button type="button" class="btn ghost sm" data-a="scan">${a.scan}</button></h4><ul class="hfeed">${a.feed.map((e) => r(e)).join("")}</ul></div>\n      <div class="fx-card"><h4>${a.payT}</h4><div class="pgb"><i></i></div><span class="pc" id="hpc">0 / 436</span><div class="hr-an"></div></div>\n      <div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.payBtn}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>hr.employee · 436 active · 6 branches</div></div></div>`;
+    t.innerHTML = `<div class="sys">${E(a.title)}${q("hr")}\n      <div class="ck hrk"><div><span>${a.k[0]}</span><b>436</b></div><div><span>${a.k[1]}</span><b class="hw">421</b></div><div><span>${a.k[2]}</span><b>9</b></div><div><span>${a.k[3]}</span><b>14</b></div></div>\n      <div class="fx-card"><h4>${a.todayT}<button type="button" class="btn ghost sm" data-a="scan">${a.scan}</button></h4><ul class="hfeed">${a.feed.map((e) => r(e)).join("")}</ul></div>\n      <div class="fx-card"><h4>${a.payT}</h4><div class="pgb"><i></i></div><span class="pc" id="hpc">0 / 436</span><div class="hr-an"></div></div>\n      <div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.payBtn}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>hr.employee · 436 active · 6 branches</div></div></div>`;
     const i = t.querySelector(".sys"),
       l = t.querySelector('[data-a="go"]'),
       d = t.querySelector(".hr-an");
@@ -3285,7 +3313,7 @@
           })
           .join("");
     t.innerHTML = `<div class="sys ops">${E(a.title)}${q("ops")}
-      <div class="ck"><div><span>${a.k[0]}</span><b>46 / 52</b></div><div><span>${a.k[1]}</span><b>3</b></div><div><span>${a.k[2]}</span><b>11</b></div><div class="ops-wait"><span>${a.k[3]}</span><b>${waiting}</b></div></div>
+      <div class="ck"><div><span>${a.k[0]}</span><b>49 / 52</b></div><div><span>${a.k[1]}</span><b>3</b></div><div><span>${a.k[2]}</span><b>11</b></div><div class="ops-wait"><span>${a.k[3]}</span><b>${waiting}</b></div></div>
       <div class="fx-card"><h4>${a.apT}</h4><ul class="ops-ap">${a.ap
         .map(
           (r, i) =>
@@ -4710,11 +4738,12 @@
   };
   // the demo opens in the page, the chat steps aside, and Mario points at it from his bubble
   let mGuideUntil = 0; // while Mario points at a demo he stays on screen, even though the page scrolls down to it
+  let mPointUntil = 0; // the same, for pointing only: a greeting does not keep him over the demos
   // only the demo's own tabs: a name such as "constructor" would otherwise pass the lookup
   const mTab = (k) => Object.prototype.hasOwnProperty.call(s[n].demo.tabs, k) && s[n].demo.tabs[k];
   function mGo(k) {
     if (!mTab(k)) return;
-    (mGuideUntil = Date.now() + 12e3), We.classList.remove("away");
+    (mGuideUntil = mPointUntil = Date.now() + 12e3), We.classList.remove("away");
     st(), rt("#dpanel"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
     // check again until the demos sit where the page puts a section: under the fixed header and its own top margin
@@ -5015,10 +5044,16 @@
     sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
   const heroEl = t("#hero") || t(".s-hero");
+  // over the live demos Mario stays quiet: his greeting would cover their buttons
+  const overDemos = () => {
+    const r = t("#demos") && t("#demos").getBoundingClientRect();
+    return !!r && r.top < innerHeight && r.bottom > 0;
+  };
   if (greeted);
   else if (heroEl) {
     const heroIo = new IntersectionObserver((e) => {
       if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
+      if (overDemos()) return heroIo.disconnect();
       heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
     });
     heroIo.observe(heroEl);
@@ -5034,7 +5069,7 @@
     const onScroll = () => {
       clearTimeout(idle);
       idle = setTimeout(() => {
-        if (scrollY < innerHeight * 0.8 || !Oe.hidden || !He.hidden || Date.now() < mGuideUntil) return;
+        if (scrollY < innerHeight * 0.8 || !Oe.hidden || !He.hidden || Date.now() < mGuideUntil || overDemos()) return;
         removeEventListener("scroll", onScroll);
         try {
           sessionStorage.setItem("mkNudged", "1");
@@ -5166,10 +5201,17 @@
       setTimeout(() => We.classList.remove("stroll"), 3200);
     }, 16e3);
   }
-  // on phones Mario steps aside while the contact section is on screen, so he never covers the form
-  if (innerWidth < 700) {
+  // Mario steps aside while the live demos are on screen (they have their own Mario and he would cover
+  // their buttons and tables), and on phones while the contact section is, so he never covers the form
+  {
     const on = new Set();
-    const setAway = () => We.classList.toggle("away", !We.classList.contains("open") && Date.now() > mGuideUntil && on.size > 0);
+    const setAway = () => {
+      const now = Date.now();
+      We.classList.toggle(
+        "away",
+        !We.classList.contains("open") && [...on].some((el) => now > (el.id === "demos" ? mPointUntil : mGuideUntil)),
+      );
+    };
     const io = new IntersectionObserver(
       (es) => {
         es.forEach((e) => (e.isIntersecting ? on.add(e.target) : on.delete(e.target)));
@@ -5177,7 +5219,10 @@
       },
       { threshold: 0.05 },
     );
-    t("#contact") && io.observe(t("#contact"));
+    t("#demos") && io.observe(t("#demos"));
+    // once a guided pointer ends, the next scroll puts him away again
+    addEventListener("scroll", () => on.size && setAway(), { passive: true });
+    innerWidth < 700 && t("#contact") && io.observe(t("#contact"));
   }
 })();
 

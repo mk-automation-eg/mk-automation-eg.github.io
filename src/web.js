@@ -60,12 +60,15 @@
       const bad = checks.filter(([sel, ok]) => !check(sel, ok));
       if (bad.length) { const first = $(bad[0][0]), more = first.closest('details'); if (more) more.open = true; first.focus(); return; }
       if (Date.now() - lastSent < 30000) { say('bad', d.wait); return; }
-      // a filled hidden field or a send within 3 seconds of loading is a bot; it gets a normal-looking reply
-      if (form.botcheck.value || performance.now() < 3000) { say('ok', d.ok); return; }
+      // a filled hidden field is a bot; it gets a normal-looking reply
+      if (form.botcheck.value) { say('ok', d.ok); return; }
       btn.disabled = true;
       btn.setAttribute('aria-busy', 'true');
       const label = btnText.textContent;
       btnText.textContent = d.sending;
+      // a send within 3 seconds of loading (autofill, a fast typist) waits out the 3 seconds and still goes
+      const early = 3000 - performance.now();
+      if (early > 0) await new Promise((r) => setTimeout(r, early));
       try {
         // JSON request to Web3Forms; empty optional fields are left out
         const data = Object.fromEntries([...new FormData(form)].filter(([, v]) => v !== ''));
