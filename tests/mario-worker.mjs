@@ -155,6 +155,16 @@ let sttAsked = 0;
 globalThis.fetch = async () => { sttAsked++; return said('كلام'); };
 check((await transcribe(env(), wav(0), 'wav', 'ar', Date.now() + 2e7)) === '' && !sttAsked, 'a silent recording is not sent to any model');
 check((await transcribe(env(), wav(6000), 'wav', 'ar', Date.now() + 2e7)) === 'كلام' && sttAsked === 1, 'an audible recording is');
+// a slow transcriber does not start the next one past 18 seconds, so the page (which waits 40) always gets an answer
+{
+  const realNow = Date.now; let shift = 0; sttAsked = 0;
+  Date.now = () => realNow() + shift;
+  globalThis.fetch = async () => { sttAsked++; shift += 19000; return new Response('{}', { status: 500 }); };
+  const ev = [];
+  const got = await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', realNow() + 4e7, ev);
+  Date.now = realNow;
+  check(got === null && sttAsked === 1 && ev.includes('voice:out-of-time'), 'no new transcriber starts after 18 seconds');
+}
 check((await worker.fetch(voice('text/plain'), env())).status === 415, 'non-audio uploads must be refused');
 check((await worker.fetch(voice('audio/webm', 3 * 1024 * 1024), env())).status === 413, 'recordings over 2 MB must be refused');
 r = await worker.fetch(new Request('https://mario.test/transcribe?lang=ar', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'audio/webm' }, body: new Uint8Array(10) }), env());

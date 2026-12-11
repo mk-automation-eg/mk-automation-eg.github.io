@@ -1500,7 +1500,7 @@
           odoo: {
             av: "M",
             name: "ماريو",
-            sub: "مساعد ذكي داخل أودو",
+            sub: "مساعد ذكي داخل Odoo",
             t0: 630,
             start: "o0",
             invT: "فواتير العملاء",
@@ -5057,6 +5057,19 @@
       }
     };
     addEventListener("pointerup", drop), addEventListener("pointercancel", drop);
+    // from the keyboard: Shift and an arrow key move him, 24 pixels at a time
+    qe.setAttribute("aria-keyshortcuts", "Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight");
+    qe.addEventListener("keydown", (e) => {
+      const step = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key];
+      if (!e.shiftKey || !step) return;
+      e.preventDefault();
+      const r = qe.getBoundingClientRect();
+      place(r.left + step[0], r.top + step[1]);
+      const q = qe.getBoundingClientRect();
+      try {
+        localStorage.setItem(KEY, JSON.stringify([q.left / innerWidth, q.top / innerHeight]));
+      } catch {}
+    });
     // putting him down is not a tap: the chat stays shut
     We.addEventListener(
       "click",

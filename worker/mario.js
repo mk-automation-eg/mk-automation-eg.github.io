@@ -50,7 +50,7 @@ export function allowed(env, p) {
 
 // chainMs: the page gives up after 20 seconds, so the whole chain (first answer and any rewrite) stops trying new
 // providers after 11 (one slow provider gets 6, a recording 12: hearing takes longer); rewriteBefore: a first answer slower than this is checked and cut, not rewritten
-const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 6000, sttMs: 12000, chainMs: 11000, requestMs: 16000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
+const LIMITS = { messages: 20, chars: 800, perMinute: 8, perDay: 80, timeoutMs: 6000, sttMs: 12000, sttStartBy: 18000, chainMs: 11000, requestMs: 16000, minTryMs: 2500, replyChars: 1500, maxTokens: 450, rewriteBefore: 8000 };
 export const cooldown = new Map(); // provider name -> time it may be tried again (this instance, plus what D1 says)
 export const failures = new Map(); // provider name -> failures in a row, for the circuit breaker
 const visits = new Map(); // visitor -> recent request times: the brake for local development without D1
@@ -427,7 +427,10 @@ async function hear(p, env, audio, ext, lang) {
 
 export async function transcribe(env, audio, ext, lang, now = Date.now(), events = []) {
   if (ext === 'wav' && silentWav(audio)) return '';
+  // a new transcriber starts only in the first 18 seconds, so the answer is back within 30 (the page waits 40)
+  const started = Date.now();
   for (const p of STT) {
+    if (Date.now() - started > LIMITS.sttStartBy) { events.push('voice:out-of-time'); break; }
     if ((cooldown.get(p.name) || 0) > now) continue;
     if (!{ groq: env.GROQ_API_KEY, gemini: env.GEMINI_API_KEY, cloudflare: env.AI }[p.kind]) continue;
     if (!allowed(env, p)) continue; // the same privacy switches as for text (PROVIDERS_OFF, NO_TRAINING_PROVIDERS)
