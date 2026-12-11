@@ -627,15 +627,11 @@ for (const path of ['/', '/ar/', '/contact/', '/ar/projects/']) {
   await page.waitForTimeout(1500);
   if ((await page.getAttribute('#mmic', 'aria-pressed')) !== 'true') fail('/ar/ voice', 'microphone does not show it is recording');
   await page.click('#mmic');
-  // the transcript waits in the box, so the visitor can fix a misheard word before it goes to Mario
-  await page.waitForFunction(() => document.getElementById('mtext').value === 'عايز نظام يربط الفروع', null, { timeout: 8000 }).catch(() => fail('/ar/ voice', 'the transcript was not put in the box to check'));
-  if (asked) fail('/ar/ voice', 'the transcript was sent before the visitor could check it');
-  await page.fill('#mtext', 'عايز نظام يربط الفروع كلها');
-  await page.press('#mtext', 'Enter');
+  // what was heard goes straight to Mario, as when talking to someone (owner, 11 December 2026)
   await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm')].some((m) => m.textContent.includes('خليني أفهم منك')), null, { timeout: 8000 }).catch(() => fail('/ar/ voice', 'no answer after speaking'));
   if (!heard || !heard.url.endsWith('/transcribe?lang=ar') || !/^audio\//.test(heard.type || '') || heard.size < 100) fail('/ar/ voice', 'recording not sent as audio: ' + JSON.stringify(heard));
-  if (!asked || asked.messages.at(-1).content !== 'عايز نظام يربط الفروع كلها' || asked.voice !== true) fail('/ar/ voice', 'the checked words were not sent to Mario as a voice question');
-  if (!(await page.locator('#mmsgs .mm.me', { hasText: 'عايز نظام يربط الفروع كلها' }).count())) fail('/ar/ voice', 'the visitor does not see what was sent');
+  if (!asked || asked.messages.at(-1).content !== 'عايز نظام يربط الفروع' || asked.voice !== true) fail('/ar/ voice', 'what was heard was not sent to Mario as a voice question');
+  if (!(await page.locator('#mmsgs .mm.me', { hasText: 'عايز نظام يربط الفروع' }).count())) fail('/ar/ voice', 'the visitor does not see what was sent');
   await ctx.close();
   await micBrowser.close();
 }

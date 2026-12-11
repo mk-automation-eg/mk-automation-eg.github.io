@@ -33,7 +33,7 @@ export default {
     a2: 'It\'s selling 40% faster than usual since Thursday. I prepared a transfer of 120 cartons from the warehouse.',
     approve: 'Approve the transfer',
     dash: 'Today',
-    dashK: [['Sales', '1.24M'], ['Orders', '842'], ['On shift', '46/52']],
+    dashK: [['Sales', '1.24M'], ['Orders', '842'], ['On shift', '49/52']],
     flow: ['POS', 'ERP', 'WhatsApp'],
   },
   stats: [
