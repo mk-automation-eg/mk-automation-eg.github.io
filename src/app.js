@@ -4866,6 +4866,7 @@
         offline: "The connection dropped before your recording reached me. Please try again, or type your question.",
         short: "That was very short. Please speak a little longer.",
         busy: "Voice is resting for now. Please type your question and I'll answer right away.",
+        wait: "One moment, I'm still answering. Tap the mic once I'm done.",
       },
       ar: {
         mic: "كلّم ماريو بصوتك",
@@ -4878,6 +4879,7 @@
         offline: "النت قطع قبل ما التسجيل يوصلني. جرّب تاني أو اكتب سؤالك.",
         short: "التسجيل قصير أوي. اتكلم شوية أطول.",
         busy: "الصوت واقف شوية دلوقتي. اكتبلي سؤالك وهرد عليك على طول.",
+        wait: "ثانية، لسه برد عليك. دوس على المايك أول ما أخلص.",
       },
     };
   let mRec = null,
@@ -4913,8 +4915,9 @@
     const dots = mDots();
     let text = "";
     try {
+      // the server may try more than one transcriber in turn, so the page waits longer than for a typed answer
       const c = new AbortController(),
-        k = setTimeout(() => c.abort(), 2e4),
+        k = setTimeout(() => c.abort(), 4e4),
         r = await fetch(new URL("transcribe", api).href + "?lang=" + n, {
           method: "POST",
           headers: { "Content-Type": blob.type },
@@ -4937,7 +4940,16 @@
         mRec.ending || ((mRec.ending = !0), setTimeout(() => mRec && "inactive" !== mRec.state && mRec.stop(), 600))
       );
     const api = document.getElementById("mario").dataset.api;
-    if (!api || mBusy) return;
+    if (!api) return;
+    // a tap while Mario is answering is not lost silently: the box says why, for a moment
+    if (mBusy) {
+      const ph = Be.placeholder;
+      return (
+        (Be.placeholder = mVoice[n].wait),
+        mMic.classList.add("wait"),
+        void setTimeout(() => (mMic.classList.remove("wait"), Be.placeholder === mVoice[n].wait && (Be.placeholder = ph)), 3e3)
+      );
+    }
     if (!mCanHear()) return void Xe(mVoice[n].unsupported);
     let stream;
     try {
@@ -4988,17 +5000,72 @@
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
         if (peak >= 0 && peak < 0.008) return void Xe(mVoice[n].unclear);
         const text = await mHear(api, blob);
-// the transcript goes into the box, so the visitor can fix a misheard word before sending
         if (void 0 === text) return void Xe(mVoice[n].offline);
         if (null === text) return void Xe(mVoice[n].busy);
         if (!text) return void Xe(mVoice[n].unclear);
-        (mHeard = text), (Be.value = text), Be.focus();
+        // what was heard goes straight to Mario, as when talking to someone; it shows in the chat as the visitor's line
+        (mHeard = text), (Be.value = text), t("#mform").requestSubmit();
       }),
       // "listening" shows once the recorder really records, so the first words are not lost
       (rec.onstart = () => mMicUi(!0)),
       rec.start(),
       mkTrack("mario-voice");
   });
+  // the visitor can pick Mario up and put him anywhere on the screen; the spot is kept for the next pages and visits
+  {
+    const KEY = "mkMarioAt";
+    const place = (x, y) => {
+      const w = qe.offsetWidth, h = qe.offsetHeight;
+      (x = Math.max(4, Math.min(innerWidth - w - 4, x))), (y = Math.max(4, Math.min(innerHeight - h - 4, y)));
+      Object.assign(We.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto", insetInlineEnd: "auto" });
+      // his bubble and chat open toward the side of the screen with room for them
+      We.classList.add("moved"),
+        We.classList.toggle("below", y + h / 2 < innerHeight / 2),
+        We.classList.toggle("onleft", x + w / 2 < innerWidth / 2),
+        We.classList.toggle("onright", x + w / 2 >= innerWidth / 2);
+    };
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY));
+    } catch {}
+    Array.isArray(saved) && place(saved[0] * innerWidth, saved[1] * innerHeight);
+    addEventListener("resize", () => {
+      if (!We.classList.contains("moved")) return;
+      const r = qe.getBoundingClientRect();
+      place(r.left, r.top);
+    });
+    let drag = null, dragged = !1;
+    qe.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      const r = qe.getBoundingClientRect();
+      (drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY }), (dragged = !1);
+    });
+    addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      // a few pixels of wobble is still a tap
+      if (!dragged && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+      dragged || ((dragged = !0), qe.setPointerCapture && qe.setPointerCapture(e.pointerId), We.classList.add("dragging"));
+      place(e.clientX - drag.dx, e.clientY - drag.dy);
+    });
+    const drop = () => {
+      if (!drag) return;
+      if (((drag = null), We.classList.remove("dragging"), dragged)) {
+        const r = qe.getBoundingClientRect();
+        try {
+          localStorage.setItem(KEY, JSON.stringify([r.left / innerWidth, r.top / innerHeight]));
+        } catch {}
+      }
+    };
+    addEventListener("pointerup", drop), addEventListener("pointercancel", drop);
+    // putting him down is not a tap: the chat stays shut
+    We.addEventListener(
+      "click",
+      (e) => {
+        dragged && qe.contains(e.target) && ((dragged = !1), e.stopPropagation(), e.preventDefault());
+      },
+      !0,
+    );
+  }
   const lt = qe.querySelector(".pupils");
   let dt = !1,
     ct = 0,

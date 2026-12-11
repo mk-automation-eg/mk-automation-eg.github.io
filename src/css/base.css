@@ -2363,6 +2363,53 @@ html[dir="rtl"] .mbtn {
 html[dir="rtl"] .min button svg {
   transform: scaleX(-1);
 }
+/* Mario where the visitor put him: he can be picked up, and his bubble and chat open toward the free side */
+.mbtn {
+  touch-action: none;
+}
+.mario.dragging .mbtn {
+  cursor: grabbing;
+}
+.mario.dragging .mbub {
+  display: none;
+}
+.mario.below .mbub {
+  bottom: auto;
+  top: calc(100% + 12px);
+}
+.mario.onleft .mbub {
+  left: 0;
+  right: auto;
+}
+.mario.onright .mbub {
+  right: 0;
+  left: auto;
+}
+/* on phones the chat is a sheet from the bottom edge wherever he stands */
+@media (min-width: 621px) {
+  .mario.below .mpanel {
+    bottom: auto;
+    top: calc(100% + 12px);
+  }
+  .mario.onleft .mpanel {
+    left: 0;
+    right: auto;
+  }
+  .mario.onright .mpanel {
+    right: 0;
+    left: auto;
+  }
+}
+@media (max-width: 620px) {
+  .mario.moved .mbub {
+    position: absolute;
+    bottom: calc(100% + 12px);
+  }
+  .mario.moved.below .mbub {
+    bottom: auto;
+    top: calc(100% + 12px);
+  }
+}
 @media (max-width: 620px) {
   .mbtn {
     width: 58px;
@@ -3608,6 +3655,24 @@ html[dir="rtl"] .min .mmic svg {
 @keyframes mrec {
   50% {
     box-shadow: 0 0 0 6px var(--p-c4320a40);
+  }
+}
+/* a mic tap while Mario is still answering: a short shake, and the box says why */
+.min .mmic.wait {
+  animation: mwait 0.4s ease-in-out 2;
+}
+@keyframes mwait {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .min .mmic.wait {
+    animation: none;
+    outline: 2px solid var(--cyan-d);
   }
 }
 /* the invoice grid fits its panel: customer names wrap instead of pushing the amount out of view */
