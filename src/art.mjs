@@ -33,7 +33,7 @@ export const art = (k) => arts[k] || arts.erp;
 const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking' };
 // `hero` is for a screenshot in the first screen: load it at once, it is what paints first
 // screens Odoo also lays out for a phone: small screens get that copy, so the text stays readable
-const PHONE_SHOTS = new Set(['erp', 'stock', 'invoices']);
+const PHONE_SHOTS = new Set(Object.values(SHOTS));
 export const sketch = (kind, lang, label = '', hero = false) => {
   const name = SHOTS[kind] || 'erp';
   const img = `<img class="shot" src="/img/shots/${name}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}">`;

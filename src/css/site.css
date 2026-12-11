@@ -1332,7 +1332,7 @@ html[dir="rtl"] .tab[aria-selected="true"] {
     overflow-y: auto;
     overscroll-behavior: contain;
     /* dims the page below; a fixed layer would be trapped inside the header's backdrop-filter */
-    box-shadow: 0 0 0 100vmax rgba(4, 8, 15, 0.72);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--p-04080f) 72%, transparent);
     clip-path: inset(0 -100vmax -100vmax);
   }
   /* html alone: overflow on body too would unstick the sticky header */

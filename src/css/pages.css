@@ -2831,9 +2831,14 @@ html[dir="rtl"] .rd-q legend {
 }
 /* on a phone these frames show Odoo's phone layout, which is portrait */
 @media (max-width: 640px) {
-  .pj .sk-phone,
-  .story-vis .sk-phone {
+  .sk-wrap.sk-phone {
     aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .sk-phone .shot {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
   }
 }
 /* answer-first summary on service pages */
