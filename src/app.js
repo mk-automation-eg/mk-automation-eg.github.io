@@ -3713,7 +3713,7 @@
         ph: "Ask Mario anything…",
         menu: "Menu",
         greet:
-          "I'm Mario, MK Automation's AI assistant. What's slowing the business down? Tell me and we'll work through it.",
+          "Hi, I'm Mario. Want to see what we could build for your business?",
         greetChips: [["Talk about my business", "open"]],
         nudge: "Want a second opinion on something?",
         nudgeChips: [["Yes, let's talk", "open"]],
@@ -3904,7 +3904,7 @@
         ph: "اسأل ماريو عن أي شيء…",
         menu: "القائمة",
         greet:
-          "أنا ماريو، مساعد ذكاء اصطناعي من MK Automation. إيه اللي معطّل شغلك؟ احكيلي وأنا أفكر معاك في الحل.",
+          "أهلاً، أنا ماريو. عايز تعرف نقدر نعمل إيه لشغلك؟",
         greetChips: [["نتكلم عن شغلي", "open"]],
         nudge: "في حاجة محتاج رأي تاني فيها؟",
         nudgeChips: [["أيوه، خلينا نتكلم", "open"]],
@@ -5112,12 +5112,13 @@
         nt(
           Ee[n].greet,
           innerWidth < 700 ? Ee[n].greetChips.slice(0, 2) : Ee[n].greetChips,
-          8e3,
+          0,
           !0,
         ));
   };
-  // Mario says hello once a visit in each language, after the reader has scrolled past the hero, so the greeting
-  // never covers the headline or the product picture
+  // Mario says hello once a visit in each language and stays until closed. On wide screens he waits until the reader
+  // has scrolled past the hero, so the greeting never covers the headline; on phones his bubble sits below the
+  // headline, so he greets a few seconds after the page opens
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted-" + n);
@@ -5130,14 +5131,14 @@
     return !!r && r.top < innerHeight && r.bottom > 0;
   };
   if (greeted);
-  else if (heroEl) {
+  else if (heroEl && innerWidth >= 700) {
     const heroIo = new IntersectionObserver((e) => {
       if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
       if (overDemos()) return heroIo.disconnect();
       heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
     });
     heroIo.observe(heroEl);
-  } else setTimeout(pt, 2e3);
+  } else setTimeout(() => overDemos() || pt(), 3e3);
   // once a visit, when the reader stops after scrolling a screen or more, Mario offers help; on phones he steps back
   // on screen for it, since he hides while they scroll down
   let nudged = null;
@@ -5155,7 +5156,7 @@
           sessionStorage.setItem("mkNudged", "1");
         } catch {}
         (mGuideUntil = Date.now() + 8e3), We.classList.remove("away");
-        nt(Ee[n].nudge, Ee[n].nudgeChips, 8e3, !0);
+        nt(Ee[n].nudge, Ee[n].nudgeChips, 0, !0);
         mkTrack("mario-nudge");
       }, 1200);
     };
@@ -5285,11 +5286,17 @@
   // their buttons and tables), and on phones while the contact section is, so he never covers the form
   {
     const on = new Set();
+    // the demos send him away only while they fill most of the screen, not while their edge passes by
+    const fills = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.65;
+    };
     const setAway = () => {
       const now = Date.now();
       We.classList.toggle(
         "away",
-        !We.classList.contains("open") && [...on].some((el) => now > (el.id === "demos" ? mPointUntil : mGuideUntil)),
+        !We.classList.contains("open") &&
+          [...on].some((el) => (el.id === "demos" ? now > mPointUntil && fills(el) : now > mGuideUntil)),
       );
     };
     const io = new IntersectionObserver(

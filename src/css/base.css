@@ -2423,13 +2423,28 @@ html[dir="rtl"] .min button svg {
     position: fixed;
     width: auto;
   }
+  /* on phones the bubble runs across the screen above Mario, so a line or two of text and its button fit in one row */
   .mbub {
-    inset-inline: auto 12px;
+    inset-inline: 12px;
     bottom: calc(98px + env(safe-area-inset-bottom, 0));
-    max-width: min(260px, calc(100vw - 24px));
-    font-size: 15.5px;
-    padding: 14px 16px;
+    max-width: 440px;
+    margin-inline-start: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-size: 15px;
+    padding: 12px 14px;
     padding-inline-end: 42px;
+  }
+  .mbub p {
+    flex: 1 1 170px;
+  }
+  .mbub .mchips {
+    margin-top: 0;
+  }
+  .mario.scrolling .mbub {
+    opacity: 0.4;
   }
   .mpanel {
     inset: auto 0 0 0;
