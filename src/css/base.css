@@ -2154,7 +2154,8 @@ html[dir="rtl"] .mbtn {
   bottom: 138px;
   inset-inline-end: 0;
   width: 360px;
-  height: min(560px, calc(100vh - 188px));
+  /* clear of the site header: Mario sits 154px up from the bottom edge and the header is about 73px tall */
+  height: min(560px, var(--mroom, calc(100vh - 240px)));
   background: var(--c-white);
   border-radius: 20px;
   box-shadow: 0 24px 60px var(--p-0b223947);
