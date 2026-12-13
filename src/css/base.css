@@ -2374,6 +2374,27 @@ html[dir="rtl"] .min button svg {
 .mario.dragging .mbub {
   display: none;
 }
+@media (min-width: 621px) {
+  .mario.side:not(.moved) .mbub {
+    bottom: -10px;
+    inset-inline-end: calc(100% + 10px);
+    max-width: 480px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .mario.side:not(.moved) .mbub p {
+    flex: 1 1 220px;
+  }
+  .mario.side:not(.moved) .mbub .mchips {
+    margin-top: 0;
+    flex: none;
+  }
+  .mario.side:not(.moved) .mbub::after {
+    bottom: 40px;
+    inset-inline-end: -6px;
+  }
+}
 .mario.below .mbub {
   bottom: auto;
   top: calc(100% + 12px);

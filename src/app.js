@@ -4488,6 +4488,27 @@
       (Ie.innerHTML = ""),
       (He.hidden = !1),
       Ze();
+    // on desktop his greeting moves beside him, as wide as fits, when that covers less of the picture at the top of the page
+    We.classList.remove("side"), (He.style.maxWidth = "");
+    const hero = innerWidth > 620 && !We.classList.contains("moved") ? [...document.querySelectorAll(".rig > *, .snote")] : [];
+    if (hero.length) {
+      (Le.textContent = t), (Ie.innerHTML = (a || []).map((e) => Ye(e)).join(""));
+      const cover = () => {
+        const u = He.getBoundingClientRect();
+        return hero.reduce((c, el) => {
+          const r = el.getBoundingClientRect();
+          return c + Math.max(0, Math.min(u.right, r.right) - Math.max(u.left, r.left)) * Math.max(0, Math.min(u.bottom, r.bottom) - Math.max(u.top, r.top));
+        }, 0);
+      };
+      let best = [cover(), ""];
+      for (const w of ["480px", "460px", "450px", "440px", "400px"]) {
+        if (!best[0]) break;
+        We.classList.add("side"), (He.style.maxWidth = w);
+        const c = cover();
+        c < best[0] && (best = [c, w]);
+      }
+      We.classList.toggle("side", !!best[1]), (He.style.maxWidth = best[1]), (Ie.innerHTML = "");
+    }
     const n = () => {
       (Le.textContent = t),
         (Ie.innerHTML = (a || []).map((e) => Ye(e)).join("")),
@@ -5023,7 +5044,9 @@
       const head = (t(".s-header") || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
       const up = y - head - 24, down = innerHeight - y - h - 24;
       We.style.setProperty("--mroom", Math.max(up, down) + "px");
-      We.classList.add("moved"),
+      (He.style.maxWidth = ""),
+        We.classList.remove("side"),
+        We.classList.add("moved"),
         We.classList.toggle("below", down > up),
         We.classList.toggle("onleft", x + w / 2 < innerWidth / 2),
         We.classList.toggle("onright", x + w / 2 >= innerWidth / 2);
