@@ -5019,12 +5019,12 @@
       (x = Math.max(4, Math.min(innerWidth - w - 4, x))), (y = Math.max(4, Math.min(innerHeight - h - 4, y)));
       // insetInlineEnd goes first: in Arabic it is the left side, and set last it would wipe the left just placed
       Object.assign(We.style, { insetInlineEnd: "auto", right: "auto", bottom: "auto", left: x + "px", top: y + "px" });
-      // the chat opens above or below him, and never taller than the room up to the header or down to the edge
+      // his bubble and chat open above or below him, whichever has more room
       const head = (t(".s-header") || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom;
-      We.style.setProperty("--mroom", Math.max(260, y + h / 2 < innerHeight / 2 ? innerHeight - y - h - 24 : y - head - 24) + "px");
-      // his bubble and chat open toward the side of the screen with room for them
+      const up = y - head - 24, down = innerHeight - y - h - 24;
+      We.style.setProperty("--mroom", Math.max(up, down) + "px");
       We.classList.add("moved"),
-        We.classList.toggle("below", y + h / 2 < innerHeight / 2),
+        We.classList.toggle("below", down > up),
         We.classList.toggle("onleft", x + w / 2 < innerWidth / 2),
         We.classList.toggle("onright", x + w / 2 >= innerWidth / 2);
     };
