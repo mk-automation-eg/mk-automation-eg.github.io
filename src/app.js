@@ -5116,29 +5116,24 @@
           !0,
         ));
   };
-  // Mario says hello once a visit in each language and stays until closed. On wide screens he waits until the reader
-  // has scrolled past the hero, so the greeting never covers the headline; on phones his bubble sits below the
-  // headline, so he greets a few seconds after the page opens
+  // Mario says hello once a visit in each language, a few seconds after the page opens, and stays until closed.
+  // His bubble sits in the bottom corner, clear of the headline
   let greeted = null;
   try {
     greeted = sessionStorage.getItem("mkGreeted-" + n);
     sessionStorage.setItem("mkGreeted-" + n, "1");
   } catch {}
-  const heroEl = t("#hero") || t(".s-hero");
-  // over the live demos Mario stays quiet: his greeting would cover their buttons
+  // while the live demos fill the screen Mario stays quiet: his greeting would cover their buttons
   const overDemos = () => {
     const r = t("#demos") && t("#demos").getBoundingClientRect();
-    return !!r && r.top < innerHeight && r.bottom > 0;
+    return !!r && r.top < innerHeight * 0.35 && r.bottom > innerHeight * 0.65;
   };
-  if (greeted);
-  else if (heroEl && innerWidth >= 700) {
-    const heroIo = new IntersectionObserver((e) => {
-      if (e[0].isIntersecting || e[0].boundingClientRect.bottom > 0) return;
-      if (overDemos()) return heroIo.disconnect();
-      heroIo.disconnect(), (mGuideUntil = Date.now() + 8e3), We.classList.remove("away"), pt();
-    });
-    heroIo.observe(heroEl);
-  } else setTimeout(() => overDemos() || pt(), 3e3);
+  greeted ||
+    setTimeout(() => {
+      if (!overDemos()) return pt();
+      const later = () => overDemos() || (removeEventListener("scroll", later), pt());
+      addEventListener("scroll", later, { passive: !0 });
+    }, 3e3);
   // once a visit, when the reader stops after scrolling a screen or more, Mario offers help; on phones he steps back
   // on screen for it, since he hides while they scroll down
   let nudged = null;
