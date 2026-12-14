@@ -173,6 +173,8 @@ export function masculine(text) {
 const WORDING = /information (?:that is |we have )?available|available information|(?:the|our|my|available|project|these|those|internal) records\b|in (?:the|our) (?:records|documentation)|(?:المعلومات|التفاصيل|البيانات)\s+(?:ال)?متاح[ةه]|(?:المعلومات|التفاصيل|البيانات)\s+اللي\s+(?:قدامي|عندي)|المتاح[ةه]\s+(?:عندنا|لينا|ليا)|تفاصيل\s+المشروع\s+المتاح[ةه]|(?<![ء-ي])السجلات(?![ء-ي])/i;
 
 // words about Mario's own machinery. "Knowledge base" or "records" alone are left out: a client's RAG project has both.
+// a friend's small talk, only where it is said to the visitor: "إيه أخبار المخزون عندك؟" is a question about the business
+const SMALL_TALK = /(?:إيه|ايه)\s+(?:هي\s+)?(?:الأخبار|الاخبار|أخبارك|اخبارك)(?![ء-ي])|(?:طم[ّ]?ن[ّ]?ا|طم[ّ]?ن[ّ]?ي|طم[ّ]?نونا)\s+عل(?:يك|يكم|ى حضرتك)|كله\s+فل(?![ء-ي])|جاب(?:ك|كم)(?![ء-ي])|(?:عامل|عاملين)\s+(?:إيه|ايه)\s*(?:النهارده\s*)?[؟?.!،]*$|^\s*(?:ماشي|فل|فل الفل|أشطة|اشطة)\s*[.!؟?،]*$|what brings you (?:here|our way|to us)|what'?s up\b/i;
 const INTERNAL_TERMS = new RegExp([
   String.raw`(?:المعلومات|البيانات|السجلات|النصوص|المصادر|الوثائق|المستندات)\s+(?:ال)?مسترجع[ةه]?`, String.raw`(?:السياق|الكونتكست)\s+(?:ال)?(?:مسترجع|متاح|اللي عندي|اللي قدامي|المرفق)`,
   String.raw`قاعد[ةه] (?:ال)?معرف[ةه] (?:بتاعتي|اللي عندي|المتاح[ةه] ليا|المتاح[ةه] لي)`,
@@ -408,6 +410,11 @@ const RULES = [
     test: (s) => WORDING.test(s) && !/\byour records\b|سجلاتك/i.test(s),
   },
   {
+    // the owner (14 December 2026): a client is not asked for his news or why he came
+    id: 'small-talk', critical: true, why: 'it chatted as if with a friend ("إيه الأخبار"، "طمنّا عليك"، "كله فل"، "إيه اللي جابك ناحيتنا", or a bare "ماشي"); the visitor is a client: one polite line, then one useful question about their business',
+    test: (s) => SMALL_TALK.test(s),
+  },
+  {
     id: 'gender', critical: false, why: 'it spoke of yourself in the feminine ("متأكدة"، "فاهمة") or addressed the visitor in the feminine ("هساعدِك"); you are a man: use masculine forms for yourself ("متأكد"، "فاهم") and address the visitor as "حضرتك"; keep the visitor\'s name and title exactly as they gave it (د. أحمد stays د. أحمد)',
     test: (s, ctx) => SELF_FEM.test(s) || (YOU_FEM.test(s) && !VISITOR_FEM.test(ctx.visitor || '')),
   },
@@ -547,9 +554,17 @@ export function cut(reply, found, lang) {
   const kept = reply.replace(COMMAND, '').split('\n')
     .map((line) => line.split(/(?<=[.!?؟…])\s+/).map((s) => s.trim()).filter((s) => s && !bad.has(s) && (leadKept || !PREPARED.test(s))).join(' '))
     .filter(Boolean).join('\n');
-  const text = kept.replace(/[\s.!?؟…]/g, '').length >= 15 ? kept : HOLD[lang === 'en' ? 'en' : 'ar'];
+  // only small talk was cut: there is no point to confirm with the team, so he offers his help instead
+  const critical = found.filter((p) => p.critical);
+  const rest = critical.length && critical.every((p) => p.id === 'small-talk') ? OFFER : HOLD;
+  const text = kept.replace(/[\s.!?؟…]/g, '').length >= 15 ? kept : rest[lang === 'en' ? 'en' : 'ar'];
   return [text, ...commands].join('\n');
 }
+
+export const OFFER = {
+  ar: 'تحت أمر حضرتك. شغلك في إيه، وإيه أكتر حاجة بتاخد وقت من فريقك؟',
+  en: 'Happy to help. What does your business do, and what takes most of your team\'s time?',
+};
 
 export const HOLD = {
   ar: 'النقطة دي محتاجة نتأكد منها مع الفريق الفني علشان أديك إجابة دقيقة. ممكن تحكيلي أكتر عن شغلك والمطلوب بالظبط؟',
