@@ -2332,23 +2332,123 @@ html[dir="rtl"] .mbtn {
 }
 /* while a recording runs, the time and the level sit above the box with a way to drop it */
 .mrecbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  padding: 6px 12px 0;
+  padding: 12px;
+  border-top: 1px solid var(--p-e6eef3);
   background: var(--p-f6f9fb);
   color: var(--ink);
-  font: 500 13px var(--f-body);
+  font: 500 15px var(--f-body);
 }
-.mrecbar[hidden] {
+.mrecbar[hidden], .mpanel.recording :is(.min, .mchips, .macts, .mnote) {
   display: none;
 }
-.mrecbar meter {
+.mrecbar p {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+.mrecbar button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.mrecbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mrecx {
+  padding: 0 12px;
+  background: none;
+  color: var(--p-c4320a);
+  font: 600 15px var(--f-body);
+}
+.mrecok {
+  width: 56px;
+  display: grid;
+  place-items: center;
+  background: var(--cyan-d);
+  color: var(--c-white);
+}
+.mrecok svg {
+  width: 22px;
+  height: 22px;
+}
+html[dir="rtl"] .mrecok svg {
+  transform: scaleX(-1);
+}
+.mrecw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--c-white);
+  border: 1.5px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.mrecd {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--p-9aa7ae);
+}
+.mrecbar.on .mrecd {
+  background: var(--p-c4320a);
+  animation: blink 1.4s infinite;
+}
+/* the voice as it comes in, the newest at the end */
+#mrecL {
   flex: 1;
   min-width: 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
 }
-.mrecbar .mchip {
+#mrecL i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cyan-d);
+  transform: scaleY(0.12);
+}
+/* letters Mario has not said yet: they hold their place, so his bubble does not grow while it is read */
+.mrest {
+  visibility: hidden;
+}
+.mm.me.typing {
+  align-items: center;
+}
+.mm.me.typing span {
+  margin-inline-end: 4px;
+}
+.mm.me.typing i {
+  background: var(--c-white);
+}
+.mfix {
+  align-self: flex-end;
   min-height: 44px;
+  margin-block: -8px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--p-06688e);
+  font: 500 14px var(--f-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mbub p {
+  cursor: pointer;
 }
 .mnote {
   margin: 0;
@@ -2468,10 +2568,48 @@ html[dir="rtl"] .min button svg {
   .mario.scrolling .mbub {
     opacity: 0.4;
   }
+  /* he speaks from where he stands: the words sit beside him, and the line under them is the way in */
+  .mario:not(.moved) .mbub {
+    inset-inline: 12px 84px;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0));
+    width: fit-content;
+    max-width: 330px;
+    display: block;
+    padding: 12px 14px 4px;
+    padding-inline-end: 40px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .mario:not(.moved) .mbub::after {
+    inset-inline-end: -5px;
+    bottom: 34px;
+  }
+  .mario:not(.moved) .mbub .mchip {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: start;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .mario:has(.mbub:not([hidden])) .mbtn {
+    animation: none;
+  }
+  .mm {
+    max-width: 92%;
+    padding: 10px 13px;
+    font-size: 16px;
+  }
+  /* once the visitor has asked, the room goes to the conversation; the note was read before the first message */
+  .mario.asked .mnote {
+    display: none;
+  }
   .mpanel {
     inset: auto 0 0 0;
-    height: min(92vh, 720px);
-    height: min(92dvh, 720px);
+    /* just under the site header */
+    height: calc(100vh - 70px);
+    height: calc(100dvh - 70px);
     border-radius: 22px 22px 0 0;
     animation: sheetUp 0.38s cubic-bezier(0.2, 0.9, 0.3, 1);
     padding-bottom: env(safe-area-inset-bottom, 0);
@@ -3677,16 +3815,6 @@ footer.site {
 }
 html[dir="rtl"] .min .mmic svg {
   transform: none;
-}
-.min .mmic.rec {
-  background: var(--p-c4320a);
-  color: var(--c-white);
-  animation: mrec 1.2s ease-in-out infinite;
-}
-@keyframes mrec {
-  50% {
-    box-shadow: 0 0 0 6px var(--p-c4320a40);
-  }
 }
 /* a mic tap while Mario is still answering: a short shake, and the box says why */
 .min .mmic.wait {

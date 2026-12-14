@@ -619,19 +619,23 @@ for (const path of ['/', '/ar/', '/contact/', '/ar/projects/']) {
   });
   await page.click('#mmic');
   await page.waitForTimeout(1500);
-  await page.click('#mmic');
+  await page.click('#mrecOk');
   await page.waitForTimeout(1500);
   if (heard || (await page.inputValue('#mtext'))) fail('/ar/ voice', 'silence was sent as speech');
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = window.realMic.bind(navigator.mediaDevices); });
   await page.click('#mmic');
   await page.waitForTimeout(1500);
   if ((await page.getAttribute('#mmic', 'aria-pressed')) !== 'true') fail('/ar/ voice', 'microphone does not show it is recording');
-  await page.click('#mmic');
+  if (await page.isVisible('#mform') || !(await page.textContent('#mrecS')).trim()) fail('/ar/ voice', 'the recording row does not take the place of the box');
+  await page.click('#mrecOk');
   // what was heard goes straight to Mario, as when talking to someone (owner, 11 December 2026)
   await page.waitForFunction(() => [...document.querySelectorAll('#mmsgs .mm')].some((m) => m.textContent.includes('خليني أفهم منك')), null, { timeout: 8000 }).catch(() => fail('/ar/ voice', 'no answer after speaking'));
-  if (!heard || !heard.url.endsWith('/transcribe?lang=ar') || !/^audio\//.test(heard.type || '') || heard.size < 100) fail('/ar/ voice', 'recording not sent as audio: ' + JSON.stringify(heard));
+  if (!heard || !heard.url.endsWith('/transcribe?lang=ar') || heard.type !== 'audio/wav' || heard.size < 16000) fail('/ar/ voice', 'recording not sent as audio: ' + JSON.stringify(heard));
   if (!asked || asked.messages.at(-1).content !== 'عايز نظام يربط الفروع' || asked.voice !== true) fail('/ar/ voice', 'what was heard was not sent to Mario as a voice question');
   if (!(await page.locator('#mmsgs .mm.me', { hasText: 'عايز نظام يربط الفروع' }).count())) fail('/ar/ voice', 'the visitor does not see what was sent');
+  // heard wrong: the words go back to the box to be corrected
+  await page.click('.mfix');
+  if ((await page.inputValue('#mtext')) !== 'عايز نظام يربط الفروع') fail('/ar/ voice', 'a transcript cannot be put back in the box');
   await ctx.close();
   await micBrowser.close();
 }

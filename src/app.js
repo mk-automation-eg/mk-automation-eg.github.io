@@ -4396,6 +4396,11 @@
       Ne.appendChild(a),
       Ue();
   }
+  // the first count letters show; the rest only hold their place
+  function mType(box, letters, count) {
+    box.textContent = letters.slice(0, count).join("");
+    if (count < letters.length) box.append(Object.assign(document.createElement("span"), { className: "mrest", ariaHidden: "true", textContent: letters.slice(count).join("") }));
+  }
   function Je(t, a, o) {
     (je.innerHTML = ""), je.classList.toggle("start", !!o);
     const s = document.createElement("div");
@@ -4412,15 +4417,16 @@
           const r = Array.from(t),
             i = e ? r.length : Math.max(1, Math.ceil(r.length / 45));
           let l = 0;
+          // the bubble has its full size from the first word, so nothing jumps; a reply taller than the chat starts at its top
+          mType(n, r, 0), (Ne.scrollTop = n.offsetHeight > Ne.clientHeight - 28 ? n.offsetTop - Ne.offsetTop - 10 : Ne.scrollHeight);
           const d = () => {
             (l = Math.min(r.length, l + i)),
-              (n.textContent = r.slice(0, l).join("")),
-              (Ne.scrollTop = Ne.scrollHeight),
+              mType(n, r, l),
               l < r.length
                 ? _e(d, 22)
                 : (We.classList.remove("talk"),
                   (je.innerHTML = (a || []).map((e) => Ye(e, o)).join("")),
-                  Ue(),
+                  n.offsetHeight > Ne.clientHeight - 28 || Ue(),
                   Ze());
           };
           d();
@@ -4512,17 +4518,21 @@
     const n = () => {
       (Le.textContent = t),
         (Ie.innerHTML = (a || []).map((e) => Ye(e)).join("")),
+        (Ie.style.visibility = ""),
         We.classList.remove("talk");
     };
     if (s && !e) {
-      const e = Array.from(t);
-      let a = 0;
-      (Le.textContent = ""),
+      const e = Array.from(t), chips = a;
+      let i = 0;
+      // the button holds its place too, unseen until he has finished
+      mType(Le, e, 0),
+        (Ie.innerHTML = (chips || []).map((e) => Ye(e)).join("")),
+        (Ie.style.visibility = "hidden"),
         We.classList.add("talk"),
         (Ge = setInterval(() => {
-          (a += 2),
-            (Le.textContent = e.slice(0, a).join("")),
-            a >= e.length && (clearInterval(Ge), n());
+          (i += 2),
+            mType(Le, e, i),
+            i >= e.length && (clearInterval(Ge), n());
         }, 40));
     } else n();
     o &&
@@ -4606,6 +4616,7 @@
               void Je(Ee[n].opened, [[Ee[n].menu, "n:start"]])
             );
           }
+          if ("revoice" === e) return void (mLastVoice && mSendVoice(mLastVoice));
           if ("retry" === e) {
             // asks the same question again, once the AI may be back
             const api = document.getElementById("mario").dataset.api;
@@ -4627,6 +4638,11 @@
     t("#mbubX").addEventListener("click", () => {
       He.hidden = !0;
     }),
+    // tapping Mario's words does what the button under them does
+    Le.addEventListener("click", () => {
+      const chip = Ie.querySelector("button");
+      chip ? chip.click() : ot();
+    }),
     addEventListener("keydown", (e) => {
       "Escape" === e.key && (st(), (He.hidden = !0));
       // on phones the chat covers the page, so Tab stays inside it; on wide screens it sits beside the page
@@ -4640,6 +4656,9 @@
       e.preventDefault();
       const t = Be.value.trim();
       if (!t) return;
+      // sent while Mario is still answering: the words stay in the box
+      if (mBusy) return void Je(mAct[n].wait, []);
+      We.classList.add("asked");
       // a transcript the visitor sends (edited or not) is still a voice question
       const heard = !!mHeard;
       (mHeard = ""), (Be.value = ""), Xe(t, !0);
@@ -4879,7 +4898,13 @@
       en: {
         mic: "Speak to Mario",
         stop: "Stop recording",
-        listening: "Listening… tap the mic again when you finish",
+        opening: "Opening the microphone…",
+        listening: "I'm listening. Press send when you finish",
+        louder: "I can't hear you. Come closer to the microphone",
+        left: (s) => `${s} seconds left`,
+        writing: "Writing what you said",
+        fix: "Not what I said",
+        again: "Send it again",
         unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
         blocked: "The microphone is blocked in your browser. You can type your question instead.",
         none: "I couldn't find a microphone on this device. You can type your question instead.",
@@ -4892,7 +4917,13 @@
       ar: {
         mic: "كلّم ماريو بصوتك",
         stop: "وقّف التسجيل",
-        listening: "بسمعك… دوس على المايك تاني لما تخلص",
+        opening: "بفتح المايك…",
+        listening: "بسمعك. لما تخلص دوس إرسال",
+        louder: "مش سامعك. قرّب من المايك شوية",
+        left: (s) => `فاضل ${s} ثواني`,
+        writing: "بكتب اللي قلته",
+        fix: "مش ده اللي قلته",
+        again: "ابعت التسجيل تاني",
         unclear: "مقدرتش أسمعك كويس. ممكن تعيد كلامك أو تكتبه؟",
         blocked: "الميكروفون مقفول في المتصفح. ممكن تكتب سؤالك بدل كده.",
         none: "مش لاقي ميكروفون على الجهاز ده. ممكن تكتب سؤالك بدل كده.",
@@ -4904,7 +4935,12 @@
       },
     };
   let mRec = null,
+    mOpening = !1,
+    mLastVoice = null,
     mHeard = "";
+  const mBars = t("#mrecL"),
+    mRecS = t("#mrecS");
+  for (let i = 0; i < 28; i++) mBars.append(document.createElement("i"));
   mMic.hidden = !document.getElementById("mario").dataset.api;
   const mCanHear = () => navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
   // the visitor drops the recording: nothing is uploaded
@@ -4912,28 +4948,58 @@
     (mRec.dropped = !0), "inactive" !== mRec.state && mRec.stop();
   };
   t("#mrecX").addEventListener("click", () => {
-    mRec && mDrop(), mMic.focus();
+    mRec && mDrop();
   });
-  const mMicUi = (on) => {
-    mMic.classList.toggle("rec", on),
-      mMic.setAttribute("aria-pressed", on),
-      mMic.setAttribute("aria-label", on ? mVoice[n].stop : mVoice[n].mic),
-      (t("#mrecbar").hidden = !on),
-      (Be.placeholder = on ? mVoice[n].listening : Ee[n].ph);
+  // a short wait before stopping keeps the last word, which people often say while they press send
+  t("#mrecOk").addEventListener("click", () => {
+    mRec && !mRec.ending && ((mRec.ending = !0), setTimeout(() => mRec && "inactive" !== mRec.state && mRec.stop(), 600));
+  });
+  const mSay = (x) => mRecS.textContent === x || (mRecS.textContent = x);
+  // the recording row takes the place of the box: "opening" while the browser asks for the microphone, then "on"
+  const mMicUi = (state) => {
+    const was = Oe.contains(document.activeElement) && !t("#mrecbar").hidden;
+    Oe.classList.toggle("recording", !!state),
+      (t("#mrecbar").hidden = !state),
+      t("#mrecbar").classList.toggle("on", "on" === state),
+      (t("#mrecOk").disabled = t("#mrecX").disabled = "on" !== state),
+      mMic.setAttribute("aria-pressed", "on" === state);
+    if ("on" === state) t("#mrecOk").focus({ preventScroll: !0 });
+    else if (state) (t("#mrecT").textContent = "0:00"), [...mBars.children].forEach((b) => (b.style.transform = ""));
+    else was && mMic.focus({ preventScroll: !0 });
+    state && mSay(mVoice[n]["on" === state ? "listening" : "opening"]), Ue();
   };
-  const mDots = () => {
-    const d = document.createElement("div");
-    return (
-      (d.className = "mm typing"),
-      (d.innerHTML = "<i></i><i></i><i></i>"),
-      Ne.appendChild(d),
-      Ue(),
-      We.classList.add("talk"),
-      d
-    );
-  };
+  // speech models read 16 kHz mono; a phone's own format differs from one browser to the next, and a quiet voice is
+  // brought up to a normal level. If the browser cannot read its own recording, it goes as it was recorded
+  async function mWav(blob) {
+    const rate = 16e3, Ctx = window.AudioContext || window.webkitAudioContext;
+    let ctx;
+    try {
+      ctx = new Ctx();
+      const src = await ctx.decodeAudioData(await blob.arrayBuffer()),
+        off = new OfflineAudioContext(1, Math.ceil(src.duration * rate), rate),
+        node = off.createBufferSource();
+      (node.buffer = src), node.connect(off.destination), node.start();
+      const pcm = (await off.startRendering()).getChannelData(0);
+      let top = 0;
+      for (const x of pcm) top = Math.max(top, Math.abs(x));
+      const gain = top ? Math.min(8, 0.9 / top) : 1,
+        v = new DataView(new ArrayBuffer(44 + pcm.length * 2)),
+        word = (at, w) => [...w].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+      word(0, "RIFF"), v.setUint32(4, 36 + pcm.length * 2, !0), word(8, "WAVEfmt "), v.setUint32(16, 16, !0), v.setUint16(20, 1, !0), v.setUint16(22, 1, !0);
+      v.setUint32(24, rate, !0), v.setUint32(28, rate * 2, !0), v.setUint16(32, 2, !0), v.setUint16(34, 16, !0), word(36, "data"), v.setUint32(40, pcm.length * 2, !0);
+      pcm.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x * gain)) * 32767, !0));
+      return new Blob([v], { type: "audio/wav" });
+    } catch (e) {
+      return blob;
+    } finally {
+      ctx && ctx.close();
+    }
+  }
   async function mHear(api, blob) {
-    const dots = mDots();
+    // on the visitor's side of the chat: these are their words being written
+    const dots = document.createElement("div");
+    (dots.className = "mm me typing"), (dots.innerHTML = "<span></span><i></i><i></i><i></i>"), (dots.firstChild.textContent = mVoice[n].writing);
+    (je.innerHTML = ""), Ne.appendChild(dots), Ue();
     let text = "";
     try {
       // the server may try more than one transcriber in turn, so the page waits longer than for a typed answer
@@ -4952,14 +5018,31 @@
     } catch (e) {
       text = void 0; // the network failed or took too long: the speech itself may have been fine
     }
-    return dots.remove(), We.classList.remove("talk"), text;
+    return dots.remove(), text;
+  }
+  async function mSendVoice(blob) {
+    const api = document.getElementById("mario").dataset.api;
+    mBusy = !0;
+    const text = await mHear(api, blob);
+    (mBusy = !1), (mLastVoice = void 0 === text ? blob : null);
+    // the connection dropped: the same recording can go again, nobody has to say it twice
+    if (void 0 === text) return void Je(mVoice[n].offline, [[mVoice[n].again, "revoice"]]);
+    if (null === text) return void Xe(mVoice[n].busy);
+    if (!text) return void Xe(mVoice[n].unclear);
+    // what was heard goes straight to Mario, as when talking to someone; it shows in the chat as the visitor's line,
+    // with a way to put it back in the box when it was heard wrong. Words already in the box are kept
+    const draft = Be.value;
+    (mHeard = text), (Be.value = text), t("#mform").requestSubmit(), (Be.value = draft);
+    const mine = [...Ne.querySelectorAll(".mm.me")].pop(), fix = document.createElement("button");
+    (fix.type = "button"), (fix.className = "mfix"), (fix.textContent = mVoice[n].fix);
+    fix.addEventListener("click", () => {
+      (mHeard = text), (Be.value = text), fix.remove(), Be.focus(), Be.setSelectionRange(text.length, text.length);
+    });
+    document.querySelectorAll(".mfix").forEach((x) => x.remove()), mine.after(fix), Ue();
   }
   mMic.addEventListener("click", async () => {
-    // a short wait before stopping keeps the last word, which people often say while they press stop
-    if (mRec)
-      return void (
-        mRec.ending || ((mRec.ending = !0), setTimeout(() => mRec && "inactive" !== mRec.state && mRec.stop(), 600))
-      );
+    // a second tap while the browser is still asking for the microphone must not open it twice
+    if (mRec || mOpening) return;
     const api = document.getElementById("mario").dataset.api;
     if (!api) return;
     // a tap while Mario is answering is not lost silently: the box says why, for a moment
@@ -4973,13 +5056,17 @@
     }
     if (!mCanHear()) return void Xe(mVoice[n].unsupported);
     let stream;
+    (mOpening = !0), mMicUi("opening");
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: !0, noiseSuppression: !0, autoGainControl: !0 },
       });
     } catch (e) {
-      return void Xe(mVoice[n]["NotFoundError" === e.name ? "none" : "blocked"]);
+      return (mOpening = !1), mMicUi(""), void Xe(mVoice[n]["NotFoundError" === e.name ? "none" : "blocked"]);
     }
+    mOpening = !1;
+    // the chat was closed while the browser was asking: the microphone closes with it
+    if (Oe.hidden) return stream.getTracks().forEach((x) => x.stop()), void mMicUi("");
     const type =
         ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((x) =>
           MediaRecorder.isTypeSupported(x),
@@ -5005,31 +5092,28 @@
       audio.resume();
     } catch (e) {}
     const tick = setInterval(() => {
-      const sec = Math.floor((Date.now() - t0) / 1e3);
-      (t("#mrecT").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0")),
-        rec.level && (t("#mrecL").value = rec.level());
-    }, 60);
+      const sec = Math.floor((Date.now() - t0) / 1e3), level = rec.level ? rec.level() : 0;
+      t("#mrecT").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+      mBars.append(mBars.firstElementChild), (mBars.lastElementChild.style.transform = `scaleY(${Math.min(1, 0.12 + Math.sqrt(level) * 2)})`);
+      mSay(sec >= 50 ? mVoice[n].left(60 - sec) : sec >= 3 && peak >= 0 && peak < 0.008 ? mVoice[n].louder : mVoice[n].listening);
+    }, 90);
     (mRec = rec),
       (rec.ondataavailable = (e) => {
         e.data && e.data.size && chunks.push(e.data);
       }),
       (rec.onstop = async () => {
-        clearTimeout(cap), clearInterval(tick), audio && audio.close(), stream.getTracks().forEach((x) => x.stop()), (mRec = null), mMicUi(!1);
-        (t("#mrecT").textContent = "0:00"), (t("#mrecL").value = 0);
+        clearTimeout(cap), clearInterval(tick), audio && audio.close(), stream.getTracks().forEach((x) => x.stop()), (mRec = null), mMicUi("");
         if (rec.dropped) return;
         const blob = new Blob(chunks, { type: (rec.mimeType || type || "audio/webm").split(";")[0] });
         if (Date.now() - t0 < 700 || !blob.size) return void Xe(mVoice[n].short);
         if (peak >= 0 && peak < 0.008) return void Xe(mVoice[n].unclear);
-        const text = await mHear(api, blob);
-        if (void 0 === text) return void Xe(mVoice[n].offline);
-        if (null === text) return void Xe(mVoice[n].busy);
-        if (!text) return void Xe(mVoice[n].unclear);
-        // what was heard goes straight to Mario, as when talking to someone; it shows in the chat as the visitor's line
-        (mHeard = text), (Be.value = text), t("#mform").requestSubmit();
+        mSendVoice(await mWav(blob));
       }),
       // "listening" shows once the recorder really records, so the first words are not lost
-      (rec.onstart = () => mMicUi(!0)),
+      (rec.onstart = () => mMicUi("on")),
       rec.start(),
+      // a microphone that sends nothing never reports a start: the row opens anyway, so it can be cancelled
+      setTimeout(() => mRec === rec && t("#mrecOk").disabled && mMicUi("on"), 900),
       mkTrack("mario-voice");
   });
   // the visitor can pick Mario up and put him anywhere on the screen; the spot is kept for the next pages and visits

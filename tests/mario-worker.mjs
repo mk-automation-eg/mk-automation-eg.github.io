@@ -138,7 +138,11 @@ check((await transcribe(env(), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 7
 // Gemini hears first when its key is set (Egyptian Arabic reads far better); busy, it hands over to Whisper
 let gem = null;
 globalThis.fetch = async (url, init) => { if (String(url).includes(':generateContent')) { gem = JSON.parse(init.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: ' عايز أبلكيشن للمطعم بتاعي ' }] } }] }), { status: 200 }); } return said('من ويسبر'); };
-check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000)) === 'عايز أبلكيشن للمطعم بتاعي' && gem.contents[0].parts[1].inline_data.mime_type === 'audio/webm', 'Gemini transcribes first, the recording sent as it is');
+check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'en', Date.now() + 7200000)) === 'عايز أبلكيشن للمطعم بتاعي' && gem.contents[0].parts[0].inline_data.mime_type === 'audio/webm' && !gem.generationConfig.audioTranscriptionConfig.languageCodes.length, 'the Gemini transcription model hears first; on the English page it tells the language itself');
+await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'mp4', 'ar', Date.now() + 7200000);
+check(gem.contents[0].parts[0].inline_data.mime_type === 'audio/m4a' && gem.generationConfig.audioTranscriptionConfig.languageCodes[0] === 'ar-EG', 'an iPhone recording goes under a name Gemini accepts, as Egyptian Arabic');
+globalThis.fetch = async (url, init) => { if (String(url).includes('-transcribe:')) return new Response('{}', { status: 400 }); gem = JSON.parse(init.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'من الموديل العام' }] } }] }), { status: 200 }); };
+check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'mp4', 'ar', Date.now() + 7200000)) === 'من الموديل العام' && gem.contents[0].parts[1].inline_data.mime_type === 'audio/m4a', 'the transcription model refused: the general Gemini model hears next');
 globalThis.fetch = async (url) => (String(url).includes(':generateContent') ? new Response('{}', { status: 429 }) : said('من ويسبر'));
 check((await transcribe(env({ GEMINI_API_KEY: 'test-gemini' }), new ArrayBuffer(10), 'webm', 'ar', Date.now() + 9e6)) === 'من ويسبر', 'Gemini busy hands over to Whisper');
 // silence and noise never become a sentence the visitor did not say (T20)

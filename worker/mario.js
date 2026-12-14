@@ -331,6 +331,8 @@ export async function answer(env, messages, records = [], now = Date.now(), erro
 // stored, cached or logged, and dropped when the request ends. The transcript goes back to the page, which sends it
 // as an ordinary message, so it is redacted like any typed message before a model sees it.
 export const STT = [
+  // Google's model made for transcription, told the speech is Egyptian; the general models stay behind it
+  { name: 'gemini-transcribe', kind: 'gemini', model: 'gemini-3.5-transcribe', privacy: GEMINI_FREE },
   // Gemini understands Egyptian Arabic and mixed Arabic and English far better than Whisper (owner, 5 December 2026:
   // the voice still reads badly); Whisper stays behind it for when Gemini is busy or its daily allowance is used up
   { name: 'gemini-stt', kind: 'gemini', model: 'gemini-3.5-flash-lite', privacy: GEMINI_FREE },
@@ -381,11 +383,17 @@ function toBase64(buf) {
 }
 
 const LISTEN = 'Transcribe exactly what the speaker says, word for word, in the language and dialect spoken. Egyptian Arabic stays Egyptian in Arabic letters (عايز، إزاي، بكام); English words and names stay in English letters (Odoo, ERP, WhatsApp, Power BI). Names you may hear: Mario, MK Automation. Names you may hear are not a reason to write them. Do not answer, translate, correct or add anything. Output only the words; if the recording is silent, noise or has no clear speech, output exactly NO_SPEECH.';
-async function heardByGemini(p, env, audio, ext) {
+// the names Gemini accepts: an iPhone records MP4 audio, which it only knows as m4a
+const GEMINI_AUDIO = { mp4: 'm4a' };
+const VOCABULARY = ['Mario', 'ماريو', 'MK Automation', 'Odoo', 'أودو', 'ERP', 'WhatsApp', 'واتساب', 'Power BI'];
+async function heardByGemini(p, env, audio, ext, lang) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), LIMITS.sttMs);
   try {
-    const body = { contents: [{ parts: [{ text: LISTEN }, { inline_data: { mime_type: 'audio/' + (ext === 'm4a' ? 'aac' : ext), data: toBase64(audio) } }] }], generationConfig: { temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: 'minimal' } } };
+    const sound = { inline_data: { mime_type: 'audio/' + (GEMINI_AUDIO[ext] || ext), data: toBase64(audio) } };
+    const body = p.model.endsWith('-transcribe')
+      ? { contents: [{ parts: [sound] }], generationConfig: { audioTranscriptionConfig: { languageCodes: lang === 'ar' ? ['ar-EG'] : [], customVocabulary: VOCABULARY } } }
+      : { contents: [{ parts: [{ text: LISTEN }, sound] }], generationConfig: { temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: 'minimal' } } };
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${p.model}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: ctrl.signal });
     if (!r.ok) throw Object.assign(new Error('status ' + r.status), { status: r.status, retryAfter: Number(r.headers.get('retry-after')) || 0 });
     let data;
@@ -397,7 +405,7 @@ async function heardByGemini(p, env, audio, ext) {
 }
 
 async function hear(p, env, audio, ext, lang) {
-  if (p.kind === 'gemini') return heardByGemini(p, env, audio, ext);
+  if (p.kind === 'gemini') return heardByGemini(p, env, audio, ext, lang);
   if (p.kind === 'cloudflare') {
     if (!env.AI) throw Object.assign(new Error('no AI binding'), { skip: true });
     const r = await withTimeout(env.AI.run(p.model, { audio: toBase64(audio), ...(spoken(lang).language ? { language: spoken(lang).language } : {}), initial_prompt: spoken(lang).prompt, vad_filter: true }), LIMITS.sttMs);
