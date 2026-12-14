@@ -78,6 +78,7 @@ export default {
     mario: 'Mario',
     log: 'Conversation with Mario',
     recCancel: 'Cancel',
+    recSend: 'Done, send the recording',
     email: 'Email',
     askAny: 'Ask Mario anything…',
     send: 'Send',

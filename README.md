@@ -102,8 +102,9 @@ repository or in the website.
   page says 90: change both together. The admin page's "صحة ماريو" tab deletes everything kept about one visitor
   (their requests and every conversation holding their mobile or email or linked to their request).
 
-- Voice: the microphone button (shown only when `MARIO_API` is set) records up to 30 seconds; the Worker sends it to
-  Whisper (Groq large-v3, then Groq turbo, then Cloudflare) with the page language and a list of business words, and
+- Voice: the microphone button (shown only when `MARIO_API` is set) records up to 60 seconds, which the page sends as
+  16 kHz WAV; the Worker sends it to Gemini's transcription model, then the general Gemini model, then Whisper (Groq
+  large-v3, Groq turbo, Cloudflare), with the page language and the names to spell right, and
   Mario answers the transcribed question in text. Recordings over 2 MB or that are not audio are refused, and
   Whisper's usual "heard in silence" phrases are treated as nothing heard.
 - Mario acts, not only answers: a reply may end with `SHOW:` (buttons to a case study, solution, demo or pricing),

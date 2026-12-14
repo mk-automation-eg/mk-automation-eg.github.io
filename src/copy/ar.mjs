@@ -78,6 +78,7 @@ export default {
     mario: 'ماريو',
     log: 'المحادثة مع ماريو',
     recCancel: 'إلغاء',
+    recSend: 'خلصت، ابعت التسجيل',
     email: 'إيميل',
     askAny: 'اسأل ماريو عن أي حاجة…',
     send: 'ابعت',
