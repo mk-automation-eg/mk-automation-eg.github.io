@@ -265,7 +265,7 @@ html[dir="rtl"] .s-hero::before {
 }
 html[lang="ar"] .s-hero h1 {
   letter-spacing: 0;
-  line-height: 1.3;
+  line-height: 1.7;
 }
 .s-lead {
   margin: 0 0 28px;
@@ -416,7 +416,7 @@ html[lang="ar"] .s-kicker {
 }
 html[lang="ar"] .s-head h2 {
   letter-spacing: 0;
-  line-height: 1.35;
+  line-height: 1.7;
 }
 .s-head p {
   margin: 0;

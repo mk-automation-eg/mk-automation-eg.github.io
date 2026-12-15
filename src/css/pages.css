@@ -3125,3 +3125,8 @@ html[dir="rtl"] .rd-q legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Arabic dots and tails hang lower and stand higher than Latin letters: tighter lines touch */
+html[lang="ar"] body :is(h1, h2, h3, h4, .s-faq summary, .cs-story > summary, .arts b) {
+  letter-spacing: 0;
+  line-height: 1.7;
+}

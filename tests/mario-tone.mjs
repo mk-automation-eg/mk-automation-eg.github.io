@@ -3,7 +3,7 @@
 // Nothing leaves this machine.
 import { readFileSync } from 'node:fs';
 import worker, { cooldown, failures as rests } from '../worker/mario.js';
-import { problems, context, brief, masculine, wordsOf, tooLong, ASKS_EXPLANATION, BRIEF_WORDS, SAFE, HOLD, APPROVED, detailText } from '../worker/guard.js';
+import { cut, OFFER, problems, context, brief, masculine, wordsOf, tooLong, ASKS_EXPLANATION, BRIEF_WORDS, SAFE, HOLD, APPROVED, detailText } from '../worker/guard.js';
 import { STATUS_POLICY } from '../worker/capabilities.js';
 import { missingDetails } from '../worker/projects.js';
 
@@ -46,8 +46,18 @@ for (const s of ['المعلومة دي مش موجودة في المعلوما�
 check(!ids('الفريق هيأكدلك النقطة دي بعد ما يراجع المطلوب.').includes('wording'), '"the team confirms it" passes');
 check(!ids('We can build a system that keeps your records in one place.').includes('wording'), "the visitor's own records are not internal wording");
 
+// ---- a client is not a friend (owner, 14 December 2026)
+for (const s of ['إيه الأخبار؟', 'طمنّا عليك.', 'طمنا عليك، كله فل؟', 'ماشي.', 'إيه اللي جابك ناحيتنا النهارده؟', 'أهلاً، عامل إيه؟', 'So what brings you here today?'])
+  check(ids(s).includes('small-talk'), `small talk is flagged: ${s}`);
+for (const s of ['إيه أخبار المخزون بين الفروع؟', 'النظام ماشي مع أي عدد فروع.', 'الفرع عامل إيه في الجرد دلوقتي؟', 'الحمد لله، شكرًا لسؤالك. شغلك في إيه؟', 'التقرير جابلك أرقام كل فرع.'])
+  check(!ids(s).includes('small-talk'), `business talk passes: ${s}`);
+const chatty = 'إيه الأخبار؟ طمنّا عليك. كله فل؟';
+check(cut(chatty, problems(chatty, ctx('ازيك'), 'ازيك'), 'ar') === OFFER.ar, 'a reply of nothing but small talk becomes an offer of help');
+const half = 'الحمد لله، شكرًا لسؤالك. إيه اللي جابك ناحيتنا؟ احكيلي عن شغلك وأنا أساعدك.';
+check(cut(half, problems(half, ctx('ازيك'), 'ازيك'), 'ar') === 'الحمد لله، شكرًا لسؤالك. احكيلي عن شغلك وأنا أساعدك.', 'only the small talk is cut, the useful part stays');
+
 // ---- every fixed text Mario may send keeps the owner's wording and a masculine voice
-const fixedTexts = [SAFE.unknown.ar, SAFE.unknown.en, SAFE.project.ar, SAFE.project.en, SAFE.opening.ar, SAFE.support.ar, HOLD.ar, HOLD.en, STATUS_POLICY.UNKNOWN.ar,
+const fixedTexts = [SAFE.unknown.ar, SAFE.unknown.en, SAFE.project.ar, SAFE.project.en, SAFE.opening.ar, SAFE.support.ar, HOLD.ar, HOLD.en, OFFER.ar, OFFER.en, STATUS_POLICY.UNKNOWN.ar,
   detailText([], 'ar'), detailText([], 'en'), detailText(missingDetails('بكام كان المشروع ده وكام فرع؟'), 'ar'), detailText(missingDetails('How much did that project cost?'), 'en'),
   ...Object.values(APPROVED).flatMap((x) => [x.ar, x.en])];
 for (const t of fixedTexts) check(!OWNER_WORDING.test(t) && !FEM_SELF.test(t) && !problems(t, ctx(), '').some((p) => ['wording', 'gender'].includes(p.id)), `fixed text keeps the owner's wording: ${t.slice(0, 50)}`);
