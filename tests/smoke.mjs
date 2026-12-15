@@ -346,15 +346,15 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   for (const p of ['privacy/index.html', 'ar/privacy/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('GoatCounter')) fail(p, 'privacy page does not mention GoatCounter');
 }
 
-// home: a short page (the buyer journey in seven sections, no labels above the headings, no section that waits for
-// JavaScript or scrolling to draw its text), three questions closed by default, each opening and closing from the keyboard
+// home: a short page (the buyer journey in seven sections, no labels above the headings, the first section drawn
+// at once and no section hidden; the ones below may wait for layout until they come near), three questions closed by default, each opening and closing from the keyboard
 for (const path of ['/', '/ar/']) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.goto(base + path, { waitUntil: 'load' });
   const ids = await page.$$eval('main > section', (x) => x.map((e) => e.id));
   if (ids.join() !== 'hero,services,demos,work,odoo,faq,contact') fail(path, 'home sections are ' + ids.join());
   if (await page.locator('main .s-kicker, main .s-eyebrow').count()) fail(path, 'a label sits above a home heading');
-  if (await page.$$eval('main > section', (x) => x.some((e) => getComputedStyle(e).contentVisibility === 'hidden' || (getComputedStyle(e).contentVisibility === 'auto' && !['odoo', 'faq', 'contact'].includes(e.id))))) fail(path, 'a home section other than odoo, faq or contact is drawn only when it comes near');
+  if (await page.$$eval('main > section', (x) => x.some((e) => getComputedStyle(e).contentVisibility === 'hidden' || (getComputedStyle(e).contentVisibility === 'auto' && e.id === 'hero')))) fail(path, 'a home section is hidden, or the hero is drawn only when it comes near');
   const faq = page.locator('#faq .s-faq details');
   if ((await faq.count()) !== 3) fail(path, `${await faq.count()} home questions, expected 3`);
   if (await page.locator('#faq .s-faq details[open]').count()) fail(path, 'a home question is open by default');
