@@ -3050,9 +3050,8 @@ html[dir="rtl"] .rd-q legend {
 }
 
 /* Long sections below the fold skip layout until they come near; their text stays in the page. */
-#odoo,
-#faq,
-#contact {
+main > section:nth-of-type(n + 2),
+.s-footer {
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
