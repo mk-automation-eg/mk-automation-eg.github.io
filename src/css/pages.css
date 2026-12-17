@@ -3451,8 +3451,9 @@ html[lang="ar"] body :is(h1, h2, h3, h4, .s-faq summary, .cs-story > summary, .a
     height: auto;
     aspect-ratio: 4 / 3;
   }
-  :is(.bt, .covers, .pj-grid.lead) .sk-chat .shot:nth-child(n) {
-    object-position: bottom;
+  /* taller, so the system above the chat shows too */
+  :is(.bt, .covers, .pj-grid.lead) .sk-chat.sk-wrap:nth-child(n) {
+    aspect-ratio: 4 / 5;
   }
   .arts.covers {
     grid-template-columns: minmax(0, 1fr);

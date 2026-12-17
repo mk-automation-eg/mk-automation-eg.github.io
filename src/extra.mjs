@@ -180,7 +180,7 @@ export function roiPage(s, e, opts) {
 
 // ------------------------------------------------------------------ insights
 // the screen each article is about
-const COVER = { 'odoo-community-vs-enterprise': 'accounting', 'when-you-need-a-custom-erp': 'mrp', 'ai-agents-inside-odoo': 'code', 'replacing-excel-with-erp': 'payslips', 'odoo-multi-branch': 'dash', 'whatsapp-ai-agents-vs-chatbots': 'chat', 'estimating-custom-software-cost': 'web' };
+const COVER = { 'odoo-community-vs-enterprise': 'accounting', 'when-you-need-a-custom-erp': 'mrp', 'ai-agents-inside-odoo': 'odoobot', 'replacing-excel-with-erp': 'payslips', 'odoo-multi-branch': 'dash', 'whatsapp-ai-agents-vs-chatbots': 'chat', 'estimating-custom-software-cost': 'web' };
 export function insightsPage(s, e, arts, opts) {
   const n = e.ins;
   const trail = [[s.home, '/'], [n.short, n.path]];
@@ -189,7 +189,7 @@ export function insightsPage(s, e, arts, opts) {
     <div class="s-wrap">
       <h2 class="sr" id="ins-h">${n.short}</h2>
       <ul class="arts covers">${arts.map((a) => `<li><a href="${href(s.lang, n.path + a.slug + '/')}">${sketch(COVER[a.slug], s.lang)}<small>${a.minutes} ${n.min}</small><b>${a.h1}</b><span>${a.desc}</span><em>${n.read}${icon('arrow')}</em></a></li>`).join('')}</ul>
-      <p class="sk-note">${s.sampleNote}</p>
+      <p class="sk-note">${s.gridNote}</p>
     </div>
   </section>
   ${endCta(s)}`;
