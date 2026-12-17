@@ -5,7 +5,7 @@ import {
   SITE, WA, MAIL, PHONE, FORM_KEY, MARIO_API, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
-import { art, sketch } from './art.mjs';
+import { heroShots, art, sketch } from './art.mjs';
 import { mario } from './mario.mjs';
 
 export const page = (s, path, meta, main, opts) => `${head(s, { path, ...meta, ...opts })}
@@ -28,7 +28,7 @@ export const solHref = (s, slug) => href(s.lang, `/solutions/${slug}/`);
 const indHref = (s, id) => href(s.lang, `/industries/${id}/`);
 export const pjHref = (s, id) => href(s.lang, `/projects/${id}/`);
 
-export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<section class="s-hero pg-hero${side ? ' has-side' : ''}">
+export const pageHero = (s, trail, kicker, h1, lead, ctas = '', side = '') => `<section class="s-hero pg-hero${side ? ' has-side' : ''}${side.startsWith('<div class="hs"') ? ' has-shots' : ''}">
     <div class="s-wrap">
       <div>
         ${crumbs(s, trail)}
@@ -68,6 +68,19 @@ export function solCard(s, x) {
           <ul class="pg-ticks">${x.points.map((t) => `<li>${t}</li>`).join('')}</ul>
           <span class="pg-more" aria-hidden="true">${s.learnMore}${icon('arrow')}</span>
         </li>`;
+}
+
+// the solutions hub and the about page show each solution with a screen of a real system
+const SOL_SHOT = { 'custom-software': 'stock', 'erp-odoo': 'erp', 'ai-agents': 'chat', 'business-automation': 'order', 'web-mobile': 'web', 'business-intelligence': 'dash', 'system-integration': 'invoices' };
+export function solBento(s) {
+  return `<ul class="bento">${s.solutions.map((x) => `<li class="bt">
+          ${sketch(SOL_SHOT[x.slug], s.lang, `${s.sampleNote}: ${x.name}`)}
+          <div class="bt-t"><h3><a href="${solHref(s, x.slug)}">${x.name}</a></h3>
+          <p>${x.card}</p>
+          <p class="bt-o">${x.outcome}</p>
+          <span class="pg-more" aria-hidden="true">${s.learnMore}${icon('arrow')}</span></div>
+        </li>`).join('')}</ul>
+      <p class="sk-note">${s.sampleNote}</p>`;
 }
 
 // an industry card; every card shares the site accent
@@ -110,12 +123,11 @@ export function solutionsHub(s, opts) {
   const path = '/solutions/';
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.solHubKicker, path]]),
     { '@type': 'ItemList', itemListElement: s.solutions.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + solHref(s, x.slug).slice(1), name: x.name })) }] };
-  const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, path]], s.solHubKicker, s.solHubH1, s.solHubLead, ctas(s))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, path]], s.solHubKicker, s.solHubH1, s.solHubLead, ctas(s), heroShots('dash', 'chat', s.lang))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
       <h2 class="sr" id="all-h">${s.solHubKicker}</h2>
-      <ul class="pg-grid">${s.solutions.map((x) => solCard(s, x)).join('')}
-      </ul>
+      ${solBento(s)}
     </div>
   </section>
   ${endCta(s)}`;
@@ -209,7 +221,7 @@ export function projectsPage(s, opts) {
   const inds = s.industries.filter((d) => s.projects.some((p) => (p.ind || [p.industry]).includes(d.id)));
   const sols = s.solutions.filter((x) => s.projects.some((p) => p.sol.includes(x.slug)));
   const sel = (id, label, opts2) => `<div class="pj-f"><label for="${id}">${label}</label><select id="${id}"><option value="">${s.pjAll}</option>${opts2.map(([v, t]) => `<option value="${esc(v)}">${t}</option>`).join('')}</select></div>`;
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], '', s.pjH1, `${s.pjLead} ${s.pjSplit}`, ctas(s))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, path]], '', s.pjH1, `${s.pjLead} ${s.pjSplit}`, ctas(s), heroShots('payslips', 'payslip', s.lang))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
       <h2 class="sr" id="all-h">${s.pjKicker}</h2>
@@ -221,7 +233,7 @@ export function projectsPage(s, opts) {
       </div>
       <div id="pjList">
         <div class="pj-cat" id="live"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
-        <ul class="pj-grid fill">${s.projects.map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid lead">${s.projects.map((p) => projCard(s, p)).join('')}</ul></div>
       </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
       <p class="sk-note">${s.sampleNote}</p>
@@ -260,7 +272,7 @@ export function caseStudyPage(s, p, opts) {
     [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
     [s.pjInteg, p.integ && p.integ.length ? `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.pjNoInteg}</p>`],
   ];
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], '', p.name, p.summary, ctas(s, links, '', s.ctaCase, wa))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], '', p.name, p.summary, ctas(s, links, '', s.ctaCase, wa), p.hero ? heroShots(...p.hero, s.lang) : '')}
   <section class="s-sec" aria-labelledby="ov-h">
     <div class="s-wrap">
       <h2 class="cs-h" id="ov-h">${s.pjGlance}</h2>
@@ -270,6 +282,7 @@ export function caseStudyPage(s, p, opts) {
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
     <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}${p.shots ? `<div class="cs-shots">${p.shots.map(([k, cap]) => `<figure>${sketch(k, s.lang, cap)}<figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
+  ${(p.parts || []).map(([h, lead, items], i) => sec(`part${i}-h`, '', h, `<ul class="pg-why">${items.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>`, i % 2 === 1, lead)).join('\n  ')}
   <section class="s-sec" aria-labelledby="dt-h">
     <div class="s-wrap">
       <h2 class="cs-h" id="dt-h">${s.pjMoreDetail}</h2>
@@ -297,11 +310,18 @@ export function aboutPage(s, opts) {
     crumbsLd(s, [[s.home, '/'], [s.abKicker, path]]),
     { '@type': 'AboutPage', url: SITE + href(s.lang, path).slice(1), name: s.abTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang },
     { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'], sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater', 'https://marwankhater.github.io/'] }] };
-  const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s))}
-  ${sec('who-h', '', s.abWhoH, `<div class="pg-text">${s.abWho.map((p) => `<p>${p}</p>`).join('')}</div>`, true)}
-  ${sec('story-h', '', s.abStoryH, `<div class="pg-text">${s.abStory.map((p) => `<p>${p}</p>`).join('')}</div>`)}
-  ${sec('build-h', '', s.abBuildH, `<ul class="pg-grid">${s.solutions.map((x) => solCard(s, x)).join('')}</ul>`, true)}
-  ${sec('bel-h', '', s.abBeliefH, `<ul class="pg-why">${s.abBeliefs.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`)}
+  const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s), heroShots('erp', 'order', s.lang))}
+  <section class="s-sec alt">
+    <div class="s-wrap">
+      <ul class="ab-nums">${s.abNums.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>
+      <div class="ab-two">
+        <div><h2 id="who-h">${s.abWhoH}</h2>${s.abWho.map((p) => `<p>${p}</p>`).join('')}</div>
+        <div><h2 id="story-h">${s.abStoryH}</h2>${s.abStory.map((p) => `<p>${p}</p>`).join('')}</div>
+      </div>
+    </div>
+  </section>
+  ${sec('build-h', '', s.abBuildH, solBento(s))}
+  ${sec('bel-h', '', s.abBeliefH, `<ul class="pg-why">${s.abBeliefs.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   ${sec('eng-h', '', s.abEngH, `<ul class="ev-list">${s.ev.map((v) => `<li><span class="s-ico">${icon(v.k)}</span><h3>${v.h}</h3><p>${v.p}</p>${v.link ? `<a href="${v.link[0]}" target="_blank" rel="noopener">${v.link[1]}${icon('arrow')}</a>` : ''}</li>`).join('')}</ul>
       <h3 class="ev-archh">${s.evArch}</h3>
       ${archDiagram(s.projects.find((p) => p.id === 'retail-erp').arch)}`, true, s.abEngP)}

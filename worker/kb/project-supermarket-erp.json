@@ -3,7 +3,7 @@
     "id": "retail-erp.overview",
     "case": "retail-erp",
     "status": "VERIFIED_IMPLEMENTATION",
-    "title": "Supermarket chain HR, payroll and sales analytics on Odoo 19",
+    "title": "HR and payroll system for a supermarket chain on Odoo 19",
     "text": "A supermarket chain with several branches and a head office needed attendance, leave, payroll and HR approvals in one system, plus a clear view of its sales. The MK Automation team built it on Odoo 19 Community: 16 custom Odoo modules and three small companion programs. One program reads the fingerprint terminals in each branch, one copies sales and stock data from the backups of the chain's existing point-of-sale system, and one collects competitors' shelf prices. Fingerprint punches become judged attendance days, each month is closed under clear sign-offs, and payroll is calculated from the closed figures, with every number traceable to the records behind it. Everything is built as add-on modules without changing Odoo's own code, and the interface works in Arabic and English.",
     "claims": [
       "Built on Odoo 19 Community with the community (OCA) payroll module; no Odoo Enterprise licence is needed.",

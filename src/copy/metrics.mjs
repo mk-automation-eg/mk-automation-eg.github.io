@@ -13,7 +13,7 @@ export default {
     source: 'Portfolio and CV: 4,000+ and 2,400+ tests in the two Odoo 19 ERPs.',
   },
   testsAll: { value: '15,000', def: 'Automated tests across all the projects delivered under the founder’s lead, combined. It includes the two largest ERPs, which carry the tests figure (testsRetail + testsMfg).', source: 'Confirmed by the owner on 2026-12-01 (more than 15,000).' },
-  testsRetail: { value: '4,000', def: 'Automated tests in the Odoo 19 ERP for the supermarket chain.', source: 'Portfolio.' },
+  testsRetail: { value: '4,000', def: 'Automated tests in the Odoo 19 HR and payroll system for the supermarket chain.', source: 'Portfolio.' },
   testsMfg: { value: '2,400', def: 'Automated tests in the Odoo 19 ERP for the manufacturer and distributor.', source: 'Portfolio.' },
   liveCases: { value: '11', def: 'Case studies on the site whose status is "Reached production": systems built for clients, and the ones MK Automation runs itself. The owner confirmed on 2026-12-17 that every one of them is in production.', source: 'Counted from site copy projects[].status.' },
   demos: { value: '13', def: 'Interactive demos in the home page demo lab (one per tab in src/app.js).', source: 'Counted from the site.' },
