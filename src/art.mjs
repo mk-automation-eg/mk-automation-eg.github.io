@@ -30,18 +30,21 @@ export const art = (k) => arts[k] || arts.erp;
 
 // real screenshots of a running Odoo system with sample data, one per kind and language (img/shots)
 // a kind maps to its default screen; a project may name its own (stock, mrp, invoices, order, booking)
-const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking', payroll: 'payroll', attendance: 'attendance', law: 'law', payslips: 'payslips', payslip: 'payslip', accounting: 'accounting', vat: 'vat' };
+const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', odoobot: 'odoobot', 'wa-chat': 'wa-chat', 'wa-order': 'wa-order', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking', payroll: 'payroll', attendance: 'attendance', law: 'law', payslips: 'payslips', payslip: 'payslip', accounting: 'accounting', vat: 'vat' };
 // the first screen of a hub page: one wide screen with a phone in front of it. Decorative, the text beside it says it
 export const heroShots = (wide, phone, lang) => `<div class="hs" aria-hidden="true"><img class="hs-w" src="/img/shots/${SHOTS[wide]}-${lang}.jpg" width="1496" height="935" fetchpriority="high" decoding="async" alt=""><img class="hs-p" src="/img/shots/${SHOTS[phone]}-${lang}-m.jpg" width="900" height="1440" loading="lazy" decoding="async" alt=""></div>`;
 // `hero` is for a screenshot in the first screen: load it at once, it is what paints first
 // screens Odoo also lays out for a phone: small screens get that copy, so the text stays readable
 const PHONE_SHOTS = new Set(Object.values(SHOTS));
 // chat screens: the messages sit at the bottom of the phone copy
-const CHATS = new Set(['chat', 'order', 'booking', 'rag']);
+const CHATS = new Set(['chat', 'order', 'booking', 'rag', 'odoobot']);
+// pictures that are not only a screenshot say so under them
+const DRAWN = { chat: 'chatNote', order: 'chatNote', booking: 'drawnNote', rag: 'drawnNote' };
+export const noteFor = (s, kind) => s[DRAWN[SHOTS[kind]]] || s.sampleNote;
 export const sketch = (kind, lang, label = '', hero = false) => {
   const name = SHOTS[kind] || 'erp';
   const img = `<img class="shot" src="/img/shots/${name}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}">`;
   return PHONE_SHOTS.has(name)
-    ? `<div class="sk-wrap sk-phone${CHATS.has(name) ? ' sk-chat' : ''}"><picture><source media="(max-width: 640px)" srcset="/img/shots/${name}-${lang}-m.jpg" width="900" height="1440">${img}</picture></div>`
+    ? `<div class="sk-wrap sk-phone${CHATS.has(name) ? ' sk-chat' : ''}"><picture><source media="(max-width: 640px)" srcset="/img/shots/${name}-${lang}-m.jpg" width="900" height="${CHATS.has(name) ? 1125 : 1440}">${img}</picture></div>`
     : `<div class="sk-wrap">${img}</div>`;
 };

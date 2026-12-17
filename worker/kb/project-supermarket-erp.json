@@ -4,7 +4,7 @@
     "case": "retail-erp",
     "status": "VERIFIED_IMPLEMENTATION",
     "title": "HR and payroll system for a supermarket chain on Odoo 19",
-    "text": "A supermarket chain with several branches and a head office needed attendance, leave, payroll and HR approvals in one system, plus a clear view of its sales. The MK Automation team built it on Odoo 19 Community: 16 custom Odoo modules and three small companion programs. One program reads the fingerprint terminals in each branch, one copies sales and stock data from the backups of the chain's existing point-of-sale system, and one collects competitors' shelf prices. Fingerprint punches become judged attendance days, each month is closed under clear sign-offs, and payroll is calculated from the closed figures, with every number traceable to the records behind it. Everything is built as add-on modules without changing Odoo's own code, and the interface works in Arabic and English.",
+    "text": "A supermarket chain with several branches and a head office needed attendance, leave, payroll and HR approvals in one system. The MK Automation team built it on Odoo 19 Community: 16 custom Odoo modules, and a small program in each branch that reads the fingerprint terminal. Fingerprint punches become judged attendance days, each month is closed under clear sign-offs, and payroll is calculated from the closed figures, with every number traceable to the records behind it. Everything is built as add-on modules without changing Odoo's own code, and the interface works in Arabic and English.",
     "claims": [
       "Built on Odoo 19 Community with the community (OCA) payroll module; no Odoo Enterprise licence is needed.",
       "16 custom Odoo modules plus three companion programs: a fingerprint terminal reader, a point-of-sale sales sync and a competitor price collector.",
@@ -17,6 +17,7 @@
     "not_claims": [
       "It is not a full retail ERP: the project built no inventory, purchasing, accounting or point-of-sale features.",
       "It does not replace the chain's point-of-sale system; it only reads restored copies of its backups.",
+      "Payroll worked out on the rules of Labour Law 14 of 2025; that is the HR and payroll system for the group of companies.",
       "The project records no measured savings in money or time; do not quote any.",
       "No AI or machine learning is used anywhere; briefs, alerts, advice and forecasts are fixed, checkable rules.",
       "Do not quote the number of employees, branches, terminals or users, the project's duration or its cost."

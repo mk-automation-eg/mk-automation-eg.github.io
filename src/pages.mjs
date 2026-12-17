@@ -5,7 +5,7 @@ import {
   SITE, WA, MAIL, PHONE, FORM_KEY, MARIO_API, esc, waLink, href, icon, waSvg, sendSvg, plainLogo,
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
-import { heroShots, art, sketch } from './art.mjs';
+import { heroShots, art, noteFor, sketch } from './art.mjs';
 import { mario } from './mario.mjs';
 
 export const page = (s, path, meta, main, opts) => `${head(s, { path, ...meta, ...opts })}
@@ -74,13 +74,13 @@ export function solCard(s, x) {
 const SOL_SHOT = { 'custom-software': 'stock', 'erp-odoo': 'erp', 'ai-agents': 'chat', 'business-automation': 'order', 'web-mobile': 'web', 'business-intelligence': 'dash', 'system-integration': 'invoices' };
 export function solBento(s) {
   return `<ul class="bento">${s.solutions.map((x) => `<li class="bt">
-          ${sketch(SOL_SHOT[x.slug], s.lang, `${s.sampleNote}: ${x.name}`)}
+          ${sketch(SOL_SHOT[x.slug], s.lang, `${noteFor(s, SOL_SHOT[x.slug])}: ${x.name}`)}
           <div class="bt-t"><h3><a href="${solHref(s, x.slug)}">${x.name}</a></h3>
           <p>${x.card}</p>
           <p class="bt-o">${x.outcome}</p>
           <span class="pg-more" aria-hidden="true">${s.learnMore}${icon('arrow')}</span></div>
         </li>`).join('')}</ul>
-      <p class="sk-note">${s.sampleNote}</p>`;
+      <p class="sk-note">${s.gridNote}</p>`;
 }
 
 // an industry card; every card shares the site accent
@@ -92,7 +92,7 @@ export function indCard(s, d) {
 export function projCard(s, p) {
   const inds = p.ind || [p.industry];
   return `<li class="pj" data-ind="${inds.join(' ')}" data-sol="${p.sol.join(' ')}" data-tech="${p.tech.map((t) => esc(t)).join('|')}">
-          ${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}
+          ${sketch(p.shot || p.visual, s.lang, `${noteFor(s, p.shot || p.visual)}: ${p.name}`)}
           <div class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></div>
           <h3><a href="${pjHref(s, p.id)}">${p.name}</a></h3>
           <p>${p.summary}</p>
@@ -106,7 +106,7 @@ export function projCard(s, p) {
 export function projStory(s, p, i, compact = false) {
   const steps = [[s.pjChallenge, p.challenge], [s.pjApproach, p.approach], [s.pjSolution, p.solution]];
   return `<article class="story${i % 2 ? ' flip' : ''}" aria-labelledby="st-${p.id}">
-        <div class="story-vis">${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p></div>
+        <div class="story-vis">${sketch(p.shot || p.visual, s.lang, `${noteFor(s, p.shot || p.visual)}: ${p.name}`)}<p class="sk-note" aria-hidden="true">${noteFor(s, p.shot || p.visual)}</p></div>
         <div class="story-txt">
           <p class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></p>
           <h3 id="st-${p.id}">${p.name}</h3>
@@ -123,7 +123,7 @@ export function solutionsHub(s, opts) {
   const path = '/solutions/';
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.solHubKicker, path]]),
     { '@type': 'ItemList', itemListElement: s.solutions.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + solHref(s, x.slug).slice(1), name: x.name })) }] };
-  const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, path]], s.solHubKicker, s.solHubH1, s.solHubLead, ctas(s), heroShots('dash', 'chat', s.lang))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, path]], s.solHubKicker, s.solHubH1, s.solHubLead, ctas(s), heroShots('dash', 'wa-chat', s.lang))}
   <section class="s-sec alt" aria-labelledby="all-h">
     <div class="s-wrap">
       <h2 class="sr" id="all-h">${s.solHubKicker}</h2>
@@ -147,7 +147,7 @@ export function solutionPage(s, x, opts, after = '') {
     x.extra ? `<a class="s-btn ghost" href="${href(s.lang, x.extra[0])}">${x.extra[1]}</a>` : '',
   ].join('');
   const main = `${pageHero(s, [[s.home, '/'], [s.solHubKicker, '/solutions/'], [x.short, path]], x.name, x.h1, x.lead,
-    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta, x.wa), `${sketch(x.shot || x.visual, s.lang, `${s.sampleNote}: ${x.name}`, true)}<p class="sk-note" aria-hidden="true">${s.sampleNote}</p>`)}
+    ctas(s, x.demo ? `<a class="s-btn ghost" href="${demoHref(s, x.demo)}">${s.tryDemo}</a>` : '', x.slug, x.cta, x.wa), `${sketch(x.shot || x.visual, s.lang, `${noteFor(s, x.shot || x.visual)}: ${x.name}`, true)}<p class="sk-note" aria-hidden="true">${noteFor(s, x.shot || x.visual)}</p>`)}
   ${x.glance ? sec('glance-h', '', s.glanceH, `<table class="cost-t glance"><tbody>${x.glance.map((v, i) => `<tr><th scope="row">${s.glanceRows[i]}</th><td>${v}</td></tr>`).join('')}</tbody></table>`) : ''}
   ${sec('prob-h', '', s.solProblems, `<ul class="pg-probs">${x.problems.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
   <section class="s-sec pg-ours" aria-labelledby="ours-h">
@@ -236,7 +236,7 @@ export function projectsPage(s, opts) {
         <ul class="pj-grid lead">${s.projects.map((p) => projCard(s, p)).join('')}</ul></div>
       </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
-      <p class="sk-note">${s.sampleNote}</p>
+      <p class="sk-note">${s.gridNote}</p>
     </div>
   </section>
   <section class="s-sec" aria-labelledby="demo-h">
@@ -280,7 +280,7 @@ export function caseStudyPage(s, p, opts) {
     </div>
   </section>
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
-    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}${p.shots ? `<div class="cs-shots">${p.shots.map(([k, cap]) => `<figure>${sketch(k, s.lang, cap)}<figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<p class="sk-note">${s.sampleNote}</p></div>
+    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${noteFor(s, p.shot || p.visual)}: ${p.name}`)}${p.shots ? `<div class="cs-shots">${p.shots.map(([k, cap]) => `<figure>${sketch(k, s.lang, cap)}<figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<p class="sk-note">${noteFor(s, p.shot || p.visual)}</p></div>
   </section>
   ${(p.parts || []).map(([h, lead, items], i) => sec(`part${i}-h`, '', h, `<ul class="pg-why">${items.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>`, i % 2 === 1, lead)).join('\n  ')}
   <section class="s-sec" aria-labelledby="dt-h">
@@ -310,7 +310,7 @@ export function aboutPage(s, opts) {
     crumbsLd(s, [[s.home, '/'], [s.abKicker, path]]),
     { '@type': 'AboutPage', url: SITE + href(s.lang, path).slice(1), name: s.abTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang },
     { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'], sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater', 'https://marwankhater.github.io/'] }] };
-  const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s), heroShots('erp', 'order', s.lang))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s), heroShots('erp', 'wa-order', s.lang))}
   <section class="s-sec alt">
     <div class="s-wrap">
       <ul class="ab-nums">${s.abNums.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>
