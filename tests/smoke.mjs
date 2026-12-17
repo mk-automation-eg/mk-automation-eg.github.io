@@ -346,6 +346,15 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   for (const p of ['privacy/index.html', 'ar/privacy/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('GoatCounter')) fail(p, 'privacy page does not mention GoatCounter');
 }
 
+// industry pages wrap their sections in a box of their own: the lower ones wait for layout there too, the hero does not
+for (const path of ['/industries/manufacturing/', '/ar/industries/manufacturing/']) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.goto(base + path, { waitUntil: 'load' });
+  const cv = await page.$$eval('.ind-page > section', (x) => x.map((e) => getComputedStyle(e).contentVisibility));
+  if (cv.length < 2 || cv[0] !== 'visible' || cv.slice(1).some((v) => v !== 'auto')) fail(path, 'section layout order is ' + cv.join());
+  await page.close();
+}
+
 // home: a short page (the buyer journey in seven sections, no labels above the headings, the first section drawn
 // at once and no section hidden; the ones below may wait for layout until they come near), three questions closed by default, each opening and closing from the keyboard
 for (const path of ['/', '/ar/']) {
