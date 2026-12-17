@@ -120,7 +120,7 @@ for (const pre of ['', '/ar']) {
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
 const slugs = ['custom-software', 'erp-odoo', 'ai-agents', 'business-automation', 'web-mobile', 'business-intelligence', 'system-integration'];
 const industries = ['retail', 'healthcare', 'manufacturing', 'logistics', 'hospitality', 'services', 'education', 'enterprise'];
-const cases = ['retail-erp', 'mfg-erp', 'mgmt-agent', 'order-agents', 'smb-erp', 'web-apps', 'rag-engine', 'odoobot', 'rasa-bot'];
+const cases = ['retail-erp', 'hr-payroll', 'accounting', 'mfg-erp', 'mgmt-agent', 'order-agents', 'smb-erp', 'web-apps', 'rag-engine', 'odoobot', 'rasa-bot'];
 const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', ...industries.map((d) => `/industries/${d}/`), '/projects/', ...cases.map((c) => `/projects/${c}/`), '/about/', '/contact/', '/privacy/',
   '/solutions/ai-agents-for-erp/', '/egypt/', '/pricing/', '/tools/erp-readiness/', '/tools/roi-calculator/', '/insights/',
   ...['odoo-community-vs-enterprise', 'whatsapp-ai-agents-vs-chatbots', 'estimating-custom-software-cost', 'when-you-need-a-custom-erp', 'ai-agents-inside-odoo', 'replacing-excel-with-erp', 'odoo-multi-branch'].map((a) => `/insights/${a}/`)];
@@ -360,6 +360,9 @@ for (const [path, width] of [['/solutions/', 1366], ['/ar/projects/', 1366], ['/
   await page.fill('#mtext', 'I run shops');
   await page.press('#mtext', 'Enter');
   await page.locator('#mchips [data-act="demo:retail"]').waitFor({ timeout: 8000 }).catch(() => fail(path, 'Mario did not offer the demo as a button'));
+  // asked while Mario was still greeting: the greeting's buttons must not replace the demo button
+  await page.waitForTimeout(1500);
+  if (!(await page.locator('#mchips [data-act="demo:retail"]').count())) fail(path, 'the greeting replaced the demo button');
   if (asked !== 1) fail(path, `one question reached Mario ${asked} times`);
   if (new URL(page.url()).pathname !== path) fail(path, 'the visitor was moved to another page in the middle of the chat');
   await page.click('#mchips [data-act="demo:retail"]');

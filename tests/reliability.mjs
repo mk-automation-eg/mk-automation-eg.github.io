@@ -176,7 +176,7 @@ check(flags('Is the old GPS implementation running today? No: it ran in producti
 check(flags('The GPS tracking was only a prototype.', 'GPS?').includes('downgrade'), 'GPS called a prototype is flagged (it reached production)', 'project provenance');
 check(!flags('The head-office HR system has been in production since late November 2026.', 'HR?').some((x) => x.startsWith('project-') || x === 'downgrade'), 'a running project described as running passes', 'project provenance');
 check(flags('We delivered computer vision for a client.', 'computer vision?').includes('capability'), 'the academic project presented as a client delivery is flagged', 'project provenance');
-check(!flags('The restaurant reservation assistant is a prototype.', 'restaurant?').includes('downgrade'), 'the restaurant booking prototype may be called a prototype', 'project provenance');
+check(flags('The restaurant reservation assistant is a prototype.', 'restaurant?').includes('downgrade'), 'the restaurant booking assistant called a prototype is flagged (it reached production)', 'project provenance');
 check(flags('We delivered a clinic project with 7391 patients a month.', 'clinic?').includes('case-number'), 'invented numbers about the undocumented clinic project are flagged', 'project provenance');
 check(!flags(SAFE.project.ar, GPS_Q, GPS_EV).length && !flags(SAFE.project.en, 'GPS?', GPS_EV).length, 'the fixed project answer passes in both languages', 'project provenance');
 // the required GPS regression, from the real transcript's reply (before the not-live note was added)

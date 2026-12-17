@@ -204,7 +204,7 @@
     "status": "GENERAL_KNOWLEDGE",
     "title": "HR: attendance, shifts and leave",
     "text": "Attendance turns punches into paid days, and that judgement is a set of rules before it is a system. Each day needs a verdict against the employee's schedule: present, late, left early, absent, on approved leave, on a short permission, public holiday or rest day. Shifts add complexity: rotating rosters, split shifts, night shifts that cross midnight, and swaps between colleagues. Leave needs types, balances, accrual rules, approval routing and a calendar of public holidays. Where it breaks: missing or duplicate punches with no daily correction step; schedules kept in a supervisor's notebook; leave approved in chat and never recorded; overtime paid without approval. Employees, Attendance and Time Off are in Odoo Community, while the Planning app for shift scheduling is Enterprise-only, so rosters on Community use working schedules or a custom roster screen. A monthly attendance close that freezes the figures before payroll stops late edits from changing pay.",
-    "related_cases": ["retail-erp", "mfg-erp", "hq-hr"],
+    "related_cases": ["retail-erp", "mfg-erp", "hr-payroll"],
     "discovery_questions": [
       "How many different shift patterns do you run?",
       "Who corrects a missing punch today?",
@@ -222,7 +222,7 @@
     "status": "GENERAL_KNOWLEDGE",
     "title": "Payroll workflow on Community (OCA) and Enterprise",
     "text": "The payroll workflow is the same whatever the software: close attendance for the period, collect approved inputs such as overtime, leave, allowances, advances and penalties, compute the payslips, review the exceptions, approve, post the accounting entry, pay, and produce the statutory files. What differs is where the payroll engine comes from. Odoo Payroll is Enterprise-only. On Community, payroll can come from the open-source payroll modules of the Odoo Community Association (OCA), extended with the company's own salary rules, insurance and tax calculations. Either way, the company's rules must be written down: how each allowance and deduction is calculated, the cut-off dates, caps on deductions and the rounding. Where it breaks: rules that live in one person's head; inputs that change after the run; no list of employees who cannot be paid yet and why; the same person computing and approving. Separating who prepares, who approves and who sees totals only keeps payroll both fast and controlled.",
-    "related_cases": ["retail-erp", "mfg-erp", "hq-hr"],
+    "related_cases": ["retail-erp", "mfg-erp", "hr-payroll"],
     "discovery_questions": [
       "Does your pay period follow the calendar month, or its own cut-off dates?",
       "Which inputs change pay most often: overtime, penalties, advances or allowances?",
@@ -258,7 +258,7 @@
     "status": "GENERAL_KNOWLEDGE",
     "title": "Approvals and delegation",
     "text": "Approvals protect money and policy, but every approval also adds waiting, so design them by risk, not by habit. For each document define the trigger, such as an amount, a discount level, a stock adjustment or a new supplier; the approver, by role or reporting line rather than by name; what happens when the approver is away; and the record that is kept. Where it breaks: approvers fixed in code or in someone's memory, so requests stall when people leave or travel; approvals given in chat with no history; people approving their own requests; so many thresholds that everything waits. Delegation should be explicit, limited in time, recorded in the system and visible in the history. In Odoo, some documents carry their own approval step in the standard apps, such as leave requests and purchase orders above a set amount. The general Approvals app is Enterprise-only, so other approvals on Community are configured with rules or built as focused modules.",
-    "related_cases": ["hq-hr", "retail-erp", "mfg-erp"],
+    "related_cases": ["hr-payroll", "retail-erp", "mfg-erp"],
     "discovery_questions": [
       "What happens to pending approvals when the approver is travelling or on leave?",
       "Can anyone today approve their own request?",

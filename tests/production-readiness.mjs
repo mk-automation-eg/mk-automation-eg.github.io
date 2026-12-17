@@ -273,7 +273,7 @@ check(!cleanLead({ source: 'form', name: 'Mona', company: 'Mona Co', phone: '', 
 {
   const { projectsNamed, projectOfRecord } = await import('../worker/projects.js');
   const { retrieve } = await import('../worker/rag.js');
-  check(projectsNamed('في نظام الموارد البشرية للمقر الرئيسي').join() === 'hq-hr', 'the head office named with a prefix (للمقر)');
+  check(projectsNamed('في نظام الموارد البشرية للمقر الرئيسي').join() === 'hr-payroll', 'the head office named with a prefix (للمقر)');
   check(projectsNamed('el masna3 elly 3amaltolo system').join() === 'mfg-erp', 'the factory named in Arabizi');
   check(projectsNamed('سيستم السوبرماركت كان بيبعت واتساب').join() === 'retail-erp', 'the supermarket named in Egyptian Arabic');
   check(projectsNamed('compare the supermarket project and the head office project').length === 2, 'two projects named: a comparison');
@@ -292,7 +292,7 @@ check(!cleanLead({ source: 'form', name: 'Mona', company: 'Mona Co', phone: '', 
   // comparisons keep both projects' records in view
   const both = await retrieve({}, null, 'compare the fingerprint setup in the supermarket project and the head office project');
   const ps = new Set(both.records.map(projectOfRecord));
-  check(ps.has('retail-erp') && ps.has('hq-hr'), 'a comparison keeps both projects in the top 7');
+  check(ps.has('retail-erp') && ps.has('hr-payroll'), 'a comparison keeps both projects in the top 7');
 }
 
 // 9. Groq fits its per-minute token limit (5 December 2026): the micro prompt keeps every rule section, and a request

@@ -22,7 +22,7 @@
 {"q": "ما الذي يحدد تكلفة مشروع برمجي مخصص؟", "good": ["playbook.commercial-cost-drivers", "site.insights.estimating-custom-software-cost"], "kind": "know-how"},
 {"q": "ليه مش بتدوني مدة تنفيذ ثابتة من أول مكالمة؟", "good": ["playbook.commercial-no-timeline-before-scope"], "kind": "know-how"},
 {"q": "What usually goes wrong during an ERP rollout? What are the biggest risks?", "good": ["playbook.impl-common-risks"], "kind": "know-how"},
-{"q": "ازاي بتنقلوا الداتا من ملفات الاكسيل القديمة للسيستم الجديد؟", "good": ["playbook.impl-data-migration", "site.solutions.erp-odoo.27", "site.insights.replacing-excel-with-erp"], "kind": "know-how"},
+{"q": "ازاي بتنقلوا الداتا من ملفات الاكسيل القديمة للسيستم الجديد؟", "good": ["playbook.impl-data-migration", "site.solutions.erp-odoo.29", "site.insights.replacing-excel-with-erp"], "kind": "know-how"},
 {"q": "ايه الفرق بين AI agent على الواتساب وبين chatbot عادي بالأزرار؟", "good": ["playbook.ai-whatsapp-agents-vs-chatbots", "site.insights.whatsapp-ai-agents-vs-chatbots"], "kind": "know-how"},
 {"q": "If an AI agent is connected to our ERP, can it create invoices on its own without anyone checking?", "good": ["playbook.ai-agent-erp-actions-approval", "site.solutions.ai-agents-for-erp.18", "site.insights.ai-agents-inside-odoo.2"], "kind": "know-how"},
 {"q": "هل يُفضَّل استخدام نموذج لغوي مستضاف لدى مزود خارجي أم نموذج يعمل على خوادمنا الخاصة؟", "good": ["ai.hosted-vs-local-models"], "kind": "know-how"},

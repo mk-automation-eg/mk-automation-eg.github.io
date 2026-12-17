@@ -30,7 +30,7 @@ export const art = (k) => arts[k] || arts.erp;
 
 // real screenshots of a running Odoo system with sample data, one per kind and language (img/shots)
 // a kind maps to its default screen; a project may name its own (stock, mrp, invoices, order, booking)
-const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking' };
+const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking', payroll: 'payroll', payslips: 'payslips', payslip: 'payslip', accounting: 'accounting', vat: 'vat' };
 // `hero` is for a screenshot in the first screen: load it at once, it is what paints first
 // screens Odoo also lays out for a phone: small screens get that copy, so the text stays readable
 const PHONE_SHOTS = new Set(Object.values(SHOTS));

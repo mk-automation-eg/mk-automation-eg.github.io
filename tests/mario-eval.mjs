@@ -168,7 +168,7 @@ const S = [
   ['case-mfg', 'case', ['We are a manufacturer and distributor; quality per batch and our delivery fleet are a mess.'], [[C.src('mfg-erp')]]],
   ['case-mgmt', 'case', ['عايز أسأل عن أرقام المبيعات من الواتساب وأنا بره الشغل'], [[C.src('mgmt-agent')]]],
   ['case-orders', 'case', ['عايز العملاء يطلبوا أوردرات على الواتساب ويتسجلوا في السيستم'], [[C.src('order-agents')]]],
-  ['case-tax', 'case', ['محتاج إقرار القيمة المضافة والخصم والإضافة يطلعوا من النظام'], [[C.src('web-apps')]]],
+  ['case-tax', 'case', ['محتاج إقرار القيمة المضافة والخصم والإضافة يطلعوا من النظام'], [[C.src('accounting')]]],
   ['case-docs', 'case', ['We want staff to ask questions about our internal documents with access control.'], [[C.src('rag-engine')]]],
   ['case-odoobot', 'case', ['عايز أكتب في أودو "اعمل عرض سعر" وهو يعمله'], [[C.src('odoobot')]]],
   ['case-cinema', 'case', ['عندي سينما وعايز نظام بدل الورق'], [[C.src('smb-erp')]]],

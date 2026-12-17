@@ -4368,6 +4368,8 @@
     Ne = t("#mmsgs"),
     je = t("#mchips"),
     Be = t("#mtext");
+  // which of Mario's messages is the latest: an older one still typing must not put its buttons over a newer reply
+  let mTurn = 0;
   let Fe = [],
     Ke = 0,
     Ge = 0,
@@ -4405,6 +4407,7 @@
     if (count < letters.length) box.append(Object.assign(document.createElement("span"), { className: "mrest", ariaHidden: "true", textContent: letters.slice(count).join("") }));
   }
   function Je(t, a, o) {
+    const turn = ++mTurn;
     (je.innerHTML = ""), je.classList.toggle("start", !!o);
     const s = document.createElement("div");
     (s.className = "mm typing"),
@@ -4428,7 +4431,7 @@
               l < r.length
                 ? _e(d, 22)
                 : (We.classList.remove("talk"),
-                  (je.innerHTML = (a || []).map((e) => Ye(e, o)).join("")),
+                  turn === mTurn && (je.innerHTML = (a || []).map((e) => Ye(e, o)).join("")),
                   n.offsetHeight > Ne.clientHeight - 28 || Ue(),
                   Ze());
           };
@@ -4694,7 +4697,7 @@
   let mBusy = !1, mLastQ = "";
   async function mAsk(api, q, voice) {
     if (mBusy) return void Je(mAct[n].wait, []);
-    (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
+    mTurn++, (mBusy = !0), mHist.push({ role: "user", content: q.slice(0, 800) });
     for (; mHist.length > 20; ) mHist.shift();
     const dots = document.createElement("div");
     (dots.className = "mm typing"),

@@ -125,7 +125,7 @@
     "case": "rag-engine",
     "status": "VERIFIED_IMPLEMENTATION",
     "title": "Enterprise RAG engine: answers from company documents and data",
-    "text": "The enterprise RAG engine is an open-source question-answering service for company knowledge. Staff ask in plain language and it answers from internal documents (PDF, Word, Markdown and text) and from a SQL sales database in the same conversation. It only uses what the person asking is allowed to see, cites its sources in every answer and checks the answer against them before sending it; when the evidence is missing it says so instead of guessing. Behind a FastAPI service, a background worker parses and indexes uploaded files, PostgreSQL with pgvector stores and searches them, and a LangGraph agent rewrites follow-up questions, chooses documents, data or both, grades the evidence and verifies its claims. A business gets one place to ask policy and figure questions, with answers it can trace back to a source.",
+    "text": "The enterprise RAG engine is a question-answering service for company knowledge, in use at MK Automation itself (confirmed by the owner on 17 December 2026). Staff ask in plain language and it answers from internal documents (PDF, Word, Markdown and text) and from a SQL sales database in the same conversation. It only uses what the person asking is allowed to see, cites its sources in every answer and checks the answer against them before sending it; when the evidence is missing it says so instead of guessing. Behind a FastAPI service, a background worker parses and indexes uploaded files, PostgreSQL with pgvector stores and searches them, and a LangGraph agent rewrites follow-up questions, chooses documents, data or both, grades the evidence and verifies its claims. A business gets one place to ask policy and figure questions, with answers it can trace back to a source.",
     "claims": [
       "It answers from documents (PDF, Word, Markdown, text) and from a SQL database in the same conversation.",
       "Every answer cites its sources and is checked against them before it is sent.",
@@ -140,7 +140,7 @@
       "Do not say it was proven on a large real company corpus; the sample corpus is nine fictional documents.",
       "Do not say it was written from scratch; it began from an open-source FastAPI and pgvector starter and was rebuilt.",
       "Do not say it works with any database out of the box; the SQL tool is set up for an allow-listed sales schema.",
-      "Do not claim it runs in production at a client; what is verified is the public code, its tests and its evaluation runs."
+      "Do not claim it runs at a client; it runs at MK Automation itself, and the public code, its tests and its evaluation runs are the verifiable part."
     ]
   },
   {
@@ -243,8 +243,8 @@
     "id": "rasa-bot.overview",
     "case": "rasa-bot",
     "status": "VERIFIED_IMPLEMENTATION",
-    "title": "Restaurant reservation assistant (prototype)",
-    "text": "The restaurant reservation assistant is an open-source prototype built on the Rasa 3 framework. Guests book, look up and cancel tables by chat in Arabic, including the Egyptian dialect, and English is understood too. It asks only for what is missing: if the first message already gives the party size, day and time, it goes on to ask only for the rest, such as the name and mobile number. It reads answers the way people really write them, such as numbers written as words, 'tomorrow at 9 in the evening', half-hours and Arabic-Indic digits. Before confirming, it checks the real table plan, repeats the booking back and books only after a yes. Opening hours can be asked at any point, even mid-booking, and the booking then carries on. A restaurant gets a booking channel that understands its guests' everyday language.",
+    "title": "Restaurant reservation assistant",
+    "text": "The restaurant reservation assistant is built on the Rasa 3 framework. It reached production (confirmed by the owner on 17 December 2026); where it ran is not documented. Guests book, look up and cancel tables by chat in Arabic, including the Egyptian dialect, and English is understood too. It asks only for what is missing: if the first message already gives the party size, day and time, it goes on to ask only for the rest, such as the name and mobile number. It reads answers the way people really write them, such as numbers written as words, 'tomorrow at 9 in the evening', half-hours and Arabic-Indic digits. Before confirming, it checks the real table plan, repeats the booking back and books only after a yes. Opening hours can be asked at any point, even mid-booking, and the booking then carries on. A restaurant gets a booking channel that understands its guests' everyday language.",
     "claims": [
       "It books, looks up and cancels tables by chat in Arabic, including the Egyptian dialect, and understands English.",
       "It asks only for the details the guest has not already given.",
@@ -253,7 +253,7 @@
       "Guests can ask about opening hours in the middle of a booking and continue where they stopped."
     ],
     "not_claims": [
-      "Do not say it runs at a real restaurant; it is an open-source prototype.",
+      "Do not name or describe the restaurant it ran for, or say how much it was used; that is not documented.",
       "Do not say it is connected to WhatsApp out of the box; it talks over REST or Socket.IO, and its booking rules are kept separate so another channel could be added.",
       "Do not say it replies in the Egyptian dialect; replies are in Modern Standard Arabic.",
       "Do not say it takes food orders or payments; it only handles table bookings.",

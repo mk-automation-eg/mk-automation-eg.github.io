@@ -7,7 +7,7 @@ import ar from './copy/ar.mjs';
 const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
 
 // hidden: on the pages where app.js arrives after the page itself, he shows once he can answer
-export function mario(s, hidden = false) {
+export function mario(s, hidden = false, wa = s.waHello) {
   const isAr = s.lang === 'ar', c = isAr ? ar : en;
   return marioTpl
     .replace('id="mario"', `id="mario"${hidden ? ' hidden' : ''}${MARIO_API ? ` data-api="${esc(MARIO_API)}" data-form="${esc(FORM_KEY)}"` : ''}`)
@@ -15,7 +15,7 @@ export function mario(s, hidden = false) {
     .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask))
     .replace('{{aiNote}}', esc(c.m.aiNote)).replace('{{aiNoteLink}}', esc(c.m.aiNoteLink)).replace('{{privacyHref}}', isAr ? '/ar/privacy/' : '/privacy/')
     .replace('{{log}}', esc(c.m.log)).replace('{{recCancel}}', esc(c.m.recCancel)).replace('{{recSend}}', esc(c.m.recSend)).replace('{{email}}', esc(c.m.email)).replace('{{mail}}', MAIL)
-    .replace('{{waHref}}', esc(waLink(s.waHello))).replace('{{waShort}}', esc(s.waShort)).replace('{{contactHref}}', href(s.lang, '/contact/')).replace('{{ctaPrimary}}', esc(s.ctaPrimary))
+    .replace('{{waHref}}', esc(waLink(wa))).replace('{{waShort}}', esc(s.waShort)).replace('{{contactHref}}', href(s.lang, '/contact/')).replace('{{ctaPrimary}}', esc(s.ctaPrimary))
     // the note for visitors without JavaScript speaks of the live demos; here he simply stays hidden
     .replace(/<noscript[\s\S]*?<\/noscript\s*>/, (x) => (hidden ? '' : x));
 }

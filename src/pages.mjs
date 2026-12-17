@@ -15,7 +15,7 @@ ${header(s, path)}
 ${main}
 </main>
 ${footer(s, path, meta.wa)}
-${mario(s, true)}<script src="/web.js?v=00000000" defer></script>
+${mario(s, true, meta.wa)}<script src="/web.js?v=00000000" defer></script>
 </body>
 </html>
 `;
@@ -221,11 +221,7 @@ export function projectsPage(s, opts) {
       </div>
       <div id="pjList">
         <div class="pj-cat" id="live"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
-        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
-        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatProto}</h3><p class="pj-catp">${s.pjCatProtoP}</p>
-        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'proto').map((p) => projCard(s, p)).join('')}</ul></div>
-        <div class="pj-cat"><h3 class="pj-cath">${s.pjCatOpen}</h3><p class="pj-catp">${s.pjCatOpenP}</p>
-        <ul class="pj-grid fill">${s.projects.filter((p) => p.status === 'open').map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid fill">${s.projects.map((p) => projCard(s, p)).join('')}</ul></div>
       </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
       <p class="sk-note">${s.sampleNote}</p>
@@ -272,12 +268,12 @@ export function caseStudyPage(s, p, opts) {
     </div>
   </section>
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
-    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}<p class="sk-note">${s.sampleNote}</p></div>
+    <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}${p.shots ? `<div class="cs-shots">${p.shots.map(([k, cap]) => `<figure>${sketch(k, s.lang, cap)}<figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
   <section class="s-sec" aria-labelledby="dt-h">
     <div class="s-wrap">
       <h2 class="cs-h" id="dt-h">${s.pjMoreDetail}</h2>
-      <details class="cs-story">
+      <details class="cs-story"${p.shots ? ' open' : ''}>
         <summary>${s.pjShow}</summary>
         <div class="cs-grid"><div>
   ${story.map(([h, body], i) => `<div class="cs-step"><span>${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3>${body}</div>`).join('')}
