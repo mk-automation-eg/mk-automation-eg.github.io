@@ -6,6 +6,7 @@ import {
   head, header, footer, endCta, crumbs, orgLd, crumbsLd,
 } from './layout.mjs';
 import { art, sketch } from './art.mjs';
+import { mario } from './mario.mjs';
 
 export const page = (s, path, meta, main, opts) => `${head(s, { path, ...meta, ...opts })}
 <body class="pg">
@@ -14,7 +15,7 @@ ${header(s, path)}
 ${main}
 </main>
 ${footer(s, path, meta.wa)}
-<script src="/web.js?v=00000000" defer></script>
+${mario(s, true)}<script src="/web.js?v=00000000" defer></script>
 </body>
 </html>
 `;

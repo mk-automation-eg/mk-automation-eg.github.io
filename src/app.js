@@ -2426,6 +2426,9 @@
   };
   let n = "ar" === document.documentElement.lang ? "ar" : "en",
     r = !1;
+  // Mario is on every page; the hero scene and the live demos are on the home page only
+  const home = !!t("#demos"),
+    toHome = (hash) => void (location.href = ("ar" === n ? "/ar/" : "/") + hash);
   const i = (
       (document.currentScript && document.currentScript.src) ||
       location.href
@@ -2470,7 +2473,7 @@
   const k = () => {
     g || e || ((g = !0), requestAnimationFrame(w));
   };
-  matchMedia("(pointer: fine)").matches
+  home && (matchMedia("(pointer: fine)").matches
     ? (m.addEventListener(
         "pointermove",
         (e) => {
@@ -2513,7 +2516,7 @@
           e ? 0 : 650,
         ),
         setTimeout(() => at("hero"), e ? 0 : 1300));
-    });
+    }));
   const A = demoGroups.keys.flat();
   let $ = "ops",
     M = [],
@@ -2828,7 +2831,7 @@
       { duration: 850, easing: "cubic-bezier(.3,.7,.3,1)" },
     ).onfinish = () => r.remove();
   }
-  t("#demos").addEventListener(
+  home && t("#demos").addEventListener(
     "pointerdown",
     () => {
       if (O)
@@ -3504,7 +3507,7 @@
     ee = t("#dpanel");
   document.addEventListener("click", (a) => {
     const o = a.target.closest("a[data-demo]");
-    if (!o || !A.includes(o.dataset.demo)) return;
+    if (!home || !o || !A.includes(o.dataset.demo)) return;
     a.preventDefault();
     const r = o.dataset.demo;
     mkTrack("demo-open:" + r);
@@ -3656,7 +3659,7 @@
     };
     o && !e ? ((ee.style.opacity = 0), (ee.inert = !0), S(r, 200)) : r();
   }
-  Z.addEventListener("click", (t) => {
+  home && (Z.addEventListener("click", (t) => {
     const a = t.target.closest(".snd");
     if (a) return (O = !O), a.setAttribute("aria-pressed", O), void (O && j());
     const o = t.target.closest(".tab");
@@ -3692,7 +3695,7 @@
       e.preventDefault();
       const r = a[(o + n + a.length) % a.length];
       r.focus(), r.click();
-    });
+    }));
   // the home page has no form of its own: one project form lives on the contact page. What the visitor told
   // Mario goes with them in sessionStorage for this visit only, and the contact page fills it in.
   let marioNote = "";
@@ -4542,6 +4545,8 @@
   }
   function rt(a) {
     const o = t(a);
+    // a section of the home page, asked for from another page
+    if (!o) return home ? void 0 : toHome(a);
     o &&
       (innerWidth < 700 && st(),
       o.scrollIntoView({ behavior: e ? "auto" : "smooth", block: "start" }));
@@ -4607,6 +4612,7 @@
           }
           if (e.startsWith("demo:")) {
             const a = e.slice(5);
+            if (!home) return toHome("#demo-" + a);
             return (
               Oe.hidden && ot(!1),
               t && Xe(t, !0),
@@ -4717,6 +4723,8 @@
     } catch (e) {}
     stages.forEach(clearTimeout);
     const shown = mShow(a);
+    // away from the home page the demo is another page: a button offers it, so the chat is not cut off
+    if (!home && mTab(shown.go)) (shown.chips = [[s[n].tryDemo + ": " + mTab(shown.go), "demo:" + shown.go]]), (shown.go = "");
     if ((dots.remove(), We.classList.remove("talk"), (mBusy = !1), !shown.text)) {
       // the question goes with the visitor to the form, so nothing they wrote is lost
       mHist.pop(), (mLastQ = q), (marioNote = !marioNote ? q : marioNote.includes(q) ? marioNote : marioNote + "\n" + q), mkTrack("mario-ai-" + (429 === status ? "busy" : "down"));
@@ -4783,6 +4791,7 @@
   const mTab = (k) => Object.prototype.hasOwnProperty.call(s[n].demo.tabs, k) && s[n].demo.tabs[k];
   function mGo(k) {
     if (!mTab(k)) return;
+    if (!home) return toHome("#demo-" + k);
     (mGuideUntil = mPointUntil = Date.now() + 12e3), We.classList.remove("away");
     st(), rt("#dpanel"), k !== $ && te(k, !0), mkTrack("demo-open:" + k);
     // sections below the fold only get their real height once they render, so the first scroll can stop short;
@@ -5279,7 +5288,7 @@
           const t = o[e.dataset.t];
           "string" == typeof t && (e.innerHTML = t);
         }),
-      (t("#lang").textContent = o.langBtn),
+      home && ((t("#lang").textContent = o.langBtn),
       (t("#lang").lang = "en" === e ? "ar" : "en"),
       (() => {
         const e =
@@ -5294,12 +5303,12 @@
       c.style.removeProperty("--rx"),
       (y = b = v = f = 0),
       t("#lang").setAttribute("aria-label", o.aLang),
-      t("#nav").setAttribute("aria-label", o.aNav),
+      t("#nav").setAttribute("aria-label", o.aNav)),
       t("#mClose").setAttribute("aria-label", o.aClose),
       t("#mbtn").setAttribute("aria-label", o.aMario),
       t("#mbubX").setAttribute("aria-label", o.aClose),
       t("#mform button").setAttribute("aria-label", o.aSend),
-      (function () {
+      home && (function () {
         const e = s[n].demo;
         Z.innerHTML =
           demoGroups.keys
@@ -5318,7 +5327,7 @@
           `<button type="button" class="snd" id="snd" aria-pressed="${O}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>${e.sound}</button>`;
       })(),
       // on page load the lab draws only once it nears the screen, so its layout work stays out of the first paint
-      (function () {
+      home && (function () {
         const st = t("#dstage");
         if (r || !("IntersectionObserver" in window)) return te($, !1);
         const io = new IntersectionObserver((en) => {
@@ -5353,14 +5362,15 @@
       } catch (e) {}
     }
     r = !0;
+    We.hidden = !1;
     // links such as /#demo-retail from the other pages open that demo
-    const dh = /^#demo-([a-z]+)$/.exec(location.hash);
+    const dh = home && /^#demo-([a-z]+)$/.exec(location.hash);
     if (dh && A.includes(dh[1])) mkTrack("demo-open:" + dh[1]);
     if (dh && A.includes(dh[1]) && dh[1] !== $) te(dh[1], !1);
     dh && setTimeout(() => t("#demos").scrollIntoView({ block: "start" }), 60);
   }
   yt(n),
-    t("#lang").addEventListener("click", (e) => {
+    home && t("#lang").addEventListener("click", (e) => {
       const a = t("#lang").getAttribute("href");
       (a && "#" !== a) || (e.preventDefault(), yt("en" === n ? "ar" : "en"));
     });
@@ -5415,7 +5425,7 @@
     t("#demos") && io.observe(t("#demos"));
     // once a guided pointer ends, the next scroll puts him away again
     addEventListener("scroll", () => on.size && setAway(), { passive: true });
-    innerWidth < 700 && t("#contact") && io.observe(t("#contact"));
+    innerWidth < 700 && document.querySelectorAll("#contact, #pjForm").forEach((el) => io.observe(el));
   }
 })();
 
