@@ -460,7 +460,7 @@
   "good": [
    "site.home.11",
    "site.solutions.erp-odoo.16",
-   "site.solutions.erp-odoo.32"
+   "site.solutions.erp-odoo.34"
   ],
   "class": "supported",
   "lang": "arabizi"
@@ -479,7 +479,7 @@
   "q": "عندنا approvals بتقعد أيام على المكتب، تقدروا تعملوا automation ونوافق من الموبايل؟",
   "good": [
    "site.solutions.business-automation.8",
-   "site.solutions.business-automation.28",
+   "site.solutions.business-automation.29",
    "site.solutions.business-automation.1"
   ],
   "class": "supported",
@@ -516,8 +516,8 @@
  {
   "q": "هل لديكم قائمة أسعار ثابتة ومنشورة لتنفيذ أودو؟",
   "good": [
-   "site.solutions.erp-odoo.32",
-   "site.solutions.erp-odoo.32.1"
+   "site.solutions.erp-odoo.34",
+   "site.solutions.erp-odoo.34.1"
   ],
   "class": "not-offered",
   "lang": "msa",
@@ -630,7 +630,7 @@
   "good": [
    "site.solutions.system-integration.28",
    "site.solutions.system-integration.1",
-   "site.solutions.erp-odoo.32.2"
+   "site.solutions.erp-odoo.34.2"
   ],
   "class": "conditional",
   "lang": "mixed",
@@ -650,7 +650,7 @@
  {
   "q": "هل يمكنكم ربط النظام بمنظومة الفاتورة الإلكترونية لمصلحة الضرائب؟",
   "good": [
-   "site.solutions.erp-odoo.32",
+   "site.solutions.erp-odoo.34",
    "site.egypt.8",
    "playbook.impl-integration-accounting-einvoicing"
   ],
@@ -752,7 +752,7 @@
   "q": "محتاجين HR ومرتبات على أودو، ونقل الداتا من الاكسيل، وتدريب الموظفين",
   "good": [
    "site.solutions.erp-odoo.11",
-   "site.solutions.erp-odoo.27",
+   "site.solutions.erp-odoo.29",
    "site.solutions.erp-odoo.9"
   ],
   "class": "supported",

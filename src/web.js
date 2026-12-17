@@ -207,4 +207,13 @@
     roi.addEventListener('submit', (e) => { e.preventDefault(); calc(); mkTrack('roi-calculated', true); });
     calc();
   }
+
+  // Mario lives in app.js, which the home page already loads. Here it comes once the page has loaded and is idle,
+  // so it never delays the page itself; he stays hidden until then
+  if ($('#mario')) {
+    const src = document.currentScript.src.replace('web.js', 'app.js');
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+    const load = () => idle(() => document.body.append(Object.assign(document.createElement('script'), { src })), { timeout: 2000 });
+    document.readyState === 'complete' ? load() : addEventListener('load', load, { once: true });
+  }
 })();

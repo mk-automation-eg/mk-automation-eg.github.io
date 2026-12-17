@@ -13,9 +13,9 @@ export const PROJECTS = [
     scope: 'HR, fingerprint attendance, rosters, leave, payroll on the OCA engine, recruitment and sales analysis per branch, reconciled against the point of sale.', production: 'reached production', today: 'in use' },
   { id: 'manufacturer-erp', name: 'Odoo 19 ERP for a manufacturer and distributor', type: 'commercial', provenance: SITE, evidence: ['mfg-erp.overview', 'site.projects.mfg-erp.0'], case: 'mfg-erp',
     scope: 'HR, attendance and payroll, then purchasing, warehouse, outsourced production runs and quality per batch; fleet GPS tracking (vehicles tracked: 7, owner-confirmed 4 December 2026) and field sales ran in an earlier phase and were later removed.', production: 'reached production', today: 'in use, without the removed parts' },
-  { id: 'head-office-hr', name: 'Head-office HR and careers system on Odoo 20', type: 'commercial', provenance: 'records in this repository', evidence: ['hq-hr.overview'], case: 'hq-hr',
+  { id: 'head-office-hr', name: 'Head-office HR and careers system on Odoo 20', type: 'commercial', provenance: 'records in this repository', evidence: ['hq-hr.overview'], case: 'hr-payroll',
     scope: 'Employee file, fingerprint attendance through an on-site agent, approvals along the manager chain, payroll on the OCA engine, a bilingual careers site and hiring pipeline.', production: 'in production since late November 2026', today: 'in use' },
-  { id: 'egyptian-accounting', name: 'Egyptian accounting and tax reporting on Odoo 20 Community', type: 'commercial', provenance: SITE, evidence: ['web-apps.accounting-overview', 'site.projects.web-apps.3'], case: 'web-apps',
+  { id: 'egyptian-accounting', name: 'Egyptian accounting and tax reporting on Odoo 20 Community', type: 'commercial', provenance: SITE, evidence: ['web-apps.accounting-overview'], case: 'accounting',
     scope: 'Chart of accounts on the Egyptian localisation, financial statements, VAT return Form 10, withholding statement Form 41, bank matching, fixed assets, budgets and deferrals.', production: 'reached production', today: 'in use' },
   { id: 'food-trading-website', name: 'Bilingual corporate website for a food trading company', type: 'commercial', provenance: 'records in this repository', evidence: ['web-apps.food-site-overview'], case: 'web-apps',
     scope: 'Arabic and English Next.js website with a 3D product showroom, search-engine setup and a protected contact form.', production: 'reached production', today: 'not documented' },
@@ -48,9 +48,9 @@ export const ACADEMIC_PROJECTS = [
 
 // in this repository but not counted as completed client projects until the owner says how they count
 export const NOT_COUNTED = [
-  { id: 'odoobot', evidence: 'odoobot.overview', why: 'open source; the owner confirmed it reached production at least once, but not that it was a client delivery' },
-  { id: 'rag-engine', evidence: 'rag-engine.overview', why: 'open source; no client delivery recorded' },
-  { id: 'rasa-bot', evidence: 'rasa-bot.overview', why: 'a prototype by its own repository' },
+  { id: 'odoobot', evidence: 'odoobot.overview', why: 'the owner confirmed it reached production, but not that it was a client delivery' },
+  { id: 'rag-engine', evidence: 'rag-engine.overview', why: 'in use at MK Automation itself (owner, 17 December 2026); no client delivery recorded' },
+  { id: 'rasa-bot', evidence: 'rasa-bot.overview', why: 'the owner confirmed it reached production (17 December 2026), but not that it was a client delivery' },
   { id: 'excel-kpi-dashboard', evidence: 'data-analysis.excel-kpi-dashboard', why: 'a portfolio piece' },
 ];
 
@@ -119,14 +119,15 @@ export function missingDetails(question, evidence = '') {
 export const PROJECT_NAMES = {
   'retail-erp': /سوبر ?ماركت|هايبر|supermarket|super market|hypermarket|grocery chain|soper ?market|el ?super\b/i,
   'mfg-erp': /مصنع|مصانع|المصنّع|موزع|توزيع الأغذي[ةه]|manufactur|distributor|factory|masna3|masane3/i,
-  'hq-hr': /مقر (?:ال)?رئيس|مركز (?:ال)?رئيس|head[- ]?office|headquarters|\bHQ\b|el ?ma2ar/i,
+  'hr-payroll': /مقر (?:ال)?رئيس|مركز (?:ال)?رئيس|head[- ]?office|headquarters|\bHQ\b|el ?ma2ar/i,
   'smb-erp': /سينما|سنيما|cinema|مكتب[ةه](?! ال?(?:ODOO|اودو|أودو))|\blibrary\b|المحلات الصغير|small (?:shops|businesses)|retail shops/i,
   'mgmt-agent': /management (?:whatsapp )?agent|agent for (?:the )?management|(?:ايجنت|وكيل|إيجنت) (?:ال)?(?:إدار[ةه]|ادار[ةه]|مديرين)|للمديرين على (?:ال)?واتساب/i,
   'order-agents': /ordering agent|booking agent|voice agent|(?:ايجنت|وكيل|إيجنت) (?:ال)?(?:أوردرات|اوردرات|طلبات|حجز|حجوزات|صوت|صوتي)|الوكيل الصوتي|للمطاعم|restaurants?\b.{0,40}\bagent|agent\b.{0,40}\brestaurants?/i,
-  'web-apps': /food trading|شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])|egyptian accounting|نظام المحاسب[ةه] (?:اللي|الذي|المصري)|accounting system (?:you|that you)/i,
+  'web-apps': /food trading|شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])/i,
+  accounting: /egyptian accounting|نظام المحاسب[ةه] (?:اللي|الذي|المصري)|accounting system (?:you|that you)/i,
   odoobot: /odoo ?bot|اودو ?بوت|أودو ?بوت/i,
   'rag-engine': /\brag\b|راج إنجن|rag engine/i,
-  // the restaurant table-booking prototype; "a restaurant booking bot" also names order-agents, so neither is lowered
+  // the restaurant table-booking assistant; "a restaurant booking bot" also names order-agents, so neither is lowered
   'rasa-bot': /\brasa\b|راسا|ترابيز|طاولات|tables? (?:booking|reservation)|reservation (?:assistant|bot)/i,
 };
 export const projectsNamed = (q) => Object.keys(PROJECT_NAMES).filter((k) => PROJECT_NAMES[k].test(String(q || '')));

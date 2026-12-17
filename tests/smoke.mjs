@@ -120,7 +120,7 @@ for (const pre of ['', '/ar']) {
 // inner pages: no errors, one h1, no sideways scroll, every page in both languages
 const slugs = ['custom-software', 'erp-odoo', 'ai-agents', 'business-automation', 'web-mobile', 'business-intelligence', 'system-integration'];
 const industries = ['retail', 'healthcare', 'manufacturing', 'logistics', 'hospitality', 'services', 'education', 'enterprise'];
-const cases = ['retail-erp', 'mfg-erp', 'mgmt-agent', 'order-agents', 'smb-erp', 'web-apps', 'rag-engine', 'odoobot', 'rasa-bot'];
+const cases = ['retail-erp', 'hr-payroll', 'accounting', 'mfg-erp', 'mgmt-agent', 'order-agents', 'smb-erp', 'web-apps', 'rag-engine', 'odoobot', 'rasa-bot'];
 const inner = ['/solutions/', ...slugs.map((s) => `/solutions/${s}/`), '/industries/', ...industries.map((d) => `/industries/${d}/`), '/projects/', ...cases.map((c) => `/projects/${c}/`), '/about/', '/contact/', '/privacy/',
   '/solutions/ai-agents-for-erp/', '/egypt/', '/pricing/', '/tools/erp-readiness/', '/tools/roi-calculator/', '/insights/',
   ...['odoo-community-vs-enterprise', 'whatsapp-ai-agents-vs-chatbots', 'estimating-custom-software-cost', 'when-you-need-a-custom-erp', 'ai-agents-inside-odoo', 'replacing-excel-with-erp', 'odoo-multi-branch'].map((a) => `/insights/${a}/`)];
@@ -344,6 +344,30 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   // live counting is on with the owner's GoatCounter code, and the privacy page says so
   for (const p of ['index.html', 'ar/index.html', 'contact/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('data-goatcounter="https://mkautomation.goatcounter.com/count"')) fail(p, 'GoatCounter script missing');
   for (const p of ['privacy/index.html', 'ar/privacy/index.html']) if (!(await readFile(join(root, p), 'utf8')).includes('GoatCounter')) fail(p, 'privacy page does not mention GoatCounter');
+}
+
+// Mario is on the inner pages too: he shows once the page is ready, opens, answers, and offers a demo as a button
+for (const [path, width] of [['/solutions/', 1366], ['/ar/projects/', 1366], ['/ar/pricing/', 390], ['/ar/contact/', 390]]) {
+  const ctx = await browser.newContext({ viewport: { width, height: 844 } });
+  let asked = 0;
+  await ctx.route(MARIO_HOST + '/**', (r) => { asked++; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ reply: 'Try it here.\nGO: /#demo-retail' }) }); });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => fail(path, 'Mario on an inner page: ' + e.message));
+  await page.goto(base + path, { waitUntil: 'load' });
+  await page.waitForSelector('#mario:not([hidden])', { timeout: 8000 }).catch(() => fail(path, 'Mario did not appear'));
+  if (path === '/ar/contact/' && await page.evaluate(() => document.getElementById('mario').classList.contains('away'))) await page.evaluate(() => document.getElementById('mario').classList.remove('away'));
+  await page.click('#mbtn');
+  await page.fill('#mtext', 'I run shops');
+  await page.press('#mtext', 'Enter');
+  await page.locator('#mchips [data-act="demo:retail"]').waitFor({ timeout: 8000 }).catch(() => fail(path, 'Mario did not offer the demo as a button'));
+  // asked while Mario was still greeting: the greeting's buttons must not replace the demo button
+  await page.waitForTimeout(1500);
+  if (!(await page.locator('#mchips [data-act="demo:retail"]').count())) fail(path, 'the greeting replaced the demo button');
+  if (asked !== 1) fail(path, `one question reached Mario ${asked} times`);
+  if (new URL(page.url()).pathname !== path) fail(path, 'the visitor was moved to another page in the middle of the chat');
+  await page.click('#mchips [data-act="demo:retail"]');
+  await page.waitForURL('**/#demo-retail', { timeout: 8000 }).catch(() => fail(path, 'the demo button did not open the demo'));
+  await ctx.close();
 }
 
 // industry pages wrap their sections in a box of their own: the lower ones wait for layout there too, the hero does not

@@ -1,5 +1,4 @@
-// Visitor actions counted by GoatCounter. The build puts this file in front of app.js and web.js, and every
-// page loads exactly one of them, so each action has one listener.
+// Visitor actions counted by GoatCounter. The build puts this file in front of app.js and web.js.
 // Nothing is counted until the owner sets GOATCOUNTER in src/layout.mjs: without it no counting script loads
 // and mkTrack does nothing. Events carry the event name and the page path only, never names, phone numbers,
 // emails, companies or anything typed into a form.
@@ -7,6 +6,10 @@ function mkTrack(name, withPage) {
   const g = window.goatcounter;
   if (g && g.count) g.count({ path: withPage ? `${name}:${location.pathname}` : name, title: name, event: true });
 }
+
+// the other pages load app.js after web.js, for Mario: the listeners below are set once
+if (!window.mkReady) {
+window.mkReady = true;
 
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a, button');
@@ -61,3 +64,4 @@ document.querySelectorAll('#pjForm').forEach((f) => f.addEventListener('focusin'
     if (v.inp) mkTrack('vital:inp:' + grade(v.inp, 200, 500), true);
   });
 })();
+}

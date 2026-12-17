@@ -419,10 +419,6 @@ html[dir="rtl"] .ind-flow i {
   background: color-mix(in srgb, var(--c-teal) 14%, transparent);
   color: var(--c-teal);
 }
-.pj-st.open {
-  background: color-mix(in srgb, var(--c-brand) 14%, transparent);
-  color: var(--c-brand);
-}
 .pj dl {
   margin: 0 0 14px;
 }
@@ -2801,9 +2797,28 @@ html[dir="rtl"] .rd-q legend {
     border-radius: 10px;
   }
 }
-.pj-st.proto {
-  background: var(--p-f2b13424);
-  color: var(--p-f2b134);
+
+/* more screens of the same system, under the first one */
+.cs-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+.cs-shots figure {
+  margin: 0;
+}
+.cs-shots .sk-wrap {
+  padding: 14px;
+}
+.cs-shots figcaption {
+  margin-top: 10px;
+  color: var(--c-dim);
+}
+@media (max-width: 640px) {
+  .cs-shots {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* project visuals: one frame size everywhere (16:10), content faded at the edge instead of cut */

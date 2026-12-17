@@ -192,10 +192,10 @@ const INTERNAL_TERMS = new RegExp([
 const PROJECT_NAMES = [
   { cases: ['retail-erp'], projects: ['supermarket-erp'], name: /سوبر ?ماركت|السلسل[ةه]|سلسل[ةه] (?:ال)?(?:سوبر|محلات|ماركت)|supermarket|retail chain/i },
   { cases: ['mfg-erp'], projects: ['manufacturer-erp'], name: /(?:مشروع|نظام|سيستم|عميل) (?:ال)?مصنع|المصنع والموزع|مصنع وموزع|شرك[ةه] (?:ال)?تصنيع|manufacturer|distributor|manufacturing (?:project|system|client|erp)/i },
-  { cases: ['hq-hr'], projects: ['head-office-hr'], name: /المقر الرئيسي|الإدارة العامة|head[- ]office/i },
+  { cases: ['hr-payroll'], projects: ['head-office-hr'], name: /المقر الرئيسي|الإدارة العامة|head[- ]office/i },
   { cases: ['smb-erp'], projects: ['cinema-erp', 'library-erp', 'retail-shops-erp'], name: /(?:ال)?سينما|cinema|(?:مشروع|نظام|سيستم) (?:ال)?مكتب[ةه]|the library/i },
   { cases: ['web-apps'], projects: ['food-trading-website'], name: /شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])|food (?:trading )?(?:company|website|site)/i },
-  { cases: ['web-apps'], projects: ['egyptian-accounting'], name: /(?:مشروع|نظام|سيستم) (?:ال)?(?:محاسب[ةه]|حسابات) (?:ال)?مصري|egyptian accounting/i },
+  { cases: ['accounting'], projects: ['egyptian-accounting'], name: /(?:مشروع|نظام|سيستم) (?:ال)?(?:محاسب[ةه]|حسابات) (?:ال)?مصري|egyptian accounting/i },
 ];
 // parts a reply may attribute to a project: the words a reply uses, and the words a record would use
 const PARTS = [
@@ -455,15 +455,14 @@ export function notLiveGaps(reply, extra = '') {
 }
 
 // the opposite mistake: a delivered project or part called a prototype, an idea or never deployed. The owner confirmed
-// they all reached production; only the restaurant booking assistant is a prototype by its own repository.
-const DELIVERED = /\bGPS\b|جي ?بي ?اس|vehicle tracking|field[- ]?sales|مناديب|management agent|agent for manag|وكيل (?:الإدارة|المديرين|الطلبات|الحجز)|ordering agent|booking agent|voice agent|وكيل صوتي|cinema|library|سينما|مكتبة|OdooBot|أودو ?بوت|supermarket|سوبر ?ماركت|manufactur|مصنع/i;
+// they all reached production, the restaurant booking assistant included (17 December 2026).
+const DELIVERED = /reservation assistant|restaurant booking|table booking|\brasa\b|حجز (?:المطاعم|الترابيزات|الطاولات)|\bGPS\b|جي ?بي ?اس|vehicle tracking|field[- ]?sales|مناديب|management agent|agent for manag|وكيل (?:الإدارة|المديرين|الطلبات|الحجز)|ordering agent|booking agent|voice agent|وكيل صوتي|cinema|library|سينما|مكتبة|OdooBot|أودو ?بوت|supermarket|سوبر ?ماركت|manufactur|مصنع/i;
 const DOWNGRADE = /\bprototype\b|proof of concept|demo only|just a demo|only (?:a )?demo|(?:just|only) an idea|never (?:went live|reached production|been deployed|deployed)|(?:was|were)(?:n'?t| not) deployed|only built and tested|built and tested but (?:never|not)|not (?:live|running|in production) yet|not yet (?:live|running|in production)|نموذج تجريبي|بروتوتايب|مجرد (?:ديمو|فكرة|تجربة|نموذج)|لسه فكرة|لسه مش (?:شغال|في الإنتاج|متشغل)|ما ?اتشغلش|متشغلش|ما ?اتنشرش|متنشرش|ما ?وصلش للإنتاج|موصلش للإنتاج|ما ?اتنفذش|متنفذش/i;
-const RASA = /reservation assistant|restaurant booking|table booking|\brasa\b|حجز (?:المطاعم|الترابيزات|الطاولات)/i;
 // "it is not just an idea" defends the project, "a prototype first, then it reached production" tells its history, and
 // "a proof of concept for your agent" is about the visitor's project; only a plain downgrade counts
 const DEFENDED = /مش مجرد|مكانش مجرد|ماكانش مجرد|مش نموذج تجريبي|not (?:just|only|merely) (?:an? )?(?:idea|demo|prototype)|(?:is|was)n'?t (?:just )?(?:an? )?(?:idea|demo|prototype)|rather than (?:a|an) (?:prototype|demo|idea)|reached production|وصل (?:ل|لمرحلة )(?:ال)?(?:إنتاج|انتاج|تشغيل)/i;
 export function downgraded(reply) {
-  return sentencesOf(reply).filter((s) => DELIVERED.test(s) && DOWNGRADE.test(s) && !RASA.test(s) && !DEFENDED.test(s) && !YOU.test(s));
+  return sentencesOf(reply).filter((s) => DELIVERED.test(s) && DOWNGRADE.test(s) && !DEFENDED.test(s) && !YOU.test(s));
 }
 
 // the visitor has just given a name and a contact, but the reply prepares no request: the model is asked once to

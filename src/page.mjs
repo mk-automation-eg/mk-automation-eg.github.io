@@ -3,9 +3,9 @@
 // text shared with the inner pages in src/copy/site.{en,ar}.mjs.
 // src/app.js drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
 // tabs, dpanel, dinfo, dstage, contact, mario, nav, menuBtn, lang). The home page has no form; it leads to /contact/.
-import { readFileSync } from 'node:fs';
-import { SITE, WA, MAIL, PHONE, MARIO_API, FORM_KEY, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
+import { SITE, WA, MAIL, PHONE, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
 import { projStory, faqBlock } from './pages.mjs';
+import { mario } from './mario.mjs';
 import trust from './copy/trust.mjs';
 
 for (const x of [...trust.quotes, ...trust.logos]) if (!/^\d{4}-\d{2}-\d{2}$/.test(x.approved || '')) throw new Error('src/copy/trust.mjs: every quote and logo needs the date the client approved it');
@@ -16,7 +16,6 @@ const trustBlock = (s) => (trust.quotes.length || trust.logos.length ? `
         <figure class="hp-quote"><blockquote><p>${esc(q.text[s.lang])}</p></blockquote><figcaption><b>${esc(q.name)}</b>, ${esc(q.role[s.lang])}</figcaption></figure>`).join('')}
       </div>` : '');
 
-const marioTpl = readFileSync('src/partials/mario.html', 'utf8');
 const robot = (cls = '') => `<svg viewBox="12 0 96 78"${cls} aria-hidden="true"><line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="7" r="4.5" fill="#4CC7EE"/><rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="21" y="17" width="78" height="58" rx="27" fill="#EEF4F9"/><rect x="30" y="28" width="60" height="34" rx="17" fill="#0A2540"/><path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18"/><g><g><rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/><rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/></g></g></svg>`;
 
 function jsonLd(c, s, url) {
@@ -44,13 +43,6 @@ function jsonLd(c, s, url) {
 export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const url = ar ? SITE + 'ar/' : SITE;
-  const mario = marioTpl
-    .replace('id="mario"', `id="mario"${MARIO_API ? ` data-api="${esc(MARIO_API)}" data-form="${esc(FORM_KEY)}"` : ''}`)
-    .replace(/{{close}}/g, esc(c.m.close)).replace('{{mario}}', esc(c.m.mario))
-    .replace('{{askAny}}', esc(c.m.askAny)).replace('{{send}}', esc(c.m.send)).replace('{{mic}}', esc(c.m.mic)).replace('{{ask}}', esc(c.m.ask))
-    .replace('{{aiNote}}', esc(c.m.aiNote)).replace('{{aiNoteLink}}', esc(c.m.aiNoteLink)).replace('{{privacyHref}}', ar ? '/ar/privacy/' : '/privacy/')
-    .replace('{{log}}', esc(c.m.log)).replace('{{recCancel}}', esc(c.m.recCancel)).replace('{{recSend}}', esc(c.m.recSend)).replace('{{email}}', esc(c.m.email)).replace('{{mail}}', MAIL)
-    .replace('{{waHref}}', esc(waLink(s.waHello))).replace('{{waShort}}', esc(s.waShort)).replace('{{contactHref}}', href(s.lang, '/contact/')).replace('{{ctaPrimary}}', esc(s.ctaPrimary));
   const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
@@ -202,7 +194,7 @@ ${header(s, '/')}
 
 ${footer(s, '/')}
 
-${mario}<script src="/app.js?v=00000000" defer></script>
+${mario(s)}<script src="/app.js?v=00000000" defer></script>
 </body>
 </html>
 `;

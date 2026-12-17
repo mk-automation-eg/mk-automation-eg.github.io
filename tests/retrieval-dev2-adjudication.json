@@ -901,7 +901,7 @@
     "good": [
      "site.home.11",
      "site.solutions.erp-odoo.16",
-     "site.solutions.erp-odoo.32"
+     "site.solutions.erp-odoo.34"
     ],
     "class": "supported"
    },
@@ -936,7 +936,7 @@
    "original_label": {
     "good": [
      "site.solutions.business-automation.8",
-     "site.solutions.business-automation.28",
+     "site.solutions.business-automation.29",
      "site.solutions.business-automation.1"
     ],
     "class": "supported"
@@ -1003,8 +1003,8 @@
    "q": "هل لديكم قائمة أسعار ثابتة ومنشورة لتنفيذ أودو؟",
    "original_label": {
     "good": [
-     "site.solutions.erp-odoo.32",
-     "site.solutions.erp-odoo.32.1"
+     "site.solutions.erp-odoo.34",
+     "site.solutions.erp-odoo.34.1"
     ],
     "class": "not-offered"
    },
@@ -1194,7 +1194,7 @@
     "good": [
      "site.solutions.system-integration.28",
      "site.solutions.system-integration.1",
-     "site.solutions.erp-odoo.32.2"
+     "site.solutions.erp-odoo.34.2"
     ],
     "class": "conditional"
    },
@@ -1228,7 +1228,7 @@
    "q": "هل يمكنكم ربط النظام بمنظومة الفاتورة الإلكترونية لمصلحة الضرائب؟",
    "original_label": {
     "good": [
-     "site.solutions.erp-odoo.32",
+     "site.solutions.erp-odoo.34",
      "site.egypt.8",
      "playbook.impl-integration-accounting-einvoicing"
     ],
@@ -1406,7 +1406,7 @@
    "original_label": {
     "good": [
      "site.solutions.erp-odoo.11",
-     "site.solutions.erp-odoo.27",
+     "site.solutions.erp-odoo.29",
      "site.solutions.erp-odoo.9"
     ],
     "class": "supported"

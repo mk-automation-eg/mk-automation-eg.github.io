@@ -171,7 +171,7 @@ export default [
       ],
       [
         'p',
-        'Our open-source OdooBot shows this pattern: it matches the real customer and product, shows the total with tax computed by Odoo, and saves only after the user confirms, with {{m.odoobotTests}} automated tests in CI.',
+        'Our OdooBot shows this pattern: it matches the real customer and product, shows the total with tax computed by Odoo, and saves only after the user confirms, with {{m.odoobotTests}} automated tests in CI.',
       ],
     ],
   },

@@ -39,13 +39,13 @@ export default {
       [
         'erp',
         'Internal assistant',
-        'Inside Odoo chat: type a request, check the summary, confirm. Our open-source OdooBot does this with {{m.odoobotTests}} automated tests.',
+        'Inside Odoo chat: type a request, check the summary, confirm. Our OdooBot does this with {{m.odoobotTests}} automated tests.',
       ],
     ],
     capH: 'What agents can do',
     capP: 'We separate what already runs from what we build to order. We do not present roadmap ideas as features.',
     capCols: ['Available now', 'Through custom development'],
-    capNowP: 'Built in delivered or open-source work.',
+    capNowP: 'Built in work we have delivered.',
     capCustomP: 'Built for your ERP and tested before launch.',
     capNow: [
       'Stock and sales figures on WhatsApp',
@@ -65,7 +65,7 @@ export default {
     ],
     secH: 'AI automation without giving up business control',
     secP: 'An agent is only as safe as the rules it runs under. These are the controls we use, labelled by where they are tested.',
-    secTagTested: 'Tested in our open-source work',
+    secTagTested: 'Tested in our own work',
     secTagProject: 'Built and tested on each project',
     sec: [
       ['tested', 'Acts as the user', 'The agent works with the requesting user’s own Odoo permissions, not a super-user account.'],

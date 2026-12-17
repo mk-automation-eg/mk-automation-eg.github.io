@@ -16,9 +16,8 @@ const byId = (id) => recs.find((r) => r.id === id);
 const counts = recs.reduce((m, r) => ((m[r.status] = (m[r.status] || 0) + 1), m), {});
 console.log('knowledge records:', recs.length, JSON.stringify(counts));
 
-// 1. no record calls a delivered project a prototype, a demo only or never deployed (the booking bot is the one prototype)
+// 1. no record calls a delivered project a prototype, a demo only or never deployed
 for (const r of recs) {
-  if (r.case === 'rasa-bot' || /rasa-bot/.test(r.id)) continue;
   const bad = downgraded(`${r.title}. ${r.text}`);
   check(!bad.length, `${r.id} calls delivered work a prototype or never deployed: "${(bad[0] || '').slice(0, 90)}"`);
 }
@@ -33,7 +32,7 @@ for (const id of ['mfg-erp.vehicle-gps-tracking', 'mfg-erp.field-sales']) {
 check(!recs.some((r) => notLiveGaps(r.text).length && r.case === 'mfg-erp'), 'a factory-project record mentions vehicle tracking or field sales without their history');
 
 // 3. open owner questions stay open
-const acc = recs.filter((r) => r.case === 'web-apps' && /accounting/.test(r.id)).map((r) => r.text).join(' ');
+const acc = recs.filter((r) => r.case === 'accounting' && /accounting/.test(r.id)).map((r) => r.text).join(' ');
 check(/19/.test(acc) && /20/.test(acc), 'the accounting project keeps both Odoo versions (19 on the page, 20 today) until the owner confirms');
 check(/odoo version: the case study page s/i.test(SYSTEM) || /Odoo version/i.test(SYSTEM), 'the persona tells Mario how to answer the accounting Odoo version');
 const mfgLine = (SYSTEM.match(/- mfg-erp,[^\n]*/) || [''])[0];

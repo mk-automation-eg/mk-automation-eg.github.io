@@ -1,7 +1,8 @@
 // Phone menu, the same on every page: the build puts this file in front of app.js and web.js.
 (() => {
   const btn = document.getElementById('menuBtn'), nav = document.getElementById('nav');
-  if (!btn || !nav) return;
+  if (!btn || !nav || nav.dataset.ready) return;
+  nav.dataset.ready = '1';
   const header = nav.closest('header'), isOpen = () => nav.classList.contains('open');
   const set = (open) => {
     nav.classList.toggle('open', open);
