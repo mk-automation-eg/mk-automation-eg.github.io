@@ -2,7 +2,7 @@
 // Text comes from src/copy/extra.{en,ar}.mjs and src/copy/articles.{en,ar}.mjs.
 import { SITE, esc, waLink, href, icon, waSvg, endCta, orgLd, crumbsLd } from './layout.mjs';
 import { page, pageHero, ctas, sec, numbered, faqBlock, faqLd, solHref, demoHref } from './pages.mjs';
-import { art } from './art.mjs';
+import { art, heroShots, sketch } from './art.mjs';
 
 const url = (s, path) => SITE + href(s.lang, path).slice(1);
 const ldFor = (s, trail, extra = []) => ({ '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, trail), ...extra] });
@@ -179,14 +179,17 @@ export function roiPage(s, e, opts) {
 }
 
 // ------------------------------------------------------------------ insights
+// the screen each article is about
+const COVER = { 'odoo-community-vs-enterprise': 'accounting', 'when-you-need-a-custom-erp': 'mrp', 'ai-agents-inside-odoo': 'code', 'replacing-excel-with-erp': 'payslips', 'odoo-multi-branch': 'dash', 'whatsapp-ai-agents-vs-chatbots': 'chat', 'estimating-custom-software-cost': 'web' };
 export function insightsPage(s, e, arts, opts) {
   const n = e.ins;
   const trail = [[s.home, '/'], [n.short, n.path]];
-  const main = `${pageHero(s, trail, n.kicker, n.h1, n.lead)}
+  const main = `${pageHero(s, trail, n.kicker, n.h1, n.lead, '', heroShots('stock', 'invoices', s.lang))}
   <section class="s-sec alt" aria-labelledby="ins-h">
     <div class="s-wrap">
       <h2 class="sr" id="ins-h">${n.short}</h2>
-      <ul class="arts">${arts.map((a) => `<li><a href="${href(s.lang, n.path + a.slug + '/')}"><small>${a.minutes} ${n.min}</small><b>${a.h1}</b><span>${a.desc}</span><em>${n.read}${icon('arrow')}</em></a></li>`).join('')}</ul>
+      <ul class="arts covers">${arts.map((a) => `<li><a href="${href(s.lang, n.path + a.slug + '/')}">${sketch(COVER[a.slug], s.lang)}<small>${a.minutes} ${n.min}</small><b>${a.h1}</b><span>${a.desc}</span><em>${n.read}${icon('arrow')}</em></a></li>`).join('')}</ul>
+      <p class="sk-note">${s.sampleNote}</p>
     </div>
   </section>
   ${endCta(s)}`;
