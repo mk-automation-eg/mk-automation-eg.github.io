@@ -62,7 +62,7 @@ export default {
   workH: 'Systems our team built, running today',
   workP: '{n} of our {{m.liveCases}} systems in production. Client names stay private.',
   workAll: 'See all {{m.liveCases}} case studies',
-  featured: ['retail-erp', 'hr-payroll', 'mgmt-agent'],
+  featured: ['hr-payroll', 'accounting', 'mgmt-agent'],
   demoH: 'Try it before we talk',
   demoP: '{{m.demos}} demos built with sample data. Pick one, press the buttons and watch the system respond.',
   labNoJs: 'The demos need JavaScript. Our <a href="/projects/">case studies</a> show the same systems in words.',

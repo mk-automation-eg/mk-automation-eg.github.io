@@ -62,7 +62,7 @@ export default {
   workH: 'أنظمة بناها فريقنا وشغالة النهارده',
   workP: '{n} من {{m.liveCases}} نظام شغالين فعلياً. أسماء العملاء بتفضل سرية.',
   workAll: 'شوف دراسات الحالة الـ{{m.liveCases}} كلها',
-  featured: ['retail-erp', 'hr-payroll', 'mgmt-agent'],
+  featured: ['hr-payroll', 'accounting', 'mgmt-agent'],
   demoH: 'جرّب بنفسك قبل ما نتكلم',
   demoP: '{{m.demos}} عرض حي ببيانات تجريبية. اختار واحد، اضغط الأزرار وشوف النظام بيرد إزاي.',
   labNoJs: 'العروض محتاجة JavaScript. <a href="/ar/projects/">دراسات الحالة</a> بتشرح نفس الأنظمة بالكلام.',

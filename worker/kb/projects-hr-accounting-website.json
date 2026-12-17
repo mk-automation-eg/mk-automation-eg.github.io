@@ -88,6 +88,26 @@
     ]
   },
   {
+    "id": "hq-hr.labour-law",
+    "case": "hr-payroll",
+    "status": "VERIFIED_IMPLEMENTATION",
+    "title": "Payroll worked out on Egyptian Labour Law 14 of 2025",
+    "text": "The payslip applies the rules of Egyptian Labour Law 14 of 2025 itself. Penalties in a month stop at five days' wage under Article 143, and anything above that is not deducted. When an advance is repaid in instalments, each one is checked against 10% of the wage under Article 113. Sick leave is paid at 75% of the daily wage for the first 90 days and 85% after that, as Social Insurance Law 148 of 2019 sets. For insured employees the employee's share and the company's are worked out between the lowest and highest insurance wage. Salary tax follows the yearly brackets and personal exemption of Income Tax Law 91 of 2005 as amended in 2024. The penalty and instalment limits and the insurance shares and wage bounds sit on one settings screen, to be confirmed with the company's lawyer and changed when the law changes.",
+    "claims": [
+      "Penalties in a month are capped at five days' wage, Article 143 of Labour Law 14 of 2025.",
+      "Advance instalments are checked against 10% of the wage, Article 113.",
+      "Sick leave at 75% of the daily wage for the first 90 days, then 85%, Law 148 of 2019.",
+      "Social insurance shares are worked out between the lowest and highest insurance wage.",
+      "Salary tax follows the brackets and personal exemption of Law 91 of 2005 as amended in 2024.",
+      "The limits, shares and wage bounds are settings that can change when the law does."
+    ],
+    "not_claims": [
+      "Certified compliance with labour or tax law; the limits are for the client’s lawyer to confirm.",
+      "Overtime pay for this client.",
+      "Legal advice about a specific employee or case."
+    ]
+  },
+  {
     "id": "hq-hr.careers-site",
     "case": "hr-payroll",
     "status": "VERIFIED_IMPLEMENTATION",

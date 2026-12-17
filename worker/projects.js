@@ -9,12 +9,12 @@ export const COMPLETED_PROJECTS_TOTAL = 25; // owner-confirmed, 3 December 2026
 
 const SITE = 'case study page and records in this repository', OWNER = 'owner-confirmed', PART = 'named on the case study page; no record of its own';
 export const PROJECTS = [
-  { id: 'supermarket-erp', name: 'Odoo 19 ERP for a supermarket chain', type: 'commercial', provenance: SITE, evidence: ['retail-erp.overview', 'site.projects.retail-erp.0'], case: 'retail-erp',
+  { id: 'supermarket-erp', name: 'HR and payroll system for a supermarket chain', type: 'commercial', provenance: SITE, evidence: ['retail-erp.overview', 'site.projects.retail-erp.0'], case: 'retail-erp',
     scope: 'HR, fingerprint attendance, rosters, leave, payroll on the OCA engine, recruitment and sales analysis per branch, reconciled against the point of sale.', production: 'reached production', today: 'in use' },
   { id: 'manufacturer-erp', name: 'Odoo 19 ERP for a manufacturer and distributor', type: 'commercial', provenance: SITE, evidence: ['mfg-erp.overview', 'site.projects.mfg-erp.0'], case: 'mfg-erp',
     scope: 'HR, attendance and payroll, then purchasing, warehouse, outsourced production runs and quality per batch; fleet GPS tracking (vehicles tracked: 7, owner-confirmed 4 December 2026) and field sales ran in an earlier phase and were later removed.', production: 'reached production', today: 'in use, without the removed parts' },
-  { id: 'head-office-hr', name: 'Head-office HR and careers system on Odoo 20', type: 'commercial', provenance: 'records in this repository', evidence: ['hq-hr.overview'], case: 'hr-payroll',
-    scope: 'Employee file, fingerprint attendance through an on-site agent, approvals along the manager chain, payroll on the OCA engine, a bilingual careers site and hiring pipeline.', production: 'in production since late November 2026', today: 'in use' },
+  { id: 'head-office-hr', name: 'Complete HR and payroll system for a group of companies on Odoo 20', type: 'commercial', provenance: 'records in this repository', evidence: ['hq-hr.overview'], case: 'hr-payroll',
+    scope: 'Employee file, fingerprint attendance through an on-site agent, approvals along the manager chain, payroll on the OCA engine worked out on the rules of Egyptian Labour Law 14 of 2025, a bilingual careers site and hiring pipeline.', production: 'in production since late November 2026', today: 'in use' },
   { id: 'egyptian-accounting', name: 'Egyptian accounting and tax reporting on Odoo 20 Community', type: 'commercial', provenance: SITE, evidence: ['web-apps.accounting-overview'], case: 'accounting',
     scope: 'Chart of accounts on the Egyptian localisation, financial statements, VAT return Form 10, withholding statement Form 41, bank matching, fixed assets, budgets and deferrals.', production: 'reached production', today: 'in use' },
   { id: 'food-trading-website', name: 'Bilingual corporate website for a food trading company', type: 'commercial', provenance: 'records in this repository', evidence: ['web-apps.food-site-overview'], case: 'web-apps',

@@ -210,7 +210,7 @@ export default {
         ],
         [
           'Can Odoo manage many supermarket branches?',
-          'Yes. Branches can be set up as warehouses within one company or as separate companies, with stock, transfers, sales and staff per branch and a consolidated view for management. One example in our portfolio: an Odoo 19 ERP for a supermarket chain with HR, attendance, payroll and sales analytics for every branch, and a nightly reconciliation with the point of sale.',
+          'Yes. Branches can be set up as warehouses within one company or as separate companies, with stock, transfers, sales and staff per branch and a consolidated view for management. One example in our portfolio: an HR and payroll system on Odoo 19 for a supermarket chain, with attendance, rosters and payroll for every branch.',
         ],
         [
           'Can Odoo be customised for manufacturing?',
@@ -226,7 +226,7 @@ export default {
         ],
       ],
       demo: 'retail',
-      projects: ['retail-erp', 'hr-payroll', 'accounting', 'mfg-erp', 'smb-erp'],
+      projects: ['hr-payroll', 'accounting', 'retail-erp', 'mfg-erp', 'smb-erp'],
       cta: 'Discuss your ERP requirements',
       glance: [
         'Implementation and customisation of Odoo, an open-source ERP, for sales, stock, purchasing, accounting, HR and payroll.',
@@ -383,7 +383,7 @@ export default {
         ['Can approvals happen on WhatsApp?', 'Yes. Approvers get a summary and approve or reject from their phone.'],
       ],
       demo: 'ops',
-      projects: ['retail-erp', 'hr-payroll', 'mgmt-agent'],
+      projects: ['hr-payroll', 'retail-erp', 'mgmt-agent'],
       cta: 'Find what you can automate',
       glance: [
         'Automating repetitive steps: approvals, reminders, reports, alerts and data moving between systems.',
@@ -514,7 +514,7 @@ export default {
         ['Where do people see it?', 'On a dashboard, by email, or as a WhatsApp summary.'],
       ],
       demo: 'mgr',
-      projects: ['retail-erp', 'mgmt-agent'],
+      projects: ['mgmt-agent', 'mfg-erp'],
       cta: 'Discuss your reporting needs',
       glance: [
         'Dashboards, KPI alerts and scheduled reports built on data checked against its sources.',
@@ -630,7 +630,7 @@ export default {
       auto: ['Transfer suggestions before an item runs out', 'Nightly sales reconciliation per branch', 'Online orders written into the ERP'],
       flow: 'Point of sale closes → sales pulled overnight and reconciled → low-stock branches flagged → manager approves a transfer on WhatsApp',
       projects: ['retail-erp', 'smb-erp'],
-      done: 'An Odoo 19 ERP for a supermarket chain, and ERPs for retail shops.',
+      done: 'HR and payroll for a supermarket chain, and ERPs for retail shops.',
       exp: true,
       why: 'Point of sale software sells, accounting software books, and spreadsheets fill the gap between them. Once you pass a handful of branches, nobody can see stock, staff and sales together in time to act.',
       connect: ['Point of sale databases', 'Fingerprint attendance devices', 'Online store or delivery apps', 'WhatsApp for approvals'],
@@ -865,64 +865,35 @@ export default {
   },
   projects: [
     {
-      id: 'retail-erp',
-      status: 'live',
-      visual: 'erp',
-      shot: 'dash',
-      name: 'Odoo 19 ERP for a supermarket chain',
-      industry: 'retail',
-      indName: 'Retail',
-      sol: ['erp-odoo', 'system-integration', 'business-intelligence', 'business-automation'],
-      summary: 'HR, attendance, payroll and sales analytics for every branch of a growing chain, with sales reconciled against the point of sale each night.',
-      challenge: 'A growing chain needed HR, attendance, payroll, hiring and sales analytics for every branch, and sales figures that matched the point of sale.',
-      approach: 'Requirements gathered with the client’s team, the system delivered as custom Odoo modules, and automated tests running in CI on every change through to go-live.',
-      solution: 'An Odoo 19 ERP with fingerprint device agents, a point of sale pipeline from SQL Server to PostgreSQL that reconciles each day’s figures, and a nightly competitor price collector.',
-      features: [
-        'Fingerprint attendance from every branch',
-        'Payroll built on attendance and shifts',
-        'Nightly POS reconciliation',
-        'Competitor price collection',
-      ],
-      results: ['16 custom modules', 'More than {{m.testsRetail}} automated tests'],
-      tech: ['Odoo 19', 'Python', 'PostgreSQL', 'SQL Server', 'Docker', 'GitHub Actions'],
-      demo: 'retail',
-      prev: 'Attendance, payroll and branch sales were handled outside one shared system, and point of sale figures had to be matched with the books separately.',
-      integ: ['Fingerprint devices in each branch', 'Point of sale database (SQL Server)', 'Competitor price sources'],
-      arch: [
-        [
-          'Branches',
-          ['Fingerprint devices', 'Point of sale (SQL Server)'],
-        ],
-        [
-          'Integration',
-          ['Device agents', 'Nightly POS pipeline', 'Price collector'],
-        ],
-        [
-          'ERP',
-          ['Odoo 19, 16 custom modules', 'PostgreSQL'],
-        ],
-        [
-          'Quality',
-          ['{{m.testsRetail}}+ automated tests', 'CI on GitHub Actions', 'Docker'],
-        ],
-      ],
-    },
-    {
       id: 'hr-payroll',
       status: 'live',
       visual: 'erp',
       shot: 'payroll',
       shots: [
-        ['payslips', 'Every payslip of the month in one list: gross, insurance, tax and net'],
-        ['payslip', 'One payslip, with the days and deductions behind the net figure'],
+        [
+          'law',
+          'The Labour Law limits and the insurance shares, on a screen HR can change when the law does'
+        ],
+        [
+          'attendance',
+          'Attendance for every employee: lateness, forgotten punches, absence and permissions'
+        ],
+        [
+          'payslips',
+          'Every payslip of the month in one list: gross, insurance, tax and net'
+        ],
+        [
+          'payslip',
+          'One payslip, with the days and deductions behind the net figure'
+        ]
       ],
-      name: 'HR and payroll system for a group of companies',
-      metaTitle: 'HR and Payroll System on Odoo 20',
+      name: 'Complete HR and payroll system for a group of companies',
+      metaTitle: 'HR and Payroll System, Egyptian Labour Law',
       industry: 'enterprise',
       indName: 'Group of companies',
       ind: ['enterprise', 'services'],
       sol: ['erp-odoo', 'business-automation', 'custom-software'],
-      summary: 'One system from hiring to the final settlement. Payroll reads the month’s attendance, leave and advances by itself, and checks every payslip before anyone signs.',
+      summary: 'Payroll worked out on the rules of Egyptian Labour Law 14 of 2025, from the same system that holds attendance, leave, advances and penalties.',
       challenge: 'Payroll depends on attendance, leave, permissions, advances and penalties. Kept apart, they have to be collected and checked by hand every month.',
       approach: 'Each rule was agreed with the HR team, then built and covered by an automated test: the financial month, grace minutes, permission balance, penalty limits and approvals.',
       solution: 'A head-office HR system on Odoo 20 Community: employee files, fingerprint attendance, leave and permissions, approvals along the manager chain, payroll, end-of-service settlement, and a bilingual careers site with a hiring pipeline. There is no Odoo Enterprise licence per user.',
@@ -947,6 +918,147 @@ export default {
         ['Payroll', ['Payslips', 'Insurance and salary tax', 'Checks before confirming']],
         ['Output', ['Salary sheet', 'Insurance and tax files', 'Employee payslips']],
       ],
+      hero: [
+        'attendance',
+        'payslip'
+      ],
+      demo: 'hr',
+      parts: [
+        [
+          'How does payroll follow Egyptian labour law?',
+          'The rules are part of the payroll itself. The limits and shares sit on one settings screen, to be reviewed with the company’s lawyer and changed when the law changes.',
+          [
+            [
+              'Penalties',
+              'At most five days’ wage in a month, under Article 143 of Labour Law 14 of 2025. Anything above the limit is not deducted.'
+            ],
+            [
+              'Advances',
+              'When an advance is repaid in instalments, each one is checked against 10% of the wage, under Article 113.'
+            ],
+            [
+              'Sick leave',
+              '75% of the wage for the first 90 days, then 85%, as Social Insurance Law 148 of 2019 sets.'
+            ],
+            [
+              'Social insurance',
+              'The employee’s share and the company’s, between the lowest and highest insurance wage, for insured employees.'
+            ],
+            [
+              'Salary tax',
+              'Yearly brackets and the personal exemption of Income Tax Law 91 of 2005 as amended in 2024, with a tax file to export.'
+            ],
+            [
+              'End of service',
+              'A settlement for the final month: unused leave, what is left of an advance, and what is owed both ways.'
+            ]
+          ]
+        ],
+        [
+          'What else does the HR system do?',
+          'Payroll reads its figures from these records, so nothing is typed twice.',
+          [
+            [
+              'Employee files',
+              'Contracts, job, documents, wage changes and moves between sites.'
+            ],
+            [
+              'Attendance',
+              'Fingerprint punches turned into days: on time, late, on permission, absent or a forgotten punch.'
+            ],
+            [
+              'Leave and permissions',
+              'Balances, official holidays, and requests each employee makes from their own account.'
+            ],
+            [
+              'Violations',
+              'The employee is told, has time to reply, and the decision keeps its reason.'
+            ],
+            [
+              'Approvals',
+              'They follow the manager chain, and nobody approves their own request.'
+            ],
+            [
+              'Hiring',
+              'A careers site in Arabic and English, with stages for each applicant.'
+            ]
+          ]
+        ]
+      ],
+    },
+    {
+      id: 'retail-erp',
+      status: 'live',
+      visual: 'erp',
+      shot: 'attendance',
+      name: 'HR and payroll system for a supermarket chain',
+      industry: 'retail',
+      indName: 'Retail',
+      sol: [
+        'erp-odoo',
+        'business-automation',
+        'system-integration'
+      ],
+      summary: 'Fingerprint attendance, weekly rosters, overtime, leave and payroll for every branch of a growing chain, in one system.',
+      challenge: 'A growing chain needed attendance, rosters, leave, payroll and hiring for every branch in one place, with each branch seeing only its own people.',
+      approach: 'Requirements gathered with the client’s team, the system delivered as custom Odoo modules, and automated tests running in CI on every change through to go-live.',
+      solution: 'An HR system on Odoo 19 Community: a small program in each branch reads the fingerprint devices, payroll is built on attendance and rosters, and each branch has its own access.',
+      features: [
+        'Fingerprint attendance from every branch',
+        'Weekly rosters and overtime',
+        'Leave and approvals',
+        'Payroll with advances and deductions',
+        'Travel allowance',
+        'Hiring, with a jobs site',
+        'Access per branch, so each one sees only its own people'
+      ],
+      results: ['16 custom modules', 'More than {{m.testsRetail}} automated tests'],
+      tech: [
+        'Odoo 19 Community',
+        'Python',
+        'PostgreSQL',
+        'OCA payroll',
+        'Docker',
+        'GitHub Actions'
+      ],
+      demo: 'retail',
+      prev: 'Attendance, rosters and payroll were handled branch by branch, outside one shared system.',
+      integ: [
+        'Fingerprint devices in each branch',
+        'Jobs site'
+      ],
+      arch: [
+        [
+          'Branches',
+          [
+            'Fingerprint devices',
+            'Weekly rosters'
+          ]
+        ],
+        [
+          'Integration',
+          [
+            'A program in each branch',
+            'Jobs site'
+          ]
+        ],
+        [
+          'ERP',
+          [
+            'Odoo 19, 16 custom modules',
+            'PostgreSQL'
+          ]
+        ],
+        [
+          'Quality',
+          [
+            '{{m.testsRetail}}+ automated tests',
+            'CI on GitHub Actions',
+            'Docker'
+          ]
+        ]
+      ],
+      metaTitle: 'HR and Payroll for a Supermarket Chain on Odoo 19',
     },
     {
       id: 'accounting',
@@ -1581,7 +1693,7 @@ export default {
   ],
   abStoryH: 'Our story',
   abStory: [
-    'MK Automation was founded by Marwan Khater, who has led the delivery of {{m.projects}} projects for companies of different sizes, including company-wide Odoo ERPs for a supermarket chain and a manufacturer, and WhatsApp agents that answer managers from live ERP data.',
+    'MK Automation was founded by Marwan Khater, who has led the delivery of {{m.projects}} projects for companies of different sizes, including HR and payroll systems for a group of companies and a supermarket chain, a company-wide ERP for a manufacturer, and WhatsApp agents that answer managers from live ERP data.',
     'The same problems kept coming back: branches that do not share data, approvals that wait on a desk, and numbers that arrive too late. MK Automation exists to solve them with systems built around each business.',
   ],
   abNums: [['{{m.projects}}', 'completed projects'], ['{{m.liveCases}}', 'case studies that reached production'], ['{{m.testsAll}}+', 'automated tests across the projects we delivered']],

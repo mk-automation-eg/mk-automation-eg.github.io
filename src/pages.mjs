@@ -272,7 +272,7 @@ export function caseStudyPage(s, p, opts) {
     [s.pjFeatures, `<ul class="pg-ticks">${p.features.map((x) => `<li>${x}</li>`).join('')}</ul>`],
     [s.pjInteg, p.integ && p.integ.length ? `<ul class="pg-dots">${p.integ.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${s.pjNoInteg}</p>`],
   ];
-  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], '', p.name, p.summary, ctas(s, links, '', s.ctaCase, wa))}
+  const main = `${pageHero(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]], '', p.name, p.summary, ctas(s, links, '', s.ctaCase, wa), p.hero ? heroShots(...p.hero, s.lang) : '')}
   <section class="s-sec" aria-labelledby="ov-h">
     <div class="s-wrap">
       <h2 class="cs-h" id="ov-h">${s.pjGlance}</h2>
@@ -282,6 +282,7 @@ export function caseStudyPage(s, p, opts) {
   <section class="s-sec alt cs-vis" aria-labelledby="shot-h">
     <div class="s-wrap"><h2 class="sr" id="shot-h">${s.pjShots}</h2>${sketch(p.shot || p.visual, s.lang, `${s.sampleNote}: ${p.name}`)}${p.shots ? `<div class="cs-shots">${p.shots.map(([k, cap]) => `<figure>${sketch(k, s.lang, cap)}<figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<p class="sk-note">${s.sampleNote}</p></div>
   </section>
+  ${(p.parts || []).map(([h, lead, items], i) => sec(`part${i}-h`, '', h, `<ul class="pg-why">${items.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>`, i % 2 === 1, lead)).join('\n  ')}
   <section class="s-sec" aria-labelledby="dt-h">
     <div class="s-wrap">
       <h2 class="cs-h" id="dt-h">${s.pjMoreDetail}</h2>
