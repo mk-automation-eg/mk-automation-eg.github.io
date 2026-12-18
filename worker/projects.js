@@ -10,7 +10,7 @@ export const COMPLETED_PROJECTS_TOTAL = 25; // owner-confirmed, 3 December 2026
 const SITE = 'case study page and records in this repository', OWNER = 'owner-confirmed', PART = 'named on the case study page; no record of its own';
 export const PROJECTS = [
   { id: 'supermarket-erp', name: 'HR and payroll system for a supermarket chain', type: 'commercial', provenance: SITE, evidence: ['retail-erp.overview', 'site.projects.retail-erp.0'], case: 'retail-erp',
-    scope: 'HR, fingerprint attendance, rosters, leave, payroll on the OCA engine, recruitment and sales analysis per branch, reconciled against the point of sale.', production: 'reached production', today: 'in use' },
+    scope: 'HR, fingerprint attendance, rosters, leave, payroll on the OCA engine and recruitment for every branch.', production: 'reached production', today: 'in use' },
   { id: 'manufacturer-erp', name: 'Odoo 19 ERP for a manufacturer and distributor', type: 'commercial', provenance: SITE, evidence: ['mfg-erp.overview', 'site.projects.mfg-erp.0'], case: 'mfg-erp',
     scope: 'HR, attendance and payroll, then purchasing, warehouse, outsourced production runs and quality per batch; fleet GPS tracking (vehicles tracked: 7, owner-confirmed 4 December 2026) and field sales ran in an earlier phase and were later removed.', production: 'reached production', today: 'in use, without the removed parts' },
   { id: 'head-office-hr', name: 'Complete HR and payroll system for a group of companies on Odoo 20', type: 'commercial', provenance: 'records in this repository', evidence: ['hq-hr.overview'], case: 'hr-payroll',

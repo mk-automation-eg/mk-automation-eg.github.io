@@ -7,8 +7,8 @@
     "text": "A supermarket chain with several branches and a head office needed attendance, leave, payroll and HR approvals in one system. The MK Automation team built it on Odoo 19 Community: 16 custom Odoo modules, and a small program in each branch that reads the fingerprint terminal. Fingerprint punches become judged attendance days, each month is closed under clear sign-offs, and payroll is calculated from the closed figures, with every number traceable to the records behind it. Everything is built as add-on modules without changing Odoo's own code, and the interface works in Arabic and English.",
     "claims": [
       "Built on Odoo 19 Community with the community (OCA) payroll module; no Odoo Enterprise licence is needed.",
-      "16 custom Odoo modules plus three companion programs: a fingerprint terminal reader, a point-of-sale sales sync and a competitor price collector.",
-      "Covers attendance, weekly rosters, overtime, leave, payroll, advances and deductions, travel allowances, recruitment, approvals, dashboards, printable reports and sales analytics.",
+      "16 custom Odoo modules, plus a small program in each branch that reads the fingerprint terminal.",
+      "Covers attendance, weekly rosters, overtime, leave, payroll, advances and deductions, travel allowances, recruitment, approvals, dashboards and printable reports.",
       "No Odoo core code and no third-party module was modified; every change is an add-on module.",
       "Each branch is its own company inside Odoo, so access can be limited branch by branch.",
       "Dashboard and analytics figures open the exact records they were counted from.",
@@ -434,7 +434,7 @@
     "case": "retail-erp",
     "status": "VERIFIED_IMPLEMENTATION",
     "title": "What this project did not include",
-    "text": "This was an HR, attendance, payroll and sales-analytics project, not a full retail ERP. It built no inventory, purchasing, accounting or point-of-sale features in Odoo: stock, goods receipts, transfers and sales stay in the chain's existing point-of-sale system, and Odoo only reads a copy for analysis. Nothing is written back to that system, no purchase orders or journal entries are created, and there is no bank payment file, only a printed bank letter. Sales and stock figures are as fresh as the latest backup, so there are no real-time stock alerts. WhatsApp is used only through ready-written chat links that a person sends; there is no WhatsApp or SMS integration. There is no native mobile app, no AI, no performance appraisal module and no automatic end-of-service gratuity.",
+    "text": "This was an HR, attendance and payroll project, not a full retail ERP. It built no inventory, purchasing, accounting or point-of-sale features in Odoo: stock, goods receipts, transfers and sales stay in the chain's existing point-of-sale system, and Odoo only reads a copy for analysis. Nothing is written back to that system, no purchase orders or journal entries are created, and there is no bank payment file, only a printed bank letter. Sales and stock figures are as fresh as the latest backup, so there are no real-time stock alerts. WhatsApp is used only through ready-written chat links that a person sends; there is no WhatsApp or SMS integration. There is no native mobile app, no AI, no performance appraisal module and no automatic end-of-service gratuity.",
     "claims": [
       "Inventory, purchasing and sales stayed in the chain's existing point-of-sale system; the project reads copies of its data for analysis only.",
       "None of the 16 custom modules depends on Odoo's inventory, purchasing, accounting, sales or point-of-sale apps.",
