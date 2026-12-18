@@ -4705,8 +4705,6 @@
       Ne.appendChild(dots),
       Ue(),
       We.classList.add("talk");
-    // a slow answer says it is still coming, so nobody thinks the chat hung
-    const stages = mAct[n].stages.map((x, i) => setTimeout(() => (dots.classList.remove("typing"), (dots.textContent = x), Ue()), i ? 7e3 : 2500));
     let a = "", status = 0;
     try {
       const c = new AbortController(),
@@ -4724,7 +4722,6 @@
       // cleaned copy, so they are not sent again with the next message or in a request to the team
       r.ok && "string" == typeof j.q && mHist.length && (mHist[mHist.length - 1].content = j.q.slice(0, 800));
     } catch (e) {}
-    stages.forEach(clearTimeout);
     const shown = mShow(a);
     // away from the home page the demo is another page: a button offers it, so the chat is not cut off
     if (!home && mTab(shown.go)) (shown.chips = [[s[n].tryDemo + ": " + mTab(shown.go), "demo:" + shown.go]]), (shown.go = "");
@@ -4757,7 +4754,6 @@
   };
   const mAct = {
     en: {
-      stages: ["Thinking about the best answer…", "Still checking the details…"],
       go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
       check: "Here is your request. Shall I send it to the team?",
       name: "Name", company: "Company", phone: "Phone", email: "Email", need: "Needs",
@@ -4772,7 +4768,6 @@
       subject: "New request from Mario on the website",
     },
     ar: {
-      stages: ["بفكر في أحسن إجابة…", "لسه بدور على التفاصيل…"],
       go: "جرّب السيستم هنا 👇 ولما تخلص دوس عليّا نكمّل كلامنا.",
       check: "ده طلبك، أبعته للفريق؟",
       name: "الاسم", company: "الشركة", phone: "الموبايل", email: "الإيميل", need: "محتاج",
