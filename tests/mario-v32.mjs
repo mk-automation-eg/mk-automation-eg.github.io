@@ -29,7 +29,7 @@ check(!ids('مفيش مشكلة نراجع احتياجك الأول، ولو م
 for (const t of ['السعر يبدأ من 5000 جنيه', 'حوالي 50 ألف للنظام', 'It starts from $2,000 per month', 'Typically in the range of 10k to 15k', 'EGP 8000 per branch', 'بيبدأ من 20 ألف', 'بيبدأ من ٢٠ ألف']) check(ids(t).includes('price'), `a stated price is flagged: ${t}`);
 for (const t of ['السعر بيتحدد حسب نطاق الشغل، وأول مكالمة 30 دقيقة مجانية.', 'أقدر أجهّزلك عرض سعر مكتوب بعد المكالمة، لـ 3 فروع و10 مستخدمين.', 'الحل يبدأ من توحيد بيانات المخزون.', 'كل موظف يشوف في حدود صلاحياته بس.', 'لو عندكم 10 ألف فاتورة في الشهر، الإدخال بالإيد صعب.', 'We start from how the work runs today.']) check(!ids(t).includes('price'), `not a price: ${t}`);
 for (const t of ['ابعتلنا على info@mkautomation.com وهنرد عليك.', 'You can visit https://mkautomation.com for more.', 'موقعنا mk-automation.eg.', 'Call us on +20 100 555 1234.']) check(ids(t).includes('contact'), `an invented contact is flagged: ${t}`);
-for (const t of ['كلّمنا واتساب +20 120 285 3088 أو marwanashraf410@gmail.com.', 'WhatsApp us on +20 120 285 3088.', 'We can connect an ASP.NET application.']) check(!ids(t).includes('contact'), `our own contact passes: ${t}`);
+for (const t of ['كلّمنا واتساب +20 120 285 3088 أو mkautomation.eg@gmail.com.', 'WhatsApp us on +20 120 285 3088.', 'We can connect an ASP.NET application.']) check(!ids(t).includes('contact'), `our own contact passes: ${t}`);
 check(!problems('أيوه، بنربط مع monday.com لو فيه API.', context(['بنشتغل على monday.com'], ''), 'بنشتغل على monday.com').some((p) => p.id === 'contact'), 'a domain the visitor named may be said back');
 
 // 2. search: an unrelated question is flagged weak, a real one is not; reranking puts the titled record first

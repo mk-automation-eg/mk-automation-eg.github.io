@@ -7,12 +7,15 @@ export const WA = '201202853088';
 // TODO(owner): a booking link (T10), for example a Cal.com page. Until it exists the call buttons open WhatsApp.
 export const PHONE = '+20 120 285 3088';
 // The email shown on every page, in the structured data, in llms.txt and to Mario. When the company domain is ready,
-// put its address in COMPANY_MAIL (for example hello@<domain>) and rebuild: every place switches at once.
+// put its address in COMPANY_MAIL and rebuild: every place switches at once.
+// The company inbox (created 19 December 2026); the contact form and Mario's requests are delivered to it.
 // TODO(owner): the company domain and its address (T5)
-export const COMPANY_MAIL = '';
-export const MAIL = COMPANY_MAIL || 'marwanashraf410@gmail.com';
+export const COMPANY_MAIL = 'mkautomation.eg@gmail.com';
+export const MAIL = COMPANY_MAIL;
 // Web3Forms access keys are public by design: the key only lets a form send mail to the owner's inbox.
-export const FORM_KEY = '21800f72-f7b8-4ae7-aa43-c5831971986c';
+// This key was created on 19 December 2026 for the company inbox mkautomation.eg@gmail.com (Web3Forms, free plan,
+// 250 submissions a month), and it delivers both the contact form and the request Mario prepares.
+export const FORM_KEY = '2c63f7e0-4dcc-4487-863c-8147b7ea99b6';
 // GoatCounter site code (cookie-free page counts). Empty = no analytics script at all.
 export const GOATCOUNTER = 'mkautomation';
 // Mario's AI replies: the address of the Cloudflare Worker in worker/ (for example https://mk-mario.example.workers.dev/chat).

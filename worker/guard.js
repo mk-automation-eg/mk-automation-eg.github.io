@@ -257,7 +257,7 @@ export function unsupportedProjectClaims(s, visitorNumbers = new Set()) {
 const COUNTED = String.raw`\s*(?:من\s+)?(?:ال)?(?:فاتور|فواتير|صنف|أصناف|منتج|عميل|عملاء|طلب|سطر|سجل|موظف|مستخدم|ساع|رسال|رسائل|اختبار|قطع|حرك|عملي|invoices?|orders?|records?|users?|customers?|employees?|items?|products?|tests?|rows?|lines?|messages?|transactions?|hours?|tokens?)`;
 const BARE_AMOUNT = new RegExp(`${NUM}\\s*(?:k\\b|ألف|الف|آلاف|الاف)(?!${COUNTED})`, 'i');
 const RATE_OR_RANGE = /(?:السعر|التكلفة|بت?يبدأ|[يت]بدأ|بتبدأ)\s*(?:يبدأ\s*|تبدأ\s*)?من\s*\d|(?:السعر|التكلفة)[^.؟?]{0,20}في حدود|(?:starting|starts?) (?:from|at) [$€£]?\d|(?:in the range of|ballpark(?: of)?|around|about) [$€£]\d|in the range of \d[\d.,]*\s*k|\d[\d.,]*\s*(?:\/|per )\s*(?:user|branch|module)s?\b(?! at)/i;
-const CONTACT_OK = /marwanashraf410@gmail\.com|\+?20[\s-]?120[\s-]?285[\s-]?3088|\b0120[\s-]?285[\s-]?3088|wa\.me\/201202853088|\basp\.net\b/gi;
+const CONTACT_OK = /mkautomation\.eg@gmail\.com|\+?20[\s-]?120[\s-]?285[\s-]?3088|\b0120[\s-]?285[\s-]?3088|wa\.me\/201202853088|\basp\.net\b/gi;
 
 // each rule: what it catches, and whether it may never reach a visitor (critical) or only earns one rewrite
 const RULES = [
@@ -421,7 +421,7 @@ const RULES = [
   {
     // an address, domain or number that is not ours loses the lead (on 7 December 2026 he gave info@mkautomation.com); a
     // domain the visitor named themself ("we use monday.com") may be said back
-    id: 'contact', critical: true, why: 'it wrote an email address, a domain, a web address or a phone number that is not ours. The only contact details that exist are the WhatsApp number +20 120 285 3088 and marwanashraf410@gmail.com. Never write any other email, domain, link, number or street address',
+    id: 'contact', critical: true, why: 'it wrote an email address, a domain, a web address or a phone number that is not ours. The only contact details that exist are the WhatsApp number +20 120 285 3088 and mkautomation.eg@gmail.com. Never write any other email, domain, link, number or street address',
     test: (s, ctx) => {
       const t = latinDigits(s).replace(CONTACT_OK, ' ');
       if (/[\w.+-]+@[\w-]+\.[\w.-]{2,}|\bhttps?:\/\/|\bwww\.|(?<![\d.,])\+?\d(?:[\s-]?\d){9,}/i.test(t)) return true;
