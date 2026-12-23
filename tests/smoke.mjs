@@ -57,6 +57,11 @@ for (const path of ['/', '/ar/']) {
 
     const sw = await page.evaluate(() => document.documentElement.scrollWidth);
     if (sw > width) fail(where, `page scrolls sideways (${sw}px)`);
+    const off = await page.evaluate(() => {
+      const [logo, wrap] = ['.s-header .s-logo', '.s-header .s-wrap'].map((q) => document.querySelector(q).getBoundingClientRect());
+      return Math.abs(document.dir === 'rtl' ? wrap.right - logo.right : logo.left - wrap.left);
+    });
+    if (off > 1) fail(where, `the logo stands ${Math.round(off)}px away from the edge of the header`);
 
     const missing = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')]
       .map((a) => a.getAttribute('href')).filter((h) => h.length > 1 && !document.getElementById(h.slice(1))));

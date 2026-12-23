@@ -1499,6 +1499,10 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 .s-logo {
   direction: ltr;
 }
+/* the logo reads left to right on Arabic pages too, so its free side is the left one there */
+[dir="rtl"] .s-logo {
+  margin-inline: auto 0;
+}
 
 /* logo: MK with AUTOMATION and the Arabic name */
 .s-lt {
@@ -1588,6 +1592,8 @@ html[lang="ar"] .s-hero h1 {
   letter-spacing: -0.01em;
   color: var(--c-text);
   white-space: nowrap;
+  /* on the same line as the letters MK */
+  translate: 0 0.075em;
 }
 .s-header .s-logo svg {
   height: 24px;
