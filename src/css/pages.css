@@ -415,6 +415,10 @@ html[dir="rtl"] .ind-flow i {
   border-radius: 999px;
   font-weight: 600;
 }
+.pj-st.ready {
+  background: color-mix(in srgb, var(--c-brand) 14%, transparent);
+  color: var(--c-brand);
+}
 .pj-st.live {
   background: color-mix(in srgb, var(--c-teal) 14%, transparent);
   color: var(--c-teal);
@@ -2815,6 +2819,14 @@ html[dir="rtl"] .rd-q legend {
   margin-top: 10px;
   color: var(--c-dim);
 }
+/* a last picture on its own stands in the middle, not beside an empty half */
+@media (min-width: 901px) {
+  .cs-shots > figure:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 12px);
+  }
+}
 @media (max-width: 640px) {
   .cs-shots {
     grid-template-columns: minmax(0, 1fr);
@@ -3307,29 +3319,29 @@ html[lang="ar"] body :is(h1, h2, h3, h4, .s-faq summary, .cs-story > summary, .a
   .pj-grid.lead:not(:has(> [hidden])) > .pj:nth-child(-n + 5) h3 {
     font-size: 24px;
   }
-  .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child {
+  .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     grid-template-rows: 1fr repeat(4, auto) 1fr;
     column-gap: var(--s-8);
   }
-  .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child > * {
+  .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child > * {
     grid-column: 2;
   }
-  .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child .pj-top {
+  .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child .pj-top {
     align-self: end;
   }
-  .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child h3 {
+  .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child h3 {
     font-size: 30px;
   }
-  .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child .sk-wrap {
+  .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child .sk-wrap {
     grid-area: 1 / 1 / -1 / 2;
     margin: -24px;
     margin-inline-end: 0;
     border-radius: var(--r-lg) 0 0 var(--r-lg);
   }
-  [dir="rtl"] .pj-grid.lead:not(:has(> [hidden])) > .pj:first-child .sk-wrap {
+  [dir="rtl"] .pj-grid.lead:not(.duo, :has(> [hidden])) > .pj:first-child .sk-wrap {
     border-radius: 0 var(--r-lg) var(--r-lg) 0;
   }
 }
