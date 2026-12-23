@@ -48,7 +48,7 @@ async function measure(set, search) {
 }
 
 const local = async (q) => { const x = await retrieve({}, null, q); return { ids: x.records.map((r) => r.id), weak: x.weak }; };
-const PROJECTS = ['retail-erp', 'mfg-erp', 'hr-payroll', 'accounting', 'web-apps', 'mgmt-agent', 'order-agents', 'smb-erp', 'odoobot', 'rag-engine', 'rasa-bot'];
+const PROJECTS = ['crm', 'retail-pos', 'retail-erp', 'mfg-erp', 'hr-payroll', 'accounting', 'web-apps', 'mgmt-agent', 'order-agents', 'smb-erp', 'odoobot', 'rag-engine', 'rasa-bot'];
 const sets = { development: DEV, validation: load('./retrieval-validation.json'), 'diagnostic-v1': load('./retrieval-hidden.json'), 'hidden-v2': load('./retrieval-hidden-v2.json') };
 const GATES = load('./retrieval-gates.json').gates;
 const results = {};

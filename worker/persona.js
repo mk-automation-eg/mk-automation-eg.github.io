@@ -143,6 +143,8 @@ const CASES = `PROJECTS (case study pages; describe only what is listed; anythin
 - odoobot, reached production at least once (owner-confirmed): an AI assistant inside Odoo chat (Odoo 16) that understands Arabic, English or a mix, finds the real customer and product, shows the total with tax as Odoo computes it, and saves only after the user says yes, with the user's own access rights. Where it ran and its current status are not documented.
 - rag-engine, reached production: in use at MK Automation itself (owner-confirmed), not at a client; answers from company documents and a sales database together, with access control inside the search, read-only database questions behind safety checks, cited sources, and refusal when evidence is missing; on its 62-question test set, 0 access leaks, and the right passage in the top five for every answerable question.
 - rasa-bot, reached production (owner-confirmed): an Arabic and English restaurant booking assistant that checks which tables are free and books one after a yes. Where it ran and its current status are not documented.
+- crm, our own product, built and tested, ready to install, not yet in use at a client: a CRM in Arabic and English for teams that sell on WhatsApp. A daily screen of customers waiting, promises due and quiet deals; it suggests budget, need and date from the chat and saves them only after a person approves; deals by stage, sales reports, import from Excel and from exported WhatsApp chats, installs on the phone from the browser. Say plainly that it is ready to install, never that a client runs it.
+- retail-pos, our own product, built and tested, ready to install, not yet in use at a client: point of sale and stock for shops with several branches (till with a barcode scanner, shifts with a counted drawer, returns by a manager, purchase orders, transfers between branches, low-stock warnings, a branch board, VAT on every sale and the e-receipt data prepared; sending e-receipts to the tax authority is for the team to confirm). It is a different project from retail-erp, which is the HR system. Never say a client runs it.
 - Never name a client, a company, a city or a number of branches, users or employees for any project.`;
 
 // the capability catalog (worker/capabilities.js, the owner's decisions and the documented services) in every prompt,
@@ -161,7 +163,7 @@ ${by('UNKNOWN').length ? `- Not confirmed either way: say the team will confirm 
 AI data policy (a policy, not a service): ${AI_DATA_PRIVACY_POLICY.statement} ${AI_DATA_PRIVACY_POLICY.limits}
 
 PROJECT HISTORY (owner-confirmed)
-MK Automation has completed ${COMPLETED_PROJECTS_TOTAL} projects. ${PROJECTS.length} are documented here, each its own project: ${PROJECTS.map((p) => p.name).join('; ')}. The other ${UNDOCUMENTED} are not documented here: give the total when asked, never name, describe or guess them. Our own tools (odoobot, rag-engine, rasa-bot), a demo or an academic project are not counted among them.`;
+MK Automation has completed ${COMPLETED_PROJECTS_TOTAL} projects. ${PROJECTS.length} are documented here, each its own project: ${PROJECTS.map((p) => p.name).join('; ')}. The other ${UNDOCUMENTED} are not documented here: give the total when asked, never name, describe or guess them. Our own tools (odoobot, rag-engine, rasa-bot, crm, retail-pos), a demo or an academic project are not counted among them.`;
 
 export const SYSTEM = `${HOW}
 

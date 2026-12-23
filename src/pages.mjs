@@ -232,8 +232,10 @@ export function projectsPage(s, opts) {
         <p class="pj-count" id="pjCount" role="status" aria-live="polite"></p>
       </div>
       <div id="pjList">
+        <div class="pj-cat" id="ready"><h3 class="pj-cath">${s.pjCatReady}</h3><p class="pj-catp">${s.pjCatReadyP}</p>
+        <ul class="pj-grid lead duo">${s.projects.filter((p) => p.status === 'ready').map((p) => projCard(s, p)).join('')}</ul></div>
         <div class="pj-cat" id="live"><h3 class="pj-cath">${s.pjCatLive}</h3><p class="pj-catp">${s.pjCatLiveP}</p>
-        <ul class="pj-grid lead">${s.projects.map((p) => projCard(s, p)).join('')}</ul></div>
+        <ul class="pj-grid lead">${s.projects.filter((p) => p.status === 'live').map((p) => projCard(s, p)).join('')}</ul></div>
       </div>
       <p class="pj-none" id="pjNone" hidden>${s.pjNone}</p>
       <p class="sk-note">${s.gridNote}</p>
@@ -253,7 +255,7 @@ export function projectsPage(s, opts) {
 export function caseStudyPage(s, p, opts) {
   const path = `/projects/${p.id}/`;
   const ld = { '@context': 'https://schema.org', '@graph': [orgLd(s), crumbsLd(s, [[s.home, '/'], [s.pjKicker, '/projects/'], [p.name, path]]),
-    { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@id': SITE + '#business' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1), mainEntityOfPage: SITE + pjHref(s, p.id).slice(1), datePublished: '2026-11-30', dateModified: '2026-11-30', image: SITE + s.og, about: p.sol.map((k) => solBy(s, k).name) }] };
+    { '@type': 'Article', headline: p.name, description: p.summary, inLanguage: s.lang, author: { '@id': SITE + '#business' }, publisher: { '@id': SITE + '#business' }, url: SITE + pjHref(s, p.id).slice(1), mainEntityOfPage: SITE + pjHref(s, p.id).slice(1), datePublished: p.date || '2026-11-30', dateModified: p.date || '2026-11-30', image: SITE + s.og, about: p.sol.map((k) => solBy(s, k).name) }] };
   const others = s.projects.filter((q) => q !== p && q.sol.some((k) => p.sol.includes(k))).slice(0, 3);
   const wa = s.waCase.replace('{name}', p.name);
   const links = [

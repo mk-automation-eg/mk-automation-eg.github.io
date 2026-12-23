@@ -51,6 +51,8 @@ export const NOT_COUNTED = [
   { id: 'odoobot', evidence: 'odoobot.overview', why: 'the owner confirmed it reached production, but not that it was a client delivery' },
   { id: 'rag-engine', evidence: 'rag-engine.overview', why: 'in use at MK Automation itself (owner, 17 December 2026); no client delivery recorded' },
   { id: 'rasa-bot', evidence: 'rasa-bot.overview', why: 'the owner confirmed it reached production (17 December 2026), but not that it was a client delivery' },
+  { id: 'crm', evidence: 'site.projects.crm.0', why: 'our own product, ready to install (23 December 2026); not in use at a client yet' },
+  { id: 'retail-pos', evidence: 'site.projects.retail-pos.0', why: 'our own product, ready to install (23 December 2026); not in use at a client yet' },
   { id: 'excel-kpi-dashboard', evidence: 'data-analysis.excel-kpi-dashboard', why: 'a portfolio piece' },
 ];
 
@@ -126,6 +128,8 @@ export const PROJECT_NAMES = {
   'web-apps': /food trading|شرك[ةه] (?:ال)?(?:أغذي[ةه]|اغذي[ةه])/i,
   accounting: /egyptian accounting|نظام المحاسب[ةه] (?:اللي|الذي|المصري)|accounting system (?:you|that you)/i,
   odoobot: /odoo ?bot|اودو ?بوت|أودو ?بوت/i,
+  crm: /\bcrm\b|سي ار ام|سي آر إم/i,
+  'retail-pos': /point of sale system|\bpos system\b|(?:نظام|سيستم|برنامج) (?:ال)?(?:كاشير|نقاط (?:ال)?بيع)/i,
   'rag-engine': /\brag\b|راج إنجن|rag engine/i,
   // the restaurant table-booking assistant; "a restaurant booking bot" also names order-agents, so neither is lowered
   'rasa-bot': /\brasa\b|راسا|ترابيز|طاولات|tables? (?:booking|reservation)|reservation (?:assistant|bot)/i,

@@ -40,7 +40,7 @@ export const CAPABILITIES = [
     description: 'Payroll software and payroll modules: developed and implemented so the client’s own team calculates salaries, deductions and approvals in the system.', restrictions: 'The client’s team runs the payroll; MK Automation does not process salaries for clients.', alternatives: '' },
   { id: 'business-intelligence', name: 'Business intelligence and reporting', status: 'CONFIRMED_OFFERED', source: 'documented', verified: DOCS, evidence: ['site.solutions.business-intelligence.0', 'site.solutions.business-intelligence.8'],
     description: 'Dashboards, KPIs, data pipelines and reports from the company data.', restrictions: '', alternatives: '' },
-  { id: 'consulting', name: 'Business analysis and solution design', status: 'CONFIRMED_OFFERED', source: 'documented', verified: DOCS, evidence: ['site.solutions.custom-software.23', 'site.solutions.custom-software.24', 'site.solutions.erp-odoo.27'],
+  { id: 'consulting', name: 'Business analysis and solution design', status: 'CONFIRMED_OFFERED', source: 'documented', verified: DOCS, evidence: ['site.solutions.custom-software.25', 'site.solutions.custom-software.26', 'site.solutions.erp-odoo.27'],
     description: 'Requirements, fit-gap study and solution architecture before building.', restrictions: '', alternatives: '' },
   { id: 'support-maintenance', name: 'Software support and maintenance', status: 'CONFIRMED_OFFERED', source: 'owner', verified: OWNER, evidence: ['site.pricing.13', 'site.websites.21'],
     description: 'Support and maintenance of the software MK Automation delivers, after go-live.', restrictions: 'Optional and priced separately.', alternatives: '' },

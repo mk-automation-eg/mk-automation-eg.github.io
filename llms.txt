@@ -20,6 +20,8 @@
 - [AI agents for ERP](https://mk-automation-eg.github.io/solutions/ai-agents-for-erp/): Give your team and customers a smarter way to work with your operations, through Arabic AI agents connected to your ERP.
 
 ## Case studies
+- [CRM for teams that sell on WhatsApp](https://mk-automation-eg.github.io/projects/crm/) (Built and tested, ready to install): Shows each salesperson who is waiting for a reply, what was promised and which deal has gone quiet, straight from the WhatsApp chat.
+- [Point of sale and stock for shops with several branches](https://mk-automation-eg.github.io/projects/retail-pos/) (Built and tested, ready to install): The till, stock, purchasing and transfers between branches in one system, and a board that shows the manager today’s sales and what needs attention.
 - [Complete HR and payroll system for a group of companies](https://mk-automation-eg.github.io/projects/hr-payroll/) (Reached production): Payroll worked out on the rules of Egyptian Labour Law 14 of 2025, from the same system that holds attendance, leave, advances and penalties.
 - [HR and payroll system for a supermarket chain](https://mk-automation-eg.github.io/projects/retail-erp/) (Reached production): Fingerprint attendance, weekly rosters, overtime, leave and payroll for every branch of a growing chain, in one system.
 - [Accounting system for a group of companies](https://mk-automation-eg.github.io/projects/accounting/) (Reached production): Full accounting on Odoo Community, with Egyptian tax forms and the financial statements built in. No subscription per user, so adding accountants adds no licence cost.
