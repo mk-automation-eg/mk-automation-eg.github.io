@@ -9,6 +9,7 @@
   if (form) {
     const status = $('#pjStatus'), btn = $('button[type=submit]', form), btnText = $('span', btn), d = form.dataset;
     const need = new URLSearchParams(location.search).get('need');
+    try { $('#cCompany').value = $('#cCompany').value || sessionStorage.getItem('mkCompany') || ''; } catch {}
     if (need && $(`#cNeed option[value="${CSS.escape(need)}"]`)) $('#cNeed').value = need;
     // what the visitor told Mario on the home page (sessionStorage, this visit only) starts the description
     try { const m = sessionStorage.getItem('mk-desc'); if (m && !$('#cDesc').value) { $('#cDesc').value = m; form.dataset.fromMario = '1'; } sessionStorage.removeItem('mk-desc'); } catch {}

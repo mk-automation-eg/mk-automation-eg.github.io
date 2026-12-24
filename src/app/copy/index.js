@@ -4,9 +4,12 @@ import en from "./en/page.js";
 import ar from "./ar/page.js";
 import marioEn from "./en/mario.js";
 import marioAr from "./ar/mario.js";
+import businessEn from "./en/business.js";
+import businessAr from "./ar/business.js";
 
 const arabic = lang === "ar";
 export const copy = arabic ? ar : en;
+export const businessCopy = arabic ? businessAr : businessEn;
 export const { mario: marioCopy, actions: actionCopy, voice: voiceCopy, links: linkLabels } = arabic ? marioAr : marioEn;
 
 const locale = arabic ? "ar-EG-u-nu-latn" : "en-GB";

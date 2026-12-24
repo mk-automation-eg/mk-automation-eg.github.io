@@ -110,9 +110,9 @@ export function projStory(s, p, i, compact = false) {
         <div class="story-txt">
           <p class="pj-top"><span class="pj-ind">${p.indName}</span><span class="pj-st ${p.status}">${s.pjStatus[p.status]}</span></p>
           <h3 id="st-${p.id}">${p.name}</h3>
-          ${compact ? `<p>${p.summary}</p>` : `<dl>${steps.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`}
-          <ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>
-          ${compact ? '' : `<p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>`}
+          ${compact ? `<p class="story-was">${p.challenge}</p><p>${p.summary}</p>` : `<dl>${steps.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`}
+          ${compact ? '' : `<ul class="pj-res" aria-label="${esc(s.pjResult)}">${p.results.map((r) => `<li>${r}</li>`).join('')}</ul>
+          <p class="pj-tech"><span class="sr">${s.pjTech}: </span>${p.tech.map((t) => `<bdi>${t}</bdi>`).join('')}</p>`}
           <p class="story-acts"><a href="${pjHref(s, p.id)}">${s.openCase}${icon('arrow')}</a>${p.demo ? `<a href="${demoHref(s, p.demo)}" data-demo="${p.demo}">${s.tryDemo}${icon('arrow')}</a>` : ''}</p>
         </div>
       </article>`;

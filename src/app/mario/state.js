@@ -1,7 +1,7 @@
 // What the parts of Mario share about this visit's conversation
 export const conversation = {
   // a random id per page visit groups one conversation on the admin page; it says nothing about the visitor
-  id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2),
+  id: crypto.randomUUID ? crypto.randomUUID() : crypto.getRandomValues(new Uint32Array(4)).join(""),
   history: [],
   answering: false,
   // which of Mario's messages is the latest: an older one still typing must not put its buttons over a newer reply

@@ -1,7 +1,7 @@
 // Renders index.html (English) and ar/index.html (Arabic) from one template,
 // so both languages always have the same structure. Home text lives in src/copy/{en,ar}.mjs,
 // text shared with the inner pages in src/copy/site.{en,ar}.mjs.
-// src/app drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
+// src/app drives this page: keep the ids it uses (hero, services, demos,
 // tabs, dpanel, dinfo, dstage, contact, mario, nav, menuBtn, lang). The home page has no form; it leads to /contact/.
 import { SITE, WA, MAIL, PHONE, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
 import { projStory, faqBlock } from './pages.mjs';
@@ -16,7 +16,12 @@ const trustBlock = (s) => (trust.quotes.length || trust.logos.length ? `
         <figure class="hp-quote"><blockquote><p>${esc(q.text[s.lang])}</p></blockquote><figcaption><b>${esc(q.name)}</b>, ${esc(q.role[s.lang])}</figcaption></figure>`).join('')}
       </div>` : '');
 
-const robot = (cls = '') => `<svg viewBox="12 0 96 78"${cls} aria-hidden="true"><line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="7" r="4.5" fill="#4CC7EE"/><rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="21" y="17" width="78" height="58" rx="27" fill="#EEF4F9"/><rect x="30" y="28" width="60" height="34" rx="17" fill="#0A2540"/><path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18"/><g><g><rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/><rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/></g></g></svg>`;
+
+// three pieces of the real systems, cut close enough to read: a payslip, the sales and the WhatsApp assistant
+const heroShots = (c) => `<div class="hs" id="scene">
+        ${c.shots.map(([k, w, h, alt], i) => `<img class="hs-${k}" src="/img/shots/home-${k}-${c.lang}.webp" width="${w}" height="${h}"${i ? '' : ' fetchpriority="high"'} decoding="async" alt="${esc(alt)}">`).join('')}
+        <p>${c.sample}</p>
+      </div>`;
 
 function jsonLd(c, s, url) {
   return {
@@ -40,12 +45,15 @@ function jsonLd(c, s, url) {
   };
 }
 
+// the two looks being compared: LOOK=navy node build.mjs builds the dark one
+const look = process.env.LOOK === 'navy' ? '' : ' white';
+
 export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const url = ar ? SITE + 'ar/' : SITE;
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
-<body>
+<body class="home${look}">
 ${header(s, '/')}
 
 <main id="main" tabindex="-1">
@@ -57,43 +65,10 @@ ${header(s, '/')}
         <p class="s-lead">${c.lead}</p>
         <div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>
-          <a class="s-btn ghost" href="${href(s.lang, '/projects/')}">${s.ctaSecondary}</a>
+          <a class="s-btn ghost" id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
-        <p class="s-alt">${c.orWa} <a id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a></p>
       </div>
-      <div class="scene" id="scene" data-sample>
-        <div class="rig" id="rig">
-          <div class="erp" aria-hidden="true">
-            <div class="erp-bar"><svg class="erp-apps" viewBox="0 0 14 14"><path d="M1 1h3v3H1zM5.5 1h3v3h-3zM10 1h3v3h-3zM1 5.5h3v3H1zM5.5 5.5h3v3h-3zM10 5.5h3v3h-3zM1 10h3v3H1zM5.5 10h3v3h-3zM10 10h3v3h-3z"/></svg><b>${c.mock.app}</b>${c.mock.menu.map((m) => `<span>${m}</span>`).join('')}</div>
-            <div class="erp-cp">${c.mock.crumb}</div>
-            <div class="erp-kpis"><div><small>${c.mock.k2}</small><b><bdi dir="ltr">+6%</bdi></b></div><div class="warn"><small>${c.mock.k3}</small><b>${c.mock.v3}</b></div></div>
-            <table class="erp-t">
-              <thead><tr><th>${c.mock.to}</th><th>${c.mock.prod}</th><th class="num">${c.mock.qty}</th><th>${c.mock.status}</th></tr></thead>
-              <tbody>
-                <tr class="nw" id="erpNew"><td>${c.mock.b4}</td><td>${c.mock.water}</td><td class="num">120</td><td><em class="st rd">${c.mock.ready}</em></td></tr>
-                ${c.mock.rows.map(([b, p, q]) => `<tr><td>${b}</td><td>${p}</td><td class="num">${q}</td><td><em class="st dn">${c.mock.done}</em></td></tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="dash" aria-hidden="true">
-            <div class="dash-h"><b>${c.mock.dash}</b><span class="dash-live"></span></div>
-            <div class="dash-k">${c.mock.dashK.map(([k, v], i) => `<div${i ? '' : ' class="lead"'}><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-            <div class="dash-flow">${c.mock.flow.map((x) => `<span>${x}</span>`).join('<i></i>')}</div>
-          </div>
-          <div class="phone">
-            <div class="screen">
-              <div class="wa-h"><span class="wa-av" aria-hidden="true">${robot()}</span><div><b>${c.mock.mario}</b><small>${c.mock.marioSub}</small></div></div>
-              <div class="wa-msgs" id="waMsgs">
-                <p class="wb me">${c.mock.q1}</p>
-                <p class="wb">${c.mock.a1}</p>
-                <p class="wb me">${c.mock.q2}</p>
-                <div class="wb"><p>${c.mock.a2}</p><button type="button" class="wa-btn" id="waBtn">${c.mock.approve}</button></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="snote">${c.sample}</p>
-      </div>
+      ${heroShots(c)}
     </div>
     <div class="s-wrap">
       <ul class="s-stats">
@@ -106,14 +81,14 @@ ${header(s, '/')}
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="services-h">${c.probH}</h2>
+        <p>${c.probP}</p>
       </div>
-      <ul class="hp-probs">${c.problems.map(([k, h, p, link, label]) => `<li><span class="s-ico">${icon(k)}</span><h3>${h}</h3><p>${p}</p><a href="${href(s.lang, link)}">${label}${icon('arrow')}</a></li>`).join('')}
+      <ul class="pk">${c.problems.map(([demo, h, p, link]) => `<li><a href="${href(s.lang, link)}" data-demo="${demo}" data-watch><img src="/img/shots/p-${demo}-${c.lang}.webp" width="748" height="421" loading="lazy" decoding="async" alt=""><h3>${h}</h3><p>${p}</p><b>${c.probGo}${icon('arrow')}</b></a></li>`).join('')}
       </ul>
-      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/solutions/')}">${c.capAll}</a></p>
     </div>
   </section>
 
-  <section class="s-sec alt" id="demos" aria-labelledby="demos-h">
+  <section class="s-sec" id="demos" aria-labelledby="demos-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="demos-h">${c.demoH}</h2>
@@ -124,17 +99,15 @@ ${header(s, '/')}
         <div class="dpanel" id="dpanel" role="tabpanel">
           <div class="dinfo" id="dinfo"></div>
           <div class="dstage" id="dstage"></div>
+          <div class="dbar" id="dbar"></div>
+          <div class="dhood" id="dhood"></div>
         </div>
         <noscript><p class="lab-nojs">${c.labNoJs}</p></noscript>
-      </div>
-      <div class="s-labcta">
-        <p>${c.labCta}</p>
-        <a class="s-btn ghost" id="labWa" href="${href(s.lang, '/contact/')}">${c.labBtn}</a>
       </div>
     </div>
   </section>
 
-  <section class="s-sec" id="work" aria-labelledby="work-h">
+  <section class="s-sec alt" id="work" aria-labelledby="work-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="work-h">${c.workH}</h2>
@@ -146,12 +119,12 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec alt odoo-band" id="odoo" aria-labelledby="odoo-h">
+  <section class="s-sec odoo-band ink" id="odoo" aria-labelledby="odoo-h">
     <div class="s-wrap odoo">
       <div>
         <h2 id="odoo-h">${c.odooH}</h2>
         <p class="odoo-p">${c.odooP}</p>
-        <div class="s-cta"><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${c.odooCta}</a><a class="s-btn ghost" href="${href(s.lang, '/solutions/erp-odoo/')}">${s.solutions.find((x) => x.slug === 'erp-odoo').name}</a></div>
+        <div class="s-cta"><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${c.odooCta}</a><a class="s-btn ghost" href="${href(s.lang, '/pricing/')}">${c.odooPrice}</a></div>
       </div>
       <table class="odoo-t">
         <thead><tr>${c.odooCols.map((x, i) => i ? `<th scope="col"${i === 2 ? ' class="us"' : ''}>${x}</th>` : '<td></td>').join('')}</tr></thead>
@@ -169,7 +142,7 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec alt" id="contact" aria-labelledby="contact-h">
+  <section class="s-sec ink" id="contact" aria-labelledby="contact-h">
     <div class="s-wrap s-contact">
       <div>
         <div class="s-head">
@@ -184,7 +157,6 @@ ${header(s, '/')}
       <ul class="s-reach">
         <li><a href="${waLink(s.waHello)}" target="_blank" rel="noopener"><span class="ri wa">${waSvg}</span><span><b>${s.waTalk}</b><small><bdi dir="ltr">${PHONE}</bdi></small></span></a></li>
         <li><a href="mailto:${MAIL}"><span class="ri">${icon('mail')}</span><span><b>${c.mailUs}</b><small><bdi dir="ltr">${MAIL}</bdi></small></span></a></li>
-        <li><a href="${href(s.lang, '/contact/')}"><span class="ri">${icon('case')}</span><span><b>${c.fullBrief}</b><small>${c.fullBriefP}</small></span></a></li>
       </ul>
     </div>
   </section>

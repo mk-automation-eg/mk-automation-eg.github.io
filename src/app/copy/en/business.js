@@ -1,0 +1,27 @@
+// The words of the demos that play by themselves
+export default {
+  play: "Play it for me",
+  resume: "Keep going",
+  playing: "The system is working",
+  stop: "Stop, I'll try it",
+  again: "Play it again",
+  want: "I want this for {company}",
+  mine: "my company",
+  all: "All demos",
+  wa: "Chat on WhatsApp",
+  waWant: "Hello, I tried the “{demo}” demo on your website and would like to know how it could work for my company.",
+  results: {
+    hr: "12 payslips worked out, reviewed and confirmed, each deduction with its reason in the law.",
+    ops: "One request approved, 3 tasks given to the right people, and the manager has the morning summary.",
+    retail: "3 branches were about to run out. Two clicks made their transfers.",
+    factory: "The missing material was ordered, and the order was made and is ready to deliver.",
+    clinic: "Tomorrow's shifts now follow the bookings, and the team knows its hours.",
+    loyalty: "The customer earned points without a card, and those who stopped coming got an offer.",
+    phone: "The call was answered, the order found in the system, and the message sent.",
+    odoo: "A question in plain words, answered from the invoices themselves.",
+    cs: "The customer explained the problem, got the answer, and was recorded without anyone typing.",
+    rest: "The order came in on WhatsApp and reached the kitchen without paper.",
+    book: "The appointment was booked and put on the calendar by itself.",
+    mgr: "The manager asked on WhatsApp and was answered from the system's own figures.",
+  },
+};

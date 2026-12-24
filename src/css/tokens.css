@@ -277,3 +277,34 @@
   --p-f7ebdb: #f7ebdb;
   --p-f8e6e6: #f8e6e6;
 }
+
+/* the white look: the same tokens on paper. Bands marked .ink, the footer and Mario keep the navy ones */
+.white {
+  --c-bg: #ffffff;
+  --c-bg2: #eef4f8;
+  --c-panel: #ffffff;
+  --c-panel2: #e4edf3;
+  --c-line: #1d4468;
+  --c-text: #0a1c30;
+  --c-dim: #465a70;
+  --c-brand: #04698f;
+  --c-teal: #0b6b5d;
+  color-scheme: light;
+}
+.white :is(.ink, .s-footer, #mario) {
+  --c-bg: #071525;
+  --c-bg2: #071525;
+  --c-panel: #0d2238;
+  --c-panel2: #14304d;
+  --c-line: #96b4d7;
+  --c-text: #eaf1f8;
+  --c-dim: #a9bacd;
+  --c-brand: #33bdf2;
+  --c-teal: #3ad6b5;
+  color-scheme: dark;
+}
+.white,
+.white :is(.ink, .s-footer, #mario) {
+  --c-stroke: color-mix(in srgb, var(--c-line) 14%, transparent);
+  --c-stroke2: color-mix(in srgb, var(--c-line) 30%, transparent);
+}

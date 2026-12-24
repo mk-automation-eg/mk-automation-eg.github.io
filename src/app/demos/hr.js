@@ -1,3 +1,5 @@
+import { guide } from "./stage.js";
+import { companyHtml } from "../business.js";
 import { copy } from "../copy/index.js";
 import { celebrate } from "../mario/bubble.js";
 import { lang } from "../page.js";
@@ -148,7 +150,7 @@ export function hrDemo(root) {
   const draw = () => {
     const app = view === "att" ? "att" : "pay";
     const current = view === "slip" ? "slips" : view;
-    root.innerHTML = `<div class="hrx"><div class="hx-nav"><i class="hx-grid" aria-hidden="true"></i><strong>${text[app]}</strong><nav aria-label="${text[app]}">${["att", "slips", "run"].map((k) => `<button type="button" data-act="go" data-v="${k}"${k === current ? ' aria-current="page"' : ""}>${text.menu[k]}</button>`).join("")}</nav></div>${views[view]()}<div class="hx-foot">${btn("reset", copy.demo.restart)}<span>${copy.sample}</span></div></div>`;
+    root.innerHTML = `<div class="hrx"><div class="hx-nav"><i class="hx-grid" aria-hidden="true"></i><strong>${text[app]}${companyHtml() && ` · ${companyHtml()}`}</strong><nav aria-label="${text[app]}">${["att", "slips", "run"].map((k) => `<button type="button" data-act="go" data-v="${k}"${k === current ? ' aria-current="page"' : ""}>${text.menu[k]}</button>`).join("")}</nav></div>${views[view]()}<div class="hx-foot">${btn("reset", copy.demo.restart)}<span>${copy.sample}</span></div></div>`;
   };
   // one listener on the frame, which each drawing replaces; the button just used keeps the keyboard focus
   const act = {
@@ -204,7 +206,7 @@ export function hrDemo(root) {
     if (name === "reset") return;
     draw();
     // on a phone the answer is below the fold
-    if (name === "whyCut")
+    if (name === "whyCut" && (!guide.on || guide.scroll))
       root.querySelector(".hx-say").scrollIntoView({
         block: "nearest",
       });

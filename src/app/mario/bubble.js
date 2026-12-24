@@ -1,3 +1,4 @@
+import { guide } from "../demos/stage.js";
 import { marioCopy } from "../copy/index.js";
 import { reducedMotion } from "../page.js";
 import { bubble, bubbleChips, bubbleText, chatPanel, chipHtml, mario, typeLetters, wave } from "./chat.js";
@@ -8,6 +9,7 @@ let happyTimer = 0;
 let lastHappy = 0;
 
 export function celebrate(key) {
+  if (guide.on) return;
   const now = Date.now();
   if (!(now - lastHappy < 3000)) {
     lastHappy = now;
@@ -52,7 +54,7 @@ export function showBubble(words, chips, hideAfter, typed) {
   // on desktop his greeting moves beside him, as wide as fits, when that covers less of the picture at the top of the page
   mario.classList.remove("side");
   bubble.style.maxWidth = "";
-  const heroParts = innerWidth > 620 && !mario.classList.contains("moved") ? [...document.querySelectorAll(".rig > *, .snote")] : [];
+  const heroParts = innerWidth > 620 && !mario.classList.contains("moved") ? [...document.querySelectorAll(".hw")] : [];
   if (heroParts.length) {
     bubbleText.textContent = words;
     bubbleChips.innerHTML = (chips || []).map((e) => chipHtml(e)).join("");

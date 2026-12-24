@@ -1,7 +1,11 @@
+import { companyHtml } from "../business.js";
 import { copy } from "../copy/index.js";
 import { reducedMotion } from "../page.js";
 import { icon } from "./icons.js";
 import { blip, chime } from "./sound.js";
+
+// on while a demo plays by itself: nothing it does may pop up over the page or move it unasked
+export const guide = { on: false, scroll: false };
 
 let demoTimers = [];
 export let demoRun = 0;
@@ -17,7 +21,9 @@ export function stopDemo() {
   document.querySelectorAll(".toast, .packet").forEach((e) => e.remove());
 }
 
-export const panelTitle = (title) => `<div class="st">${title}<span class="sample">${copy.sample}</span></div>`;
+// the visitor's company in the title bar, in place of the sample one
+export const panelTitle = (title) =>
+  `<div class="st">${companyHtml() ? `${title.replace(` · ${copy.demo.cs.name}`, "")} · ${companyHtml()}` : title}<span class="sample">${copy.sample}</span></div>`;
 
 export function lightPipeline(root, step) {
   root.querySelectorAll(".pn").forEach((e, a) => e.classList.toggle("on", a <= step));
@@ -43,6 +49,7 @@ export function toast(root, key, values) {
   const fillIn = (template) => template.replace(/\{(\w+)\}/g, (_, name) => (values && values[name]) || "");
   document.querySelectorAll(".toast").forEach((e) => e.remove());
   const narrow = innerWidth < 720;
+  if (guide.on && narrow) return;
   const box = document.createElement("div");
   box.className = "toast" + (narrow ? " fixed" : "");
   box.setAttribute("role", "status");

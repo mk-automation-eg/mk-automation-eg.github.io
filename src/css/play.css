@@ -1,0 +1,190 @@
+/* The demos that play by themselves */
+
+.alld {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--c-stroke2);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--c-text);
+  font: 500 15px var(--f-body);
+  cursor: pointer;
+}
+.alld:hover {
+  border-color: var(--c-brand);
+}
+.alld:focus-visible {
+  outline: 2px solid var(--c-brand);
+  outline-offset: 2px;
+}
+
+/* the picker shows only the demos of the visitor's business until "all demos" is pressed */
+.alld {
+  display: none;
+}
+.tabs.few .alld {
+  display: block;
+}
+.tabs.few .pglabel,
+.tabs .tab[hidden] {
+  display: none;
+}
+.tabs.few {
+  gap: var(--s-1);
+}
+/* one list in the order of the business, whatever group a demo belongs to */
+.tabs.few > div,
+.tabs.few [role="tablist"] {
+  display: contents;
+}
+.tabs.few :is(.alld, .snd) {
+  order: 9;
+}
+.tabs.few .alld {
+  margin-top: var(--s-3);
+}
+
+/* the pointer that presses the demo's buttons */
+.dpanel {
+  position: relative;
+}
+.dhand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.dhand svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+  fill: var(--p-0b2239);
+  stroke: var(--c-white);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.dhand.tap svg {
+  transform: scale(0.8);
+}
+
+/* the bar under a demo: what is happening, then what it achieved */
+.dstage .sys > .dbtns {
+  margin-block: var(--s-3);
+}
+.dbar {
+  scroll-margin-block: 96px var(--s-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 74px;
+  margin-top: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-stroke2);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+}
+.dbar[hidden] {
+  display: none;
+}
+.dbar p {
+  flex: 1 1 260px;
+  margin: 0;
+  font: 600 17px/1.6 var(--f-body);
+}
+.dlive {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 9px;
+  border-radius: 50%;
+  background: var(--c-teal);
+}
+.dhood {
+  margin-top: var(--s-4);
+  color: var(--c-dim);
+  font-size: 14.5px;
+}
+.dhood p {
+  margin: 0 0 var(--s-1);
+}
+/* a task nobody has yet is a pale circle, not a coloured one */
+.dstage .sys .ops-av.none {
+  background: var(--p-e7edf2) !important;
+  color: var(--p-5b6f82);
+}
+
+@media (max-width: 1080px) {
+  /* phones and tablets: one row of demos that slides sideways, so the demo itself is on the first screen */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    overflow-x: auto;
+    padding: var(--s-2);
+    scrollbar-width: none;
+  }
+  .tabs .pglabel {
+    display: none;
+  }
+  .tabs [role="tablist"],
+  .tabs > div {
+    display: flex;
+    flex: none;
+    gap: var(--s-2);
+  }
+  .tabs .tab {
+    width: auto;
+    white-space: nowrap;
+  }
+  .tabs.few .alld {
+    flex: none;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+  .tabs .snd {
+    flex: none;
+  }
+}
+@media (max-width: 640px) {
+  .dbar .s-btn {
+    flex: 1 1 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dhand {
+    transition: none;
+  }
+}
+/* a finished button keeps readable words */
+.dstage .sys .btn.primary:disabled {
+  border-color: transparent;
+  background: var(--p-e7edf2) !important;
+  color: var(--p-33475b) !important;
+  opacity: 1;
+}
+.dstage .ai-chip {
+  margin-inline-end: 6px;
+}
+
+/* a narrow window keeps the header on one line */
+@media (min-width: 861px) and (max-width: 1140px) {
+  .s-header .s-wrap {
+    gap: 12px;
+  }
+  .s-nav a,
+  .s-header .s-btn {
+    white-space: nowrap;
+  }
+  .s-nav a {
+    padding: 10px 8px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 861px) and (max-width: 980px) {
+  .s-header .s-wrap > .s-btn {
+    display: none;
+  }
+}
