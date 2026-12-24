@@ -22,7 +22,7 @@ const picked = [...failedRuns];
 for (let round = 0; picked.length < count && round < 50; round++) {
   for (const cat of Object.keys(byCat)) { const next = byCat[cat][round]; if (next && picked.length < count) picked.push(next); }
 }
-const lang = (r) => { const q = r.log.map((t) => t.q).join(' '); return /[؀-ۿ]/.test(q) ? (/[A-Za-z]{3,}/.test(q) ? 'Arabic + English' : 'Arabic') : /\w*[2378]\w*[a-z]/i.test(q) ? 'Arabizi or English' : 'English'; };
+const lang = (r) => { const q = r.log.map((t) => t.q).join(' '); return /[؀-ۿ]/.test(q) ? (/[A-Za-z]{3,}/.test(q) ? 'Arabic + English' : 'Arabic') : /\b\w*[2378]\w*[a-z]/i.test(q) ? 'Arabizi or English' : 'English'; };
 const lines = [`# Human review package: ${label}`, '', `${picked.length} conversations from ${runs.length} runs (${failedRuns.length} with a failed check, all included).`,
   'For each: read the conversation, then fill the verdict (PASS / MINOR / FAIL) and a correction. Verdicts are PENDING until a person fills them in; nothing in this sheet is a human judgement.', ''];
 picked.forEach((r, i) => {

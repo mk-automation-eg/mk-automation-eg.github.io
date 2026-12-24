@@ -1,4 +1,4 @@
-// Mario, the chat assistant, the same on every page. src/app.js drives him.
+// Mario, the chat assistant, the same on every page. src/app/mario drives him.
 import { readFileSync } from 'node:fs';
 import { MAIL, MARIO_API, FORM_KEY, esc, waLink, href } from './layout.mjs';
 import en from './copy/en.mjs';

@@ -1,12 +1,12 @@
 // Builds the published files from src/:
-//   src/app.js            -> app.js     (minified)
+//   src/app/main.js       -> app.js     (its modules in one file, minified)
 //   src/css/*.css         -> style.css  (unused rules removed, minified)
 // and stamps a content hash into the HTML pages so browsers fetch new versions.
 // `node build.mjs --check` fails if the published files are out of date.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { transform } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { PurgeCSS } from 'purgecss';
 import { renderPage } from './src/page.mjs';
 import en from './src/copy/en.mjs';
@@ -115,7 +115,9 @@ ${pages.map((f) => {
 
 // src/track.js (visitor action counting) and src/menu.js (phone menu) go in front of both page scripts
 const trackJs = readFileSync('src/track.js', 'utf8') + readFileSync('src/menu.js', 'utf8');
-const js = (await transform(trackJs + readFileSync('src/app.js', 'utf8').replace('"__MAIL__"', JSON.stringify(MAIL)), {
+const bundle = await build({ entryPoints: ['src/app/main.js'], bundle: true, write: false, format: 'iife', target: 'es2019', charset: 'utf8', define: { __MAIL__: JSON.stringify(MAIL) } });
+const appJs = bundle.outputFiles[0].text;
+const js = (await transform(trackJs + appJs, {
   loader: 'js', minify: true, target: 'es2019', charset: 'utf8', legalComments: 'none',
 })).code;
 
@@ -126,7 +128,7 @@ const webJs = (await transform(trackJs + readFileSync('src/web.js', 'utf8'), {
 const [purged] = await new PurgeCSS().purge({
   content: [
     ...pages.map((f) => ({ raw: html[f], extension: 'html' })),
-    { raw: readFileSync('src/app.js', 'utf8'), extension: 'js' },
+    { raw: appJs, extension: 'js' },
     { raw: readFileSync('src/web.js', 'utf8'), extension: 'js' },
     { raw: readFileSync('src/menu.js', 'utf8'), extension: 'js' },
   ],

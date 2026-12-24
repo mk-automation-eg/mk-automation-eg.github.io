@@ -1,7 +1,7 @@
 // Flagship AI + ERP page, Egypt page, pricing and packages, the two free tools, and insights articles.
 // Text comes from src/copy/extra.{en,ar}.mjs and src/copy/articles.{en,ar}.mjs.
 import { SITE, esc, waLink, href, icon, waSvg, endCta, orgLd, crumbsLd } from './layout.mjs';
-import { page, pageHero, ctas, sec, numbered, faqBlock, faqLd, solHref, demoHref } from './pages.mjs';
+import { page, pageHero, ctas, sec, numbered, faqBlock, faqLd, solHref } from './pages.mjs';
 import { art, heroShots, sketch } from './art.mjs';
 
 const url = (s, path) => SITE + href(s.lang, path).slice(1);

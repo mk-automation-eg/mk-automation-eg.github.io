@@ -23,7 +23,7 @@ export const DEGRADED_RETRY_MS = 30000;
 const num = (v, d) => (Number(v) > 0 ? Number(v) : d);
 export const budgets = (env) => ({ ai: num(env.AI_DAILY_BUDGET, BRAKES.aiPerDay), eval: num(env.EVAL_DAILY_BUDGET, BRAKES.evalPerDay), voice: num(env.VOICE_DAILY_BUDGET, BRAKES.voicePerSiteDay) });
 export function providerBudget(env, name) {
-  let extra = {};
+  let extra;
   try { extra = env.PROVIDER_BUDGETS ? JSON.parse(env.PROVIDER_BUDGETS) : {}; } catch { extra = {}; }
   const v = { ...PROVIDER_BUDGETS, ...extra }[name];
   return Number(v) > 0 ? Number(v) : 0;

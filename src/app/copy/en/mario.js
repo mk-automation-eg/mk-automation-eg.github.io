@@ -1,0 +1,212 @@
+// English texts of Mario, the chat assistant
+export default {
+  mario: {
+    name: "Mario",
+    sub: "AI assistant · MK Automation",
+    ph: "Ask Mario anything…",
+    menu: "Menu",
+    greet: "Hi, I'm Mario. Want to see what we could build for your business?",
+    greetChips: [["Talk about my business", "open"]],
+    nudge: "Want a second opinion on something?",
+    nudgeChips: [["Yes, let's talk", "open"]],
+    opened: "Opened it for you. Tap the buttons and watch it work.",
+    tips: {
+      ai: "Press “Analyse with AI” and I'll read this chart for you.",
+      demos: "Tap any tab and try a system. I run most of them 😉",
+      contact: "Not sure what to write? Describe the problem in your own words. That's enough.",
+    },
+    wiz: {
+      q1: "Happy to help. What kind of business do you have?",
+      a1: ["Retail or shops", "Clinic", "Restaurant", "Factory", "Services company", "Something else"],
+      q2: "And where does it hurt most?",
+      a2: ["Sales and orders", "Stock and branches", "HR and payroll", "Customer service", "Reports and numbers"],
+      q3: "Roughly how big is the team?",
+      a3: ["Under 20", "20 to 100", "100 to 500", "More than 500"],
+      msg: (e, t, a) => `Business: ${e}\nTeam size: ${a}\nMain problem: ${t}\n\nWe'd like to hear how you would solve it.`,
+      done: "I've written it up for you 👌 I'll take it to the contact form, where you add your details and press “Send your message”.",
+      go: "Take me to the form",
+    },
+    explainOpen: "Open it",
+    react: {
+      hero: "Done. The transfer is in the ERP and the warehouse can see it. That's how I work with your system.",
+      sent: "Got it, your request is with the team now 👌",
+      loy: "Points added and an offer picked just for him. That's how customers come back.",
+      hr: "Reviewed, then confirmed. That's how a payroll month should close.",
+      cs: "Paid and saved in the CRM. I'll follow up after the visit.",
+      ai: "I found three things in that chart. That's what I send managers every morning.",
+      rest: "That order went straight to the kitchen. Nobody had to type it 😄",
+      book: "Booked and saved in the calendar. I'll send the reminder the evening before.",
+      clinic: "Same patients, 7 fewer people on shift. I like that kind of math.",
+      phone: "That was me on the phone. I found the order in seconds.",
+      odoo: "Three overdue invoices, 128,500 EGP. I can draft the reminders too.",
+      retail: "Three transfers created. Every branch is covered for the week.",
+      factory: "Delivered on time, and the paint arrived before it was needed.",
+      ops: "Requests handled, tasks shared out, and the manager knew it all before 9:30.",
+    },
+    fallback: "Good question. Tap “Tell us your problem” and I'll take it to the contact form, so the team can answer it properly.",
+    n: {
+      start: {
+        t: "I'm Mario, MK Automation's AI assistant. Tell me how the business runs and where it hurts, and I'll tell you what's worth doing about it.",
+        c: [
+          ["We still work on Excel", "ask:1"],
+          ["We've outgrown our system", "ask:2"],
+          ["I'm not sure what we need", "ask:3"],
+          ["Show me a demo", "n:demo"],
+        ],
+      },
+      loyalty: {
+        t: "We build loyalty apps for Android and iPhone: points with every purchase, rewards and tiers, and offers the AI picks for each customer. It also finds customers who stopped coming and brings them back.",
+        c: [["Try the loyalty app", "demo:loyalty"]],
+      },
+      time: {
+        t: "It depends on the size of the project. The plan we send you gives every step a date, and you see something working every week.",
+        c: [
+          ["Describe my project", "w:1"],
+          ["How a project goes", "go:/about/#process"],
+        ],
+      },
+      support: {
+        t: "What happens after launch depends on your project, so the team answers that directly. Tell us about it and ask.",
+        c: [["Talk to a person", "n:human"]],
+      },
+      data: {
+        t: "Where the system runs and how your data is handled are agreed for each project. The team can answer that directly.",
+        c: [["Talk to a person", "n:human"]],
+      },
+      where: {
+        t: "We're based in Cairo, Egypt. Email or WhatsApp us and we'll set up a call.",
+        c: [
+          ["Email us", "mail"],
+          ["WhatsApp", "wa"],
+        ],
+      },
+      cs: {
+        t: "I can be your sales and support agent too. I listen to the customer's problem, suggest the fix or the product, take the payment, add them to your CRM and follow up.",
+        c: [["Try it", "demo:cs"]],
+      },
+      build: {
+        t: "We build ERP and HR systems on Odoo, clinic systems, websites, Android and iPhone apps, and assistants like me on WhatsApp and the phone. AI comes with all of them.",
+        c: [
+          ["See the services", "goto:#services"],
+          ["Show me a demo", "n:demo"],
+        ],
+      },
+      demo: {
+        t: "Pick one and I'll open it for you:",
+        c: [
+          ["Sales & support agent", "demo:cs"],
+          ["HR & payroll", "demo:hr"],
+          ["Loyalty app", "demo:loyalty"],
+          ["Factory ERP", "demo:factory"],
+          ["Restaurant orders", "demo:rest"],
+          ["Clinics", "demo:clinic"],
+          ["Retail ERP", "demo:retail"],
+          ["Phone assistant", "demo:phone"],
+          ["Manager's assistant", "demo:mgr"],
+        ],
+      },
+      ai: {
+        t: "If your system is Odoo or has an API, I can read its data, answer your team, analyse the numbers and send alerts. Tell us what you use and we'll suggest where to start.",
+        c: [
+          ["Try the manager's assistant", "demo:mgr"],
+          ["Tell us about your system", "contact:2"],
+        ],
+      },
+      price: {
+        t: "It depends on what you need. Email us a short description, and after a quick call we send a clear plan with the price and timeline, so you know everything before we start.",
+        c: [
+          ["Describe my project", "contact:1"],
+          ["Talk to a person", "n:human"],
+        ],
+      },
+      human: {
+        t: "Sure. Write to us by email or WhatsApp and someone from the team will reply.",
+        c: [
+          ["Email us", "mail"],
+          ["WhatsApp", "wa"],
+        ],
+      },
+      clinic: {
+        t: "Our clinic system handles bookings, patient files, doctors' schedules, HR and payroll. I also plan the shifts from tomorrow's bookings, so the clinic runs with the fewest staff.",
+        c: [["Try the clinic demo", "demo:clinic"]],
+      },
+      hr: {
+        t: "MK HR runs fingerprint attendance, shifts, payroll and leave for every branch, on Odoo 19 Community. Managers get a summary from me every morning.",
+        c: [
+          ["Try the HR demo", "demo:hr"],
+          ["See MK HR", "go:/solutions/erp-odoo/"],
+        ],
+      },
+      erp: {
+        t: "We build ERP on Odoo Community for retail chains and factories, fitted to your branches and the way you work, with no fee per user.",
+        c: [
+          ["Retail ERP demo", "demo:retail"],
+          ["Factory ERP demo", "demo:factory"],
+          ["Why Odoo Community", "goto:#odoo"],
+        ],
+      },
+      agents: {
+        t: "That's what I do best. I answer customers on WhatsApp and the phone, take orders and bookings, and put them straight into the system.",
+        c: [
+          ["Restaurant demo", "demo:rest"],
+          ["Phone demo", "demo:phone"],
+          ["Bookings demo", "demo:book"],
+        ],
+      },
+      web: {
+        t: "We build Arabic and English websites, and apps for Android, iPhone and the web, including loyalty apps with points and rewards. This site is one of ours.",
+        c: [
+          ["Try the loyalty app", "demo:loyalty"],
+          ["See the apps", "demo:apps"],
+        ],
+      },
+      hello: {
+        t: "Hi! What can I do for you?",
+        c: [
+          ["What do you build?", "n:build"],
+          ["Show me a demo", "n:demo"],
+          ["Talk to a person", "n:human"],
+        ],
+      },
+    },
+  },
+  actions: {
+    go: "Try the system here 👇 When you're done, tap me and we'll carry on.",
+    check: "Here is your request. Shall I send it to the team?",
+    name: "Name",
+    company: "Company",
+    phone: "Phone",
+    email: "Email",
+    need: "Needs",
+    send: "Yes, send it",
+    edit: "Edit something",
+    sent: (lead) => `Done, your request is with the team. One of our consultants will contact you on ${lead.phone || lead.email}.`,
+    failed: "I couldn't send it right now. Tap WhatsApp and the team will get your details straight away.",
+    editMsg: "Sure, tell me what to change.",
+    down: "Sorry, my AI answers are unavailable right now because of a temporary technical problem, so I can't study your question properly. Your question is kept: you can send it to the team with the form, message us on WhatsApp, or try again in a little while.",
+    busy: "That's a lot of messages in a short time. Please wait a minute and try again, or send your request to the team directly.",
+    wait: "One moment, I'm still answering your last message.",
+    retry: "Try again",
+    subject: "New request from Mario on the website",
+  },
+  voice: {
+    mic: "Speak to Mario",
+    stop: "Stop recording",
+    opening: "Opening the microphone…",
+    listening: "I'm listening. Press send when you finish",
+    louder: "I can't hear you. Come closer to the microphone",
+    left: (s) => `${s} seconds left`,
+    writing: "Writing what you said",
+    fix: "Not what I said",
+    again: "Send it again",
+    unclear: "I couldn't hear that clearly. Could you say it again, or type it?",
+    blocked: "The microphone is blocked in your browser. You can type your question instead.",
+    none: "I couldn't find a microphone on this device. You can type your question instead.",
+    unsupported: "Voice isn't supported in this browser. You can type your question instead.",
+    offline: "The connection dropped before your recording reached me. Please try again, or type your question.",
+    short: "That was very short. Please speak a little longer.",
+    busy: "Voice is resting for now. Please type your question and I'll answer right away.",
+    wait: "One moment, I'm still answering. Tap the mic once I'm done.",
+  },
+  links: { projects: "See a similar project", solutions: "About this solution", pricing: "How pricing works" },
+};

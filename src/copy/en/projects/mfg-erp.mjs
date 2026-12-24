@@ -1,0 +1,40 @@
+export default {
+  id: 'mfg-erp',
+  status: 'live',
+  visual: 'dash',
+  shot: 'mrp',
+  name: 'Odoo 19 ERP for a manufacturer and distributor',
+  metaTitle: 'Odoo 19 ERP for a Manufacturer',
+  industry: 'manufacturing',
+  indName: 'Manufacturing',
+  ind: ['manufacturing', 'logistics'],
+  sol: ['erp-odoo', 'system-integration'],
+  summary: 'Purchasing, outsourced production runs, quality per batch, and HR and payroll in one ERP, with fleet GPS tracking that ran in production in an earlier phase.',
+  challenge: 'Production, supply chain, quality and a fleet of delivery vehicles were managed in separate tools.',
+  approach: 'Each department’s process mapped into custom Odoo modules, with automated tests covering production, quality and payroll rules.',
+  solution: 'An Odoo 19 ERP covering purchasing and outsourced production runs, quality control per batch, and HR and payroll. GPS tracking for delivery vehicles and sales representatives ran in production in an earlier phase and was later taken out of the current setup.',
+  features: ['Purchasing and outsourced production', 'Quality control per batch', 'GPS tracking for vehicles and sales reps (earlier phase)', 'HR and payroll'],
+  results: ['16 custom modules', 'More than {{m.testsMfg}} automated tests'],
+  tech: ['Odoo 19', 'Python', 'PostgreSQL'],
+  demo: 'factory',
+  prev: 'Production, supply chain, quality and the delivery fleet were each managed in separate tools.',
+  integ: ['GPS trackers for vehicles and sales reps (earlier phase)'],
+  arch: [
+    [
+      'Operations',
+      ['Outsourced production runs', 'Delivery vehicles', 'Sales reps'],
+    ],
+    [
+      'Integration',
+      ['GPS tracking (earlier phase)'],
+    ],
+    [
+      'ERP',
+      ['Odoo 19, 16 custom modules', 'PostgreSQL'],
+    ],
+    [
+      'Quality',
+      ['{{m.testsMfg}}+ automated tests'],
+    ],
+  ],
+};

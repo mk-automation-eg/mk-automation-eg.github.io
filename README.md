@@ -28,13 +28,14 @@ Links like `/#demo-retail` open that demo on the home page. `/contact/?need=<sol
 
 The published files are built from `src/`; do not edit them by hand.
 
-- `src/copy/site.{en,ar}.mjs`: navigation, footer, solutions, industries, case studies, process, team, about, contact, privacy
+- `src/copy/{en,ar}/`: one file per solution and per case study, and `industries.mjs`
+- `src/copy/site.{en,ar}.mjs`: navigation, footer, process, team, about, contact, privacy
 - `src/copy/{en,ar}.mjs`: home page text
 - `src/copy/extra.{en,ar}.mjs`: AI + ERP page, Odoo users, Egypt, pricing, tools, insights labels
 - `src/copy/articles.{en,ar}.mjs`: articles
 - `src/layout.mjs`: head, header, footer, icons, and the `GOATCOUNTER` analytics switch
 - `src/page.mjs` (home), `src/pages.mjs` (services, industries, case studies, about, contact, privacy), `src/extra.mjs` (AI + ERP, Egypt, pricing, tools, insights), `src/websites.mjs`, `src/art.mjs` (illustrations)
-- `src/app.js`: home page script (demos, Mario, solution finder); the home page has no form of its own and leads to the one project form on the contact page; `src/web.js`: every other page (menu, project form, filters, AI demo, tools, click tracking)
+- `src/app/`: home page script, one file per part (demos, Mario, solution finder, their texts in `copy/`; payroll law figures in `demos/payroll-law.js`), started by `main.js` and bundled into `app.js`; the home page has no form of its own and leads to the one project form on the contact page; `src/web.js`: every other page (menu, project form, filters, AI demo, tools, click tracking)
 - `src/css/`: styles; `pages.css` holds everything added in the redesigns
 
 ```bash
@@ -44,6 +45,8 @@ npm test        # needs Playwright: every page in both languages at phone and de
 ```
 
 GitHub Actions runs `npm run check` (published files match `src/`) and the tests on every push.
+A second job runs ESLint and the desloppify code health gate: it fails on any finding `.desloppify-baseline.json` does not
+list. Fix the finding; the baseline only shrinks (`python tools/desloppify_gate.py --update`, on Linux with `PYTHONHASHSEED=0`).
 
 ## Analytics
 

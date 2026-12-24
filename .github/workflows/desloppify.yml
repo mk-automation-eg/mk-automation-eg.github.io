@@ -1,0 +1,50 @@
+name: desloppify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desloppify-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Code health ratchet: desloppify's mechanical scan of the whole tree, ESLint included, and the build fails on any
+  # finding .desloppify-baseline.json does not already list. The findings there are the debt to pay down; once some are
+  # fixed, `python tools/desloppify_gate.py --update` locks that in. Pinned, so a new release never fails a build.
+  desloppify:
+    name: desloppify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # the scan reads ESLint's findings only when ESLint is installed, and says nothing when it is not
+      - run: npm ci
+      - name: ESLint
+        run: npx eslint .
+      - name: Install desloppify
+        run: |
+          python -m venv "$RUNNER_TEMP/desloppify"
+          "$RUNNER_TEMP/desloppify/bin/pip" install "desloppify[full]==1.0"
+          echo "$RUNNER_TEMP/desloppify/bin" >> "$GITHUB_PATH"
+      - name: The gate itself
+        run: python tools/test_desloppify_gate.py
+      # A fixed hash seed: desloppify matches tests to modules through sets, and a random seed swaps findings between runs.
+      - name: Scan
+        env:
+          PYTHONHASHSEED: "0"
+        run: rm -rf .desloppify && desloppify --lang javascript scan --path . --profile ci --no-badge
+      - name: No new findings
+        run: python tools/desloppify_gate.py

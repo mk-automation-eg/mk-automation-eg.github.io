@@ -566,6 +566,7 @@ async function handle(request, env, ctx) {
     const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'ar';
     const events = [];
     const text = await transcribe(env, audio, ext, lang, now, events);
+    // eslint-disable-next-line no-useless-assignment -- freed on purpose, before the counters are written
     audio = null; // the recording is not kept past this point
     if (!evaluating) later(count(env, [...d1, ...events, text === null ? 'voice:unavailable' : text ? 'voice:ok' : 'voice:empty']));
     if (text === null) return json({ error: 'unavailable' }, 503, ok);

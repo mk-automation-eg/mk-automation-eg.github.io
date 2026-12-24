@@ -48,9 +48,7 @@ for (const path of ['/', '/ar/']) {
     page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
     page.on('requestfailed', (r) => { if (r.url().startsWith(base)) errors.push('failed ' + r.url()); });
     page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-    let sent = null;
     await page.route('https://api.web3forms.com/**', async (r) => {
-      sent = JSON.parse(r.request().postData() || '{}');
       await r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
     });
     await page.goto(base + path, { waitUntil: 'load' });
