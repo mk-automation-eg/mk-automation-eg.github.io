@@ -316,6 +316,9 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   {
     const hr = page.locator(".hrx"), net = () => hr.locator(".hx-tot .s3 b").innerText(), tap = (q) => hr.locator(q).first().click();
     const before = await net();
+    await tap("[data-act=whyCut]");
+    if (!(await hr.locator(".hx-say").isVisible())) fail("HR demo", "the first screen's button does not open the explanation");
+    await tap("[data-act=go][data-v=run]");
     await tap("[data-act=confirm]");
     if (!(await hr.locator(".hx-note.warn").count())) fail("HR demo", "confirmed with a payslip still flagged");
     await tap("[data-act=go][data-v=att]"); await tap("[data-act=permit]"); await tap("[data-act=go][data-v=run]"); await tap("[data-act=recalc]");

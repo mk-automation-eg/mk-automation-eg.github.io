@@ -4306,6 +4306,9 @@ table.grid td.wrap {
 .hx-note.warn {
   background: var(--p-f8e6e6);
 }
+.hx-note.info {
+  background: var(--p-e6edf8);
+}
 .hx-note.good {
   background: var(--p-e3efe6);
 }

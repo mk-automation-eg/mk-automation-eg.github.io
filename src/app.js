@@ -826,6 +826,8 @@
             file: "From the employee's file",
             fileRows: ["Site", "Period", "Days in the payroll month", "Daily wage", "Transport allowance"],
             span: "26 Oct to 25 Nov",
+            cutLine: "{name}: {v} deducted this month.",
+            cutBtn: "See why",
             reasonsT: "Why each deduction",
             noCuts: "No attendance deductions on this payslip.",
             reasons: {
@@ -1750,6 +1752,8 @@
             file: "من ملف الموظف",
             fileRows: ["الموقع", "الفترة", "أيام شهر المرتب", "أجر اليوم", "بدل المواصلات"],
             span: "26 أكتوبر إلى 25 نوفمبر",
+            cutLine: "خُصم من {name} {v} هذا الشهر.",
+            cutBtn: "اعرف السبب",
             reasonsT: "سبب كل خصم",
             noCuts: "لا توجد خصومات حضور في هذا الإيصال.",
             reasons: {
@@ -3338,7 +3342,7 @@
         const total = [sum(slips, (r) => r.gross), sum(slips, (r) => r.gross - r.net), sum(slips, (r) => r.tax + r.company), sum(slips, (r) => r.net)],
           last = a.checks.length - 1,
           who = btn("slip", a.names[8], "link", 8);
-        return `<div class="hx-bar"><h4>${a.runT}</h4></div><div class="hx-acts">${confirmed ? "" : btn("confirm", a.confirm, "main") + btn("recalc", a.recalc)}${steps()}</div><div class="hx-body">${staleNote()}${stopped && flagged ? note(a.stop, who, "warn") : ""}${confirmed ? note(a.confirmed, "", "good") : ""}
+        return `<div class="hx-bar"><h4>${a.runT}</h4></div><div class="hx-acts">${confirmed ? "" : btn("confirm", a.confirm, "main") + btn("recalc", a.recalc)}${steps()}</div><div class="hx-body">${staleNote()}${stopped && flagged ? note(a.stop, who, "warn") : ""}${confirmed ? note(a.confirmed, "", "good") : ""}${note(fill(a.cutLine, { name: a.names[8], v: egp(slips[8].gross - slips[8].net) }), btn("whyCut", a.cutBtn, "main"), "info")}
           <div class="hx-tot">${total.map((v, i) => `<div class="s${i}"><b>${egp(v)}</b><span>${a.totals[i]}</span></div>`).join("")}</div>
           <h5>${a.before}</h5><table class="hx-t checks"><thead><tr>${a.checkCols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${a.checks
             .map((c, i) => `<tr><th scope="row">${c}</th><td><span class="hx-b ${i === last && flagged ? "bad" : "done"}">${i === last && flagged ? a.look : a.pass}</span></td><td>${i === last && flagged ? who : ""}</td></tr>`)
@@ -3353,6 +3357,7 @@
     const act = {
       go: (v) => (view = v),
       slip: (v) => ((open = +v), (tab = "how"), (asked = 3), (view = "slip")),
+      whyCut: () => ((open = 8), (tab = "calc"), (asked = 3), (view = "slip")),
       explain: (v) => (asked = asked === +v ? -1 : +v),
       tab: (v) => (tab = v),
       dayCard: (v) => (dayCard = v),
@@ -3374,6 +3379,8 @@
       act[name](v);
       if ("reset" === name) return;
       draw();
+      // on a phone the answer is below the fold
+      if ("whyCut" === name) t.querySelector(".hx-say").scrollIntoView({ block: "nearest" });
       if (!keyboard) return;
       const same = t.querySelector(`button[data-act="${name}"]${v === undefined ? "" : `[data-v="${v}"]`}`) || t.querySelector('[aria-current="page"]');
       same && same.focus({ preventScroll: !0 });
