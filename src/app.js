@@ -826,10 +826,29 @@
             file: "From the employee's file",
             fileRows: ["Site", "Period", "Days in the payroll month", "Daily wage", "Transport allowance"],
             span: "26 Oct to 25 Nov",
-            monthAtt: "Attendance this month",
-            attRows: ["Absence days deducted", "Lateness days deducted", "Forgotten punch days deducted"],
-            lines: ["Basic salary", "Transport allowance", "Social insurance, employee share", "Attendance deductions", "Advance instalment", "Net pay"],
-            taxNote: "Income tax of {tax} is paid by the company in this sample.",
+            reasonsT: "Why each deduction",
+            noCuts: "No attendance deductions on this payslip.",
+            reasons: {
+              absent: ["No work was done that day and no leave was approved, so the day's wage is not due.", "Labour Law, Art. 1: the wage is for work"],
+              late: ["Lateness no. {k} this month. Under this company's rules the first is a warning, the second a quarter of a day and the third half a day.", "Company rules, under Labour Law Arts. 137 and 138"],
+              punch: ["Forgotten punch no. {k} this month. Under this company's rules the first is a warning, then a quarter of a day each time.", "Company rules, under Labour Law Arts. 137 and 138"],
+            },
+            limits: "Penalties this month: {p} of the 5 days allowed (Art. 143). The employee is told and heard before any penalty (Art. 141).",
+            aiName: "Smart assistant",
+            aiNote: "Press any line and the smart assistant explains it. The assistant is an optional add-on to the system.",
+            aiLaw: "Based on:",
+            explain: [
+              ["The basic wage in the employee's file. The daily wage comes from it: {basic} ÷ 30 = {day}.", "Labour Law 14 of 2025, Art. 2: a month is 30 days"],
+              ["A fixed monthly allowance from the employee's file. Attendance deductions are worked out on the basic wage only, so they do not touch it.", "The employee's contract"],
+              ["The employee's share is 11% of the insured wage: {insured} × 11% = {insurance}. The company pays its own share on top.", "Social Insurance Law 148 of 2019"],
+              ["{days} days deducted ({why}) × a daily wage of {day} = {off}.", "Labour Law, Arts. 137, 141 and 143"],
+              ["An instalment of the employee's advance: {advance}. The most that can be taken this month is 10% of the wage after insurance, {cap}, and no interest is charged.", "Labour Law, Art. 113"],
+              ["{gross} gross, less {insurance} insurance, {off} attendance and {advance} advance = {net}.", "Labour Law, Art. 115: the employee is given a statement of the wage"],
+              ["Worked out on the salary tax bands. In this sample the company pays it, so it does not reduce the net.", "Income Tax Law 91 of 2005"],
+            ],
+            noOff: "No attendance deductions this month, so nothing is taken here.",
+            noAdvance: "The employee has no open advance, so nothing is taken here.",
+            lines: ["Basic salary", "Transport allowance", "Social insurance, employee share", "Attendance deductions", "Advance instalment", "Net pay", "Income tax, paid by the company"],
           },
           apps: {
             caps: ["Services marketplace", "Ride booking"],
@@ -1731,10 +1750,29 @@
             file: "من ملف الموظف",
             fileRows: ["الموقع", "الفترة", "أيام شهر المرتب", "أجر اليوم", "بدل المواصلات"],
             span: "26 أكتوبر إلى 25 نوفمبر",
-            monthAtt: "الحضور هذا الشهر",
-            attRows: ["أيام خصم الغياب", "أيام خصم التأخير", "أيام خصم نسيان البصمة"],
-            lines: ["المرتب الأساسي", "بدل المواصلات", "التأمينات الاجتماعية، حصة الموظف", "خصومات الحضور", "قسط السلفة", "صافي المرتب"],
-            taxNote: "ضريبة المرتب {tax} تتحملها الشركة في هذا المثال.",
+            reasonsT: "سبب كل خصم",
+            noCuts: "لا توجد خصومات حضور في هذا الإيصال.",
+            reasons: {
+              absent: ["يوم بدون عمل وبدون إجازة معتمدة، فلا يُستحق أجره.", "قانون العمل، مادة 1: الأجر مقابل العمل"],
+              late: ["التأخير رقم {k} هذا الشهر. في لائحة هذه الشركة: الأول تنبيه، والثاني ربع يوم، والثالث نصف يوم.", "لائحة الشركة، وفق مادتي 137 و138 من قانون العمل"],
+              punch: ["نسيان البصمة رقم {k} هذا الشهر. في لائحة هذه الشركة: الأول تنبيه، ثم ربع يوم عن كل مرة.", "لائحة الشركة، وفق مادتي 137 و138 من قانون العمل"],
+            },
+            limits: "جزاءات الشهر: {p} يوم من حد أقصى 5 أيام (مادة 143). ويُبلَّغ الموظف وتُسمع أقواله قبل أي جزاء (مادة 141).",
+            aiName: "المساعد الذكي",
+            aiNote: "اضغط على أي سطر والمساعد الذكي يشرحه لك. المساعد إضافة اختيارية للنظام.",
+            aiLaw: "السند:",
+            explain: [
+              ["المرتب الأساسي من ملف الموظف، ومنه يُحسب أجر اليوم: {basic} ÷ 30 = {day}.", "قانون العمل 14 لسنة 2025، مادة 2: الشهر 30 يومًا"],
+              ["بدل شهري ثابت من ملف الموظف. خصومات الحضور تُحسب على المرتب الأساسي فقط، فلا تمس البدل.", "عقد الموظف"],
+              ["حصة الموظف 11% من أجر التأمينات: {insured} × 11% = {insurance}. والشركة تدفع حصتها فوق ذلك.", "قانون التأمينات 148 لسنة 2019"],
+              ["{days} يوم خصم ({why}) × أجر اليوم {day} = {off}.", "قانون العمل، مواد 137 و141 و143"],
+              ["قسط من سلفة الموظف: {advance}. أقصى قسط مسموح هذا الشهر 10% من الأجر بعد التأمينات، أي {cap}، وبدون أي فوائد.", "قانون العمل، مادة 113"],
+              ["الإجمالي {gross}، ناقص التأمينات {insurance}، وخصم الحضور {off}، وقسط السلفة {advance} = {net}.", "قانون العمل، مادة 115: للموظف بيان بمفردات أجره"],
+              ["محسوبة على شرائح ضريبة المرتبات. الشركة تتحملها في هذا المثال، فلا تنقص من الصافي.", "قانون ضريبة الدخل 91 لسنة 2005"],
+            ],
+            noOff: "لا توجد خصومات حضور هذا الشهر، فلم يُخصم شيء هنا.",
+            noAdvance: "لا توجد سلفة مفتوحة على الموظف، فلم يُخصم شيء هنا.",
+            lines: ["المرتب الأساسي", "بدل المواصلات", "التأمينات الاجتماعية، حصة الموظف", "خصومات الحضور", "قسط السلفة", "صافي المرتب", "ضريبة المرتب، تتحملها الشركة"],
           },
           apps: {
             caps: ["سوق الخدمات", "طلب الرحلات"],
@@ -3218,7 +3256,7 @@
         [9, 10, 3, "perm", 0, 0], [9, 10, 17, "perm", 0, 0],
         [10, 10, 2, "late", 27, 0], [10, 10, 12, "late", 40, 0.25],
         [11, 10, 3, "late", 22, 0], [11, 10, 11, "punch", 0, 0],
-      ].map(([who, m, d, kind, late, ded]) => ({ who, m, d, kind, late, ded })),
+      ].map(([who, m, d, kind, late, ded], i, all) => ({ who, m, d, kind, late, ded, nth: all.slice(0, i + 1).filter((r) => r[0] === who && r[3] === kind).length })),
       cents = (v) => Math.round(v * 100) / 100,
       num = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       egp = (v) => `<bdi dir="ltr">${num(v)} EGP</bdi>`,
@@ -3234,9 +3272,9 @@
             taxable = gross - insurance - off,
             // the 20% and 22.5% bands of the salary tax, the only ones these wages reach
             tax = cents(851.9 + 0.2 * (taxable - 10197) + 0.025 * Math.max(0, taxable - 18333.33));
-          return { i, site, basic, gross, insurance, off, advance, tax, company: cents(0.1875 * insured), net: cents(taxable - advance), cut: { absent: deducted(i, "absent"), late: deducted(i, "late"), punch: deducted(i, "punch") } };
+          return { i, site, basic, gross, insured, insurance, off, advance, tax, company: cents(0.1875 * insured), net: cents(taxable - advance), cuts: days.filter((r) => r.who === i && r.ded).map((r) => ({ ...r })) };
         });
-    let slips = compute(), view = "run", open = 8, tab = "how", flagged = !0, stale = !1, confirmed = !1, stopped = !1, dayCard = "all", slipCard = "all";
+    let slips = compute(), view = "run", open = 8, tab = "how", asked = 3, flagged = !0, stale = !1, confirmed = !1, stopped = !1, dayCard = "all", slipCard = "all";
     const unfolded = new Set([8]);
     const stateOf = (r) => (confirmed ? "done" : flagged && 8 === r.i ? "rev" : "wait"),
       badge = (r) => `<span class="hx-b ${stateOf(r)}">${a.state[stateOf(r)]}</span>`,
@@ -3247,6 +3285,19 @@
       month = () => `<div class="hx-month"><i></i><p><b>${a.month}</b><small>${a.period}</small></p></div>`,
       note = (text, extra = "", cls = "") => `<p class="hx-note ${cls}"><span>${text}</span>${extra}</p>`,
       staleNote = () => (stale ? note(a.stale, btn("recalc", a.recalc, "main")) : ""),
+      fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]),
+      // the sample company's rules set the penalties; the law sets their limits (Law 14 of 2025, read 24 December 2026)
+      reasons = (r) =>
+        r.cuts.length
+          ? `<ul class="hx-why">${r.cuts.map((c) => `<li><p><b>${date(c)}</b><span class="hx-k k-${c.kind}">${a.kind[c.kind]}</span><strong>${egp((-r.basic / 30) * c.ded)}</strong></p><p>${fill(a.reasons[c.kind][0], { k: c.nth })}</p><small>${a.reasons[c.kind][1]}</small></li>`).join("")}</ul><p class="hx-limits">${fill(a.limits, { p: sum(r.cuts.filter((c) => "absent" !== c.kind), (c) => c.ded) })}</p>`
+          : `<p class="hx-limits">${a.noCuts}</p>`,
+      explained = (r, i) => {
+        const v = { days: sum(r.cuts, (c) => c.ded), why: [...new Set(r.cuts.map((c) => c.kind))].map((k) => `${a.kind[k]} ${sum(r.cuts.filter((c) => k === c.kind), (c) => c.ded)}`).join("ar" === n ? "، " : ", ") };
+        for (const k of ["basic", "insured", "insurance", "off", "advance", "gross", "net"]) v[k] = egp(r[k]);
+        (v.day = egp(r.basic / 30)), (v.cap = egp(0.1 * (r.gross - r.insurance)));
+        const text = 3 === i && !r.off ? a.noOff : 4 === i && !r.advance ? a.noAdvance : fill(a.explain[i][0], v);
+        return `<div class="hx-say" id="hx-say"><b>${a.aiName}</b><p>${text}</p><small>${a.aiLaw} ${a.explain[i][1]}</small></div>`;
+      },
       rows = (labels, values) => `<dl>${labels.map((l, i) => `<div><dt>${l}</dt><dd>${values[i]}</dd></div>`).join("")}</dl>`;
     const views = {
       att() {
@@ -3274,13 +3325,13 @@
             .join("")}</tbody></table></div>`;
       },
       slip() {
-        const r = slips[open], all = [r.basic, 600, -r.insurance, -r.off, -r.advance, r.net];
+        const r = slips[open], all = [r.basic, 600, -r.insurance, -r.off, -r.advance, r.net, r.tax];
         return `<div class="hx-bar">${btn("go", a.back, "", "slips")}<h4>${a.slipT} ${a.names[open]}</h4>${"rev" === stateOf(r) ? btn("reviewed", a.reviewed, "main") : badge(r)}</div><div class="hx-body">${staleNote()}${"rev" === stateOf(r) ? note(a.why, "", "warn") : ""}
           <div class="hx-sum">${[r.gross, r.gross - r.net, r.net].map((v, i) => `<div class="s${i}"><span>${a.slipTotals[i]}</span><b>${egp(v)}</b></div>`).join("")}</div>
           <div class="hx-tabs">${Object.keys(a.tabs).map((k) => `<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k === tab}">${a.tabs[k]}</button>`).join("")}</div>${
             "how" === tab
-              ? `<div class="hx-two"><section><h5>${a.file}</h5>${rows(a.fileRows, [a.sites[r.site], a.span, 30, egp(r.basic / 30), egp(600)])}</section><section><h5>${a.monthAtt}</h5>${rows(a.attRows, [num(r.cut.absent), num(r.cut.late), num(r.cut.punch)])}</section></div>`
-              : `<div class="hx-lines">${rows(a.lines, all.map(egp))}<small>${a.taxNote.replace("{tax}", egp(r.tax))}</small></div>`
+              ? `<div class="hx-two"><section><h5>${a.file}</h5>${rows(a.fileRows, [a.sites[r.site], a.span, 30, egp(r.basic / 30), egp(600)])}</section><section><h5>${a.reasonsT}</h5>${reasons(r)}</section></div>`
+              : `<div class="hx-lines"><p class="hx-limits">${a.aiNote}</p><ul>${a.lines.map((l, i) => `<li${5 === i ? ' class="net"' : ""}><button type="button" data-act="explain" data-v="${i}" aria-expanded="${i === asked}"${i === asked ? ' aria-controls="hx-say"' : ""}><span class="hx-fold">${l}</span>${egp(all[i] || 0)}</button>${i === asked ? explained(r, i) : ""}</li>`).join("")}</ul></div>`
           }</div>`;
       },
       run() {
@@ -3301,7 +3352,8 @@
     // one listener on the frame, which each drawing replaces; the button just used keeps the keyboard focus
     const act = {
       go: (v) => (view = v),
-      slip: (v) => ((open = +v), (tab = "how"), (view = "slip")),
+      slip: (v) => ((open = +v), (tab = "how"), (asked = 3), (view = "slip")),
+      explain: (v) => (asked = asked === +v ? -1 : +v),
       tab: (v) => (tab = v),
       dayCard: (v) => (dayCard = v),
       slipCard: (v) => (slipCard = v),

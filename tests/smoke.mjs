@@ -320,7 +320,11 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
     if (!(await hr.locator(".hx-note.warn").count())) fail("HR demo", "confirmed with a payslip still flagged");
     await tap("[data-act=go][data-v=att]"); await tap("[data-act=permit]"); await tap("[data-act=go][data-v=run]"); await tap("[data-act=recalc]");
     if ((await net()) === before) fail("HR demo", "an approved permission did not change the net");
-    await tap("[data-act=slip]"); await tap("[data-act=reviewed]"); await tap("[data-act=confirm]");
+    await tap("[data-act=slip]");
+    if ((await hr.locator(".hx-why li small").count()) !== (await hr.locator(".hx-why li").count()) || !(await hr.locator(".hx-why li").count())) fail("HR demo", "a deduction has no reason and legal basis");
+    await tap("[data-v=calc]");
+    for (const i of [0, 1, 2, 4, 5, 6, 3]) { await tap(`[data-act=explain][data-v="${i}"]`); const said = await hr.locator(".hx-say").innerText(); if (/[{}]|undefined|NaN/.test(said) || said.length < 40) fail("HR demo", `payslip line ${i} is not explained: ${said}`); }
+    await tap("[data-act=reviewed]"); await tap("[data-act=confirm]");
     if (!(await hr.locator(".hx-note.good").count())) fail("HR demo", "the month was not confirmed after the review");
   }
   await page.click('#heroWa'); await settle();

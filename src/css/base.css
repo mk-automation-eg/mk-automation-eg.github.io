@@ -4189,11 +4189,13 @@ table.grid td.wrap {
 [dir="rtl"] .hx-fold::before {
   rotate: 45deg;
 }
-.hx-fold[aria-expanded="true"]::before {
+.hx-fold[aria-expanded="true"]::before,
+[aria-expanded="true"] > .hx-fold::before {
   rotate: 45deg;
   translate: 0 -2px;
 }
-[dir="rtl"] .hx-fold[aria-expanded="true"]::before {
+[dir="rtl"] .hx-fold[aria-expanded="true"]::before,
+[dir="rtl"] [aria-expanded="true"] > .hx-fold::before {
   rotate: -45deg;
 }
 .hx-t .hx-in td {
@@ -4345,15 +4347,66 @@ table.grid td.wrap {
 .hrx dd {
   text-align: end;
 }
-.hx-lines dl > div:last-child {
+.hx-lines ul,
+.hx-why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hx-lines li {
+  border-top: 1px solid var(--p-e3e5e8);
+}
+.hx-lines button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+}
+.hx-lines button:hover {
+  background: var(--p-f8f9fb);
+}
+.hx-lines .hx-fold {
+  display: flex;
+  align-items: baseline;
+}
+.hx-lines .hx-fold::before {
+  flex: none;
+}
+.hx-lines .net > button {
   font-weight: 700;
 }
-.hx-lines dl > div:last-child dt {
-  color: inherit;
+.hx-say {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--p-e6edf8);
 }
-.hx-lines small {
-  color: var(--p-6c6f76);
+.hx-say b {
   font-size: 13px;
+}
+.hrx :is(.hx-say, .hx-why) small,
+.hx-limits {
+  color: var(--p-55585f);
+  font-size: 13px;
+}
+.hx-lines .hx-limits {
+  margin-bottom: 8px;
+}
+.hx-why li {
+  padding: 8px 0;
+  border-top: 1px solid var(--p-e3e5e8);
+}
+.hx-why li p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.hx-why strong {
+  margin-inline-start: auto;
 }
 .hx-foot {
   justify-content: space-between;
