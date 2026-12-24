@@ -67,20 +67,26 @@ const visitor = async () => {
   await page.context().close();
 };
 
-// reaching the demos starts the first one, and it neither scrolls the page nor takes the focus
-const arrival = async (hash) => {
-  const page = await open('/' + hash, 390);
+// reaching the demos starts the first one; it waits for the visitor to see each button, and never scrolls or takes focus
+const arrival = async (hash, width) => {
+  const where = `${hash || 'first visit'} ${width}px`;
+  const page = await open('/' + hash, width);
   await page.evaluate(() => document.querySelector('#demos').scrollIntoView());
   await page.waitForSelector('#dbar button');
-  for (let i = 0; i < 20 && !(await page.$('[data-play="stop"]')); i++) {
-    await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(250);
-  }
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);
   const before = await page.evaluate(() => scrollY);
-  check(await result(page), `${hash || 'first visit'}: the demo did not start by itself`);
-  check((await page.evaluate(() => scrollY)) === before, `${hash || 'first visit'}: the demo moved the page`);
-  check(await page.evaluate(() => document.activeElement === document.body), `${hash || 'first visit'}: the demo took the focus`);
+  await page.waitForTimeout(3000);
+  check((await page.evaluate(() => scrollY)) === before, `${where}: the demo moved the page`);
+  // a reader going down and up through the demo
+  let done = false;
+  for (let i = 0; i < 300 && !done; i++) {
+    const down = i % 56 < 28;
+    await page.mouse.wheel(0, down ? 60 : -60);
+    await page.waitForTimeout(150);
+    done = !!(await page.$('#dbar a'));
+  }
+  check(done, `${where}: the demo did not play by itself`);
+  check(await page.evaluate(() => document.activeElement === document.body), `${where}: the demo took the focus`);
   await page.context().close();
 };
 
@@ -89,8 +95,9 @@ await Promise.all([
   playAll('/', 390, demos.filter((_, i) => i % 3 === 1)),
   playAll('/ar/', 390, demos.filter((_, i) => i % 3 === 2)),
   visitor(),
-  arrival(''),
-  arrival('#do=shops'),
+  arrival('', 390),
+  arrival('#do=factory', 390),
+  arrival('#do=shops', 1366),
 ]);
 await browser.close();
 server.close();

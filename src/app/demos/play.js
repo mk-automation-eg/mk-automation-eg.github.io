@@ -34,6 +34,7 @@ let demo = "";
 let step = 0;
 let timer = 0;
 let playing = false;
+let waiting = false;
 let hand = null;
 let reopen = () => {};
 let arrival = null;
@@ -41,6 +42,10 @@ let arrival = null;
 const wait = (callback, delay) => (timer = setTimeout(callback, delay));
 const button = (act, label, kind = "ghost") => `<button type="button" class="s-btn ${kind}" data-play="${act}">${label}</button>`;
 const offer = (label) => (bar.innerHTML = button("play", label, "primary"));
+function showPlaying() {
+  waiting = false;
+  bar.innerHTML = `<p><i class="dlive"></i>${text.playing}</p>${button("stop", text.stop)}`;
+}
 
 // calls back once the button (or the sign of the end) is there; a demo takes its own time between two steps
 function whenThere(selector, callback, tries = 100) {
@@ -107,8 +112,14 @@ function next() {
   whenThere(steps === chat.steps ? `${reply}, ${end}` : steps[step], (target) => {
     if (target.matches("[data-end]")) return next();
     const { top, bottom } = target.getBoundingClientRect();
-    // the page moves only for a visitor who asked to watch
-    const hidden = guide.scroll && (top < 90 || bottom > innerHeight - 90);
+    const hidden = top < 90 || bottom > innerHeight - 90;
+    // the page moves only for a visitor who asked to watch; for anyone else the demo waits until its next button is seen
+    if (hidden && !guide.scroll) {
+      if (!waiting) offer(step ? text.resume : text.play);
+      waiting = true;
+      return wait(next, 400);
+    }
+    if (waiting) showPlaying();
     if (hidden) target.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
     wait(() => press(target, () => {
       step++;
@@ -122,7 +133,7 @@ export function playDemo(asked) {
   playing = true;
   guide.on = true;
   guide.scroll = asked;
-  bar.innerHTML = `<p><i class="dlive"></i>${text.playing}</p>${button("stop", text.stop)}`;
+  showPlaying();
   wait(next, 700);
 }
 

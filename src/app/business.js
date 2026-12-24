@@ -1,6 +1,7 @@
 // The visitor's own company: its name and kind of business, typed in the hero and shown in every demo after it.
-// Both stay in this browser. A link such as /ar/#for=Company&do=factory opens the page with them filled in; the part
-// after # is never sent to a server.
+// The name stays in this browser unless the visitor sends the contact form; only the kind of business is counted, without
+// the name. A link such as /ar/#for=Company&do=factory opens the page with both filled in, and browsers never send the
+// part after #.
 import { businessCopy as text } from "./copy/index.js";
 import { find } from "./page.js";
 
