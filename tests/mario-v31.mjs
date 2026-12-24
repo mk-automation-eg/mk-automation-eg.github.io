@@ -130,7 +130,7 @@ const a = await visitorId({ RATE_SALT: 'a'.repeat(40) }, '1.2.3.4', 0), b = awai
 check(a !== b && a.length === 32 && !a.includes('1.2.3.4'), 'visitor ids are keyed hashes: another salt gives another id');
 
 // ---- 3. the migration on the old production schema (main), twice
-let oldSchema = '';
+let oldSchema;
 // the schema before Mario 3.0 (the Worker is not on main; production's tables were made from this file)
 try { oldSchema = execFileSync('git', ['show', '98fe422~1:worker/schema.sql'], { encoding: 'utf8' }); } catch { oldSchema = ''; }
 if (oldSchema) {
@@ -194,10 +194,10 @@ check((await r.json()).reply === 'from workers ai' && !calls.includes('google/ge
 check(rows(DB, "SELECT n FROM events WHERE name = 'cap:openrouter'")[0]?.n >= 1, 'a capped provider is counted for the health view (once per try, the rewrite included)');
 fresh();
 globalThis.fetch = provider((model) => answer('from ' + model));
-r = await worker.fetch(chat('سؤال', { ip: '10.2.0.2' }), env({ GEMINI_API_KEY: 'test-gemini', PROVIDERS_OFF: 'gemini, gemini-3.1' }));
+await worker.fetch(chat('سؤال', { ip: '10.2.0.2' }), env({ GEMINI_API_KEY: 'test-gemini', PROVIDERS_OFF: 'gemini, gemini-3.1' }));
 check(calls[0] === 'gemma-4-26b-a4b-it', 'a provider turned off by PROVIDERS_OFF is never called');
 fresh();
-r = await worker.fetch(chat('سؤال', { ip: '10.2.0.3' }), env({ GEMINI_API_KEY: 'test-gemini', NO_TRAINING_PROVIDERS: '1' }));
+await worker.fetch(chat('سؤال', { ip: '10.2.0.3' }), env({ GEMINI_API_KEY: 'test-gemini', NO_TRAINING_PROVIDERS: '1' }));
 check(calls[0] === 'openai/gpt-oss-120b' && !calls.some((m) => /gemini|gemma/.test(m)), 'NO_TRAINING_PROVIDERS skips the providers whose free terms allow training on what they receive');
 fresh();
 globalThis.fetch = provider((model) => (model === 'openai/gpt-oss-120b' ? new Response('{"error":{"message":"maximum context length exceeded"}}', { status: 400 }) : answer('تمام.')));

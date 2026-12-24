@@ -897,7 +897,7 @@ export const adminPage = (nonce, goatcounterUrl, withLogout = false, keepDays = 
     ab.onclick = async () => {
       if (!tx.value.trim()) { ast.textContent = 'اكتب التفاصيل الأول.'; return; }
       // one key per entry: a retry after a network error, or a second click, saves it once
-      key = key || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2));
+      key = key || [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
       ab.disabled = true; ast.textContent = 'بيتسجل…';
       try { await post('/admin/api/intel/leads/' + L.id + '/activity', { kind: kind.value, text: tx.value, key }); key = ''; refreshAll(L.id, opener); }
       catch (err) { ab.disabled = false; ast.textContent = 'محصلش تسجيل، جرّب تاني (مش هيتكرر).'; }

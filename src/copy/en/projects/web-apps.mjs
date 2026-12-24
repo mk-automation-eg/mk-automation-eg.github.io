@@ -1,0 +1,30 @@
+export default {
+  id: 'web-apps',
+  status: 'live',
+  visual: 'web',
+  name: 'Websites and mobile apps',
+  industry: 'services',
+  indName: 'Various',
+  ind: ['services', 'enterprise'],
+  sol: ['web-mobile', 'custom-software'],
+  summary: 'Bilingual company websites and Android and iPhone apps, including a services marketplace and a ride booking app.',
+  challenge: 'Companies needed a modern presence online, in Arabic and English, and services their customers could use from a phone.',
+  approach: 'Websites and apps built phone first, in Arabic and English.',
+  solution: 'Arabic and English company websites in Next.js, and Android and iPhone apps including a services marketplace and a ride booking app.',
+  features: ['Bilingual company websites', 'A services marketplace app', 'A ride booking app'],
+  results: [],
+  tech: ['Next.js', 'React', 'TypeScript'],
+  demo: 'apps',
+  prev: 'Customers reached these companies without a modern website or app.',
+  integ: [],
+  arch: [
+    [
+      'Web',
+      ['Next.js', 'React', 'TypeScript'],
+    ],
+    [
+      'Mobile',
+      ['Android and iPhone apps'],
+    ],
+  ],
+};

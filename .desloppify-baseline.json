@@ -1,0 +1,8 @@
+{
+ "flat_dirs::tests": 1,
+ "structural::tests/mario-worker.mjs": 1,
+ "structural::tests/smoke.mjs": 1,
+ "structural::worker/admin-page.js": 1,
+ "structural::worker/guard.js": 1,
+ "structural::worker/mario.js": 1
+}

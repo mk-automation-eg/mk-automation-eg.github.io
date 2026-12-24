@@ -75,7 +75,7 @@ if (process.env.MARIO_URL && process.env.MARIO_EVAL_KEY) {
       // a meaning or hybrid run where the meaning search did not answer (no AI binding, no neurons) is not a result
       let noMeaning = 0;
       const tracked = async (q) => { const x = await remote(q); if (mode !== 'words' && !x.meaning) noMeaning++; return x; };
-      const { misses, ...m } = await measure(set, tracked);
+      const { misses: _misses, ...m } = await measure(set, tracked);
       if (noMeaning) { console.log(`deployed ${mode} search, ${name}: BLOCKED (the meaning search did not answer for ${noMeaning} of ${set.length} questions)`); (deployed[mode] = deployed[mode] || {})[name] = { blocked: `meaning search unavailable for ${noMeaning}/${set.length}` }; continue; }
       console.log(`deployed ${mode} search, ${name}: ${JSON.stringify(m)}`);
       (deployed[mode] = deployed[mode] || {})[name] = m;

@@ -47,7 +47,7 @@ calls = []; globalThis.fetch = fakeFetch((model) => (model === 'openai/gpt-oss-1
 r = await worker.fetch(post(ask), env());
 check((await r.json()).reply === 'from 8b', 'should switch to Groq Qwen when GPT-OSS is out of quota');
 calls = [];
-r = await worker.fetch(post(ask), env());
+await worker.fetch(post(ask), env());
 check(!calls.includes('openai/gpt-oss-120b') && calls[0] === 'qwen/qwen3.8-27b', 'a provider out of quota should rest until its retry time');
 
 // 3. both Groq models fail: Cloudflare's own model answers
@@ -346,7 +346,7 @@ check((await change('/admin/api/leads/1/delete', {}, { origin: 'https://mario.te
     cd.clear();
     n = 0;
     let seen = '';
-    globalThis.fetch = fakeFetch((model, url) => (++n, answer(lang === 'en' ? 'We built vehicle GPS tracking for a manufacturer; it ran in production in an earlier phase and is not running today.' : 'عملنا تتبع العربيات بالـ GPS لمصنع، واشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده.')));
+    globalThis.fetch = fakeFetch(() => (++n, answer(lang === 'en' ? 'We built vehicle GPS tracking for a manufacturer; it ran in production in an earlier phase and is not running today.' : 'عملنا تتبع العربيات بالـ GPS لمصنع، واشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده.')));
     const modelFetch = globalThis.fetch;
     globalThis.fetch = async (url, init) => { seen ||= JSON.parse(init.body).messages[0].content; return modelFetch(url, init); };
     body = await (await worker.fetch(post({ messages: [{ role: 'user', content }], lang, v: 2 }), env())).json();

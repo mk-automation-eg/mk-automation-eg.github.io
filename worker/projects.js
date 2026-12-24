@@ -98,7 +98,7 @@ export const PROJECT_ATTRIBUTES = [
     value: new RegExp(String.raw`${NUMBER}\s*(?:%|٪|percent|في الم[يئ][ةه])`, 'i') },
 ];
 const GPS_FLEET = /vehicles tracked[^:]{0,60}:\s*\d/i;
-const GPS_PROJECT = /gps|جي ?بي ?اس|تتبع|متابع[ةه] (?:ال)?عربيات|track|مصنع|manufactur|distribut|توزيع|masna3/i;
+const GPS_PROJECT = /\bgps\b|جي ?بي ?اس|تتبع|متابع[ةه] (?:ال)?عربيات|\btrack|مصنع|manufactur|distribut|توزيع|masna3/i;
 // another project named in the question: "عربيات التوزيع" in the supermarket project is not the GPS project's fleet
 // (staging, Llama, 5 December 2026: the 7 kept the question away from the fixed "not documented" answer)
 const OTHER_PROJECT = /سوبر ?ماركت|هايبر|supermarket|hypermarket|سينما|cinema|مكتب[ةه]|library|المقر الرئيسي|head office|محلات|retail shops/i;

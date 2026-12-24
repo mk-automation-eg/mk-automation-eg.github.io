@@ -1,7 +1,7 @@
 // Renders index.html (English) and ar/index.html (Arabic) from one template,
 // so both languages always have the same structure. Home text lives in src/copy/{en,ar}.mjs,
 // text shared with the inner pages in src/copy/site.{en,ar}.mjs.
-// src/app.js drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
+// src/app drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
 // tabs, dpanel, dinfo, dstage, contact, mario, nav, menuBtn, lang). The home page has no form; it leads to /contact/.
 import { SITE, WA, MAIL, PHONE, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
 import { projStory, faqBlock } from './pages.mjs';
@@ -43,7 +43,6 @@ function jsonLd(c, s, url) {
 export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const url = ar ? SITE + 'ar/' : SITE;
-  const featured = c.featured.map((id) => s.projects.find((p) => p.id === id));
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
 <body>

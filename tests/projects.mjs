@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import KB from '../worker/kb.js';
 import { CAPABILITIES, AI_DATA_PRIVACY_POLICY } from '../worker/capabilities.js';
-import { PROJECTS, ACADEMIC_PROJECTS, NOT_COUNTED, COMPLETED_PROJECTS_TOTAL, UNDOCUMENTED } from '../worker/projects.js';
+import { PROJECTS, ACADEMIC_PROJECTS, NOT_COUNTED, COMPLETED_PROJECTS_TOTAL, UNDOCUMENTED, missingDetails } from '../worker/projects.js';
 import { SYSTEM, SYSTEM_LITE } from '../worker/persona.js';
 import { retrieve } from '../worker/rag.js';
 import { problems, context } from '../worker/guard.js';
@@ -87,6 +87,11 @@ const ctx = context(['question'], 'facts');
 const flagged = (s) => problems(s, ctx).some((p) => p.id === 'capability');
 for (const s of ['Our voice agent takes orders by phone.', 'Our voice agent looks up the order during the call.', 'الوكيل الصوتي بياخد الطلبات من العملاء.', 'المساعد الصوتي بيراجع الطلب أثناء المكالمة.', 'We have not yet delivered a clinic project.', 'لسه ما سلّمناش مشروع لعيادة.']) check(flagged(s), `guard catches: ${s}`);
 for (const s of ['The voice agent talks with customers by voice.', 'الوكيل الصوتي بيتكلم مع العملاء بالصوت.', 'We have delivered a clinic project.', 'سلّمنا مشروع عيادة.', 'Our voice agent does not take orders; it talks with customers.']) check(!flagged(s), `guard passes: ${s}`);
+
+// 7. a vehicle count asked in English is answered by the GPS project's own fleet size, and by no other project's
+const fleetMissing = (q) => missingDetails(q, 'vehicles tracked: 7').some((a) => a.id === 'PROJECT_QUANTITY');
+for (const q of ['How many vehicles were in the GPS project you built?', 'How many vehicles did you track in the project you delivered?']) check(!fleetMissing(q), `the fleet size answers: ${q}`);
+check(fleetMissing('How many vehicles were in the supermarket project you built?'), 'the GPS fleet size never answers for another project');
 
 console.log(`projects: ${COMPLETED_PROJECTS_TOTAL} completed, ${PROJECTS.length} documented one by one, ${UNDOCUMENTED} waiting for the owner's records, ${ACADEMIC_PROJECTS.length} academic apart`);
 if (failed) { console.log(`${failed} check(s) failed`); process.exit(1); }

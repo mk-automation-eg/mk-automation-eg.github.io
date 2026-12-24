@@ -9,7 +9,10 @@
     "test": "node tests/mario-worker.mjs && node tests/mario-v3.mjs && node tests/mario-v31.mjs && node tests/mario-v32.mjs && node tests/mario-tone.mjs && node tests/voice-wer.mjs --self-test && node tests/retrieval.mjs && node tests/weak-detection.mjs && node tests/capabilities.mjs && node tests/reliability.mjs && node tests/production-readiness.mjs && node tests/projects.mjs && node tests/kb-audit.mjs && node tests/admin-browser.mjs && node tests/smoke.mjs && node tests/sales-intel.mjs && node tests/sales-intel-browser.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "esbuild": "0.25.10",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
     "purgecss": "9.1.0"
   }
 }

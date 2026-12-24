@@ -1,4 +1,4 @@
-// Home page text (English). Navigation, footer, solutions, industries, projects, why and process live in site.en.mjs.
+// Home page text (English). Navigation, footer, why and process live in site.en.mjs; solutions, industries and projects in en/.
 export default {
   lang: 'en',
   title: 'MK Automation | Software and Business Automation in Egypt',

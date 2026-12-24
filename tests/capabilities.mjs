@@ -2,7 +2,6 @@
 // records build.mjs makes from it, Mario's instructions, the search (word path, offline, no neurons) for 17 kinds of
 // question in five ways of writing, and the guard that catches a reply breaking a decision.
 //   node tests/capabilities.mjs
-import assert from 'node:assert/strict';
 import KB from '../worker/kb.js';
 import { CAPABILITIES, STATUSES } from '../worker/capabilities.js';
 import { SYSTEM, SYSTEM_LITE } from '../worker/persona.js';
