@@ -1,0 +1,18 @@
+# GitHub Pages publishes this branch. Only the site itself goes out; the source, the tests and the notes stay out of it.
+# tests/published-files.mjs fails when a new top-level file or folder is neither part of the site nor listed here.
+theme: null
+exclude:
+  - DESIGN_SYSTEM.md
+  - README.md
+  - brand/og-ar.html
+  - brand/og-ar.mjs
+  - build.mjs
+  - docs
+  - eslint.config.mjs
+  - node_modules
+  - package-lock.json
+  - package.json
+  - src
+  - tests
+  - tools
+  - worker
