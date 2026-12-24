@@ -259,7 +259,7 @@ for (const p of PROJECTS) {
 kbRecords.push({ id: 'project.count', status: 'OWNER_CONFIRMED', title: `How many projects MK Automation has completed: ${COMPLETED_PROJECTS_TOTAL}`,
   text: `MK Automation has completed ${COMPLETED_PROJECTS_TOTAL} projects (owner-confirmed). ${PROJECTS.length} are documented, each as its own project: ${PROJECTS.map((p) => p.name).join('; ')}. The other ${UNDOCUMENTED} are counted but not documented here, so they are never named or described. Academic work is not counted: ${ACADEMIC_PROJECTS.map((p) => p.name).join('; ')}. Open-source tools, prototypes, demos and portfolio pieces are not counted as client projects. كام مشروع، عدد المشاريع، المشاريع اللي اتسلمت، how many projects, kam mashroo3.` });
 // the owner, 24 December 2026: how many companies use the HR and payroll systems
-kbRecords.push({ id: 'hr.companies', status: 'OWNER_CONFIRMED', title: `How many companies use our HR and payroll system: ${metrics.hrCompanies.value}`,
+kbRecords.push({ id: 'hr.companies', status: 'OWNER_CONFIRMED', title: `How many companies use our HR and payroll system: ${metrics.hrCompanies.value}. نظام الموارد البشرية والمرتبات مطبق في كام شركة`,
   text: `MK Automation's HR and payroll systems are in use at ${metrics.hrCompanies.value} companies (owner-confirmed). The companies are never named, and the number is never split between projects. نظام الموارد البشرية والمرتبات مطبق في كام شركة: ${metrics.hrCompanies.value} شركات.` });
 const ids = new Set();
 for (const r of kbRecords) { if (ids.has(r.id)) throw new Error('duplicate knowledge record ' + r.id); ids.add(r.id); }
