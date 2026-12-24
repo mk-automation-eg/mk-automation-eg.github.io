@@ -230,7 +230,7 @@ html[dir="rtl"] .pk svg {
 }
 
 .white .s-skip {
-  color: var(--p-03111c);
+  background: var(--c-brand2);
 }
 
 /* the header on white */
