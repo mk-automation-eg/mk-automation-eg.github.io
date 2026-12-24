@@ -60,7 +60,7 @@ export default {
   ],
   odooCta: 'Discuss your ERP requirements',
   workH: 'Systems our team built, running today',
-  workP: '{n} of our {{m.liveCases}} systems in production. Client names stay private.',
+  workP: '{n} of our {{m.liveCases}} case studies, all of which reached production. HR and payroll alone is in use at {{m.hrCompanies}} companies. Client names stay private.',
   workAll: 'See all {{m.liveCases}} case studies',
   featured: ['hr-payroll', 'accounting', 'mgmt-agent'],
   demoH: 'Try it before we talk',

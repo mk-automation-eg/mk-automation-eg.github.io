@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 const server = createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -312,6 +312,17 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   await expectOnce('demo-open:retail', 'home demo tab');
   await page.click('#tabs .tab[data-k="hr"]'); await settle();
   await expectOnce('demo-open:hr', 'home demo tab');
+  // the HR demo: the month cannot be confirmed while a payslip is flagged, and an approved permission reaches the net
+  {
+    const hr = page.locator(".hrx"), net = () => hr.locator(".hx-tot .s3 b").innerText(), tap = (q) => hr.locator(q).first().click();
+    const before = await net();
+    await tap("[data-act=confirm]");
+    if (!(await hr.locator(".hx-note.warn").count())) fail("HR demo", "confirmed with a payslip still flagged");
+    await tap("[data-act=go][data-v=att]"); await tap("[data-act=permit]"); await tap("[data-act=go][data-v=run]"); await tap("[data-act=recalc]");
+    if ((await net()) === before) fail("HR demo", "an approved permission did not change the net");
+    await tap("[data-act=slip]"); await tap("[data-act=reviewed]"); await tap("[data-act=confirm]");
+    if (!(await hr.locator(".hx-note.good").count())) fail("HR demo", "the month was not confirmed after the review");
+  }
   await page.click('#heroWa'); await settle();
   await expectOnce('whatsapp-click:/', 'home WhatsApp');
   await page.click('#hero .s-btn.primary'); await page.waitForURL('**/contact/'); await page.waitForLoadState('load');
