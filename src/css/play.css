@@ -17,16 +17,6 @@
   outline: 2px solid var(--c-brand);
   outline-offset: 2px;
 }
-/* the company name takes the room of the sample menu */
-.erp-bar:has(bdi) span {
-  display: none;
-}
-.erp-bar b {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* the picker shows only the demos of the visitor's business until "all demos" is pressed */
 .alld {

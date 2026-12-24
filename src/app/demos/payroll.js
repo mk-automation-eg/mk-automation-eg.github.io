@@ -51,9 +51,9 @@ const attendance = [
   [7, 10, 19, "absent", 0, 1],
   [8, 9, 28, "late", 40, 0],
   [8, 10, 2, "punch", 0, 0],
-  [8, 10, 9, "punch", 0, 0.25],
-  [8, 10, 16, "punch", 0, 0.25],
-  [8, 10, 22, "absent", 0, 1],
+  [8, 10, 19, "punch", 0, 0.25],
+  [8, 10, 23, "absent", 0, 1],
+  [8, 10, 24, "punch", 0, 0.25],
   [9, 10, 3, "perm", 0, 0],
   [9, 10, 17, "perm", 0, 0],
   [10, 10, 2, "late", 27, 0],
@@ -87,7 +87,10 @@ export const payslips = (days) =>
     const gross = basic + transport;
     const insured = 100 * Math.round((insuredShareOfBasic * basic) / 100);
     const insurance = cents(law.employeeInsurance * insured);
-    const off = cents((basic / law.monthDays) * daysDeducted(days, i));
+    // absence and lateness are two lines on the payslip, each rounded on its own as in the system
+    const dayWage = basic / law.monthDays;
+    const cost = (absent) => cents(dayWage * daysDeducted(days.filter((row) => (row.kind === "absent") === absent), i));
+    const off = cost(true) + cost(false);
     const taxable = gross - insurance - off;
     return {
       i,

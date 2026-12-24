@@ -28,7 +28,6 @@ export default {
     },
     explainOpen: "Open it",
     react: {
-      hero: "Done. The transfer is in the ERP and the warehouse can see it. That's how I work with your system.",
       sent: "Got it, your request is with the team now 👌",
       loy: "Points added and an offer picked just for him. That's how customers come back.",
       hr: "Reviewed, then confirmed. That's how a payroll month should close.",

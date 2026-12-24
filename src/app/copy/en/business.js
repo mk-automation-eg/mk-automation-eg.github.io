@@ -1,7 +1,5 @@
-// The hero's sample screens for each kind of business (shops are the ones already in the page), and the words of the
-// demos that play by themselves
+// The words of the demos that play by themselves
 export default {
-  assistantOf: "{company}'s assistant on WhatsApp",
   play: "Play it for me",
   resume: "Keep going",
   playing: "The system is working",
@@ -23,39 +21,5 @@ export default {
     rest: "The order came in on WhatsApp and reached the kitchen without paper.",
     book: "The appointment was booked and put on the calendar by itself.",
     mgr: "The manager asked on WhatsApp and was answered from the system's own figures.",
-  },
-  scenes: {
-    factory: {
-      app: "Manufacturing", source: "Stock", crumb: "Work orders", menu: ["Stock", "Purchasing"], low: ["Material short", "Powder paint"],
-      cols: ["Line", "Product", "Qty", "Status"], fresh: ["Line 2", "Metal shelves", 500],
-      rows: [["Line 1", "Office chairs", 120], ["Line 3", "Tables", 80], ["Line 1", "Cabinets", 45]],
-      chat: ["How are the orders going?", "3 work orders are running, and line 1 is a day ahead.", "Will the shelves be ready in time?", "Powder paint is 12 kg short. I prepared the purchase order: approve it today and the shelves will be ready in time."],
-      approve: "Approve the purchase", done: "Purchase order sent",
-      dash: [["Output", "745"], ["Orders", "4"], ["On shift", "38/40"]],
-    },
-    restaurant: {
-      app: "Kitchen", crumb: "Orders now", menu: ["Menu", "Stock"], low: ["Running low", "Shawarma chicken"],
-      cols: ["Where", "Order", "Qty", "Status"], fresh: ["Supplier", "Shawarma chicken", 20],
-      rows: [["Table 6", "Mixed grill", 2], ["Delivery", "Chicken shawarma", 3], ["Table 2", "Burger", 4]],
-      chat: ["How many orders yesterday?", "318, half of them delivery. Shawarma sold most.", "What do we need to buy?", "Shawarma chicken will last one day. I prepared an order of 20 kg from the supplier."],
-      approve: "Approve the order", done: "Sent to the supplier",
-      dash: [["Sales", "86K"], ["Orders", "318"], ["On shift", "17/18"]],
-    },
-    clinic: {
-      app: "Clinic", source: "Booking", crumb: "Tomorrow's bookings", menu: ["Patients", "Doctors"], low: ["Busiest time", "Morning, 9 to 1"],
-      cols: ["Doctor", "Visit", "No.", "Status"], fresh: ["Dr Salma", "Morning shift", 1],
-      rows: [["Dr Karim", "Dental", 14], ["Dr Salma", "Skin", 18], ["Dr Hany", "Children", 11]],
-      chat: ["How many bookings tomorrow?", "88. The morning is the busiest and the afternoon is quiet.", "Is the team spread well?", "More people than you need. I arranged the shifts around the bookings, and every patient is covered."],
-      approve: "Approve the shifts", done: "Shifts sent",
-      dash: [["Bookings", "88"], ["Doctors", "6"], ["On shift", "30"]],
-    },
-    office: {
-      app: "Employees", source: "Attendance", crumb: "Leave requests", menu: ["Attendance", "Payroll"], low: ["Waiting for you", "3 requests"],
-      cols: ["Employee", "Request", "Days", "Status"], fresh: ["Sara", "Annual leave", 2],
-      rows: [["Omar", "Two-hour permit", 1], ["Mona", "Work trip", 1], ["Karim", "Casual leave", 1]],
-      chat: ["Who is out today?", "3 are on leave and everyone else has checked in. 49 of 52.", "Can Sara take her leave?", "She has 9 days left and Omar will cover her work. The approval is ready."],
-      approve: "Approve the leave", done: "Sara has been told",
-      dash: [["At work", "49/52"], ["Tasks", "11"], ["For you", "3"]],
-    },
   },
 };

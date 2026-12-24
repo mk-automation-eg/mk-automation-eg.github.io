@@ -54,7 +54,7 @@ export function showBubble(words, chips, hideAfter, typed) {
   // on desktop his greeting moves beside him, as wide as fits, when that covers less of the picture at the top of the page
   mario.classList.remove("side");
   bubble.style.maxWidth = "";
-  const heroParts = innerWidth > 620 && !mario.classList.contains("moved") ? [...document.querySelectorAll(".rig > *, .snote")] : [];
+  const heroParts = innerWidth > 620 && !mario.classList.contains("moved") ? [...document.querySelectorAll(".hw")] : [];
   if (heroParts.length) {
     bubbleText.textContent = words;
     bubbleChips.innerHTML = (chips || []).map((e) => chipHtml(e)).join("");

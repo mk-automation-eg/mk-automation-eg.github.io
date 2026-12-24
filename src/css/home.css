@@ -71,3 +71,104 @@ html[dir="rtl"] .home .hp-probs li {
     gap: var(--s-8);
   }
 }
+
+/* first screen: one salary followed through the real payroll screens, wider than the words beside it */
+.home .s-hero .s-wrap:first-child {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.hw {
+  position: relative;
+  min-width: 0;
+}
+.hw-r {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.hw-tabs {
+  display: flex;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.hw-tabs label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--c-stroke2);
+  border-radius: 10px;
+  color: var(--c-dim);
+  font: 600 15px/1.3 var(--f-body);
+  cursor: pointer;
+}
+.hw-tabs label:hover {
+  color: var(--c-text);
+}
+.hw-p {
+  display: none;
+  margin: 0;
+}
+.hw-r:nth-of-type(1):checked ~ .hw-p:nth-of-type(1),
+.hw-r:nth-of-type(2):checked ~ .hw-p:nth-of-type(2),
+.hw-r:nth-of-type(3):checked ~ .hw-p:nth-of-type(3) {
+  display: block;
+}
+.hw-r:nth-of-type(1):checked ~ .hw-tabs label:nth-child(1),
+.hw-r:nth-of-type(2):checked ~ .hw-tabs label:nth-child(2),
+.hw-r:nth-of-type(3):checked ~ .hw-tabs label:nth-child(3) {
+  border-color: var(--c-text);
+  background: var(--c-text);
+  color: var(--p-0a1628);
+}
+.hw-r:nth-of-type(1):focus-visible ~ .hw-tabs label:nth-child(1),
+.hw-r:nth-of-type(2):focus-visible ~ .hw-tabs label:nth-child(2),
+.hw-r:nth-of-type(3):focus-visible ~ .hw-tabs label:nth-child(3) {
+  outline: 2px solid var(--c-teal);
+  outline-offset: 2px;
+}
+.hw-p img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: var(--c-white);
+}
+.hw-p figcaption {
+  margin-top: var(--s-4);
+  color: var(--c-text);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.hw-n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-6);
+  margin: 0;
+  color: var(--c-dim);
+  font-size: 14px;
+}
+.hw-n a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--c-text);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.hw-n svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 960px) {
+  .home .s-hero .s-wrap:first-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .hw-tabs label {
+    flex: 1;
+    padding: 0 6px;
+  }
+}

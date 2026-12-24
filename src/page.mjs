@@ -1,7 +1,7 @@
 // Renders index.html (English) and ar/index.html (Arabic) from one template,
 // so both languages always have the same structure. Home text lives in src/copy/{en,ar}.mjs,
 // text shared with the inner pages in src/copy/site.{en,ar}.mjs.
-// src/app drives this page: keep the ids it uses (hero, scene, rig, waBtn, erpNew, services, demos,
+// src/app drives this page: keep the ids it uses (hero, services, demos,
 // tabs, dpanel, dinfo, dstage, contact, mario, nav, menuBtn, lang). The home page has no form; it leads to /contact/.
 import { SITE, WA, MAIL, PHONE, esc, waLink, href, icon, waSvg, head, header, footer, orgLd } from './layout.mjs';
 import { projStory, faqBlock } from './pages.mjs';
@@ -16,7 +16,18 @@ const trustBlock = (s) => (trust.quotes.length || trust.logos.length ? `
         <figure class="hp-quote"><blockquote><p>${esc(q.text[s.lang])}</p></blockquote><figcaption><b>${esc(q.name)}</b>, ${esc(q.role[s.lang])}</figcaption></figure>`).join('')}
       </div>` : '');
 
-const robot = (cls = '') => `<svg viewBox="12 0 96 78"${cls} aria-hidden="true"><line x1="60" y1="18" x2="60" y2="9" stroke="#0A9FD6" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="7" r="4.5" fill="#4CC7EE"/><rect x="14" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="97" y="37" width="9" height="20" rx="4.5" fill="#0A9FD6"/><rect x="21" y="17" width="78" height="58" rx="27" fill="#EEF4F9"/><rect x="30" y="28" width="60" height="34" rx="17" fill="#0A2540"/><path d="M38 36q10-6 26-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".18"/><g><g><rect x="45" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/><rect x="67" y="38" width="8" height="14" rx="4" fill="#5FD4F5"/></g></g></svg>`;
+
+// one employee's month in the payroll system's own screens. Three radio buttons, so it needs no script;
+// it opens on the payslip, where every deduction has its article of the law beside it
+const salaryStory = (c) => `<div class="hw" id="scene" role="group" aria-label="${esc(c.story.label)}">
+        ${c.story.steps.map(([key], i) => `<input class="hw-r" type="radio" name="hw" id="hw-${key}"${i === 1 ? ' checked' : ''}>`).join('')}
+        <div class="hw-tabs">${c.story.steps.map(([key, tab]) => `<label for="hw-${key}">${tab}</label>`).join('')}</div>
+        ${c.story.steps.map(([key, , words, alt], i) => `<figure class="hw-p">
+          <picture><source media="(max-width: 640px)" srcset="/img/shots/hero-${key}-${c.lang}-m.webp" width="900" height="990"><img src="/img/shots/hero-${key}-${c.lang}.webp" width="1496" height="1020" ${i === 1 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${esc(alt)}"></picture>
+          <figcaption>${words}</figcaption>
+        </figure>`).join('')}
+        <p class="hw-n"><a href="#demos">${c.story.go}${icon('arrow')}</a><span>${c.sample}</span></p>
+      </div>`;
 
 function jsonLd(c, s, url) {
   return {
@@ -60,39 +71,7 @@ ${header(s, '/')}
           <a class="s-btn ghost" id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
       </div>
-      <div class="scene" id="scene" data-sample>
-        <div class="rig" id="rig">
-          <div class="erp" aria-hidden="true">
-            <div class="erp-bar"><svg class="erp-apps" viewBox="0 0 14 14"><path d="M1 1h3v3H1zM5.5 1h3v3h-3zM10 1h3v3h-3zM1 5.5h3v3H1zM5.5 5.5h3v3h-3zM10 5.5h3v3h-3zM1 10h3v3H1zM5.5 10h3v3h-3zM10 10h3v3h-3z"/></svg><b>${c.mock.app}</b>${c.mock.menu.map((m) => `<span>${m}</span>`).join('')}</div>
-            <div class="erp-cp">${c.mock.crumb}</div>
-            <div class="erp-kpis"><div><small>${c.mock.k2}</small><b><bdi dir="ltr">+6%</bdi></b></div><div class="warn"><small>${c.mock.k3}</small><b>${c.mock.v3}</b></div></div>
-            <table class="erp-t">
-              <thead><tr><th>${c.mock.to}</th><th>${c.mock.prod}</th><th class="num">${c.mock.qty}</th><th>${c.mock.status}</th></tr></thead>
-              <tbody>
-                <tr class="nw" id="erpNew"><td>${c.mock.b4}</td><td>${c.mock.water}</td><td class="num">120</td><td><em class="st rd">${c.mock.ready}</em></td></tr>
-                ${c.mock.rows.map(([b, p, q]) => `<tr><td>${b}</td><td>${p}</td><td class="num">${q}</td><td><em class="st dn">${c.mock.done}</em></td></tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="dash" aria-hidden="true">
-            <div class="dash-h"><b>${c.mock.dash}</b><span class="dash-live"></span></div>
-            <div class="dash-k">${c.mock.dashK.map(([k, v], i) => `<div${i ? '' : ' class="lead"'}><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-            <div class="dash-flow">${c.mock.flow.map((x) => `<span>${x}</span>`).join('<i></i>')}</div>
-          </div>
-          <div class="phone">
-            <div class="screen">
-              <div class="wa-h"><span class="wa-av" aria-hidden="true">${robot()}</span><div><b>${c.mock.mario}</b><small>${c.mock.marioSub}</small></div></div>
-              <div class="wa-msgs" id="waMsgs">
-                <p class="wb me">${c.mock.q1}</p>
-                <p class="wb">${c.mock.a1}</p>
-                <p class="wb me">${c.mock.q2}</p>
-                <div class="wb"><p>${c.mock.a2}</p><button type="button" class="wa-btn" id="waBtn">${c.mock.approve}</button></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <p class="snote">${c.sample}</p>
-      </div>
+      ${salaryStory(c)}
     </div>
     <div class="s-wrap">
       <ul class="s-stats">

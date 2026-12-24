@@ -8,8 +8,6 @@ export default {
   tryDemo: "جرّب العرض",
   subject: "استفسار من موقع MK Automation",
   waHello: "مرحباً، اطلعت على موقعكم وأود السؤال عن نظام لشركتي.",
-  hcDone: "اتبعت للمخزن",
-  erpR4p: "مياه 1.5 لتر",
   aClose: "إغلاق",
   aLang: "English",
   aMario: "اسأل ماريو",

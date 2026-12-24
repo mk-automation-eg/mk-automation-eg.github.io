@@ -52,12 +52,11 @@ const playAll = async (path, width, keys) => {
 
 const visitor = async () => {
   const page = await open('/ar/#do=factory&for=' + encodeURIComponent('<img src=x onerror=alert(1)>'));
-  check((await page.innerText('.erp-bar b')).includes('<img src=x'), 'the company name is not in the hero');
   await page.evaluate(() => document.querySelector('#demos').scrollIntoView());
   await page.click('[data-play="play"]');
   await page.waitForSelector('[data-play="stop"]');
   check(await page.$eval('.tab[data-k="factory"]', (tab) => tab.getAttribute('aria-selected') === 'true'), 'a factory did not get the factory demo');
-  check(!(await page.$('#rig img[src="x"], #dstage img[src="x"], #dbar img[src="x"]')), 'markup in the company name became an element');
+  check(!(await page.$('#dstage img[src="x"], #dbar img[src="x"]')), 'markup in the company name became an element');
   await page.waitForTimeout(400);
   await page.locator('#dinfo').click({ position: { x: 5, y: 5 } });
   await page.waitForSelector('[data-play="play"]', { timeout: 2000 }).catch(() => failures.push('a touch did not stop the demo'));
