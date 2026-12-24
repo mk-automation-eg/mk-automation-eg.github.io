@@ -1,4 +1,5 @@
-import { copy } from "./copy/index.js";
+import { business } from "./business.js";
+import { businessCopy, copy } from "./copy/index.js";
 import { blip } from "./demos/sound.js";
 import { flyPacket } from "./demos/stage.js";
 import { celebrate } from "./mario/bubble.js";
@@ -6,10 +7,7 @@ import { find, reducedMotion } from "./page.js";
 
 const scene = find("#scene");
 const rig = find("#rig");
-const orderButton = find("#waBtn");
-const newOrderRow = find("#erpNew");
 const hero = find("#hero");
-let orderSent = false;
 let targetX = 0;
 let targetY = 0;
 let tiltX = 0;
@@ -72,23 +70,25 @@ export function startHero() {
       },
     );
   }
-  orderButton.addEventListener("click", () => {
-    if (!orderSent) {
-      orderSent = true;
-      orderButton.classList.add("done");
-      orderButton.setAttribute("aria-disabled", "true");
-      orderButton.textContent = "✓ " + copy.hcDone;
-      if (getComputedStyle(newOrderRow.closest(".erp")).display !== "none") {
-        flyPacket(orderButton, newOrderRow.closest(".erp"), copy.erpR4p + ", 120");
-      }
-      setTimeout(
-        () => {
-          newOrderRow.classList.add("on");
-          blip(2);
-        },
-        reducedMotion ? 0 : 650,
-      );
-      setTimeout(() => celebrate("hero"), reducedMotion ? 0 : 1300);
+  // the button and the row it fills change with the kind of business, so both are looked up on the click
+  find("#waMsgs").addEventListener("click", (event) => {
+    const orderButton = event.target.closest("#waBtn:not(.done)");
+    if (!orderButton) return;
+    const newOrderRow = find("#erpNew");
+    const scene = businessCopy.scenes[business];
+    orderButton.classList.add("done");
+    orderButton.setAttribute("aria-disabled", "true");
+    orderButton.textContent = "✓ " + (scene ? scene.done : copy.hcDone);
+    if (getComputedStyle(newOrderRow.closest(".erp")).display !== "none") {
+      flyPacket(orderButton, newOrderRow.closest(".erp"), scene ? `${scene.fresh[1]}, ${scene.fresh[2]}` : copy.erpR4p + ", 120");
     }
+    setTimeout(
+      () => {
+        newOrderRow.classList.add("on");
+        blip(2);
+      },
+      reducedMotion ? 0 : 650,
+    );
+    setTimeout(() => celebrate("hero"), reducedMotion ? 0 : 1300);
   });
 }

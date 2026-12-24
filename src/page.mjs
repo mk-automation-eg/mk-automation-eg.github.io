@@ -57,9 +57,13 @@ ${header(s, '/')}
         <p class="s-lead">${c.lead}</p>
         <div class="s-cta">
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>
-          <a class="s-btn ghost" href="${href(s.lang, '/projects/')}">${s.ctaSecondary}</a>
+          <a class="s-btn ghost" id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
-        <p class="s-alt">${c.orWa} <a id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a></p>
+        <form class="tryit" id="tryit" autocomplete="off">
+          <label for="tryName">${c.tryH}</label>
+          <div class="try-row"><input id="tryName" maxlength="32" placeholder="${esc(c.tryPh)}"><button type="submit" class="s-btn">${c.tryBtn}</button></div>
+          <div class="try-kinds" role="group" aria-label="${esc(c.tryKind)}">${c.tryKinds.map(([k, t]) => `<button type="button" data-b="${k}" aria-pressed="${k === 'shops'}">${t}</button>`).join('')}</div>
+        </form>
       </div>
       <div class="scene" id="scene" data-sample>
         <div class="rig" id="rig">
@@ -124,6 +128,8 @@ ${header(s, '/')}
         <div class="dpanel" id="dpanel" role="tabpanel">
           <div class="dinfo" id="dinfo"></div>
           <div class="dstage" id="dstage"></div>
+          <div class="dbar" id="dbar"></div>
+          <div class="dhood" id="dhood"></div>
         </div>
         <noscript><p class="lab-nojs">${c.labNoJs}</p></noscript>
       </div>
@@ -134,7 +140,7 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec" id="work" aria-labelledby="work-h">
+  <section class="s-sec light" id="work" aria-labelledby="work-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="work-h">${c.workH}</h2>

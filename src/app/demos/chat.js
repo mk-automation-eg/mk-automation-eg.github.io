@@ -1,3 +1,4 @@
+import { companyHtml } from "../business.js";
 import { copy } from "../copy/index.js";
 import { lang, reducedMotion } from "../page.js";
 import { chatPanels } from "./chat-systems.js";
@@ -7,7 +8,9 @@ import { later, stopDemo } from "./stage.js";
 // step, offers the reply buttons, and passes every effect to the system panel
 export function chatDemo(key, root) {
   const text = copy.demo[key];
-  root.innerHTML = `<div class="duo"><div class="chat ${key === "odoo" ? "odoo" : "wa"}"><div class="ch"><span class="cav">${text.av}</span><div><b>${text.name}</b><small>${text.sub}</small></div></div><div class="msgs" aria-live="polite"></div><div class="opts"></div></div><div class="sys"></div></div>`;
+  // the customer-facing assistants speak in the visitor's company name once it is known
+  const branded = (words) => (companyHtml() && ["cs", "rest", "book"].includes(key) ? words.split(text.name).join(companyHtml()) : words);
+  root.innerHTML = `<div class="duo"><div class="chat ${key === "odoo" ? "odoo" : "wa"}"><div class="ch"><span class="cav">${text.av}</span><div><b>${branded(text.name)}</b><small>${text.sub}</small></div></div><div class="msgs" aria-live="polite"></div><div class="opts"></div></div><div class="sys"></div></div>`;
   const messages = root.querySelector(".msgs");
   const options = root.querySelector(".opts");
   const system = root.querySelector(".sys");
@@ -24,7 +27,7 @@ export function chatDemo(key, root) {
     const bubble = document.createElement("div");
     bubble.className = "msg" + (mine ? " me" : "");
     bubble.innerHTML =
-      fillIn(words).replace(/\n/g, "<br>") +
+      fillIn(branded(words)).replace(/\n/g, "<br>") +
       `<time>${((clock) => {
         const hour = Math.floor(clock / 60) % 24;
         return `${hour % 12 || 12}:${String(clock % 60).padStart(2, "0")} ${lang === "ar" ? (hour < 12 ? "ص" : "م") : hour < 12 ? "AM" : "PM"}`;
@@ -70,7 +73,7 @@ export function chatDemo(key, root) {
       }, delay);
     }
     later(() => {
-      options.innerHTML = current.o.map((option, index) => `<button type="button" data-i="${index}">${option[0]}</button>`).join("");
+      options.innerHTML = current.o.map((option, index) => `<button type="button" data-i="${index}"${option[1] === "_reset" ? " data-end" : ""}>${option[0]}</button>`).join("");
     }, delay);
   }
   function restart() {

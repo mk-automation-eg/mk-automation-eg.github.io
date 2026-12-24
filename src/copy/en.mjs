@@ -7,7 +7,11 @@ export default {
   og: 'img/og.jpg',
   h1: 'Your business has grown. Your systems should grow with it.',
   lead: 'We build ERP systems and custom software, connected to AI, so you can run your company and its branches more easily and follow your operations from one place.',
-  orWa: 'Prefer to chat?',
+  tryH: 'See the system running under your company name',
+  tryPh: 'Your company name',
+  tryBtn: 'Run it',
+  tryKind: 'Your kind of business',
+  tryKinds: [['shops', 'Shops'], ['factory', 'Factory'], ['restaurant', 'Restaurant'], ['clinic', 'Clinic'], ['office', 'Office']],
   sample: 'Sample data',
   mock: {
     app: 'Inventory',
@@ -38,9 +42,9 @@ export default {
   },
   stats: [
     ['{{m.projects}}', 'projects delivered to clients'],
+    ['{{m.hrCompanies}}', 'companies use our HR and payroll systems'],
+    ['{{m.liveCases}}', 'systems that reached production'],
     ['{{m.demos}}', 'live demos you can try'],
-    ['{{m.odooVersions}}', 'Odoo versions we work with'],
-    ['{{m.testsAll}}+', 'automated tests across our projects'],
   ],
   probH: 'Where growing companies get stuck',
   problems: [
@@ -64,7 +68,7 @@ export default {
   workAll: 'See all {{m.liveCases}} case studies',
   featured: ['hr-payroll', 'accounting', 'mgmt-agent'],
   demoH: 'Try it before we talk',
-  demoP: '{{m.demos}} demos built with sample data. Pick one, press the buttons and watch the system respond.',
+  demoP: '{{m.demos}} demos built with sample data. Let the system play in front of you, or press the buttons yourself.',
   labNoJs: 'The demos need JavaScript. Our <a href="/projects/">case studies</a> show the same systems in words.',
   labCta: 'Want to see one of these running on your own data?',
   labBtn: 'See this solution for your business',

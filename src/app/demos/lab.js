@@ -1,4 +1,5 @@
-import { copy } from "../copy/index.js";
+import { business } from "../business.js";
+import { businessCopy, copy } from "../copy/index.js";
 import { find, lang, reducedMotion } from "../page.js";
 import { appsDemo } from "./apps.js";
 import { chatPanels } from "./chat-systems.js";
@@ -10,6 +11,7 @@ import { icon } from "./icons.js";
 import { loyaltyDemo } from "./loyalty.js";
 import { opsDemo } from "./operations.js";
 import { phoneDemo } from "./phone.js";
+import { playDemo, readyToPlay, startPlay } from "./play.js";
 import { retailDemo } from "./retail.js";
 import { soundOn, toggleSound } from "./sound.js";
 import { later, stopDemo } from "./stage.js";
@@ -19,11 +21,20 @@ const demoGroups = {
   en: ["ERP and operations", "AI agents for your customers", "Management and clinics", "Apps"],
   ar: ["أنظمة ERP والتشغيل", "مساعدون لعملائك", "الإدارة والعيادات", "التطبيقات"],
   keys: [
-    ["ops", "retail", "hr", "factory", "odoo"],
+    ["hr", "retail", "ops", "factory", "odoo"],
     ["cs", "rest", "book", "phone"],
     ["mgr", "clinic"],
     ["loyalty", "apps"],
   ],
+};
+
+// the demos worth a visitor's time in each kind of business, the strongest first
+const demosFor = {
+  shops: ["retail", "hr", "mgr", "loyalty"],
+  factory: ["factory", "hr", "mgr", "odoo"],
+  restaurant: ["rest", "loyalty", "hr", "phone"],
+  clinic: ["clinic", "book", "hr", "phone"],
+  office: ["ops", "hr", "mgr", "odoo"],
 };
 
 const demoIcon = {
@@ -43,7 +54,7 @@ const demoIcon = {
 };
 
 const demoKeys = demoGroups.keys.flat();
-export let activeDemo = "ops";
+export let activeDemo = "hr";
 const demoTabs = find("#tabs");
 const demoPanel = find("#dpanel");
 
@@ -58,11 +69,32 @@ const demoScreens = {
   apps: appsDemo,
 };
 
+// shows the given demos only, in their order; with none given, all of them in their groups
+function showOnly(keys) {
+  demoTabs.classList.toggle("few", !!keys);
+  demoTabs.querySelectorAll(".tab").forEach((tab) => {
+    tab.hidden = !!keys && !keys.includes(tab.dataset.k);
+    tab.style.order = keys ? keys.indexOf(tab.dataset.k) : "";
+  });
+}
+
+// the hero's form was sent: the demos of that business, the first one playing
+export function showBusiness() {
+  const keys = demosFor[business];
+  showOnly(keys);
+  openDemo(keys[0], false);
+  mkTrack("business:" + business);
+  demoTabs.querySelector(`.tab[data-k="${keys[0]}"]`).focus({ preventScroll: true });
+  find("#dpanel").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  setTimeout(() => playDemo(true), reducedMotion ? 0 : 900);
+}
+
 // opens a demo: its description on one side, the demo itself on the other
 export function openDemo(key, animated) {
   stopDemo();
   activeDemo = key;
   demoTabs.querySelectorAll(".tab").forEach((tab) => {
+    if (tab.dataset.k === key && tab.hidden) showOnly();
     tab.setAttribute("aria-selected", tab.dataset.k === key);
     tab.tabIndex = tab.dataset.k === key ? 0 : -1;
   });
@@ -70,7 +102,10 @@ export function openDemo(key, animated) {
     const demoCopy = copy.demo;
     const info = demoCopy.info[activeDemo];
     find("#dinfo").innerHTML =
-      `<span class="k">${info.k}</span><h3>${info.h}</h3><p>${info.p}</p><div class="hood"><b>${demoCopy.under}:</b> <span>${info.x.split(" · ").join(lang === "ar" ? "، " : ", ")}</span></div>${info.also ? `<p class="also">${info.also}</p>` : ""}`;
+      `<span class="k">${info.k}</span><h3>${info.h}</h3><p>${info.p}</p>`;
+    find("#dhood").innerHTML =
+      `${info.also ? `<p>${info.also}</p>` : ""}<p><b>${demoCopy.under}:</b> ${info.x.split(" · ").join(lang === "ar" ? "، " : ", ")}</p>`;
+    readyToPlay(activeDemo);
     const stage = find("#dstage");
     if (chatPanels[activeDemo]) chatDemo(activeDemo, stage);
     else demoScreens[activeDemo](stage);
@@ -109,7 +144,7 @@ export function startLab() {
       tab.focus({
         preventScroll: true,
       });
-      const list = tab.parentNode;
+      const list = demoTabs;
       const listBox = list.getBoundingClientRect();
       const tabBox = tab.getBoundingClientRect();
       if (tabBox.left < listBox.left || tabBox.right > listBox.right) {
@@ -120,7 +155,9 @@ export function startLab() {
     }
   });
 
+  startPlay(() => openDemo(activeDemo, false));
   demoTabs.addEventListener("click", (event) => {
+    if (event.target.closest(".alld")) return showOnly();
     const soundButton = event.target.closest(".snd");
     if (soundButton) {
       soundButton.setAttribute("aria-pressed", toggleSound());
@@ -136,7 +173,7 @@ export function startLab() {
         block: "start",
       });
     }
-    const list = tab.parentNode;
+    const list = demoTabs;
     const listBox = list.getBoundingClientRect();
     const tabBox = tab.getBoundingClientRect();
     if (tabBox.left < listBox.left || tabBox.right > listBox.right) {
@@ -149,7 +186,7 @@ export function startLab() {
   demoTabs.addEventListener("keydown", (event) => {
     const tab = event.target.closest(".tab");
     if (!tab) return;
-    const tabs = [...demoTabs.querySelectorAll(".tab")];
+    const tabs = [...demoTabs.querySelectorAll(".tab")].filter((tab) => !tab.hidden);
     const index = tabs.indexOf(tab);
     const rtl = document.documentElement.dir === "rtl";
     const step = {
@@ -185,7 +222,16 @@ export function drawLab() {
           `</div></div>`,
       )
       .join("") +
-    `<button type="button" class="snd" id="snd" aria-pressed="${soundOn}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>${demoCopy.sound}</button>`;
+    `<button type="button" class="alld">${businessCopy.all}</button><button type="button" class="snd" id="snd" aria-pressed="${soundOn}"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg>${demoCopy.sound}</button>`;
+
+  if (business) {
+    showOnly(demosFor[business]);
+    activeDemo = demosFor[business][0];
+    demoTabs.querySelectorAll(".tab").forEach((tab) => {
+      tab.setAttribute("aria-selected", tab.dataset.k === activeDemo);
+      tab.tabIndex = tab.dataset.k === activeDemo ? 0 : -1;
+    });
+  }
 
   // the lab draws only once it nears the screen, so its layout work stays out of the first paint
   const stage = find("#dstage");
