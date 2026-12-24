@@ -28,7 +28,7 @@ import webEn from './src/copy/websites.en.mjs';
 import webAr from './src/copy/websites.ar.mjs';
 
 const check = process.argv.includes('--check');
-const cssParts = ['src/css/tokens.css', 'src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css', 'src/css/pages.css', 'src/css/play.css'];
+const cssParts = ['src/css/tokens.css', 'src/css/fonts.css', 'src/css/base.css', 'src/css/site.css', 'src/css/web.css', 'src/css/pages.css', 'src/css/play.css', 'src/css/home.css'];
 
 // pages are rendered from the template; the tiny inline script is allowed by its hash in the CSP
 const inlineScript = "document.documentElement.classList.add('js')";

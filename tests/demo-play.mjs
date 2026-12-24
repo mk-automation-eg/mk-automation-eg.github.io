@@ -90,7 +90,19 @@ const arrival = async (hash, width) => {
   await page.context().close();
 };
 
+// the header stays on one line at every width in between
+const header = async () => {
+  const page = await open('/ar/');
+  for (const width of [870, 926, 1000, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const tall = await page.$$eval('.s-nav a, .s-header .s-btn', (all) => all.filter((el) => el.offsetHeight > 50).length);
+    check(!tall && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `header: ${tall} wrapped at ${width}, or the page is wider than the window`);
+  }
+  await page.context().close();
+};
+
 await Promise.all([
+  header(),
   playAll('/ar/', 1366, demos.filter((_, i) => i % 3 === 0)),
   playAll('/', 390, demos.filter((_, i) => i % 3 === 1)),
   playAll('/ar/', 390, demos.filter((_, i) => i % 3 === 2)),

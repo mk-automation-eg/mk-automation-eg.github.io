@@ -45,7 +45,7 @@ export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const url = ar ? SITE + 'ar/' : SITE;
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
-<body>
+<body class="home">
 ${header(s, '/')}
 
 <main id="main" tabindex="-1">
@@ -140,7 +140,7 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec light" id="work" aria-labelledby="work-h">
+  <section class="s-sec" id="work" aria-labelledby="work-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="work-h">${c.workH}</h2>

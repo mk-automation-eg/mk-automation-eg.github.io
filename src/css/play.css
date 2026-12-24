@@ -1,4 +1,4 @@
-/* The visitor's own company in the hero, the demos that play by themselves, and the light section */
+/* The visitor's own company in the hero and the demos that play by themselves */
 
 /* hero: company name and kind of business */
 .tryit {
@@ -189,29 +189,8 @@ html.js .chosen .wb {
   color: var(--p-5b6f82);
 }
 
-/* one light section between the dark ones, where the real projects are */
-.s-sec.light {
-  --c-bg: var(--p-f4f7fa);
-  --c-panel: var(--c-white);
-  --c-panel2: var(--p-e7edf2);
-  --c-text: var(--p-0b2239);
-  --c-dim: var(--p-33475b);
-  --c-brand: var(--p-06587a);
-  --c-teal: var(--p-0b6157);
-  --c-stroke: color-mix(in srgb, var(--p-0b2239) 14%, transparent);
-  --c-stroke2: color-mix(in srgb, var(--p-0b2239) 28%, transparent);
-  background: var(--p-f4f7fa);
-  color: var(--p-0b2239);
-}
-
-@media (max-width: 640px) {
-  .tryit {
-    padding: 14px;
-  }
-  .try-kinds button {
-    padding: 6px 12px;
-  }
-  /* phones: one row of demos that slides sideways, so the demo itself is on the first screen */
+@media (max-width: 1080px) {
+  /* phones and tablets: one row of demos that slides sideways, so the demo itself is on the first screen */
   .tabs {
     display: flex;
     align-items: center;
@@ -241,6 +220,14 @@ html.js .chosen .wb {
   .tabs .snd {
     flex: none;
   }
+}
+@media (max-width: 640px) {
+  .tryit {
+    padding: 14px;
+  }
+  .try-kinds button {
+    padding: 6px 12px;
+  }
   .dbar .s-btn {
     flex: 1 1 100%;
   }
@@ -259,4 +246,24 @@ html.js .chosen .wb {
 }
 .dstage .ai-chip {
   margin-inline-end: 6px;
+}
+
+/* a narrow window keeps the header on one line */
+@media (min-width: 861px) and (max-width: 1140px) {
+  .s-header .s-wrap {
+    gap: 12px;
+  }
+  .s-nav a,
+  .s-header .s-btn {
+    white-space: nowrap;
+  }
+  .s-nav a {
+    padding: 10px 8px;
+    font-size: 15px;
+  }
+}
+@media (min-width: 861px) and (max-width: 980px) {
+  .s-header .s-wrap > .s-btn {
+    display: none;
+  }
 }

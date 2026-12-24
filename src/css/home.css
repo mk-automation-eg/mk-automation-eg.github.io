@@ -1,0 +1,73 @@
+/* Home page: navy steps between the sections, the four problems and the projects at a readable size */
+.home .s-sec.alt {
+  --c-panel: var(--p-0a1628);
+  --c-stroke: color-mix(in srgb, var(--c-line) 20%, transparent);
+  background: var(--p-0b2239);
+}
+
+/* the four places companies get stuck, two by two and large enough to read */
+.home .hp-probs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-12) var(--s-16);
+  border: 0;
+}
+.home .hp-probs li,
+html[dir="rtl"] .home .hp-probs li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 var(--s-4);
+  align-content: start;
+  padding: 0;
+}
+.home .hp-probs li::before {
+  content: none;
+}
+.home .hp-probs .s-ico {
+  grid-row: 1 / 4;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+}
+.home .hp-probs h3 {
+  font-size: clamp(20px, 2vw, 25px);
+}
+.home .hp-probs p {
+  margin: 0;
+  font-size: 17px;
+}
+
+/* the real screens, large enough to read */
+.home .stories {
+  gap: var(--s-16);
+}
+.home .story {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: var(--s-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.home .story.flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+}
+.home .story-vis .sk-wrap {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 1080px) {
+  .home .story,
+  .home .story.flip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .story {
+    gap: var(--s-4);
+  }
+}
+@media (max-width: 760px) {
+  .home .hp-probs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+  }
+}
