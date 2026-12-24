@@ -542,16 +542,6 @@ html[dir="rtl"] .ind-flow i {
   font-size: 14.5px;
   line-height: 1.6;
 }
-.ab-links {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 12px !important;
-}
-.ab-links a {
-  color: var(--c-brand);
-  font-weight: 600;
-}
 
 /* contact page */
 .ct-h {

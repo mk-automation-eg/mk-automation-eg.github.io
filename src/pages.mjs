@@ -260,7 +260,6 @@ export function caseStudyPage(s, p, opts) {
   const wa = s.waCase.replace('{name}', p.name);
   const links = [
     p.demo ? `<a class="s-btn ghost" href="${demoHref(s, p.demo)}">${s.tryDemoSample}</a>` : '',
-    p.code ? `<a class="s-btn ghost" href="${p.code}" target="_blank" rel="noopener">${s.pjCode}</a>` : '',
   ].join('');
   const glance = [
     [s.pjChallenge, `<p>${p.challenge}</p>`],
@@ -311,7 +310,7 @@ export function aboutPage(s, opts) {
   const ld = { '@context': 'https://schema.org', '@graph': [{ ...orgLd(s) },
     crumbsLd(s, [[s.home, '/'], [s.abKicker, path]]),
     { '@type': 'AboutPage', url: SITE + href(s.lang, path).slice(1), name: s.abTitle, about: { '@id': SITE + '#business' }, inLanguage: s.lang },
-    { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'], sameAs: ['https://www.linkedin.com/in/marwan-khater-811660219/', 'https://github.com/Marwankhater', 'https://marwankhater.github.io/'] }] };
+    { '@type': 'Person', '@id': SITE + '#founder', name: 'Marwan Khater', alternateName: 'مروان خاطر', jobTitle: 'Founder and AI engineer', worksFor: { '@id': SITE + '#business' }, knowsAbout: ['Odoo', 'ERP implementation', 'AI agents', 'Python', 'WhatsApp Business API'] }] };
   const main = `${pageHero(s, [[s.home, '/'], [s.abKicker, path]], s.abKicker, s.abH1, s.abLead, ctas(s), heroShots('erp', 'wa-order', s.lang))}
   <section class="s-sec alt">
     <div class="s-wrap">
@@ -324,7 +323,7 @@ export function aboutPage(s, opts) {
   </section>
   ${sec('build-h', '', s.abBuildH, solBento(s))}
   ${sec('bel-h', '', s.abBeliefH, `<ul class="pg-why">${s.abBeliefs.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>`, true)}
-  ${sec('eng-h', '', s.abEngH, `<ul class="ev-list">${s.ev.map((v) => `<li><span class="s-ico">${icon(v.k)}</span><h3>${v.h}</h3><p>${v.p}</p>${v.link ? `<a href="${v.link[0]}" target="_blank" rel="noopener">${v.link[1]}${icon('arrow')}</a>` : ''}</li>`).join('')}</ul>
+  ${sec('eng-h', '', s.abEngH, `<ul class="ev-list">${s.ev.map((v) => `<li><span class="s-ico">${icon(v.k)}</span><h3>${v.h}</h3><p>${v.p}</p></li>`).join('')}</ul>
       <h3 class="ev-archh">${s.evArch}</h3>
       ${archDiagram(s.projects.find((p) => p.id === 'retail-erp').arch)}`, true, s.abEngP)}
   <section class="s-sec" id="process" aria-labelledby="process-h">
@@ -343,7 +342,6 @@ export function aboutPage(s, opts) {
         <p class="s-kicker" id="lead-h">${s.abLeadH}</p>
         <h2 class="ab-nm">${s.abFounder}</h2>
         <p>${s.abFounderRole}</p>
-        <p class="ab-links">${s.abFounderLinks.map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
       </div>
       <div class="txt">
         <p class="ab-cred">${s.abFounderP}</p>

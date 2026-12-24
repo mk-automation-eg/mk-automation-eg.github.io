@@ -861,7 +861,6 @@ export default {
   pjResult: 'Verified outcomes',
   pjTech: 'Technologies',
   pjNone: 'No project matches these filters yet.',
-  pjCode: 'View the code',
   pjMore: 'More case studies',
   pjStatus: {
     live: 'Reached production',
@@ -1383,7 +1382,6 @@ export default {
         'No access leaks',
       ],
       tech: ['FastAPI', 'PostgreSQL', 'pgvector', 'Redis', 'LangGraph'],
-      code: 'https://github.com/Marwankhater/enterprise-rag-engine',
       prev: 'Answers from documents and from the sales database needed different tools and ignored who was asking.',
       integ: ['PostgreSQL with pgvector', 'Redis cache', 'Language model API'],
       arch: [
@@ -1421,7 +1419,6 @@ export default {
       features: ['Quotations and orders from chat', 'Matches real customers and products', 'Totals with tax computed by Odoo', 'Saves only after confirmation'],
       results: ['{{m.odoobotTests}} automated tests in CI'],
       tech: ['Odoo 16', 'LLaMA 3.3', 'Groq', 'Python'],
-      code: 'https://github.com/Marwankhater/AI_bot_for_odoo16',
       prev: 'Simple requests took many clicks through Odoo screens.',
       integ: ['Odoo 16 chat', 'Language model via Groq'],
       arch: [
@@ -1451,7 +1448,6 @@ export default {
       industry: 'hospitality',
       sol: ['ai-agents'],
       tech: ['Rasa 3.6', 'Python', 'SQLite'],
-      code: 'https://github.com/Marwankhater/restaurant_Chatbot_assistant',
       name: 'Restaurant reservation assistant',
       indName: 'Hospitality',
       summary: 'An Arabic and English chat assistant that checks which tables are free and books one.',
@@ -1548,7 +1544,6 @@ export default {
   abFounder: 'Marwan Khater',
   abFounderRole: 'Founder',
   abFounderP: 'Marwan Khater founded MK Automation and oversees the team of engineers and consultants behind its projects. He leads the team that has delivered {{m.projects}} projects, and works with Odoo {{m.odooVersions}}, Python, AI agents and the WhatsApp Business API.',
-  abFounderLinks: [['https://www.linkedin.com/in/marwan-khater-811660219/', 'LinkedIn'], ['https://github.com/mk-automation-eg', 'GitHub']],
   abVisionH: 'Where we are going',
   abVision: 'We want every growing company in the region to run on software that fits it, with assistants that take the routine work off its people. We get there one well-built system at a time.',
   ctTitle: 'Contact MK Automation | Discuss Your Software Project',
@@ -1756,7 +1751,6 @@ export default {
       k: 'shield',
       h: 'Measured AI quality',
       p: 'Our RAG engine is evaluated on every change: Ragas faithfulness {{m.faithfulness}}, answer relevancy {{m.relevancy}}, no access leaks.',
-      link: ['https://github.com/Marwankhater/enterprise-rag-engine', 'See the code and results'],
     },
     {
       k: 'link',

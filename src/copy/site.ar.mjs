@@ -864,7 +864,6 @@ export default {
   pjResult: 'نتائج مؤكدة',
   pjTech: 'التقنيات',
   pjNone: 'لسه مفيش مشروع مطابق للفلاتر دي.',
-  pjCode: 'شوف الكود',
   pjMore: 'دراسات حالة تانية',
   pjStatus: {
     live: 'وصل للتشغيل الفعلي',
@@ -1385,7 +1384,6 @@ export default {
         'مفيش أي تسريب للصلاحيات',
       ],
       tech: ['FastAPI', 'PostgreSQL', 'pgvector', 'Redis', 'LangGraph'],
-      code: 'https://github.com/Marwankhater/enterprise-rag-engine',
       prev: 'الردود من المستندات ومن قاعدة بيانات المبيعات كانت محتاجة أدوات مختلفة، ومكانتش بتفرق مين اللي بيسأل.',
       integ: ['PostgreSQL مع pgvector', 'كاش Redis', 'API لنموذج لغوي'],
       arch: [
@@ -1423,7 +1421,6 @@ export default {
       features: ['عروض أسعار وأوامر بيع من الشات', 'بيطابق العملاء والمنتجات الحقيقيين', 'الإجمالي بالضريبة بيحسبه أودو', 'ميحفظش غير بعد التأكيد'],
       results: ['{{m.odoobotTests}} اختبار آلي في CI'],
       tech: ['Odoo 16', 'LLaMA 3.3', 'Groq', 'Python'],
-      code: 'https://github.com/Marwankhater/AI_bot_for_odoo16',
       prev: 'الطلبات البسيطة كانت محتاجة كليكات كتير بين شاشات أودو.',
       integ: ['شات Odoo 16', 'نموذج لغوي عن طريق Groq'],
       arch: [
@@ -1453,7 +1450,6 @@ export default {
       industry: 'hospitality',
       sol: ['ai-agents'],
       tech: ['Rasa 3.6', 'Python', 'SQLite'],
-      code: 'https://github.com/Marwankhater/restaurant_Chatbot_assistant',
       name: 'مساعد حجوزات لمطعم',
       indName: 'الضيافة',
       summary: 'مساعد شات لمطعم بالعربي والإنجليزي، بيشوف الترابيزات الفاضية في الميعاد اللي الزبون عايزه ويحجزها له من المحادثة نفسها.',
@@ -1530,7 +1526,6 @@ export default {
   abFounder: 'مروان خاطر',
   abFounderRole: 'المؤسس',
   abFounderP: 'مروان خاطر أسس MK Automation وبيشرف على فريق المهندسين والاستشاريين في مشاريعها. وقاد الفريق اللي سلّم {{m.projects}} مشروع، وبيشتغل على Odoo {{m.odooVersions}} وPython ووكلاء الذكاء الاصطناعي وواجهة واتساب للأعمال (WhatsApp Business API).',
-  abFounderLinks: [['https://www.linkedin.com/in/marwan-khater-811660219/', 'LinkedIn'], ['https://github.com/mk-automation-eg', 'GitHub']],
   abVisionH: 'إحنا رايحين فين',
   abVision: 'عايزين كل شركة بتكبر في المنطقة تشتغل على برامج مناسبة لها، ومعاها مساعدين يشيلوا الشغل الروتيني من على موظفيها. وبنوصل لده نظام ورا نظام، وكل واحد مبني صح.',
   ctTitle: 'تواصل معنا: ناقش مشروعك البرمجي | إم كي أوتوميشن',
@@ -1741,7 +1736,6 @@ export default {
       k: 'shield',
       h: 'جودة ذكاء اصطناعي متقاسة',
       p: 'محرك RAG بتاعنا بيتقيّم مع كل تعديل: الالتزام بالمصادر (Ragas faithfulness) {{m.faithfulness}}، ومناسبة الإجابة للسؤال {{m.relevancy}}، ومن غير أي تسريب للبيانات برا الصلاحيات.',
-      link: ['https://github.com/Marwankhater/enterprise-rag-engine', 'شوف الكود والنتائج'],
     },
     {
       k: 'link',

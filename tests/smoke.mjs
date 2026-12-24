@@ -706,6 +706,7 @@ for (const lang of ['en', 'ar']) hello[lang] = (await import(new URL(`../src/cop
 const own = new Map();
 for (const p of allRoutes) {
   const lang = p.startsWith('/ar/') ? 'ar' : 'en';
+  if (/linkedin\.com|\/\/github\.com/.test(await readFile(join(root, p, 'index.html'), 'utf8'))) fail(p, 'links to a GitHub or LinkedIn profile (the owner, 24 December 2026: none on the company site)');
   const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
   if (!links.length) { fail(p, 'no WhatsApp link'); continue; }
   if (links.some(([n]) => n !== '/' + WA)) fail(p, 'a WhatsApp link goes to another number');
