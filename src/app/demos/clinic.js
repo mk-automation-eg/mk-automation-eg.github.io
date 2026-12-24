@@ -27,7 +27,7 @@ export function clinicDemo(root) {
     },
   ];
   const roleColors = ["#0A86B8", "#00A496", "#D97706"];
-  root.innerHTML = `<div class="sys">${panelTitle(text.title)}${pipeline("clinic")}<div class="ck"><div><span>${text.k1}</span><b>88</b></div><div><span>${text.k2}</span><b class="ck2">30</b></div><div class="ck3" hidden><span>${text.k3}</span><b>88 / 88 ✓</b></div></div><div class="shifts">${shifts
+  root.innerHTML = `<div class="sys">${panelTitle(text.title)}${pipeline("clinic")}<div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${text.plan}</button><button type="button" class="btn ghost sm" data-a="reset">${copy.demo.restart}</button></div><div class="ck"><div><span>${text.k1}</span><b>88</b></div><div><span>${text.k2}</span><b class="ck2">30</b></div><div class="ck3" hidden><span>${text.k3}</span><b>88 / 88 ✓</b></div></div><div class="shifts">${shifts
     .map(
       (shift, index) =>
         `<div class="shift" data-i="${index}"><div class="shtop"><b>${text.shifts[index]}</b><span class="busy l${shift.lvl}">${shift.b} ${text.bk} · ${text.lvls[shift.lvl]}</span></div><div class="bbar"><i style="width:${Math.round((shift.b / 38) * 100)}%"></i></div>${shift.now
@@ -45,7 +45,7 @@ export function clinicDemo(root) {
     )
     .join(
       "",
-    )}</div><div class="sugg"><p class="h6"><span class="ai-chip">AI</span><span>${text.aiT}</span></p><p class="ph">${text.ph}</p></div><div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${text.plan}</button><button type="button" class="btn ghost sm" data-a="reset">${copy.demo.restart}</button></div><div class="log"><div>clinic.appointment · tomorrow · 88 bookings</div></div></div>`;
+    )}</div><div class="sugg"><p class="h6"><span class="ai-chip">AI</span><span>${text.aiT}</span></p><p class="ph">${text.ph}</p></div><div class="log"><div>clinic.appointment · tomorrow · 88 bookings</div></div></div>`;
   const system = root.querySelector(".sys");
   const mainButton = root.querySelector('[data-a="go"]');
   const suggestions = root.querySelector(".sugg");

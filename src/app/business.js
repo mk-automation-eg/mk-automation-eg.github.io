@@ -85,6 +85,7 @@ export function startBusiness(onReady) {
     if (!chip) return;
     business = chip.dataset.b;
     store.write("mkBusiness", business);
+    rig.classList.add("chosen");
     showScene();
   });
   form.addEventListener("submit", (event) => {

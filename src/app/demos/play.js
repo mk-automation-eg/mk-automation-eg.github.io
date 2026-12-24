@@ -69,6 +69,7 @@ function finish() {
   guide.on = true;
   step = 0;
   bar.innerHTML = `<p role="status">${text.results[demo]}</p><a class="s-btn primary" href="${lang === "ar" ? "/ar" : ""}/contact/?need=${needs[demo] || "ai-agents"}"><span>${withCompany(text.want, text.mine)}</span></a>${button("play", text.again)}`;
+  if (guide.scroll) bar.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
 }
 
 function press(target, then) {
