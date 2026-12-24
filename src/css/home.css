@@ -1,174 +1,336 @@
-/* Home page: navy steps between the sections, the four problems and the projects at a readable size */
-.home .s-sec.alt {
-  --c-panel: var(--p-0a1628);
-  --c-stroke: color-mix(in srgb, var(--c-line) 20%, transparent);
-  background: var(--p-0b2239);
-}
-
-/* the four places companies get stuck, two by two and large enough to read */
-.home .hp-probs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-12) var(--s-16);
-  border: 0;
-}
-.home .hp-probs li,
-html[dir="rtl"] .home .hp-probs li {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 0 var(--s-4);
-  align-content: start;
-  padding: 0;
-}
-.home .hp-probs li::before {
-  content: none;
-}
-.home .hp-probs .s-ico {
-  grid-row: 1 / 4;
-  width: 56px;
-  height: 56px;
-  margin: 0;
-}
-.home .hp-probs h3 {
-  font-size: clamp(20px, 2vw, 25px);
-}
-.home .hp-probs p {
-  margin: 0;
-  font-size: 17px;
-}
-
-/* the real screens, large enough to read */
-.home .stories {
-  gap: var(--s-16);
-}
-.home .story {
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-  gap: var(--s-8);
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.home .story.flip {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
-}
-.home .story-vis .sk-wrap {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-@media (max-width: 1080px) {
-  .home .story,
-  .home .story.flip {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .home .story {
-    gap: var(--s-4);
-  }
-}
-@media (max-width: 760px) {
-  .home .hp-probs {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-8);
-  }
-}
-
-/* first screen: one salary followed through the real payroll screens, wider than the words beside it */
-.home .s-hero .s-wrap:first-child {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-}
-.hw {
-  position: relative;
-  min-width: 0;
-}
-.hw-r {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.hw-tabs {
-  display: flex;
-  gap: var(--s-2);
-  margin-bottom: var(--s-3);
-}
-.hw-tabs label {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 0 var(--s-4);
-  border: 1px solid var(--c-stroke2);
-  border-radius: 10px;
-  color: var(--c-dim);
-  font: 600 15px/1.3 var(--f-body);
-  cursor: pointer;
-}
-.hw-tabs label:hover {
+/* Home page: what we build in one screen, the visitor's own problem solved in front of them, the work, the price, contact */
+.home {
+  background: var(--c-bg);
   color: var(--c-text);
 }
-.hw-p {
-  display: none;
-  margin: 0;
+.home .s-sec {
+  background: var(--c-bg);
 }
-.hw-r:nth-of-type(1):checked ~ .hw-p:nth-of-type(1),
-.hw-r:nth-of-type(2):checked ~ .hw-p:nth-of-type(2),
-.hw-r:nth-of-type(3):checked ~ .hw-p:nth-of-type(3) {
+.home .s-sec.alt {
+  background: var(--c-bg2);
+}
+.home .ink {
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+.home .s-head {
+  margin-bottom: var(--s-8);
+}
+
+/* first screen: the words on one side, the real screens on a block of the brand colour that runs off the page */
+.home .s-hero {
+  padding: 0;
+}
+.home .s-hero::before {
+  content: none;
+}
+.home .s-hero .s-wrap:first-child {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--s-12);
+  align-items: stretch;
+}
+.home .s-hero .s-wrap:first-child > div:first-child {
+  align-self: center;
+  padding: var(--s-16) 0;
+}
+.home .s-hero h1 {
+  font-size: clamp(34px, 4.3vw, 58px);
+}
+.hs {
+  position: relative;
+  min-width: 0;
+  min-height: min(620px, calc(100vh - var(--c-head) - 90px));
+  margin-inline-end: calc((min(1180px, 100vw - 40px) - 100vw) / 2);
+  overflow: clip;
+  background: var(--c-brand2);
+}
+.hs img {
+  position: absolute;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 24px 50px -18px color-mix(in srgb, var(--c-black) 55%, transparent);
+}
+.hs-slip {
+  top: 7%;
+  inset-inline-start: 7%;
+  width: 88%;
+}
+.hs-dash {
+  inset-inline-start: 44%;
+  bottom: 9%;
+  width: 60%;
+  z-index: 1;
+}
+.hs-chat {
+  inset-inline-start: 7%;
+  bottom: 9%;
+  width: 34%;
+  z-index: 2;
+}
+.hs p {
+  position: absolute;
+  inset-inline-start: 7%;
+  bottom: 10px;
+  margin: 0;
+  color: var(--p-03111c);
+  font-size: 14px;
+}
+
+.home .s-hero .s-wrap + .s-wrap {
   display: block;
 }
-.hw-r:nth-of-type(1):checked ~ .hw-tabs label:nth-child(1),
-.hw-r:nth-of-type(2):checked ~ .hw-tabs label:nth-child(2),
-.hw-r:nth-of-type(3):checked ~ .hw-tabs label:nth-child(3) {
-  border-color: var(--c-text);
-  background: var(--c-text);
-  color: var(--p-0a1628);
+.home .s-stats {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
 }
-.hw-r:nth-of-type(1):focus-visible ~ .hw-tabs label:nth-child(1),
-.hw-r:nth-of-type(2):focus-visible ~ .hw-tabs label:nth-child(2),
-.hw-r:nth-of-type(3):focus-visible ~ .hw-tabs label:nth-child(3) {
-  outline: 2px solid var(--c-teal);
-  outline-offset: 2px;
+
+/* the visitor picks a problem; the picture is cut from the screen that solves it */
+.pk {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.hw-p img {
+.pk a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--c-stroke2);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+  color: var(--c-text);
+  text-decoration: none;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.pk a:hover {
+  transform: translateY(-3px);
+  border-color: var(--c-brand);
+}
+.pk a.on {
+  border-color: var(--c-brand);
+  outline: 2px solid var(--c-brand);
+  outline-offset: -1px;
+}
+.pk a:focus-visible {
+  outline: 3px solid var(--c-brand);
+  outline-offset: 3px;
+}
+.pk img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
-  background: var(--c-white);
+  border-bottom: 1px solid var(--c-stroke);
 }
-.hw-p figcaption {
-  margin-top: var(--s-4);
-  color: var(--c-text);
-  font-size: 17px;
+.pk h3 {
+  margin: var(--s-4) var(--s-4) var(--s-2);
+  font: 700 21px/1.5 var(--f-head);
+}
+.pk p {
+  margin: 0 var(--s-4);
+  color: var(--c-dim);
+  font-size: 16.5px;
   line-height: 1.7;
 }
-.hw-n {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--s-6);
-  margin: 0;
-  color: var(--c-dim);
-  font-size: 14px;
-}
-.hw-n a {
+.pk b {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
+  margin: auto var(--s-4) var(--s-2);
+  color: var(--c-brand);
+  font-weight: 600;
+}
+.pk svg {
+  width: 17px;
+  height: 17px;
+}
+html[dir="rtl"] .pk svg {
+  transform: scaleX(-1);
+}
+
+/* the demo takes the full width, with every other demo in a row under it */
+.home #demos {
+  padding-top: 0;
+}
+.home .lab {
+  grid-template-columns: minmax(0, 1fr);
+}
+.home .tabs {
+  position: static;
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.home .tabs > div,
+.home .tabs [role="tablist"] {
+  display: contents;
+}
+.home .pglabel {
+  display: none;
+}
+.home .tab {
+  width: auto;
+  border-color: var(--c-stroke2);
+}
+.home .tab[aria-selected="true"] {
+  border-color: var(--c-brand);
+  background: color-mix(in srgb, var(--c-brand) 12%, transparent);
+}
+
+/* what was wrong, then what runs today: three side by side */
+.home .stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-8);
+}
+.home .story,
+.home .story.flip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.home .story.flip .story-vis {
+  order: 0;
+}
+.home .story-vis .sk-wrap {
+  padding: 0;
+  border: 1px solid var(--c-stroke);
+  border-radius: var(--r-md);
+  background: var(--c-panel);
+}
+.home .story-txt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.home .story h3 {
+  font-size: 22px;
+}
+.home .story-was {
   color: var(--c-text);
   font-weight: 600;
-  text-underline-offset: 4px;
 }
-.hw-n svg {
-  width: 16px;
-  height: 16px;
+.home .story-acts {
+  margin-top: auto;
+}
+
+.white .dstage {
+  box-shadow: 0 0 0 1px var(--c-stroke2), 0 18px 40px -24px color-mix(in srgb, var(--c-text) 45%, transparent);
+}
+
+.white .s-skip {
+  color: var(--p-03111c);
+}
+
+/* the header on white */
+.white .s-header .mkl .m {
+  fill: var(--c-text);
+}
+.white .s-header .s-btn.light {
+  background: var(--c-text);
+  color: var(--c-white);
+}
+
+/* close enough to read a line of the screen; phones have their own pictures */
+@media (min-width: 641px) {
+  .home .story-vis .sk-wrap:not(.sk-chat) .shot {
+    transform: scale(1.7);
+    transform-origin: 100% 18%;
+  }
+  html[dir="ltr"] .home .story-vis .sk-wrap:not(.sk-chat) .shot {
+    transform-origin: 0 18%;
+  }
+}
+@media (max-width: 1080px) {
+  .home .stories {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home .story,
+  .home .story.flip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+    gap: var(--s-4) var(--s-8);
+  }
+  .pk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 960px) {
   .home .s-hero .s-wrap:first-child {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .home .s-hero .s-wrap:first-child > div:first-child {
+    padding: var(--s-8) 0;
+  }
+  .hs {
+    min-height: 0;
+    aspect-ratio: 1 / 0.86;
+    margin-inline: calc((min(1180px, 100vw - 40px) - 100vw) / 2);
   }
 }
 @media (max-width: 640px) {
-  .hw-tabs label {
-    flex: 1;
-    padding: 0 6px;
+  .home .story-was + p {
+    display: none;
+  }
+  .hs {
+    aspect-ratio: 1 / 1.05;
+  }
+  .hs-slip {
+    width: 150%;
+  }
+  .hs-chat {
+    width: 42%;
+  }
+  .hs-dash {
+    inset-inline-start: 52%;
+    width: 84%;
+  }
+  .home .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .home .odoo-t tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .home .odoo-t tbody th {
+    grid-column: 1 / 3;
+  }
+  .pk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .pk a {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+  }
+  .pk img {
+    grid-row: 1 / 3;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+  }
+  .pk h3 {
+    margin: var(--s-3) var(--s-3) 0;
+    font-size: 17px;
+  }
+  .pk p {
+    display: none;
+  }
+  .pk b {
+    margin: 0 var(--s-3);
   }
 }

@@ -11,11 +11,7 @@ export function labelPage() {
     switchLink.lang = lang === "en" ? "ar" : "en";
     switchLink.setAttribute("aria-label", copy.aLang);
     find("#nav").setAttribute("aria-label", copy.aNav);
-    const waLink = "https://wa.me/" + waNumber + "?text=" + encodeURIComponent(copy.waHello);
-    ["#heroWa", "#labWa"].forEach((id) => {
-      const link = find(id);
-      if (link) link.href = waLink;
-    });
+    find("#heroWa").href = "https://wa.me/" + waNumber + "?text=" + encodeURIComponent(copy.waHello);
   }
   find("#mClose").setAttribute("aria-label", copy.aClose);
   marioButton.setAttribute("aria-label", copy.aMario);

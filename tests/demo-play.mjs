@@ -50,6 +50,16 @@ const playAll = async (path, width, keys) => {
   await page.context().close();
 };
 
+// a problem on the first page opens its own demo and plays it, and the end offers WhatsApp with that demo named
+const problem = async () => {
+  const page = await open('/ar/', 390);
+  await page.click('.pk a[data-demo="retail"]');
+  check(await result(page), 'a chosen problem did not play its demo to the end');
+  check(await page.$eval('.tab[data-k="retail"]', (tab) => tab.getAttribute('aria-selected') === 'true'), 'a chosen problem opened another demo');
+  check(/^https:\/\/wa\.me\/\d+\?text=./.test(await page.getAttribute('#dbar a[target="_blank"]', 'href')), 'the end of the demo has no WhatsApp message');
+  await page.context().close();
+};
+
 const visitor = async () => {
   const page = await open('/ar/#do=factory&for=' + encodeURIComponent('<img src=x onerror=alert(1)>'));
   await page.evaluate(() => document.querySelector('#demos').scrollIntoView());
@@ -104,7 +114,7 @@ await Promise.all([
   playAll('/ar/', 1366, demos.filter((_, i) => i % 3 === 0)),
   playAll('/', 390, demos.filter((_, i) => i % 3 === 1)),
   playAll('/ar/', 390, demos.filter((_, i) => i % 3 === 2)),
-  visitor(),
+  problem(), visitor(),
   arrival('', 390),
   arrival('#do=factory', 390),
   arrival('#do=shops', 1366),

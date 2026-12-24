@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { loyaltyDemo } from "./loyalty.js";
 import { opsDemo } from "./operations.js";
 import { phoneDemo } from "./phone.js";
-import { readyToPlay, startPlay } from "./play.js";
+import { playDemo, readyToPlay, startPlay } from "./play.js";
 import { retailDemo } from "./retail.js";
 import { soundOn, toggleSound } from "./sound.js";
 import { later, stopDemo } from "./stage.js";
@@ -87,6 +87,7 @@ export function openDemo(key, animated) {
     tab.setAttribute("aria-selected", tab.dataset.k === key);
     tab.tabIndex = tab.dataset.k === key ? 0 : -1;
   });
+  document.querySelectorAll(".pk a").forEach((link) => link.classList.toggle("on", link.dataset.demo === key));
   const draw = () => {
     const demoCopy = copy.demo;
     const info = demoCopy.info[activeDemo];
@@ -121,7 +122,8 @@ export function startLab() {
     event.preventDefault();
     const key = link.dataset.demo;
     mkTrack("demo-open:" + key);
-    if (key !== activeDemo) {
+    const watch = "watch" in link.dataset;
+    if (watch || key !== activeDemo) {
       openDemo(key, false);
     }
     find("#demos").scrollIntoView({
@@ -129,6 +131,7 @@ export function startLab() {
       block: "start",
     });
     const tab = demoTabs.querySelector(`.tab[data-k="${key}"]`);
+    if (watch) playDemo(true);
     if (tab) {
       tab.focus({
         preventScroll: true,

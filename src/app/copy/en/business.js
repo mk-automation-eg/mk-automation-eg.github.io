@@ -8,6 +8,8 @@ export default {
   want: "I want this for {company}",
   mine: "my company",
   all: "All demos",
+  wa: "Chat on WhatsApp",
+  waWant: "Hello, I tried the “{demo}” demo on your website and would like to know how it could work for my company.",
   results: {
     hr: "12 payslips worked out, reviewed and confirmed, each deduction with its reason in the law.",
     ops: "One request approved, 3 tasks given to the right people, and the manager has the morning summary.",

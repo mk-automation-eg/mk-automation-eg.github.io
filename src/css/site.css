@@ -714,22 +714,6 @@ html[dir="rtl"] .tab[aria-selected="true"] {
 .mbub {
   color: var(--ink);
 }
-.s-labcta {
-  margin-top: 34px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 26px;
-  border-radius: var(--c-radius);
-  border: 1px solid var(--c-stroke);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c-brand) 10%, transparent), color-mix(in srgb, var(--c-teal) 6%, transparent));
-}
-.s-labcta p {
-  margin: 0;
-  font: 600 19px/1.4 var(--f-head);
-}
 
 /* new operations demo */
 .ops .ops-ap {
@@ -1399,9 +1383,6 @@ html[dir="rtl"] .tab[aria-selected="true"] {
   }
   .s-contact .form {
     padding: 20px;
-  }
-  .s-labcta {
-    padding: 18px;
   }
   /* phones: the two link lists sit side by side, so the footer is half as long */
   .s-fcols {

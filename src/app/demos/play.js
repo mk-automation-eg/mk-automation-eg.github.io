@@ -1,8 +1,8 @@
 // A demo that plays by itself: a pointer presses its real buttons in turn, then the bar under it says what just
 // happened. It starts once, when the visitor first reaches the demos, and stops at their first touch.
 import { withCompany } from "../business.js";
-import { businessCopy as text } from "../copy/index.js";
-import { find, lang, reducedMotion } from "../page.js";
+import { businessCopy as text, copy } from "../copy/index.js";
+import { find, lang, reducedMotion, waNumber } from "../page.js";
 import { guide } from "./stage.js";
 
 const main = '[data-a="go"]';
@@ -73,7 +73,7 @@ function finish() {
   // the demo's last notifications still arrive after this, and would cover the result
   guide.on = true;
   step = 0;
-  bar.innerHTML = `<p role="status">${text.results[demo]}</p><a class="s-btn primary" href="${lang === "ar" ? "/ar" : ""}/contact/?need=${needs[demo] || "ai-agents"}"><span>${withCompany(text.want, text.mine)}</span></a>${button("play", text.again)}`;
+  bar.innerHTML = `<p role="status">${text.results[demo]}</p><a class="s-btn primary" href="${lang === "ar" ? "/ar" : ""}/contact/?need=${needs[demo] || "ai-agents"}"><span>${withCompany(text.want, text.mine)}</span></a><a class="s-btn ghost" href="https://wa.me/${waNumber}?text=${encodeURIComponent(text.waWant.replace("{demo}", copy.demo.tabs[demo]))}" target="_blank" rel="noopener">${text.wa}</a>${button("play", text.again)}`;
   if (guide.scroll) bar.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
 }
 

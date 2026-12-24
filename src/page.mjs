@@ -17,16 +17,10 @@ const trustBlock = (s) => (trust.quotes.length || trust.logos.length ? `
       </div>` : '');
 
 
-// one employee's month in the payroll system's own screens. Three radio buttons, so it needs no script;
-// it opens on the payslip, where every deduction has its article of the law beside it
-const salaryStory = (c) => `<div class="hw" id="scene" role="group" aria-label="${esc(c.story.label)}">
-        ${c.story.steps.map(([key], i) => `<input class="hw-r" type="radio" name="hw" id="hw-${key}"${i === 1 ? ' checked' : ''}>`).join('')}
-        <div class="hw-tabs">${c.story.steps.map(([key, tab]) => `<label for="hw-${key}">${tab}</label>`).join('')}</div>
-        ${c.story.steps.map(([key, , words, alt], i) => `<figure class="hw-p">
-          <picture><source media="(max-width: 640px)" srcset="/img/shots/hero-${key}-${c.lang}-m.webp" width="900" height="990"><img src="/img/shots/hero-${key}-${c.lang}.webp" width="1496" height="1020" ${i === 1 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${esc(alt)}"></picture>
-          <figcaption>${words}</figcaption>
-        </figure>`).join('')}
-        <p class="hw-n"><a href="#demos">${c.story.go}${icon('arrow')}</a><span>${c.sample}</span></p>
+// three pieces of the real systems, cut close enough to read: a payslip, the sales and the WhatsApp assistant
+const heroShots = (c) => `<div class="hs" id="scene">
+        ${c.shots.map(([k, w, h, alt], i) => `<img class="hs-${k}" src="/img/shots/home-${k}-${c.lang}.webp" width="${w}" height="${h}"${i ? '' : ' fetchpriority="high"'} decoding="async" alt="${esc(alt)}">`).join('')}
+        <p>${c.sample}</p>
       </div>`;
 
 function jsonLd(c, s, url) {
@@ -51,12 +45,15 @@ function jsonLd(c, s, url) {
   };
 }
 
+// the two looks being compared: LOOK=navy node build.mjs builds the dark one
+const look = process.env.LOOK === 'navy' ? '' : ' white';
+
 export function renderPage(c, s, e, { inlineScript, cspHash }) {
   const ar = c.lang === 'ar';
   const url = ar ? SITE + 'ar/' : SITE;
 
   return `${head(s, { path: '/', title: c.title, desc: c.desc, ld: jsonLd(c, s, url), inlineScript, cspHash, og: c.og })}
-<body class="home">
+<body class="home${look}">
 ${header(s, '/')}
 
 <main id="main" tabindex="-1">
@@ -71,7 +68,7 @@ ${header(s, '/')}
           <a class="s-btn ghost" id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
       </div>
-      ${salaryStory(c)}
+      ${heroShots(c)}
     </div>
     <div class="s-wrap">
       <ul class="s-stats">
@@ -84,14 +81,14 @@ ${header(s, '/')}
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="services-h">${c.probH}</h2>
+        <p>${c.probP}</p>
       </div>
-      <ul class="hp-probs">${c.problems.map(([k, h, p, link, label]) => `<li><span class="s-ico">${icon(k)}</span><h3>${h}</h3><p>${p}</p><a href="${href(s.lang, link)}">${label}${icon('arrow')}</a></li>`).join('')}
+      <ul class="pk">${c.problems.map(([demo, h, p, link]) => `<li><a href="${href(s.lang, link)}" data-demo="${demo}" data-watch><img src="/img/shots/p-${demo}-${c.lang}.webp" width="748" height="421" loading="lazy" decoding="async" alt=""><h3>${h}</h3><p>${p}</p><b>${c.probGo}${icon('arrow')}</b></a></li>`).join('')}
       </ul>
-      <p class="pg-all"><a class="s-btn ghost" href="${href(s.lang, '/solutions/')}">${c.capAll}</a></p>
     </div>
   </section>
 
-  <section class="s-sec alt" id="demos" aria-labelledby="demos-h">
+  <section class="s-sec" id="demos" aria-labelledby="demos-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="demos-h">${c.demoH}</h2>
@@ -107,14 +104,10 @@ ${header(s, '/')}
         </div>
         <noscript><p class="lab-nojs">${c.labNoJs}</p></noscript>
       </div>
-      <div class="s-labcta">
-        <p>${c.labCta}</p>
-        <a class="s-btn ghost" id="labWa" href="${href(s.lang, '/contact/')}">${c.labBtn}</a>
-      </div>
     </div>
   </section>
 
-  <section class="s-sec" id="work" aria-labelledby="work-h">
+  <section class="s-sec alt" id="work" aria-labelledby="work-h">
     <div class="s-wrap">
       <div class="s-head">
         <h2 id="work-h">${c.workH}</h2>
@@ -126,12 +119,12 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec alt odoo-band" id="odoo" aria-labelledby="odoo-h">
+  <section class="s-sec odoo-band ink" id="odoo" aria-labelledby="odoo-h">
     <div class="s-wrap odoo">
       <div>
         <h2 id="odoo-h">${c.odooH}</h2>
         <p class="odoo-p">${c.odooP}</p>
-        <div class="s-cta"><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${c.odooCta}</a><a class="s-btn ghost" href="${href(s.lang, '/solutions/erp-odoo/')}">${s.solutions.find((x) => x.slug === 'erp-odoo').name}</a></div>
+        <div class="s-cta"><a class="s-btn primary" href="${href(s.lang, '/contact/')}?need=erp-odoo">${c.odooCta}</a><a class="s-btn ghost" href="${href(s.lang, '/pricing/')}">${c.odooPrice}</a></div>
       </div>
       <table class="odoo-t">
         <thead><tr>${c.odooCols.map((x, i) => i ? `<th scope="col"${i === 2 ? ' class="us"' : ''}>${x}</th>` : '<td></td>').join('')}</tr></thead>
@@ -149,7 +142,7 @@ ${header(s, '/')}
     </div>
   </section>
 
-  <section class="s-sec alt" id="contact" aria-labelledby="contact-h">
+  <section class="s-sec ink" id="contact" aria-labelledby="contact-h">
     <div class="s-wrap s-contact">
       <div>
         <div class="s-head">
@@ -164,7 +157,6 @@ ${header(s, '/')}
       <ul class="s-reach">
         <li><a href="${waLink(s.waHello)}" target="_blank" rel="noopener"><span class="ri wa">${waSvg}</span><span><b>${s.waTalk}</b><small><bdi dir="ltr">${PHONE}</bdi></small></span></a></li>
         <li><a href="mailto:${MAIL}"><span class="ri">${icon('mail')}</span><span><b>${c.mailUs}</b><small><bdi dir="ltr">${MAIL}</bdi></small></span></a></li>
-        <li><a href="${href(s.lang, '/contact/')}"><span class="ri">${icon('case')}</span><span><b>${c.fullBrief}</b><small>${c.fullBriefP}</small></span></a></li>
       </ul>
     </div>
   </section>
