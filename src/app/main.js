@@ -1,6 +1,6 @@
 // The script of the home page, and of Mario on every other page (src/web.js loads it there).
 // Each part lives in its own module; this file starts them, in order. build.mjs bundles it into /app.js
-import { drawLab, showBusiness, startLab } from "./demos/lab.js";
+import { drawLab, startLab } from "./demos/lab.js";
 import { startSound } from "./demos/sound.js";
 import { startHero } from "./hero.js";
 import { labelPage } from "./labels.js";
@@ -16,7 +16,7 @@ import { startBusiness } from "./business.js";
 
 if (home) {
   startHero();
-  startBusiness(showBusiness);
+  startBusiness();
   startSound();
   startLab();
 }

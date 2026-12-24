@@ -1,4 +1,4 @@
-// The visitor's own company and the demos that play by themselves, in a real browser: a name typed in the hero reaches
+// The visitor's own company and the demos that play by themselves, in a real browser: a name in the link reaches
 // the screens as plain text, every demo plays to its result, and the visitor's first touch stops it.
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -51,11 +51,10 @@ const playAll = async (path, width, keys) => {
 };
 
 const visitor = async () => {
-  const page = await open('/ar/');
-  await page.fill('#tryName', '<img src=x onerror=alert(1)>');
-  await page.click('[data-b="factory"]');
+  const page = await open('/ar/#do=factory&for=' + encodeURIComponent('<img src=x onerror=alert(1)>'));
   check((await page.innerText('.erp-bar b')).includes('<img src=x'), 'the company name is not in the hero');
-  await page.click('#tryit [type="submit"]');
+  await page.evaluate(() => document.querySelector('#demos').scrollIntoView());
+  await page.click('[data-play="play"]');
   await page.waitForSelector('[data-play="stop"]');
   check(await page.$eval('.tab[data-k="factory"]', (tab) => tab.getAttribute('aria-selected') === 'true'), 'a factory did not get the factory demo');
   check(!(await page.$('#rig img[src="x"], #dstage img[src="x"], #dbar img[src="x"]')), 'markup in the company name became an element');

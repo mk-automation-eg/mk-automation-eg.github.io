@@ -1,57 +1,5 @@
-/* The visitor's own company in the hero and the demos that play by themselves */
+/* The demos that play by themselves */
 
-/* hero: company name and kind of business */
-.tryit {
-  margin: 28px 0 0;
-  padding: 16px;
-  max-width: 560px;
-  border: 1px solid var(--c-stroke2);
-  border-radius: var(--r-md);
-  background: var(--c-panel);
-}
-.tryit label {
-  display: block;
-  margin: 0 0 var(--s-3);
-  font: 600 17px/1.5 var(--f-head);
-}
-.try-row {
-  display: flex;
-  gap: var(--s-2);
-}
-.try-row input {
-  flex: 1;
-  min-width: 0;
-  min-height: 50px;
-  padding: 0 14px;
-  border: 1px solid var(--c-white);
-  border-radius: var(--r-sm);
-  background: var(--c-white);
-  color: var(--p-0b2239);
-  font: 500 16px var(--f-body);
-}
-.try-row input::placeholder {
-  color: var(--p-5b6b7a);
-  opacity: 1;
-}
-.try-row input:focus-visible {
-  outline: 3px solid var(--c-brand);
-  outline-offset: 2px;
-}
-.try-row .s-btn {
-  flex: none;
-  background: var(--c-text);
-  color: var(--p-0b2239);
-}
-.try-row .s-btn:hover {
-  background: var(--c-white);
-}
-.try-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-}
-.try-kinds button,
 .alld {
   min-height: 44px;
   padding: 6px 14px;
@@ -62,23 +10,12 @@
   font: 500 15px var(--f-body);
   cursor: pointer;
 }
-.try-kinds button:hover,
 .alld:hover {
   border-color: var(--c-brand);
 }
-.try-kinds button[aria-pressed="true"] {
-  border-color: var(--c-brand);
-  background: color-mix(in srgb, var(--c-brand) 18%, transparent);
-}
-.try-kinds button:focus-visible,
 .alld:focus-visible {
   outline: 2px solid var(--c-brand);
   outline-offset: 2px;
-}
-
-/* after a choice the new chat is there at once: a phone that empties and refills looks broken */
-html.js .chosen .wb {
-  animation-delay: 0s;
 }
 /* the company name takes the room of the sample menu */
 .erp-bar:has(bdi) span {
@@ -222,12 +159,6 @@ html.js .chosen .wb {
   }
 }
 @media (max-width: 640px) {
-  .tryit {
-    padding: 14px;
-  }
-  .try-kinds button {
-    padding: 6px 12px;
-  }
   .dbar .s-btn {
     flex: 1 1 100%;
   }

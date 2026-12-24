@@ -7,11 +7,6 @@ export default {
   og: 'img/og.jpg',
   h1: 'Your business has grown. Your systems should grow with it.',
   lead: 'We build ERP systems and custom software, connected to AI, so you can run your company and its branches more easily and follow your operations from one place.',
-  tryH: 'See the system running under your company name',
-  tryPh: 'Your company name',
-  tryBtn: 'Run it',
-  tryKind: 'Your kind of business',
-  tryKinds: [['shops', 'Shops'], ['factory', 'Factory'], ['restaurant', 'Restaurant'], ['clinic', 'Clinic'], ['office', 'Office']],
   sample: 'Sample data',
   mock: {
     app: 'Inventory',

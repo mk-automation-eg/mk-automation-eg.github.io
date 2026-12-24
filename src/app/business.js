@@ -1,7 +1,6 @@
-// The visitor's own company: its name and kind of business, typed in the hero and shown in every demo after it.
-// The name stays in this browser unless the visitor sends the contact form; only the kind of business is counted, without
-// the name. A link such as /ar/#for=Company&do=factory opens the page with both filled in, and browsers never send the
-// part after #.
+// A client's own page: a link such as /ar/#for=Company&do=factory shows that company's name in the hero and the demos,
+// and the demos of its business. Browsers never send the part after #, so the name stays in this browser unless the
+// visitor sends the contact form.
 import { businessCopy as text } from "./copy/index.js";
 import { find } from "./page.js";
 
@@ -24,10 +23,10 @@ const clean = (name) => name.replace(/\s+/g, " ").trim().slice(0, 32);
 const escape = (words) => words.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 const link = new URLSearchParams(location.hash.slice(1));
-let company = clean(link.get("for") || store.read("mkCompany"));
-export let business = [link.get("do"), store.read("mkBusiness")].find((kind) => kinds.includes(kind)) || "";
+const company = clean(link.get("for") || store.read("mkCompany"));
+export const business = [link.get("do"), store.read("mkBusiness")].find((kind) => kinds.includes(kind)) || "";
 
-// ready to go into HTML; empty until the visitor gives a name
+// ready to go into HTML; empty without such a link
 export const companyHtml = () => company && `<bdi>${escape(company)}</bdi>`;
 export const withCompany = (template, fallback = "") => template.replace("{company}", () => companyHtml() || fallback);
 
@@ -36,9 +35,7 @@ const table = ({ cols, fresh, rows }, ready, done) => {
   return `<thead><tr>${cols.map((label, i) => `<th${i === 2 ? ' class="num"' : ""}>${label}</th>`).join("")}</tr></thead><tbody><tr class="nw" id="erpNew">${row(fresh, ready)}</tr>${rows.map((cells) => `<tr>${row(cells, done)}</tr>`).join("")}</tbody>`;
 };
 
-export function startBusiness(onReady) {
-  const form = find("#tryit");
-  const name = find("#tryName");
+export function startBusiness() {
   const rig = find("#rig");
   const part = (selector) => rig.querySelector(selector);
   const shops = Object.fromEntries([".erp", ".dash", "#waMsgs"].map((selector) => [selector, part(selector).innerHTML]));
@@ -68,31 +65,10 @@ export function startBusiness(onReady) {
         `<p class="wb me">${q1}</p><p class="wb">${a1}</p><p class="wb me">${q2}</p><div class="wb"><p>${a2}</p><button type="button" class="wa-btn" id="waBtn">${scene.approve}</button></div>`;
     }
     names.app = part(".erp-bar b").textContent;
-    form.querySelectorAll("[data-b]").forEach((chip) => chip.setAttribute("aria-pressed", chip.dataset.b === (business || "shops")));
     showName();
   };
 
-  name.value = company;
   store.write("mkCompany", company);
   store.write("mkBusiness", business);
-  showScene();
-  name.addEventListener("input", () => {
-    company = clean(name.value);
-    store.write("mkCompany", company);
-    showName();
-  });
-  form.addEventListener("click", (event) => {
-    const chip = event.target.closest("[data-b]");
-    if (!chip) return;
-    business = chip.dataset.b;
-    store.write("mkBusiness", business);
-    rig.classList.add("chosen");
-    showScene();
-  });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    business = business || "shops";
-    store.write("mkBusiness", business);
-    onReady();
-  });
+  if (company || business) showScene();
 }

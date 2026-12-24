@@ -59,11 +59,6 @@ ${header(s, '/')}
           <a class="s-btn primary" href="${href(s.lang, '/contact/')}">${s.ctaPrimary}</a>
           <a class="s-btn ghost" id="heroWa" href="${waLink(s.waHello)}" target="_blank" rel="noopener">${waSvg}${s.waTalk}</a>
         </div>
-        <form class="tryit" id="tryit" autocomplete="off">
-          <label for="tryName">${c.tryH}</label>
-          <div class="try-row"><input id="tryName" maxlength="32" placeholder="${esc(c.tryPh)}"><button type="submit" class="s-btn">${c.tryBtn}</button></div>
-          <div class="try-kinds" role="group" aria-label="${esc(c.tryKind)}">${c.tryKinds.map(([k, t]) => `<button type="button" data-b="${k}" aria-pressed="${k === 'shops'}">${t}</button>`).join('')}</div>
-        </form>
       </div>
       <div class="scene" id="scene" data-sample>
         <div class="rig" id="rig">

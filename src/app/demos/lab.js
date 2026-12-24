@@ -11,7 +11,7 @@ import { icon } from "./icons.js";
 import { loyaltyDemo } from "./loyalty.js";
 import { opsDemo } from "./operations.js";
 import { phoneDemo } from "./phone.js";
-import { playDemo, readyToPlay, startPlay } from "./play.js";
+import { readyToPlay, startPlay } from "./play.js";
 import { retailDemo } from "./retail.js";
 import { soundOn, toggleSound } from "./sound.js";
 import { later, stopDemo } from "./stage.js";
@@ -76,17 +76,6 @@ function showOnly(keys) {
     tab.hidden = !!keys && !keys.includes(tab.dataset.k);
     tab.style.order = keys ? keys.indexOf(tab.dataset.k) : "";
   });
-}
-
-// the hero's form was sent: the demos of that business, the first one playing
-export function showBusiness() {
-  const keys = demosFor[business];
-  showOnly(keys);
-  openDemo(keys[0], false);
-  mkTrack("business:" + business);
-  demoTabs.querySelector(`.tab[data-k="${keys[0]}"]`).focus({ preventScroll: true });
-  find("#dpanel").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-  setTimeout(() => playDemo(true), reducedMotion ? 0 : 900);
 }
 
 // opens a demo: its description on one side, the demo itself on the other
