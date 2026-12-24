@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
 
 const server = createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -312,6 +312,24 @@ for (const [pre, width] of [['', 1366], ['/ar', 1366], ['/ar', 390], ['', 390]])
   await expectOnce('demo-open:retail', 'home demo tab');
   await page.click('#tabs .tab[data-k="hr"]'); await settle();
   await expectOnce('demo-open:hr', 'home demo tab');
+  // the HR demo: the month cannot be confirmed while a payslip is flagged, and an approved permission reaches the net
+  {
+    const hr = page.locator(".hrx"), net = () => hr.locator(".hx-tot .s3 b").innerText(), tap = (q) => hr.locator(q).first().click();
+    const before = await net();
+    await tap("[data-act=whyCut]");
+    if (!(await hr.locator(".hx-say").isVisible())) fail("HR demo", "the first screen's button does not open the explanation");
+    await tap("[data-act=go][data-v=run]");
+    await tap("[data-act=confirm]");
+    if (!(await hr.locator(".hx-note.warn").count())) fail("HR demo", "confirmed with a payslip still flagged");
+    await tap("[data-act=go][data-v=att]"); await tap("[data-act=permit]"); await tap("[data-act=go][data-v=run]"); await tap("[data-act=recalc]");
+    if ((await net()) === before) fail("HR demo", "an approved permission did not change the net");
+    await tap("[data-act=slip]");
+    if ((await hr.locator(".hx-why li small").count()) !== (await hr.locator(".hx-why li").count()) || !(await hr.locator(".hx-why li").count())) fail("HR demo", "a deduction has no reason and legal basis");
+    await tap("[data-v=calc]");
+    for (const i of [0, 1, 2, 4, 5, 6, 3]) { await tap(`[data-act=explain][data-v="${i}"]`); const said = await hr.locator(".hx-say").innerText(); if (/[{}]|undefined|NaN/.test(said) || said.length < 40) fail("HR demo", `payslip line ${i} is not explained: ${said}`); }
+    await tap("[data-act=reviewed]"); await tap("[data-act=confirm]");
+    if (!(await hr.locator(".hx-note.good").count())) fail("HR demo", "the month was not confirmed after the review");
+  }
   await page.click('#heroWa'); await settle();
   await expectOnce('whatsapp-click:/', 'home WhatsApp');
   await page.click('#hero .s-btn.primary'); await page.waitForURL('**/contact/'); await page.waitForLoadState('load');
@@ -695,6 +713,7 @@ for (const lang of ['en', 'ar']) hello[lang] = (await import(new URL(`../src/cop
 const own = new Map();
 for (const p of allRoutes) {
   const lang = p.startsWith('/ar/') ? 'ar' : 'en';
+  if (/linkedin\.com|\/\/github\.com/.test(await readFile(join(root, p, 'index.html'), 'utf8'))) fail(p, 'links to a GitHub or LinkedIn profile (the owner, 24 December 2026: none on the company site)');
   const links = waTexts(await readFile(join(root, p, 'index.html'), 'utf8'));
   if (!links.length) { fail(p, 'no WhatsApp link'); continue; }
   if (links.some(([n]) => n !== '/' + WA)) fail(p, 'a WhatsApp link goes to another number');

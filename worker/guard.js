@@ -59,6 +59,8 @@ const UNSURE_OK = /confirm|check|verify|review|not sure|feasib|نتأكد|يتأ
 // the owner (5 December 2026): MK Automation is not an official Odoo partner; it builds on Odoo Community
 const ODOO_PARTNER = new RegExp(String.raw`\bwe(?:'re|\s+are)\s+(?:an?\s+)?(?:official|certified|authori[sz]ed|gold|silver|ready)?\s*odoo\s+partners?\b|\b(?:an?\s+)?(?:official|certified|authori[sz]ed|gold|silver)\s+odoo\s+partners?\b|${W}(?:شريك|شركاء)\s+(?:لـ\s*)?(?:أودو|اودو|odoo)(?![ء-ي])|${W}(?:شريك|شركاء)\s+(?:رسمي|رسميين|معتمد|معتمدين)\s+(?:لـ\s*|ل)?(?:أودو|اودو|odoo)`, 'gi');
 const CLAIMS = [
+  // the owner, 24 December 2026: registered for tax, with no commercial register
+  [new RegExp(`${W}(?:عندنا|معانا|لينا|مسجل[ةه]?|مسجلين|برقم|شركة)(?![ء-ي])[^.؟?!]{0,70}(?:ال)?سجل (?:ال)?تجاري|\\b(?:we|our|mk automation)\\b[^.?!]{0,80}\\bcommercial(?:ly)? regist\\w*`, 'gi'), /معندناش|ما ?عندناش|ملناش|مالناش|\bno commercial|\bwithout\b|\b(?:don.?t|do not) have\b/i],
   // selling or supplying hardware
   [new RegExp(`\\bwe\\s+(?:can\\s+|also\\s+|will\\s+)?(?:sell|supply)\\s+(?:you\\s+)?(?:the\\s+|any\\s+)?(?:\\w+\\s+)?(?:fingerprint|biometric|attendance|pos|cameras?|cctv|computers?|laptops?|pcs?|devices?|hardware|machines?|routers?|network)|${W}(?:بنبيع|نبيع|هنبيع|بنورّ?د|نورّ?د|هنورّ?د)\\s*(?:لك|ليك|لكم|لحضرتك)?\\s*(?:ال)?(?:أجهزة|اجهزة|جهاز|ماكين|مكن|كاميرات|كمبيوتر|لابتوب|راوتر|سويتش|كاشير|طابعات)`, 'gi')],
   // implementing other ERP platforms
@@ -614,6 +616,11 @@ export const APPROVED = {
     ar: 'الدعم والصيانة بعد التسليم خدمة اختيارية ومنفصلة عن تنفيذ المشروع، وبتغطي السوفتوير اللي بنسلمه، مش صيانة الأجهزة. مش بيكون فيه فترة دعم مجانية ثابتة، ومدتها وشروطها ومستوى الخدمة فيها بيتحددوا بوضوح في الاتفاق. إيه أكتر حاجة محتاج الدعم يغطيها بعد التشغيل؟',
     en: 'Support and maintenance after delivery are optional and separate from the project itself, and they cover the software we deliver, not hardware. Their length, terms and service level are set clearly in the agreement, so there is no fixed free support period. What would you most need support to cover after go-live?',
   },
+  // the owner, 24 December 2026: a tax registration, no commercial register; the numbers are given by the team only
+  registration: {
+    ar: 'إحنا مسجلين ضريبيًا، ومعندناش سجل تجاري. بيانات التسجيل الضريبي الفريق يبعتهالك وقت الاتفاق. محتاجها علشان تسجلنا كمورد عندكم؟',
+    en: "We are registered for tax in Egypt, and we don't have a commercial register. Our team shares the tax registration details when we agree on the work. Do you need them to add us as a supplier?",
+  },
   'gps-project': {
     ar: 'عندنا مشروع واحد موثق فيه تتبع للعربيات بالـ GPS، وكان جزء من نظام ERP على أودو لشركة تصنيع وتوزيع. النظام كان بيقرا مكان كل عربية كل دقيقة، ويطلع ملخص يومي فيه المسافة ووقت السواقة وأعلى سرعة والوقفات، وكان بيطلع تنبيهات لو العربية عدت السرعة المسموحة أو اتحركت بره مواعيد الشغل أو جهاز التتبع بطل يبعت. الجزء ده اشتغل في الإنتاج في مرحلة سابقة، ومش شغال النهارده. إيه أهم حاجة محتاج تتابعها في عربيات التوزيع عندك؟',
     en: 'We have one documented project with vehicle GPS tracking, part of an Odoo ERP for a manufacturer and distributor. It read each vehicle\'s position every minute, built a daily summary with distance, driving time, top speed and stops, and raised alerts for speeding, moving outside working hours and a tracker that stopped reporting. That part ran in production in an earlier phase and is not running today. What matters most for you to track in your distribution vehicles?',
@@ -630,12 +637,17 @@ const OTHER_TOPIC = /وكمان|و كمان|وبرضه|وبرضو|وأيضا|و�
 const plain = (m) => !(m.trim().split(/\s+/).length > 30 || asksCommitment(m) || contactIn(m) || namedIn(m) || OTHER_TOPIC.test(m) || (m.match(/[?؟]/g) || []).length > 1);
 const langOf = (m) => (/[؀-ۿ]/.test(m) || arabizi(m) ? 'ar' : 'en');
 const SUPPORT_Q = /(?:دعم|صيان[ةه]|\bsupport\b|\bmaintenance\b)[^.؟?]{0,40}(?:بعد (?:ال)?(?:تسليم|تشغيل)|after (?:delivery|go-?live|launch|handover)|مجاني|ببلاش|\bfree\b|قد (?:إيه|ايه)|كام (?:شهر|سن)|how long|مد[ةه])|(?:بعد (?:ال)?(?:تسليم|ما نستلم)|after (?:delivery|go-?live))[^.؟?]{0,40}(?:دعم|صيان[ةه]|\bsupport\b|\bmaintenance\b)/i;
+// about our own papers, not a visitor's system that has to hold tax numbers
+const REGISTRATION_Q = /(?:ال)?سجل (?:ال)?تجاري|(?:رقم|سجل|تسجيل|بطاق[ةه]) (?:ال)?ضريبي|شرك[ةه] (?:رسمي[ةه]|مسجل[ةه])|مسجلين (?:رسمي|ضريبي)|\bcommercial regist|\btax (?:card|id|number|regist)|\b(?:legally|officially) registered|\bregistered (?:company|business)/i;
+const OUR_PAPERS = /عندكم|عندكو|معاكم|معاكو|انتو|إنتو|انتم|إنتم|شركتكم|شركتكو|\bare you\b|\bdo you have\b|\byour (?:company|tax|commercial)\b/i;
+const THEIR_SYSTEM = /نظام|سيستم|فواتير|فاتور|فرع|فروع|عملاء|عميل|أودو|اودو|\b(?:odoo|system|invoices?|branch|branches|customers?|module)\b/i;
 export function approvedAnswer(message) {
   const m = String(message || '');
   const lang = langOf(m);
   const named = capabilitiesIn(m).map((c) => c.id);
   // a plain question about support after delivery, and nothing else (hardware upkeep is another, not-offered service)
   if (SUPPORT_Q.test(m) && named.every((id) => id === 'support-maintenance') && !/جهاز|أجهزة|اجهزة|كمبيوتر|طابع|شبك|كاميرا|hardware|devices?|computers?|printers?|network|cctv/i.test(m) && m.trim().split(/\s+/).length <= 30 && !contactIn(m) && !namedIn(m) && !OTHER_TOPIC.test(m) && (m.match(/[?؟]/g) || []).length <= 1) return { id: 'support-terms', text: APPROVED['support-terms'][lang] };
+  if (m.length < 160 && REGISTRATION_Q.test(m) && OUR_PAPERS.test(m) && !THEIR_SYSTEM.test(m) && !named.length) return { id: 'registration', text: APPROVED.registration[lang] };
   if (!plain(m)) return null;
   if (named.includes('hardware-sales') && named.every((id) => id === 'hardware-sales' || id === 'fingerprint-integration') && FINGERPRINT.test(m)) return { id: 'fingerprint-sales', text: APPROVED['fingerprint-sales'][lang] };
   // only the plain "can you connect our devices" question: no price, duration, brand list or other system named

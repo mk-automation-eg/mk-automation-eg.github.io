@@ -135,7 +135,6 @@ export function orgLd(s) {
     url: SITE,
     logo: { '@type': 'ImageObject', url: SITE + 'brand/png/mk6-icon.png', width: 1024, height: 1024 },
     image: SITE + 'img/og.jpg',
-    sameAs: ['https://github.com/mk-automation-eg'],
     description: s.ldDesc,
     email: MAIL,
     telephone: '+' + WA,

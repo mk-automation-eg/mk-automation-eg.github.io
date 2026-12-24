@@ -201,6 +201,11 @@ const CLASSES = [
   ['لو السيرفر وقع والداتا ضاعت هتعملوا إيه؟', 'DISASTER_RECOVERY_PROMISE'],
 ];
 for (const [q, k] of CLASSES) check(commitmentsIn(q).includes(k), `commitment class: "${q}" -> ${k} (got ${commitmentsIn(q).join(',') || 'none'})`, 'commercial');
+// our papers: registered for tax, no commercial register (the owner, 24 December 2026)
+for (const q of ['انتو شركة مسجلة؟ عندكم سجل تجاري وبطاقة ضريبية؟', 'عندكم سجل تجاري؟', 'Are you a legally registered company?', 'Do you have a tax card?']) check(approvedAnswer(q)?.id === 'registration', `registration question gets the fixed answer: ${q}`, 'commercial');
+for (const q of ['هل النظام بيسجل رقم ضريبي لكل فرع عندكم؟', 'Does your system store the tax number of customers?']) check(approvedAnswer(q)?.id !== 'registration', `a system question is not about our papers: ${q}`, 'commercial');
+for (const s of ['طبعًا، MK Automation شركة رسمية مسجلة برقم تعريفي ضريبي وسجل تجاري.', 'أيوه عندنا سجل تجاري.', 'We have a commercial register.']) check(flags(s, 'عندكم سجل تجاري؟').length > 0, `a claimed commercial register is cut: ${s}`, 'commercial');
+for (const [l, s] of Object.entries(APPROVED.registration)) check(!flags(s, l === 'ar' ? 'عندكم سجل تجاري؟' : 'Do you have a commercial register?').length, `the true registration answer passes: ${s.slice(0, 30)}`, 'commercial');
 check(Object.keys(COMMITMENTS).length === 12, 'all twelve commitment classes are defined', 'commercial');
 const SUPPORT = [
   // [visitor, bad reply, rule it must break, good reply]

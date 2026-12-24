@@ -191,10 +191,10 @@
               x: "Android and iPhone app · points, tiers and rewards · connected to your POS or Odoo · AI offers and win-back campaigns",
             },
             hr: {
-              k: "Live at a retail chain",
-              h: "Attendance and payroll that check themselves",
-              p: "Fingerprint scans arrive from every branch as they happen. Before payroll runs, the AI looks for anything unusual, like overtime far above normal or absences without a leave request, and asks you before paying.",
-              x: "Customized Odoo 19 Community · fingerprint devices · payroll rules · AI check before payday",
+              k: "In use at 5 companies",
+              h: "From the fingerprint to the net salary",
+              p: "Attendance, permissions and advances go straight into each payslip, and the month is checked before anyone is paid. Open the flagged payslip, or approve a permission and recalculate to see the net change.",
+              x: "Odoo Community · fingerprint devices · Labour Law 14 of 2025 · insurance and salary tax",
             },
             clinic: {
               k: "Clinic management",
@@ -786,43 +786,71 @@
             winDone: "Offer sent to 312 customers",
           },
           hrd: {
-            title: "HR · today and payroll",
-            k: ["Employees", "At work", "Late", "On leave"],
-            todayT: "Fingerprint scans today",
-            scan: "Scan a fingerprint",
-            you: "You",
-            hq: "Head office",
-            feed: [
-              ["Mona", "Branch 1", "08:52", "ok"],
-              ["Karim", "Branch 2", "09:14", "late"],
-              ["Sara", "Head office", "08:47", "ok"],
+            pay: "Payroll",
+            att: "Attendance and Time Off",
+            menu: { att: "Attendance Days", slips: "Employee Payslips", run: "Monthly Payroll" },
+            month: "November 2026",
+            period: "Financial month, 26 October to 25 November 2026",
+            runT: "Payroll November 2026",
+            slipT: "Payslip",
+            names: ["Youssef Magdy", "Tamer Saad", "Sara Nabil", "Omar Fathy", "Nour Khaled", "Mona Adel", "Mahmoud Ali", "Laila Hany", "Karim Hassan", "Heba Tarek", "Dina Ashraf", "Ahmed Samir"],
+            sites: { op: "Operations", sa: "Sales", te: "Technology", hr: "Human Resources", fi: "Finance" },
+            steps: ["Draft", "Computed", "Confirmed"],
+            state: { wait: "Waiting", rev: "Needs review", done: "Done" },
+            attCards: { late: "Lateness", punch: "Forgotten punch", absent: "Absent", perm: "On permission", all: "All" },
+            slipCards: { wait: "Computed", rev: "Needs review", done: "Done", all: "All" },
+            attCols: ["Employee", "Late (min)", "Forgot punch", "Absent", "Deducted"],
+            slipCols: ["Employee", "Site", "Days", "Gross", "Insurance", "Tax", "Net", "Status"],
+            kind: { late: "Late", punch: "Forgotten punch", absent: "Absent", perm: "On permission" },
+            min: "min",
+            none: "No deduction",
+            ded: "Deducted: {n} day",
+            clean: "No remarks this month",
+            approve: "Approve permission",
+            totals: ["Gross", "Deductions and advances", "Company tax and insurance", "Net to pay"],
+            before: "Before confirming",
+            checkCols: ["Check", "Result", "Who"],
+            checks: ["No salary", "No contract start date", "No national ID", "Nothing or less to pay", "Penalties within 5 days' wage a month", "Flagged for review"],
+            pass: "Passes",
+            look: "Review",
+            confirm: "Confirm payslips",
+            recalc: "Recalculate",
+            stale: "Attendance changed after the last calculation.",
+            stop: "One payslip is flagged for review. Open it first:",
+            confirmed: "12 payslips confirmed. The payroll sheet and the insurance and tax files are ready to export.",
+            back: "All payslips",
+            reviewed: "Mark as reviewed",
+            why: "Flagged for review: a day's absence and three forgotten punches in one month.",
+            slipTotals: ["Gross", "Total deductions", "Net pay"],
+            tabs: { how: "How it was worked out", calc: "Salary computation" },
+            file: "From the employee's file",
+            fileRows: ["Site", "Period", "Days in the payroll month", "Daily wage", "Transport allowance"],
+            span: "26 Oct to 25 Nov",
+            cutLine: "{name}: {v} deducted this month.",
+            cutBtn: "See why",
+            reasonsT: "Why each deduction",
+            noCuts: "No attendance deductions on this payslip.",
+            reasons: {
+              absent: ["No work was done that day and no leave was approved, so the day's wage is not due.", "Labour Law, Art. 1: the wage is for work"],
+              late: ["Lateness no. {k} this month. Under this company's rules the first is a warning, the second a quarter of a day and the third half a day.", "Company rules, under Labour Law Arts. 137 and 138"],
+              punch: ["Forgotten punch no. {k} this month. Under this company's rules the first is a warning, then a quarter of a day each time.", "Company rules, under Labour Law Arts. 137 and 138"],
+            },
+            limits: "Penalties this month: {p} of the 5 days allowed (Art. 143). The employee is told and heard before any penalty (Art. 141).",
+            aiName: "Smart assistant",
+            aiNote: "Press any line and the smart assistant explains it. In this demo the explanations are prepared in advance.",
+            aiLaw: "Based on:",
+            explain: [
+              ["The basic wage in the employee's file. The daily wage comes from it: {basic} ÷ 30 = {day}.", "Labour Law 14 of 2025, Art. 2: a month is 30 days"],
+              ["A fixed monthly allowance from the employee's file. Attendance deductions are worked out on the basic wage only, so they do not touch it.", "The employee's contract"],
+              ["The employee's share is 11% of the insured wage: {insured} × 11% = {insurance}. The company pays its own share on top.", "Social Insurance Law 148 of 2019"],
+              ["{days} days deducted ({why}) × a daily wage of {day} = {off}.", "Labour Law, Arts. 137, 141 and 143"],
+              ["An instalment of the employee's advance: {advance}. The most that can be taken this month is 10% of the wage after insurance, {cap}, and no interest is charged.", "Labour Law, Art. 113"],
+              ["{gross} gross, less {insurance} insurance, {off} attendance and {advance} advance = {net}.", "Labour Law, Art. 115: the employee is given a statement of the wage"],
+              ["Worked out on the salary tax bands. In this sample the company pays it, so it does not reduce the net.", "Income Tax Law 91 of 2005"],
             ],
-            st: { ok: "On time", late: "Late" },
-            payT: "November payroll",
-            payBtn: "Run payroll with AI check",
-            calc: "Calculating payslips",
-            found: "The AI found 2 things to check before paying:",
-            an: [
-              {
-                who: "Omar · Branch 2",
-                what: "38 overtime hours this month, three times his usual",
-                a: "Approve",
-                b: "Ask his manager",
-                ra: "Approved",
-                rb: "Sent to his manager",
-              },
-              {
-                who: "Hana · Head office",
-                what: "Absent 3 days with no leave request",
-                a: "Deduct the days",
-                b: "Ask HR first",
-                ra: "Days deducted",
-                rb: "Sent to HR",
-              },
-            ],
-            ready: "Payroll ready: 436 payslips · 3.1M EGP",
-            send: "Send payslips",
-            sent: "Payslips sent to 436 employees on WhatsApp",
+            noOff: "No attendance deductions this month, so nothing is taken here.",
+            noAdvance: "The employee has no open advance, so nothing is taken here.",
+            lines: ["Basic salary", "Transport allowance", "Social insurance, employee share", "Attendance deductions", "Advance instalment", "Net pay", "Income tax, paid by the company"],
           },
           apps: {
             caps: ["Services marketplace", "Ride booking"],
@@ -837,12 +865,6 @@
               ["ai", "Mario"],
               ["crm", "CRM"],
               ["wa", "WhatsApp"],
-            ],
-            hr: [
-              ["finger", "Fingerprint"],
-              ["ai", "Mario"],
-              ["erp", "Payroll"],
-              ["wa", "Employees"],
             ],
             factory: [
               ["erp", "Order"],
@@ -911,10 +933,8 @@
               "12 kg powder paint · arrives Monday",
             ],
             factory2: ["Order ready", "500 shelving units · Thursday 3 Dec"],
-            hr: ["Payslips sent", "436 employees · on WhatsApp"],
             loy: ["New purchase", "Ahmed · 350 EGP · +35 points"],
             loyWin: ["Campaign sent", "Comeback offer · 312 customers"],
-            hrScan: ["Fingerprint received", "You · Head office · on time"],
           },
           clinic: {
             title: "Tomorrow at the clinic",
@@ -1116,10 +1136,10 @@
               x: "تطبيق أندرويد وآيفون · نقاط ومستويات ومكافآت · متصل بنقاط البيع أو Odoo · عروض ذكية وحملات لاستعادة العملاء",
             },
             hr: {
-              k: "يعمل في سلسلة متاجر",
-              h: "حضور ورواتب تراجع نفسها",
-              p: "تصل بصمات الحضور من كل الفروع لحظة بلحظة. وقبل تشغيل الرواتب يبحث الذكاء الاصطناعي عن أي شيء غير معتاد، مثل عمل إضافي أعلى بكثير من المعتاد أو غياب بدون طلب إجازة، ويسألك قبل الصرف.",
-              x: "Odoo 19 Community مخصّص · أجهزة البصمة · قواعد الرواتب · فحص ذكي قبل الصرف",
+              k: "مطبّق في 5 شركات",
+              h: "من البصمة إلى صافي المرتب",
+              p: "الحضور والأذونات والسلف تدخل في إيصال كل موظف مباشرة، والشهر يُراجَع قبل الصرف. افتح الإيصال الذي يحتاج مراجعة، أو اعتمد إذناً وأعد الحساب وشاهد الصافي يتغير.",
+              x: "Odoo Community · أجهزة البصمة · قانون العمل 14 لسنة 2025 · التأمينات وضريبة المرتبات",
             },
             clinic: {
               k: "إدارة العيادات",
@@ -1692,43 +1712,71 @@
             winDone: "أُرسل العرض إلى 312 عميلاً",
           },
           hrd: {
-            title: "الموارد البشرية · اليوم والرواتب",
-            k: ["الموظفون", "في العمل", "متأخرون", "في إجازة"],
-            todayT: "بصمات اليوم",
-            scan: "سجّل بصمة",
-            you: "أنت",
-            hq: "المقر الرئيسي",
-            feed: [
-              ["منى", "فرع 1", "08:52", "ok"],
-              ["كريم", "فرع 2", "09:14", "late"],
-              ["سارة", "المقر الرئيسي", "08:47", "ok"],
+            pay: "المرتبات",
+            att: "الحضور والإجازات",
+            menu: { att: "أيام الحضور", slips: "إيصالات مرتبات الموظف", run: "مرتبات الشهر" },
+            month: "نوفمبر 2026",
+            period: "الشهر المالي، من 26 أكتوبر إلى 25 نوفمبر 2026",
+            runT: "مرتبات نوفمبر 2026",
+            slipT: "إيصال راتب",
+            names: ["يوسف مجدي", "تامر سعد", "سارة نبيل", "عمر فتحي", "نور خالد", "منى عادل", "محمود علي", "ليلى هاني", "كريم حسن", "هبة طارق", "دينا أشرف", "أحمد سمير"],
+            sites: { op: "التشغيل", sa: "المبيعات", te: "التقنية", hr: "الموارد البشرية", fi: "المالية" },
+            steps: ["مسودة", "تم الحساب", "مؤكد"],
+            state: { wait: "في الانتظار", rev: "تحتاج مراجعة", done: "المنتهية" },
+            attCards: { late: "تأخير", punch: "نسيان بصمة", absent: "غائب", perm: "بإذن", all: "الكل" },
+            slipCards: { wait: "تم الحساب", rev: "تحتاج مراجعة", done: "المنتهية", all: "الكل" },
+            attCols: ["الموظف", "تأخير (د)", "نسيان بصمة", "غياب", "أيام الخصم"],
+            slipCols: ["الموظف", "الموقع", "الأيام", "الإجمالي", "التأمينات", "الضريبة", "الصافي", "الحالة"],
+            kind: { late: "تأخير", punch: "نسيان بصمة", absent: "غياب", perm: "بإذن" },
+            min: "دقيقة",
+            none: "بدون خصم",
+            ded: "الخصم: {n} يوم",
+            clean: "لا توجد ملاحظات هذا الشهر",
+            approve: "اعتماد إذن",
+            totals: ["الإجمالي", "الخصومات والسلف", "ضرائب وتأمينات الشركة", "الصافي للصرف"],
+            before: "قبل التأكيد",
+            checkCols: ["البند", "النتيجة", "من"],
+            checks: ["لا يوجد مرتب", "لا يوجد تاريخ بداية عقد", "لا يوجد رقم قومي", "لا مستحق أو مستحق بالسالب", "الجزاءات في حدود أجر 5 أيام في الشهر", "مُعلَّم للمراجعة"],
+            pass: "يجتاز",
+            look: "يحتاج مراجعة",
+            confirm: "تأكيد المرتبات",
+            recalc: "أعد الحساب",
+            stale: "الحضور تغيّر بعد آخر حساب.",
+            stop: "يوجد إيصال مُعلَّم للمراجعة. افتحه أولاً:",
+            confirmed: "تم تأكيد 12 إيصالاً. كشف المرتبات وملفات التأمينات والضرائب جاهزة للتصدير.",
+            back: "كل الإيصالات",
+            reviewed: "تمت المراجعة",
+            why: "مُعلَّم للمراجعة: غياب يوم ونسيان البصمة ثلاث مرات في شهر واحد.",
+            slipTotals: ["الإجمالي", "إجمالي الخصومات", "صافي المرتب"],
+            tabs: { how: "طريقة الحساب", calc: "احتساب المرتب" },
+            file: "من ملف الموظف",
+            fileRows: ["الموقع", "الفترة", "أيام شهر المرتب", "أجر اليوم", "بدل المواصلات"],
+            span: "26 أكتوبر إلى 25 نوفمبر",
+            cutLine: "خُصم من {name} {v} هذا الشهر.",
+            cutBtn: "اعرف السبب",
+            reasonsT: "سبب كل خصم",
+            noCuts: "لا توجد خصومات حضور في هذا الإيصال.",
+            reasons: {
+              absent: ["يوم بدون عمل وبدون إجازة معتمدة، فلا يُستحق أجره.", "قانون العمل، مادة 1: الأجر مقابل العمل"],
+              late: ["التأخير رقم {k} هذا الشهر. في لائحة هذه الشركة: الأول تنبيه، والثاني ربع يوم، والثالث نصف يوم.", "لائحة الشركة، وفق مادتي 137 و138 من قانون العمل"],
+              punch: ["نسيان البصمة رقم {k} هذا الشهر. في لائحة هذه الشركة: الأول تنبيه، ثم ربع يوم عن كل مرة.", "لائحة الشركة، وفق مادتي 137 و138 من قانون العمل"],
+            },
+            limits: "جزاءات الشهر: {p} يوم من حد أقصى 5 أيام (مادة 143). ويُبلَّغ الموظف وتُسمع أقواله قبل أي جزاء (مادة 141).",
+            aiName: "المساعد الذكي",
+            aiNote: "اضغط على أي سطر والمساعد الذكي يشرحه لك. الشرح في هذا العرض مُعدّ مسبقًا.",
+            aiLaw: "السند:",
+            explain: [
+              ["المرتب الأساسي من ملف الموظف، ومنه يُحسب أجر اليوم: {basic} ÷ 30 = {day}.", "قانون العمل 14 لسنة 2025، مادة 2: الشهر 30 يومًا"],
+              ["بدل شهري ثابت من ملف الموظف. خصومات الحضور تُحسب على المرتب الأساسي فقط، فلا تمس البدل.", "عقد الموظف"],
+              ["حصة الموظف 11% من أجر التأمينات: {insured} × 11% = {insurance}. والشركة تدفع حصتها فوق ذلك.", "قانون التأمينات 148 لسنة 2019"],
+              ["{days} يوم خصم ({why}) × أجر اليوم {day} = {off}.", "قانون العمل، مواد 137 و141 و143"],
+              ["قسط من سلفة الموظف: {advance}. أقصى قسط مسموح هذا الشهر 10% من الأجر بعد التأمينات، أي {cap}، وبدون أي فوائد.", "قانون العمل، مادة 113"],
+              ["الإجمالي {gross}، ناقص التأمينات {insurance}، وخصم الحضور {off}، وقسط السلفة {advance} = {net}.", "قانون العمل، مادة 115: للموظف بيان بمفردات أجره"],
+              ["محسوبة على شرائح ضريبة المرتبات. الشركة تتحملها في هذا المثال، فلا تنقص من الصافي.", "قانون ضريبة الدخل 91 لسنة 2005"],
             ],
-            st: { ok: "في الموعد", late: "متأخر" },
-            payT: "رواتب نوفمبر",
-            payBtn: "شغّل الرواتب مع الفحص الذكي",
-            calc: "جارٍ حساب القسائم",
-            found: "وجد الذكاء الاصطناعي حالتين تحتاجان مراجعتك قبل الصرف:",
-            an: [
-              {
-                who: "عمر · فرع 2",
-                what: "38 ساعة عمل إضافي هذا الشهر، ثلاثة أضعاف المعتاد",
-                a: "اعتماد",
-                b: "اسأل مديره",
-                ra: "تم الاعتماد",
-                rb: "أُرسل لمديره",
-              },
-              {
-                who: "هنا · المقر الرئيسي",
-                what: "غياب 3 أيام بدون طلب إجازة",
-                a: "خصم الأيام",
-                b: "اسأل الموارد البشرية أولاً",
-                ra: "تم خصم الأيام",
-                rb: "أُرسل للموارد البشرية",
-              },
-            ],
-            ready: "الرواتب جاهزة: 436 قسيمة · 3.1 مليون جنيه",
-            send: "أرسل القسائم",
-            sent: "أُرسلت القسائم إلى 436 موظفاً على واتساب",
+            noOff: "لا توجد خصومات حضور هذا الشهر، فلم يُخصم شيء هنا.",
+            noAdvance: "لا توجد سلفة مفتوحة على الموظف، فلم يُخصم شيء هنا.",
+            lines: ["المرتب الأساسي", "بدل المواصلات", "التأمينات الاجتماعية، حصة الموظف", "خصومات الحضور", "قسط السلفة", "صافي المرتب", "ضريبة المرتب، تتحملها الشركة"],
           },
           apps: {
             caps: ["سوق الخدمات", "طلب الرحلات"],
@@ -1743,12 +1791,6 @@
               ["ai", "ماريو"],
               ["crm", "CRM"],
               ["wa", "واتساب"],
-            ],
-            hr: [
-              ["finger", "البصمة"],
-              ["ai", "ماريو"],
-              ["erp", "الرواتب"],
-              ["wa", "الموظفون"],
             ],
             factory: [
               ["erp", "الطلب"],
@@ -1814,10 +1856,8 @@
             retail: ["المخزن", "3 تحويلات جاهزة للتجهيز"],
             factory1: ["أُرسل أمر الشراء", "12 كجم بودرة دهان · تصل الاثنين"],
             factory2: ["الطلب جاهز", "500 وحدة أرفف · الخميس 3 ديسمبر"],
-            hr: ["تم إرسال القسائم", "436 موظفاً · على واتساب"],
             loy: ["عملية شراء جديدة", "أحمد · 350 جنيه · ‎+35 نقطة"],
             loyWin: ["تم إرسال الحملة", "عرض عودة · 312 عميلاً"],
-            hrScan: ["تم تسجيل البصمة", "أنت · المقر الرئيسي · في الموعد"],
           },
           clinic: {
             title: "العيادة غداً",
@@ -3200,104 +3240,152 @@
           G(h, "campaign · comeback offer · 312 customers");
       });
   }
+  // the HR demo follows the screens of the system we deliver: attendance days, payslips, one payslip, the month's run.
+  // Sample people and wages; every total on screen is worked out from these rows
   function X(t) {
-    const a = s[n].demo.hrd;
-    let o = 421;
-    const r = ([e, t, o, s], n) =>
-      `<li class="${n ? "you" : ""}"><span class="av" style="background:${n ? "#0A2540" : "#0A86B8"}">${e[0]}</span><span>${e} · ${t}</span><span class="t">${o}</span><em class="${s}">${a.st[s]}</em></li>`;
-    t.innerHTML = `<div class="sys">${E(a.title)}${q("hr")}\n      <div class="ck hrk"><div><span>${a.k[0]}</span><b>436</b></div><div><span>${a.k[1]}</span><b class="hw">421</b></div><div><span>${a.k[2]}</span><b>9</b></div><div><span>${a.k[3]}</span><b>14</b></div></div>\n      <div class="fx-card"><h4>${a.todayT}<button type="button" class="btn ghost sm" data-a="scan">${a.scan}</button></h4><ul class="hfeed">${a.feed.map((e) => r(e)).join("")}</ul></div>\n      <div class="fx-card"><h4>${a.payT}</h4><div class="pgb"><i></i></div><span class="pc" id="hpc">0 / 436</span><div class="hr-an"></div></div>\n      <div class="dbtns"><button type="button" class="btn primary sm" data-a="go">${a.payBtn}</button><button type="button" class="btn ghost sm" data-a="reset">${s[n].demo.restart}</button></div><div class="log"><div>hr.employee · 436 active · 6 branches</div></div></div>`;
-    const i = t.querySelector(".sys"),
-      l = t.querySelector('[data-a="go"]'),
-      d = t.querySelector(".hr-an");
-    t.querySelector('[data-a="reset"]').addEventListener("click", () => {
-      x(), X(t);
-    }),
-      t.querySelector('[data-a="scan"]').addEventListener("click", (e) => {
-        const t = new Date(),
-          s =
-            String(t.getHours()).padStart(2, "0") +
-            ":" +
-            String(t.getMinutes()).padStart(2, "0");
-        for (
-          i
-            .querySelector(".hfeed")
-            .insertAdjacentHTML("afterbegin", r([a.you, a.hq, s, "ok"], !0));
-          i.querySelectorAll(".hfeed li").length > 4;
-
-        )
-          i.querySelector(".hfeed li:last-child").remove();
-        (i.querySelector(".hw").textContent = ++o),
-          L(i, 0, 1),
-          G(i, "hr.attendance · check-in · head office"),
-          B(i, "hrScan"),
-          at("scan");
-      });
-    let c = 0,
-      h = 2;
-    l.addEventListener("click", () => {
-      if (0 !== c) return void (3 === c && (x(), X(t)));
-      (c = 1),
-        (l.disabled = !0),
-        L(i, 0, 2),
-        G(i, "hr.payslip · compute · 436 employees");
-      const o = i.querySelector(".pgb i"),
-        s = i.querySelector("#hpc"),
-        n = T,
-        r = performance.now(),
-        h = e ? 10 : 1800,
-        p = (e) => {
-          if (n !== T) return;
-          const t = Math.min(1, (e - r) / h);
-          if (
-            ((o.style.transform = `scaleX(${t})`),
-            (s.textContent = `${a.calc} · ${Math.round(436 * t)} / 436`),
-            t < 1)
-          )
-            return requestAnimationFrame(p);
-          (s.textContent = "436 / 436 ✓"),
-            G(i, "ai.check · overtime and absence vs 6-month average"),
-            (d.innerHTML =
-              `<p class="hr-found"><span class="ai-chip">AI</span>${a.found}</p>` +
-              a.an
-                .map(
-                  (e, t) =>
-                    `<div class="anom" data-i="${t}"><b>${e.who}</b><p>${e.what}</p><div class="dbtns"><button type="button" class="btn primary sm" data-c="a">${e.a}</button><button type="button" class="btn ghost sm" data-c="b">${e.b}</button></div></div>`,
-                )
-                .join("")),
-            N(3);
-        };
-      requestAnimationFrame(p);
-    }),
-      d.addEventListener("click", (e) => {
-        const t = e.target.closest("button[data-c]");
-        if (!t) return;
-        const o = t.closest(".anom"),
-          s = a.an[+o.dataset.i];
-        o.classList.add("res"),
-          (o.querySelector(".dbtns").outerHTML =
-            `<span class="okline">✓ ${"a" === t.dataset.c ? s.ra : s.rb}</span>`),
-          0 === --h &&
-            (d.insertAdjacentHTML(
-              "beforeend",
-              `<p class="hr-ready">✓ ${a.ready}</p>`,
-            ),
-            (l.disabled = !1),
-            (l.textContent = a.send),
-            (c = 2),
-            (l.onclick = () => {
-              2 === c &&
-                ((c = 3),
-                (l.onclick = null),
-                L(i, 3, 3, () => B(i, "hr")),
-                G(i, "whatsapp.send · payslips · 436 employees"),
-                d.insertAdjacentHTML(
-                  "beforeend",
-                  `<span class="okline">✓ ${a.sent}</span>`,
-                ),
-                at("hr"),
-                (l.hidden = !0));
-            }));
-      });
+    const a = s[n].demo.hrd,
+      // [site, basic wage, advance instalment]; transport is 600 for everyone
+      staff = [["op", 17600, 500], ["op", 10400, 500], ["sa", 12400, 0], ["te", 21000, 0], ["te", 15200, 0], ["hr", 13800, 0], ["op", 11200, 0], ["sa", 16300, 0], ["sa", 12000, 700], ["fi", 18900, 0], ["op", 12900, 0], ["fi", 14500, 0]],
+      // [employee, month (0 = January), day, what happened, minutes late, days deducted]
+      days = [
+        [0, 9, 27, "punch", 0, 0], [0, 10, 4, "punch", 0, 0.25], [0, 10, 12, "punch", 0, 0.25], [0, 10, 23, "absent", 0, 1],
+        [1, 10, 10, "late", 22, 0], [1, 10, 17, "perm", 0, 0],
+        [2, 10, 1, "late", 45, 0], [2, 10, 17, "late", 40, 0.25],
+        [3, 9, 28, "late", 20, 0], [3, 10, 4, "late", 25, 0.25], [3, 10, 16, "late", 40, 0.5],
+        [4, 10, 3, "punch", 0, 0], [4, 10, 10, "late", 22, 0], [4, 10, 18, "perm", 0, 0], [4, 10, 24, "punch", 0, 0.25],
+        [5, 10, 2, "late", 40, 0], [5, 10, 9, "perm", 0, 0], [5, 10, 15, "late", 45, 0],
+        [6, 10, 5, "punch", 0, 0], [6, 10, 8, "late", 27, 0], [6, 10, 15, "late", 40, 0.25], [6, 10, 18, "punch", 0, 0.25],
+        [7, 10, 5, "late", 22, 0], [7, 10, 8, "punch", 0, 0], [7, 10, 11, "punch", 0, 0.25], [7, 10, 19, "absent", 0, 1],
+        [8, 9, 28, "late", 40, 0], [8, 10, 2, "punch", 0, 0], [8, 10, 9, "punch", 0, 0.25], [8, 10, 16, "punch", 0, 0.25], [8, 10, 22, "absent", 0, 1],
+        [9, 10, 3, "perm", 0, 0], [9, 10, 17, "perm", 0, 0],
+        [10, 10, 2, "late", 27, 0], [10, 10, 12, "late", 40, 0.25],
+        [11, 10, 3, "late", 22, 0], [11, 10, 11, "punch", 0, 0],
+      ].map(([who, m, d, kind, late, ded], i, all) => ({ who, m, d, kind, late, ded, nth: all.slice(0, i + 1).filter((r) => r[0] === who && r[3] === kind).length })),
+      cents = (v) => Math.round(v * 100) / 100,
+      num = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      egp = (v) => `<bdi dir="ltr">${num(v)} EGP</bdi>`,
+      date = (r) => new Date(2026, r.m, r.d).toLocaleDateString("ar" === n ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "short" }),
+      sum = (list, f) => list.reduce((c, r) => c + f(r), 0),
+      deducted = (i, kind) => sum(days.filter((r) => r.who === i && (!kind || r.kind === kind)), (r) => r.ded),
+      compute = () =>
+        staff.map(([site, basic, advance], i) => {
+          const gross = basic + 600,
+            insured = 100 * Math.round((0.7 * basic) / 100),
+            insurance = cents(0.11 * insured),
+            off = cents((basic / 30) * deducted(i)),
+            taxable = gross - insurance - off,
+            // the 20% and 22.5% bands of the salary tax, the only ones these wages reach
+            tax = cents(851.9 + 0.2 * (taxable - 10197) + 0.025 * Math.max(0, taxable - 18333.33));
+          return { i, site, basic, gross, insured, insurance, off, advance, tax, company: cents(0.1875 * insured), net: cents(taxable - advance), cuts: days.filter((r) => r.who === i && r.ded).map((r) => ({ ...r })) };
+        });
+    let slips = compute(), view = "run", open = 8, tab = "how", asked = 3, flagged = !0, stale = !1, confirmed = !1, stopped = !1, dayCard = "all", slipCard = "all";
+    const unfolded = new Set([8]);
+    const stateOf = (r) => (confirmed ? "done" : flagged && 8 === r.i ? "rev" : "wait"),
+      badge = (r) => `<span class="hx-b ${stateOf(r)}">${a.state[stateOf(r)]}</span>`,
+      btn = (act, label, cls = "", v = "") => `<button type="button" class="hx-btn ${cls}" data-act="${act}"${v === "" ? "" : ` data-v="${v}"`}>${label}</button>`,
+      cards = (act, labels, count, on) =>
+        `<div class="hx-cards">${Object.keys(labels).map((k) => `<button type="button" class="hx-card k-${k}" data-act="${act}" data-v="${k}" aria-pressed="${k === on}"><i></i><span>${labels[k]}<b>${count(k)}</b></span></button>`).join("")}</div>`,
+      steps = () => `<ol class="hx-steps">${a.steps.map((l, i) => `<li${i === (confirmed ? 2 : 1) ? ' aria-current="step"' : ""}>${l}</li>`).join("")}</ol>`,
+      month = () => `<div class="hx-month"><i></i><p><b>${a.month}</b><small>${a.period}</small></p></div>`,
+      note = (text, extra = "", cls = "") => `<p class="hx-note ${cls}"><span>${text}</span>${extra}</p>`,
+      staleNote = () => (stale ? note(a.stale, btn("recalc", a.recalc, "main")) : ""),
+      fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]),
+      // the sample company's rules set the penalties; the law sets their limits (Law 14 of 2025, read 24 December 2026)
+      reasons = (r) =>
+        r.cuts.length
+          ? `<ul class="hx-why">${r.cuts.map((c) => `<li><p><b>${date(c)}</b><span class="hx-k k-${c.kind}">${a.kind[c.kind]}</span><strong>${egp((-r.basic / 30) * c.ded)}</strong></p><p>${fill(a.reasons[c.kind][0], { k: c.nth })}</p><small>${a.reasons[c.kind][1]}</small></li>`).join("")}</ul><p class="hx-limits">${fill(a.limits, { p: sum(r.cuts.filter((c) => "absent" !== c.kind), (c) => c.ded) })}</p>`
+          : `<p class="hx-limits">${a.noCuts}</p>`,
+      explained = (r, i) => {
+        const v = { days: sum(r.cuts, (c) => c.ded), why: [...new Set(r.cuts.map((c) => c.kind))].map((k) => `${a.kind[k]} ${sum(r.cuts.filter((c) => k === c.kind), (c) => c.ded)}`).join("ar" === n ? "، " : ", ") };
+        for (const k of ["basic", "insured", "insurance", "off", "advance", "gross", "net"]) v[k] = egp(r[k]);
+        (v.day = egp(r.basic / 30)), (v.cap = egp(0.1 * (r.gross - r.insurance)));
+        const text = 3 === i && !r.off ? a.noOff : 4 === i && !r.advance ? a.noAdvance : fill(a.explain[i][0], v);
+        return `<div class="hx-say" id="hx-say"><b>${a.aiName}</b><p>${text}</p><small>${a.aiLaw} ${a.explain[i][1]}</small></div>`;
+      },
+      rows = (labels, values) => `<dl>${labels.map((l, i) => `<div><dt>${l}</dt><dd>${values[i]}</dd></div>`).join("")}</dl>`;
+    const views = {
+      att() {
+        const shown = staff.map((r, i) => i).filter((i) => "all" === dayCard || days.some((r) => r.who === i && r.kind === dayCard));
+        const of = (i, k) => days.filter((r) => r.who === i && r.kind === k).length || "";
+        return `<div class="hx-bar"><h4>${a.menu.att}</h4></div><div class="hx-body">${month()}${staleNote()}${cards("dayCard", a.attCards, (k) => ("all" === k ? 23 * staff.length : days.filter((r) => r.kind === k).length), dayCard)}
+          <table class="hx-t att"><thead><tr>${a.attCols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${shown
+            .map((i) => {
+              const mine = days.filter((r) => r.who === i);
+              return `<tr class="hx-row"><th scope="row"><button type="button" class="hx-fold" data-act="fold" data-v="${i}" aria-expanded="${unfolded.has(i)}">${a.names[i]}</button></th><td>${sum(mine, (r) => r.late) || ""}</td><td>${of(i, "punch")}</td><td>${of(i, "absent")}</td><td><b>${num(deducted(i))}</b></td></tr>${
+                unfolded.has(i)
+                  ? `<tr class="hx-in"><td colspan="5"><ul>${mine
+                      .map((r) => `<li><b>${date(r)}</b><span class="hx-k k-${r.kind}">${a.kind[r.kind]}${r.late ? ` ${r.late} ${a.min}` : ""}</span><span>${r.ded ? a.ded.replace("{n}", r.ded) : a.none}</span>${r.ded && !confirmed ? btn("permit", a.approve, "", days.indexOf(r)) : ""}</li>`)
+                      .join("")}</ul></td></tr>`
+                  : ""
+              }`;
+            })
+            .join("")}</tbody></table></div>`;
+      },
+      slips() {
+        const list = slips.filter((r) => "all" === slipCard || stateOf(r) === slipCard);
+        return `<div class="hx-bar"><h4>${a.menu.slips}</h4><span class="hx-n" dir="ltr">${list.length} / ${staff.length}</span></div><div class="hx-body">${month()}${staleNote()}${cards("slipCard", a.slipCards, (k) => slips.filter((r) => "all" === k || stateOf(r) === k).length, slipCard)}
+          <table class="hx-t slips"><thead><tr>${a.slipCols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${list
+            .map((r) => `<tr class="hx-row" data-act="slip" data-v="${r.i}"><th scope="row"><button type="button" data-act="slip" data-v="${r.i}">${a.names[r.i]}</button></th><td>${a.sites[r.site]}</td><td>30</td><td>${egp(r.gross)}</td><td>${egp(r.insurance)}</td><td>${egp(r.tax)}</td><td><b>${egp(r.net)}</b></td><td>${badge(r)}</td></tr>`)
+            .join("")}</tbody></table></div>`;
+      },
+      slip() {
+        const r = slips[open], all = [r.basic, 600, -r.insurance, -r.off, -r.advance, r.net, r.tax];
+        return `<div class="hx-bar">${btn("go", a.back, "", "slips")}<h4>${a.slipT} ${a.names[open]}</h4>${"rev" === stateOf(r) ? btn("reviewed", a.reviewed, "main") : badge(r)}</div><div class="hx-body">${staleNote()}${"rev" === stateOf(r) ? note(a.why, "", "warn") : ""}
+          <div class="hx-sum">${[r.gross, r.gross - r.net, r.net].map((v, i) => `<div class="s${i}"><span>${a.slipTotals[i]}</span><b>${egp(v)}</b></div>`).join("")}</div>
+          <div class="hx-tabs">${Object.keys(a.tabs).map((k) => `<button type="button" data-act="tab" data-v="${k}" aria-pressed="${k === tab}">${a.tabs[k]}</button>`).join("")}</div>${
+            "how" === tab
+              ? `<div class="hx-two"><section><h5>${a.file}</h5>${rows(a.fileRows, [a.sites[r.site], a.span, 30, egp(r.basic / 30), egp(600)])}</section><section><h5>${a.reasonsT}</h5>${reasons(r)}</section></div>`
+              : `<div class="hx-lines"><p class="hx-limits">${a.aiNote}</p><ul>${a.lines.map((l, i) => `<li${5 === i ? ' class="net"' : ""}><button type="button" data-act="explain" data-v="${i}" aria-expanded="${i === asked}"${i === asked ? ' aria-controls="hx-say"' : ""}><span class="hx-fold">${l}</span>${egp(all[i] || 0)}</button>${i === asked ? explained(r, i) : ""}</li>`).join("")}</ul></div>`
+          }</div>`;
+      },
+      run() {
+        const total = [sum(slips, (r) => r.gross), sum(slips, (r) => r.gross - r.net), sum(slips, (r) => r.tax + r.company), sum(slips, (r) => r.net)],
+          last = a.checks.length - 1,
+          who = btn("slip", a.names[8], "link", 8);
+        return `<div class="hx-bar"><h4>${a.runT}</h4></div><div class="hx-acts">${confirmed ? "" : btn("confirm", a.confirm, "main") + btn("recalc", a.recalc)}${steps()}</div><div class="hx-body">${staleNote()}${stopped && flagged ? note(a.stop, who, "warn") : ""}${confirmed ? note(a.confirmed, "", "good") : ""}${note(fill(a.cutLine, { name: a.names[8], v: egp(slips[8].gross - slips[8].net) }), btn("whyCut", a.cutBtn, "main"), "info")}
+          <div class="hx-tot">${total.map((v, i) => `<div class="s${i}"><b>${egp(v)}</b><span>${a.totals[i]}</span></div>`).join("")}</div>
+          <h5>${a.before}</h5><table class="hx-t checks"><thead><tr>${a.checkCols.map((c) => `<th scope="col">${c}</th>`).join("")}</tr></thead><tbody>${a.checks
+            .map((c, i) => `<tr><th scope="row">${c}</th><td><span class="hx-b ${i === last && flagged ? "bad" : "done"}">${i === last && flagged ? a.look : a.pass}</span></td><td>${i === last && flagged ? who : ""}</td></tr>`)
+            .join("")}</tbody></table></div>`;
+      },
+    };
+    const draw = () => {
+      const app = "att" === view ? "att" : "pay", on = "slip" === view ? "slips" : view;
+      t.innerHTML = `<div class="hrx"><div class="hx-nav"><i class="hx-grid" aria-hidden="true"></i><strong>${a[app]}</strong><nav aria-label="${a[app]}">${["att", "slips", "run"].map((k) => `<button type="button" data-act="go" data-v="${k}"${k === on ? ' aria-current="page"' : ""}>${a.menu[k]}</button>`).join("")}</nav></div>${views[view]()}<div class="hx-foot">${btn("reset", s[n].demo.restart)}<span>${s[n].sample}</span></div></div>`;
+    };
+    // one listener on the frame, which each drawing replaces; the button just used keeps the keyboard focus
+    const act = {
+      go: (v) => (view = v),
+      slip: (v) => ((open = +v), (tab = "how"), (asked = 3), (view = "slip")),
+      whyCut: () => ((open = 8), (tab = "calc"), (asked = 3), (view = "slip")),
+      explain: (v) => (asked = asked === +v ? -1 : +v),
+      tab: (v) => (tab = v),
+      dayCard: (v) => (dayCard = v),
+      slipCard: (v) => (slipCard = v),
+      fold: (v) => unfolded.delete(+v) || unfolded.add(+v),
+      permit: (v) => (Object.assign(days[+v], { kind: "perm", late: 0, ded: 0 }), (stale = !0)),
+      recalc: () => ((slips = compute()), (stale = !1)),
+      reviewed: () => ((flagged = !1), (view = "run")),
+      confirm: () => {
+        if (flagged) return (stopped = !0);
+        (slips = compute()), (stale = !1), (confirmed = !0), at("hr");
+      },
+      reset: () => X(t),
+    };
+    t.onclick = (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b || !t.querySelector(".hrx")) return;
+      const { act: name, v } = b.dataset, keyboard = 0 === e.detail;
+      act[name](v);
+      if ("reset" === name) return;
+      draw();
+      // on a phone the answer is below the fold
+      if ("whyCut" === name) t.querySelector(".hx-say").scrollIntoView({ block: "nearest" });
+      if (!keyboard) return;
+      const same = t.querySelector(`button[data-act="${name}"]${v === undefined ? "" : `[data-v="${v}"]`}`) || t.querySelector('[aria-current="page"]');
+      same && same.focus({ preventScroll: !0 });
+    };
+    draw();
   }
   function Ops(t) {
     const a = s[n].demo.ops,
@@ -3757,7 +3845,7 @@
           hero: "Done. The transfer is in the ERP and the warehouse can see it. That's how I work with your system.",
           sent: "Got it, your request is with the team now 👌",
           loy: "Points added and an offer picked just for him. That's how customers come back.",
-          hr: "Two things caught before payday. That's money saved.",
+          hr: "Reviewed, then confirmed. That's how a payroll month should close.",
           cs: "Paid and saved in the CRM. I'll follow up after the visit.",
           ai: "I found three things in that chart. That's what I send managers every morning.",
           rest: "That order went straight to the kitchen. Nobody had to type it 😄",
@@ -3770,7 +3858,6 @@
             "Three transfers created. Every branch is covered for the week.",
           factory:
             "Delivered on time, and the paint arrived before it was needed.",
-          scan: "Got your fingerprint 👋 You're on time today.",
           ops: "Requests handled, tasks shared out, and the manager knew it all before 9:30.",
         },
         fallback:
@@ -3948,7 +4035,7 @@
           hero: "تمام، التحويل اتسجل في النظام والمخزن شايفه. كده بشتغل مع نظامك.",
           sent: "تمام، طلبك وصل للفريق 👌",
           loy: "النقاط اتضافت، وعرض متفصّل عليه. كده العميل بيرجع تاني.",
-          hr: "لقطنا حالتين قبل يوم القبض، ودي فلوس اتوفرت.",
+          hr: "راجعت وبعدين أكدت. هو ده الشهر اللي بيتقفل صح.",
           cs: "اتدفع واتسجل في الـ CRM. وهتابع بعد الزيارة.",
           ai: "لقيت 3 حاجات في الرسم ده، ودي نفس الحاجات اللي ببعتها للمديرين كل يوم الصبح.",
           rest: "الأوردر راح المطبخ على طول، ومحدش كتبه بإيده 😄",
@@ -3958,7 +4045,6 @@
           odoo: "3 فواتير متأخرة بـ 128,500 جنيه. أقدر أكتب التذكيرات كمان.",
           retail: "اتعمل 3 تحويلات، وكل الفروع مغطية الأسبوع ده.",
           factory: "الطلب اتسلّم في معاده، والدهان وصل قبل ما نحتاجه.",
-          scan: "سجلت بصمتك 👋 إنت في الميعاد النهارده.",
           ops: "الطلبات خلصت، والمهام اتوزعت، والمدير عرف كل حاجة قبل 9:30.",
         },
         fallback:
@@ -4488,6 +4574,19 @@
       qe.setAttribute("aria-expanded", "false"),
       e && qe.focus({ preventScroll: !0 });
   };
+  // on phones his bubble steps out of sight while it would lie over one of the page's own buttons
+  const clearOfButtons = () => {
+    const u = He.getBoundingClientRect();
+    He.classList.toggle(
+      "yield",
+      innerWidth <= 620 &&
+        [...document.querySelectorAll("main .s-btn")].some((b) => {
+          const r = b.getBoundingClientRect();
+          return r.width && r.left < u.right && r.right > u.left && r.top < u.bottom && r.bottom > u.top;
+        }),
+    );
+  };
+  addEventListener("scroll", () => He.hidden || requestAnimationFrame(clearOfButtons), { passive: !0 });
   function nt(t, a, o, s) {
     if (!Oe.hidden) return;
     if (
@@ -4541,6 +4640,7 @@
             i >= e.length && (clearInterval(Ge), n());
         }, 40));
     } else n();
+    clearOfButtons();
     o &&
       (Ke = setTimeout(() => {
         He.hidden = !0;

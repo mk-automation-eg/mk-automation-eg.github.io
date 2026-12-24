@@ -32,7 +32,7 @@ export const art = (k) => arts[k] || arts.erp;
 // a kind maps to its default screen; a project may name its own (stock, mrp, invoices, order, booking)
 const SHOTS = { erp: 'erp', dash: 'dash', chat: 'chat', web: 'web', code: 'rag', odoobot: 'odoobot', 'wa-chat': 'wa-chat', 'wa-order': 'wa-order', stock: 'stock', mrp: 'mrp', invoices: 'invoices', order: 'order', booking: 'booking', payroll: 'payroll', attendance: 'attendance', law: 'law', payslips: 'payslips', payslip: 'payslip', accounting: 'accounting', vat: 'vat', 'crm-today': 'crm-today', 'crm-pipeline': 'crm-pipeline', 'crm-reports': 'crm-reports', 'crm-chat': 'crm-chat', 'pos-till': 'pos-till', 'pos-board': 'pos-board' };
 // the first screen of a hub page: one wide screen with a phone in front of it. Decorative, the text beside it says it
-export const heroShots = (wide, phone, lang) => `<div class="hs" aria-hidden="true"><img class="hs-w" src="/img/shots/${SHOTS[wide]}-${lang}.jpg" width="1496" height="935" fetchpriority="high" decoding="async" alt=""><img class="hs-p" src="/img/shots/${SHOTS[phone]}-${lang}-m.jpg" width="900" height="1440" loading="lazy" decoding="async" alt=""></div>`;
+export const heroShots = (wide, phone, lang) => `<div class="hs" aria-hidden="true"><img class="hs-w" src="/img/shots/${SHOTS[wide]}-${lang}.webp" srcset="/img/shots/${SHOTS[wide]}-${lang}-s.webp 800w, /img/shots/${SHOTS[wide]}-${lang}.webp 1496w" sizes="(max-width: 960px) 94vw, 640px" width="1496" height="935" fetchpriority="high" decoding="async" alt=""><img class="hs-p" src="/img/shots/${SHOTS[phone]}-${lang}-m-s.webp" srcset="/img/shots/${SHOTS[phone]}-${lang}-m-s.webp 400w, /img/shots/${SHOTS[phone]}-${lang}-m.webp 900w" sizes="(max-width: 960px) 25vw, 160px" width="900" height="1440" loading="lazy" decoding="async" alt=""></div>`;
 // `hero` is for a screenshot in the first screen: load it at once, it is what paints first
 // screens Odoo also lays out for a phone: small screens get that copy, so the text stays readable
 const PHONE_SHOTS = new Set(Object.values(SHOTS));
@@ -43,8 +43,8 @@ const DRAWN = { chat: 'chatNote', order: 'chatNote', booking: 'drawnNote', rag: 
 export const noteFor = (s, kind) => s[DRAWN[SHOTS[kind]]] || s.sampleNote;
 export const sketch = (kind, lang, label = '', hero = false) => {
   const name = SHOTS[kind] || 'erp';
-  const img = `<img class="shot" src="/img/shots/${name}-${lang}.jpg" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}">`;
+  const img = `<img class="shot" src="/img/shots/${name}-${lang}.webp" width="1496" height="935" ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="${label.replace(/"/g, '&quot;')}">`;
   return PHONE_SHOTS.has(name)
-    ? `<div class="sk-wrap sk-phone${CHATS.has(name) ? ' sk-chat' : ''}"><picture><source media="(max-width: 640px)" srcset="/img/shots/${name}-${lang}-m.jpg" width="900" height="${CHATS.has(name) ? 1125 : 1440}">${img}</picture></div>`
+    ? `<div class="sk-wrap sk-phone${CHATS.has(name) ? ' sk-chat' : ''}"><picture><source media="(max-width: 640px)" srcset="/img/shots/${name}-${lang}-m.webp" width="900" height="${CHATS.has(name) ? 1125 : 1440}">${img}</picture></div>`
     : `<div class="sk-wrap">${img}</div>`;
 };
