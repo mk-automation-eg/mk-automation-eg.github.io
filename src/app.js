@@ -835,7 +835,7 @@
             },
             limits: "Penalties this month: {p} of the 5 days allowed (Art. 143). The employee is told and heard before any penalty (Art. 141).",
             aiName: "Smart assistant",
-            aiNote: "Press any line and the smart assistant explains it. The assistant is an optional add-on to the system.",
+            aiNote: "Press any line and the smart assistant explains it. In this demo the explanations are prepared in advance.",
             aiLaw: "Based on:",
             explain: [
               ["The basic wage in the employee's file. The daily wage comes from it: {basic} ÷ 30 = {day}.", "Labour Law 14 of 2025, Art. 2: a month is 30 days"],
@@ -1759,7 +1759,7 @@
             },
             limits: "جزاءات الشهر: {p} يوم من حد أقصى 5 أيام (مادة 143). ويُبلَّغ الموظف وتُسمع أقواله قبل أي جزاء (مادة 141).",
             aiName: "المساعد الذكي",
-            aiNote: "اضغط على أي سطر والمساعد الذكي يشرحه لك. المساعد إضافة اختيارية للنظام.",
+            aiNote: "اضغط على أي سطر والمساعد الذكي يشرحه لك. الشرح في هذا العرض مُعدّ مسبقًا.",
             aiLaw: "السند:",
             explain: [
               ["المرتب الأساسي من ملف الموظف، ومنه يُحسب أجر اليوم: {basic} ÷ 30 = {day}.", "قانون العمل 14 لسنة 2025، مادة 2: الشهر 30 يومًا"],
