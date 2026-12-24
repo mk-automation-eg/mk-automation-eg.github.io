@@ -731,10 +731,12 @@ for (const p of allRoutes) {
 const claims = [/reply within|respond within|within \d+ (hours?|working days?)|response times?/i, /is always yours|stays yours|belongs to (you|the client)|software you own/i,
   /hosting you choose|your own server|chosen hosting/i, /support after (launch|go-live)|after go-live|support period|support agreement/i,
   /ملكك|ملكاً للعميل|استضافة (تختارها|يختارها)|دعم بعد التشغيل|ويدعموه|ويدعموها|أوقات رد|مواعيد الرد|خلال \d+ ساع/];
+// the two promises the owner made for the ERP offer (2026-12-24), in these words only
+const confirmed = /the system stays yours|follow-up after go-live/gi;
 for (const p of allRoutes) {
   if (/\/insights\/./.test(p)) continue; // articles give general advice, not company commitments
   const html = await readFile(join(root, p, 'index.html'), 'utf8');
-  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(confirmed, '');
   for (const re of claims) { const m = text.match(re); if (m) fail(p, `unconfirmed promise "${m[0]}"`); }
   if (/[\u2013\u2014]/.test(text)) fail(p, 'dash in published copy');
   const forms = (html.match(/action="https:\/\/api\.web3forms\.com/g) || []).length;

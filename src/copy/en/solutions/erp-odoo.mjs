@@ -50,7 +50,7 @@ export default {
   faq: [
     [
       'Community or Enterprise edition?',
-      'We usually build on Odoo Community, which is open source and needs no Odoo Enterprise per-user subscription. Hosting, implementation, customisation and maintenance still have costs, and if a feature you need exists only in Enterprise, we tell you before you commit.',
+      'We usually build on Odoo Community, which is open source and needs no Odoo Enterprise per-user subscription. Hosting, implementation, customisation and maintenance still have costs. Full accounting, payroll and quality, which Odoo sells in Enterprise, were built on Community by our team and clients run on them. If you need another feature that exists only in Enterprise, we tell you before you commit.',
     ],
     ['Can we start with one department?', 'Yes. Many companies begin with sales and stock or with HR and payroll and add the rest later.'],
     [
